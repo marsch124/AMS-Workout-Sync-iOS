@@ -36,6 +36,22 @@ public enum PlanOverview {
     public static func month(of day: String) -> String { String(day.prefix(7)) }
 
     /*
+     * 2.23, his ask: where a new year starts among the season's weeks — the bar
+     * holding 1 January, the day inside it (0 = Monday) and the year's number.
+     * A season that starts on 1 January itself has no change to mark.
+     */
+    public static func newYears(barMondays: [String]) -> [(index: Int, day: Int, year: String)] {
+        var marks: [(index: Int, day: Int, year: String)] = []
+        for (i, monday) in barMondays.enumerated() {
+            for d in 0..<7 {
+                let key = PlanView.addDays(monday, d)
+                if key.hasSuffix("-01-01"), i > 0 || d > 0 { marks.append((i, d, String(key.prefix(4)))) }
+            }
+        }
+        return marks
+    }
+
+    /*
      * 2.21, his ask: the season bars outline the weeks a period covers, and the
      * outline stays open at an end where the period goes on past the bars (the
      * Year runs to the plan's last day, the bars stop at race week).

@@ -51,6 +51,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.23 (103)", date: "29 November 2026", headline: "The Plan page now shows where the new year starts", items: [
+            "Season bars · New: a year strip. Before: nothing showed where one year ended and the next began; only the titles of the month cards on Year carried the year. Now: when the season crosses a new year, a thin strip sits under the block names. At the left the first year (like 2026) in grey, a thin line running along, and exactly where 1 January falls a short tick, white by night and dark by day, with the new year (like 2027) beside it in bold. It shows on Week, Month and Year, on iPad and Mac. A season inside one year shows no strip.",
+            "Year · New: a heading for each year. Before: all the month cards ran on in one grid. Now: the months stand under a heading for their year, 2026 and 2027, bold and in the plan's blue, and January starts on a new row under its year. A season inside one year shows no heading.",
+            "How this works · Changed: the Week, Month and Year pictures are taken again with the strip. Week has a new circle 8 for the year strip, Year a new circle 6 for the year headings, and Phases on Year is now a line without a number, because it sits below the picture.",
+            "Signs in this app · Changed: one new sign, the tick with a year in the strip under the bars means a new year starts here, on 1 January.",
+            "Unchanged: everything else — your plan, logging, Body, Progress, Garmin, Claude and iCloud. The iPhone has no season bars.",
+        ]),
         Release(version: "2.22 (102)", date: "28 November 2026", headline: "How this works is now pictures of the real screens with a few short lines", items: [
             "How this works · Rebuilt. Before: 38 parts of long paragraphs, 375 paragraphs in all. Now: 31 parts; 25 of them show one picture of the real screen with a few short lines, and 6 have lines only (What this app is, your two neighbour apps, keys and Siri, where your things are kept, what the app does not do, and Signs in this app). Every line is one sentence.",
             "Pictures · New. Each picture is the real screen with an invented plan, never yours. By day you see the day picture, at night the night one, the same as the app around it.",

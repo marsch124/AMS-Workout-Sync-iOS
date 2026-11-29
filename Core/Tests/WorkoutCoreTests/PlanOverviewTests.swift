@@ -25,6 +25,17 @@ final class PlanOverviewTests: XCTestCase {
         XCTAssertTrue(PlanOverview.outline(barMondays: bars, from: "2026-12-01", to: "2026-12-31").weeks.isEmpty)
     }
 
+    /* 2.23: 1 January 2027 is a Friday, the fifth day of the week of Mon 28 Dec 2026. */
+    func testTheNewYearStartsInsideTheWeekThatHoldsFirstJanuary() {
+        let bars = ["2026-12-21", "2026-12-28", "2027-01-04"]
+        let marks = PlanOverview.newYears(barMondays: bars)
+        XCTAssertEqual(marks.count, 1)
+        XCTAssertEqual(marks.first?.index, 1)
+        XCTAssertEqual(marks.first?.day, 4)
+        XCTAssertEqual(marks.first?.year, "2027")
+        XCTAssertTrue(PlanOverview.newYears(barMondays: ["2026-09-07", "2026-09-14"]).isEmpty)
+    }
+
     func testMonthsAcrossTheNewYear() {
         XCTAssertEqual(PlanOverview.months(from: "2026-11-25", to: "2027-02-03"),
                        ["2026-11", "2026-12", "2027-01", "2027-02"])

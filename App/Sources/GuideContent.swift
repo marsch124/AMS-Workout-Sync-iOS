@@ -112,7 +112,7 @@ enum GuideContent {
             .plain("Extras show dotted on Today, and with the sessions under Done and All."),
         ]),
         GuideSection(id: "week", title: "Plan on iPad and Mac: Week", picture: "week",
-                     marks: [GuideMark(1, 80, 113), GuideMark(2, 220, 96), GuideMark(3, 442, 217), GuideMark(4, 672, 217), GuideMark(5, 424, 283), GuideMark(6, 437, 331), GuideMark(7, 437, 378)], lines: [
+                     marks: [GuideMark(1, 80, 113), GuideMark(2, 220, 96), GuideMark(3, 442, 234), GuideMark(4, 672, 234), GuideMark(5, 424, 300), GuideMark(6, 437, 348), GuideMark(7, 437, 395), GuideMark(8, 775, 167)], lines: [
             .n(1, "The side list: Today, Plan, Sessions, Body, Progress and Settings; the sync dot sits at its foot."),
             .n(2, "Season bars: a bar a week, taller is more planned time, the colour is the phase; tap a bar to see its week."),
             .n(3, "Week, Month and Year switch the view."),
@@ -120,9 +120,10 @@ enum GuideContent {
             .n(5, "Drag a session to another day; Undo stays for eight seconds."),
             .n(6, "A session card: its sport's colour and length, and a tick once done."),
             .n(7, "A red frame and Missed: marked missed; a dotted card is an extra."),
+            .n(8, "When the season crosses a new year, a thin strip under the block names shows where 1 January falls."),
         ]),
         GuideSection(id: "month", title: "Plan: Month", picture: "month",
-                     marks: [GuideMark(1, 442, 217), GuideMark(2, 652, 217), GuideMark(3, 418, 341), GuideMark(4, 716, 348), GuideMark(5, 222, 446), GuideMark(6, 596, 543)], lines: [
+                     marks: [GuideMark(1, 442, 234), GuideMark(2, 652, 234), GuideMark(3, 418, 358), GuideMark(4, 716, 365), GuideMark(5, 222, 463), GuideMark(6, 596, 560)], lines: [
             .n(1, "Month: the whole month, a row a week."),
             .n(2, "Previous month, This month and Next month move along."),
             .n(3, "A chip: the sport's colour, a short name and the length, with a tick once done."),
@@ -132,13 +133,14 @@ enum GuideContent {
             .plain("Drag a chip to another day, as on Week; when a day is full, +2 more opens its week."),
         ]),
         GuideSection(id: "year", title: "Plan: Year", picture: "year",
-                     marks: [GuideMark(1, 232, 51), GuideMark(2, 1008, 71), GuideMark(3, 442, 217), GuideMark(4, 588, 295), GuideMark(5, 222, 735), GuideMark(6, 312, 763)], lines: [
+                     marks: [GuideMark(1, 232, 51), GuideMark(2, 1008, 71), GuideMark(3, 442, 234), GuideMark(4, 588, 342), GuideMark(5, 222, 672), GuideMark(6, 300, 792)], lines: [
             .n(1, "On Year, one outline stands round every bar of the season."),
             .n(2, "No right side: the plan goes on after race week, so the year goes on past the bars."),
             .n(3, "Year: the whole season, month by month."),
             .n(4, "Each month: its name, planned time and time done; tap it to open it in Month."),
             .n(5, "Each square is a day in its main sport's colour: solid recorded, pale to do, hatched missed, grey outline rest, red race, green outline today."),
-            .n(6, "Phases: each phase with its first and last day, its weeks and its hours."),
+            .n(6, "When the months cross a new year, each year has its own bold blue heading and January starts a new row."),
+            .plain("Phases, under the months: each phase with its first and last day, its weeks and its hours."),
         ]),
         GuideSection(id: "body", title: "Body", picture: "body",
                      marks: [GuideMark(1, 145, 131), GuideMark(2, 268, 131), GuideMark(3, 95, 212), GuideMark(4, 230, 275), GuideMark(5, 8, 523), GuideMark(6, 178, 564)], lines: [
@@ -359,6 +361,7 @@ enum GuideContent {
             .plain("E or T above a bar (Easy or Test on wide bars): an easy or a test week; pale never means easy."),
             .plain("Outline round bars: the week or month you look at; on Year the whole season."),
             .plain("Outline with no right side: the plan goes on after the race."),
+            .plain("Short tick with a year in the strip under the bars: a new year starts here, on 1 January."),
             .plain("Thin green line with Today: where today is in the season."),
             .plain("Blue frame while you drag: where the session will land."),
             .plain("Year square in the day's main sport: solid recorded, pale to do, hatched missed, grey outline rest, red race, green outline today."),

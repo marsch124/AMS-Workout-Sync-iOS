@@ -133,6 +133,8 @@ struct SeasonView: View {
                 bars(data, chosen: chosen)
                     .frame(height: barArea)
                 names(data)
+                // 2.23, his pick (2 + 3 of three, 29 Nov 2026): where a new year starts, in a strip under the names.
+                if !PlanOverview.newYears(barMondays: data.weeks.map(\.monday)).isEmpty { yearStrip(data) }
                 key(data)
                     .padding(.top, 1)
                 Text("Tap a block name to read what it is for").font(.caption2).foregroundStyle(Theme.secondary)
@@ -276,6 +278,45 @@ struct SeasonView: View {
         guard let i = data.weeks.firstIndex(where: { today >= $0.monday && today <= PlanView.addDays($0.monday, 6) }) else { return nil }
         let into = (CGFloat(Stats.daysBetween(data.weeks[i].monday, today)) + 0.5) / 7
         return CGFloat(i) * (barW + gap) + barW * into
+    }
+
+    // MARK: the new year
+
+    /* Where each new year starts: the left edge of 1 January inside its week's bar. */
+    private func newYearXs(_ data: SeasonData, barW: CGFloat) -> [(x: CGFloat, year: String)] {
+        PlanOverview.newYears(barMondays: data.weeks.map(\.monday)).map { m in
+            (CGFloat(m.index) * (barW + gap) + barW * CGFloat(m.day) / 7, m.year)
+        }
+    }
+
+    /* Under the bars, the years in a strip: the first year at the left, a tick and the next year where 1 January falls. */
+    private func yearStrip(_ data: SeasonData) -> some View {
+        GeometryReader { geo in
+            let barW = barWidth(geo.size.width, data.weeks.count)
+            let marks = newYearXs(data, barW: barW)
+            let first = data.weeks.first.map { String($0.monday.prefix(4)) } ?? ""
+            ZStack(alignment: .topLeading) {
+                Rectangle().fill(Theme.border).frame(width: geo.size.width, height: 1).offset(y: 7)
+                Text(first).font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary)
+                    .padding(.trailing, 4).background(Theme.bg)
+                ForEach(Array(marks.enumerated()), id: \.offset) { _, m in
+                    Rectangle().fill(Theme.text).frame(width: 1.5, height: 14).offset(x: m.x - 0.75)
+                    Text(m.year).font(.caption2.weight(.bold)).foregroundStyle(Theme.text)
+                        .padding(.horizontal, 4).background(Theme.bg)
+                        .offset(x: m.x + 2)
+                }
+            }
+        }
+        .frame(height: 14)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(yearWords(data))
+        .accessibilityIdentifier("season-years")
+    }
+
+    private func yearWords(_ data: SeasonData) -> String {
+        let first = data.weeks.first.map { String($0.monday.prefix(4)) } ?? ""
+        let next = PlanOverview.newYears(barMondays: data.weeks.map(\.monday)).map { "\($0.year) from 1 January" }
+        return ([first] + next).joined(separator: ", then ")
     }
 
     // MARK: the names under their weeks

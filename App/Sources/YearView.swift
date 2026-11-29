@@ -21,15 +21,24 @@ struct YearView: View {
             let road = Stats.road(view.visible, today: store.today, mapping: view.mapping)
             let raceDay = road?.isRace == true ? road?.raceDay : nil
             let months = PlanOverview.months(from: keys.min() ?? store.today, to: keys.max() ?? store.today)
+            // 2.23, his pick: the months under a heading per year when the season crosses a new year.
+            let years = Array(Set(months.map { String($0.prefix(4)) })).sorted()
             VStack(alignment: .leading, spacing: 10) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 250), spacing: 10, alignment: .top)],
-                          alignment: .leading, spacing: 10) {
-                    ForEach(months, id: \.self) { m in
-                        Button { openMonth(m) } label: {
-                            block(m, view, byDay: byDay, raceDay: raceDay)
+                ForEach(years, id: \.self) { year in
+                    if years.count > 1 {
+                        Text(year).font(.headline.weight(.bold)).foregroundStyle(Theme.plan)
+                            .padding(.top, year == years.first ? 0 : 6)
+                            .accessibilityIdentifier("year-heading-\(year)")
+                    }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 250), spacing: 10, alignment: .top)],
+                              alignment: .leading, spacing: 10) {
+                        ForEach(months.filter { $0.hasPrefix(year) }, id: \.self) { m in
+                            Button { openMonth(m) } label: {
+                                block(m, view, byDay: byDay, raceDay: raceDay)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("year-month-\(m)")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("year-month-\(m)")
                     }
                 }
                 key(hasRace: raceDay != nil)
