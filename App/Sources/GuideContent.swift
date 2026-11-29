@@ -279,6 +279,14 @@ enum GuideContent {
             .plain("Settings → Calendar → Put them in writes the plan into a calendar called Training, which your iPhone keeps right."),
             .plain("Send at the top of a session shares it, and any box takes dictation."),
         ]),
+        GuideSection(id: "home-actions", title: "Home Screen actions", lines: [
+            .plain("Press and hold the app's icon on the Home Screen of your iPhone or iPad and a short menu opens."),
+            .plain("The first action is today's session, with its length and title below, or Done, Missed or Rest day."),
+            .plain("Mark run done (or swim, bike and so on) logs today's session as planned, and shows only when that is possible."),
+            .plain("Sessions opens the Sessions tab and says what tomorrow holds, and Body opens the Body page."),
+            .plain("The menu follows your plan by itself, but only after the app has been opened once."),
+            .plain("The Mac has no Home Screen, so nothing changes there."),
+        ]),
         GuideSection(id: "kept", title: "Where your things are kept", lines: [
             .plain("Your plan, answers and notes beside the plan go only through your own iCloud."),
             .plain("Photographs, the Garmin and Claude keys, suggestion notes and safety copies stay on the device that made them."),
@@ -300,7 +308,7 @@ enum GuideContent {
         GuideSection(id: "signs", title: "Signs in this app", lines: [
             .head("Fixed meanings, everywhere"),
             .n(1, "Numbered circle on a picture in this guide: the line with the same number explains it."),
-            .plain("Green tick: done, and nothing else."),
+            .plain("Green tick: done, and nothing else; in the Home Screen menu the same tick, grey there, sits beside Mark done."),
             .plain("Red: missed, taken away, or a warning."),
             .plain("Moon: a rest day."),
             .plain("Flag: the race."),

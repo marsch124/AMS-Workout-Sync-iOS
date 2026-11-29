@@ -1,0 +1,3 @@
+One change to look at: the Home Screen menu on iPhone or iPad.
+1. Open the app once, go to the Home Screen, then press and hold the app's icon. Look for up to four actions: Today's session, Mark run done, Sessions, Body.
+2. Tap Mark run done: the session is logged and its page opens, where Undo works. Press and hold again: the second line now reads Done.

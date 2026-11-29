@@ -51,6 +51,17 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.24 (104)", date: "29 November 2026", headline: "Press and hold the icon for quick actions", items: [
+            "Home Screen actions · New. Before: pressing and holding the app's icon on the Home Screen showed only the system's own items (Edit Home Screen, Share App, Remove App). Now: the same press shows up to four actions of the app above them, on iPhone and iPad.",
+            "Today's session · New. The first action is called Today's run, or Today's swim, bike, strength, mobility and so on, after the first session of today that is still to do. Its grey second line gives the length and the title, like 45 min · Easy run. When that session is done the second line reads Done, when it was marked missed it reads Missed. On a rest day the title is Today and the line reads Rest day; with nothing planned it reads Nothing planned. Its mark is the sport's own hand-drawn mark, or the Today mark. A tap opens that session's page, or Today when there is no session.",
+            "Mark run done · New. The second action logs today's session as planned and opens its page, where it can be undone as usual. It uses the same safe rule as the key in Deck Mate. Its second line reads like 45 min, as planned, and its mark is the tick. It shows only when this is possible right now: the session is today, not done, not missed, not a rest day, has a planned length, and this device may log.",
+            "Sessions · New. The third action opens the Sessions tab (on iPad, the Sessions row). Its second line says what tomorrow holds, like Tomorrow: Run, 45 min, or Tomorrow: Rest day, and has no second line when nothing is planned tomorrow.",
+            "Body · New. The fourth action opens the Body page, with the line Body Battery and sleep from Garmin.",
+            "Kept up to date · New. The menu is renewed by itself whenever the app opens, the plan changes, a session is logged, and at midnight. After this update the actions appear once you have opened the app once. The Mac has no Home Screen, so nothing changes there.",
+            "How this works · New part: Home Screen actions, lines only, next to Keys, Siri, calendar and sharing.",
+            "Signs in this app · Changed: the green tick still means done and nothing else; the line now says that in the Home Screen menu the same tick, grey there (the system draws it), sits beside Mark done.",
+            "Unchanged: everything else — your plan, logging, Body, Progress, Garmin, Claude and iCloud.",
+        ]),
         Release(version: "2.23 (103)", date: "29 November 2026", headline: "The Plan page now shows where the new year starts", items: [
             "Season bars · New: a year strip. Before: nothing showed where one year ended and the next began; only the titles of the month cards on Year carried the year. Now: when the season crosses a new year, a thin strip sits under the block names. At the left the first year (like 2026) in grey, a thin line running along, and exactly where 1 January falls a short tick, white by night and dark by day, with the new year (like 2027) beside it in bold. It shows on Week, Month and Year, on iPad and Mac. A season inside one year shows no strip.",
             "Year · New: a heading for each year. Before: all the month cards ran on in one grid. Now: the months stand under a heading for their year, 2026 and 2027, bold and in the plan's blue, and January starts on a new row under its year. A season inside one year shows no heading.",

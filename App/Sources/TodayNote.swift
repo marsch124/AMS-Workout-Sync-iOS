@@ -65,6 +65,7 @@ final class TodayNotePublisher {
     /* `force`: the app came to the front, so the moment of writing is renewed even when nothing changed. */
     func publish(_ store: Store, force: Bool = false) {
         guard let note = Self.note(store) else { return }
+        QuickActions.set(note)   // 2.24: the Home Screen actions follow the note
         if !force, let last, TodayNoteMaker.sameContent(last, note) { return }
         guard let data = TodayNoteMaker.encoded(note) else { return }
         last = note

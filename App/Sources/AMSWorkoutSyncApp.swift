@@ -5,6 +5,8 @@ import WorkoutCore
 struct AMSWorkoutSyncApp: App {
     @StateObject private var store = IntentStore.shared
     @Environment(\.scenePhase) private var scenePhase
+    // 2.24: the Home Screen actions arrive through this delegate.
+    @UIApplicationDelegateAdaptor(QuickActionAppDelegate.self) private var quickActions
 
     init() { ReminderCentre.shared.start() }
 
