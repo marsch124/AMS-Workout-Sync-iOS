@@ -4072,3 +4072,23 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Tests.** `CourseLink228Tests`.
 - **Words in the app.** What's new has "2.28 (108)". How this works: Settings names The course. (No Signs line: other rows without an arrow open nothing; the course row's own line says it opens in the browser.)
 - **Current state, in short.** Everything else is as in 2.27 (107).
+
+## New in 2.29 (109) — A clearer week bar, and a page for each pair of shoes and bike (30 Nov 2026)
+
+- **This week bar.** *Before:* the progress bar at the top right of the Today › "This week" card was a 4 pt hairline with no words; extra time that counts as training showed as small blocks under it, a quarter of an hour each. *Now:* the bar is 8 pt high, and the grey notch (where the week should stand by the end of today) is taller.
+- **Words under the bar.** Two short lines.
+  - Line 1, green: "49 % · 30m behind". The first part is the share of the planned week time that is recorded. The second part compares recorded time with where the plan expects you by today: "30m behind", "on track" or "20m ahead".
+  - Line 2, amber, only when extras that count as training exist: "+1h 15m extra".
+  - The quarter-hour blocks are gone.
+- **Key.** *Before:* explained the blocks. *Now:* says what the words under the bar mean.
+- **Shoes and bikes — details.** Each item can have a photo (camera or Photos), model, bought date, price, size and a note. All are optional and are set on its Change page. Photos travel to the user's other devices through iCloud with the rest of the item's data.
+- **Shoes and bikes — list.** *Before:* a tile with name, kilometres and the limit bar. *Now:* a slim card per item: round photo, "name · km", a line such as "41 runs · since 21 Sep", the limit bar, and an arrow ›.
+- **Item page.** A tap on a card opens the item's own page (retired items open the same page):
+  - big photo, kind, name;
+  - DATA list: Model, Bought date · price, Size, Cost per km (price divided by km so far), Note;
+  - STATISTICS, six numbers: total km, runs or rides, km per run or ride, longest, km per week since in use, last run or ride shown as "2 days ago";
+  - KM PER MONTH: a bar chart of the last 6 months;
+  - the limit bar;
+  - buttons Put aside (Use from today for a retired item) and Change.
+- **Words in the app.** What's new has "2.29 (109)". How this works: This week line and the Shoes and bikes part are rewritten (pictures to be retaken). Signs in this app: the line about quarter-hour blocks is replaced by two lines for the grey notch/green words and the amber "+… extra" words; one line is added for › on a shoes or bikes card.
+- **Current state, in short.** Everything else is as in 2.28 (108).

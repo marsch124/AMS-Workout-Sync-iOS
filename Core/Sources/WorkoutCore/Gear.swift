@@ -76,6 +76,12 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
     public var retired: Bool
     /* Kept when it was retired, so the figure never moves afterwards. */
     public var finalKm: Double?
+    /* Its own page (2.29, his pick 3): all optional, typed on Change. The photo is a key of its own (`gearphoto/<id>`). */
+    public var model: String = ""
+    public var boughtOn: String?
+    public var price: Double?
+    public var size: String = ""
+    public var note: String = ""
 
     public init(id: String = UUID().uuidString, name: String, kind: GearKind, since: String? = nil,
                 startKm: Double = 0, limitKm: Double? = nil) {
@@ -85,7 +91,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         self.retired = false; self.finalKm = nil
     }
 
-    private enum Key: String, CodingKey { case id, name, kind, periods, startKm, limitKm, retired, finalKm }
+    private enum Key: String, CodingKey { case id, name, kind, periods, startKm, limitKm, retired, finalKm, model, boughtOn, price, size, note }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -97,6 +103,11 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         if let l = try? c.decodeIfPresent(Double.self, forKey: .limitKm), l > 0 { limitKm = l } else { limitKm = nil }
         retired = (try? c.decodeIfPresent(Bool.self, forKey: .retired)) ?? false
         finalKm = try? c.decodeIfPresent(Double.self, forKey: .finalKm)
+        model = (try? c.decodeIfPresent(String.self, forKey: .model)) ?? ""
+        boughtOn = try? c.decodeIfPresent(String.self, forKey: .boughtOn)
+        if let p = try? c.decodeIfPresent(Double.self, forKey: .price), p > 0 { price = p } else { price = nil }
+        size = (try? c.decodeIfPresent(String.self, forKey: .size)) ?? ""
+        note = (try? c.decodeIfPresent(String.self, forKey: .note)) ?? ""
     }
 
     /* The one in use now: not retired, and its last stretch is still open. */

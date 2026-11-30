@@ -17,6 +17,22 @@ enum GearLook {
 }
 
 extension Store {
+    /* What Shoes and bikes counts: the logged sessions, plus invented runs and rides for a guide picture (DEBUG only). */
+    var gearCounted: [GearSession] {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_GEAR_PAGE"] != nil {
+            let kms: [Double] = [8, 12.5, 10, 21.1, 9, 14, 11.5]
+            var out = gearSessions
+            for i in stride(from: 2, through: 150, by: 3) {
+                out.append(GearSession(day: PlanView.addDays(today, -i), sport: "run", km: kms[i % kms.count]))
+                if i % 2 == 0 { out.append(GearSession(day: PlanView.addDays(today, -i), sport: "bike", km: 35 + Double(i % 25))) }
+            }
+            return out
+        }
+        #endif
+        return gearSessions
+    }
+
     /* Every done session with the distance it logged, in kilometres (nil when none). */
     var gearSessions: [GearSession] {
         guard let mapping else { return [] }
@@ -34,6 +50,7 @@ struct GearPage: View {
     @ObservedObject private var shelf = ShelfStore.shared
     @State private var editing: GearItem?
     @State private var adding = false
+    @State private var detail = false
 
     private var items: [GearItem] {
         shelf.keys(prefix: "gear/").compactMap { shelf.value(GearItem.self, for: $0) }
@@ -44,7 +61,7 @@ struct GearPage: View {
         let all = items
         let active = all.filter { !$0.retired }
         let retired = all.filter(\.retired)
-        let sessions = store.gearSessions
+        let sessions = store.gearCounted
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 head(active, retired)
@@ -81,6 +98,7 @@ struct GearPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { GearEditView(item: nil, all: all, sessions: sessions, today: store.today) }
         .sheet(item: $editing) { GearEditView(item: $0, all: all, sessions: sessions, today: store.today) }
+        .navigationDestination(isPresented: $detail) { GearDetailPage(id: items.first?.id ?? "") }
         .tint(GearLook.fill)
         #if DEBUG
         .task {
@@ -89,7 +107,7 @@ struct GearPage: View {
             // Pictures: AMSWS_GEAR_OPEN=change opens the first item's change page, =add the add page.
             if let w = ProcessInfo.processInfo.environment["AMSWS_GEAR_OPEN"] {
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
-                if w == "add" { adding = true } else { editing = items.first }
+                if w == "add" { adding = true } else if w == "detail" { detail = true } else { editing = items.first }
             }
             #endif
         }
@@ -123,34 +141,30 @@ struct GearPage: View {
 
     private func km(_ v: Double) -> String { PlanNumbers.figure(v) }
 
+    /* The slim card (2.29, his pick 3): round photo, name and km, the count, the limit bar; a tap opens its own page. */
     private func tile(_ item: GearItem, _ n: Int, _ sessions: [GearSession]) -> some View {
         let c = item.count(sessions)
-        return VStack(alignment: .leading, spacing: 5) {
-            Text(item.kind.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(GearLook.ink)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(item.name).font(.headline).foregroundStyle(Theme.text).lineLimit(1)
-                Text("\u{00B7} \(km(c.km)) km").font(.headline).foregroundStyle(Theme.text)
-            }
-            Text(item.inUse ? "In use since " + (item.since.map(Dates.short) ?? "") : "Not in use now")
-                .font(.footnote).foregroundStyle(Theme.secondary)
-            Text(item.countWords(c)).font(.footnote).foregroundStyle(Theme.secondary)
-            if let limit = item.limitKm { limitBar(c.km, limit) }
-            HStack(spacing: 14) {
-                if item.kind != .other {
-                    if item.inUse {
-                        smallButton("Put aside", id: "gear-aside-\(n)") { change(GearSet.putAside(item.id, on: store.today, in: items)) }
-                    } else {
-                        smallButton("Use from today", id: "gear-use-\(n)") { change(GearSet.using(item.id, from: store.today, in: items)) }
+        return NavigationLink { GearDetailPage(id: item.id) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 10) {
+                    GearPhotoView(item: item, round: true, height: 48)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(item.name) \u{00B7} \(km(c.km)) km").font(.headline).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(item.kind.sport == nil ? item.kind.word
+                             : item.kind.sessionsWord(c.sessions) + (item.inUse ? " \u{00B7} since " + (item.since.map(Dates.short) ?? "") : " \u{00B7} not in use now"))
+                            .font(.footnote).foregroundStyle(Theme.secondary).lineLimit(1)
                     }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(GearLook.ink)
                 }
-                smallButton("Change", id: "gear-edit-\(n)") { editing = item }
+                if let limit = item.limitKm { limitBar(c.km, limit) }
             }
-            .padding(.top, 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(GearLook.tile))
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(GearLook.tile))
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
         .accessibilityIdentifier("gear-tile-\(n)")
     }
 
@@ -176,7 +190,7 @@ struct GearPage: View {
 
     private func retiredRow(_ item: GearItem, _ n: Int, _ sessions: [GearSession]) -> some View {
         let c = item.count(sessions)
-        return Button { editing = item } label: {
+        return NavigationLink { GearDetailPage(id: item.id) } label: {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(item.name).font(.body.weight(.semibold)).foregroundStyle(Theme.text)
@@ -217,6 +231,8 @@ struct GearPage: View {
         grey.periods = [GearPeriod(from: PlanView.addDays(t, -300), until: PlanView.addDays(t, -70))]
         let road = GearItem(id: "g-road", name: "Road bike", kind: .bike, since: PlanView.addDays(t, -200), startKm: 1200, limitKm: 4000)
         blue.limitKm = 700
+        blue.model = "Brand X Speed 3"; blue.price = 1490; blue.size = "EU 43"; blue.note = "Race day and fast runs"
+        blue.boughtOn = PlanView.addDays(t, -73)
         for i in [blue, grey, road] { shelf.set(i, for: "gear/" + i.id) }
     }
     #endif
@@ -238,6 +254,14 @@ struct GearEditView: View {
     @State private var startKm = ""
     @State private var limit = ""
     @State private var useNow = true
+    @State private var model = ""
+    @State private var size = ""
+    @State private var note = ""
+    @State private var price = ""
+    @State private var hasBought = false
+    @State private var bought = Date()
+    @State private var photo: GearPhoto?
+    @State private var oldPhoto: GearPhoto?
     @State private var loaded = false
     @State private var failed = false
     @State private var askRemove = false
@@ -261,6 +285,7 @@ struct GearEditView: View {
                             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
                             .accessibilityIdentifier("gear-name")
                     }
+                    labelled("Photo") { GearPhotoField(photo: $photo) }
                     labelled("Kind") {
                         Picker("Kind", selection: $kind) {
                             ForEach(GearKind.allCases, id: \.self) { Text($0.word).tag($0) }
@@ -288,6 +313,17 @@ struct GearEditView: View {
                             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
                             .accessibilityIdentifier("gear-limit")
                     }
+                    labelled("Model (optional)") { field("e.g. Brand X Speed 3", $model, "gear-model") }
+                    labelled("Bought (optional)") {
+                        HStack {
+                            Toggle("Date", isOn: $hasBought).labelsHidden().tint(GearLook.fill).accessibilityIdentifier("gear-bought-on")
+                            if hasBought { DatePicker("Bought", selection: $bought, displayedComponents: .date).labelsHidden() }
+                            Spacer()
+                        }
+                    }
+                    labelled("Price in kr (optional)") { field("e.g. 1490", $price, "gear-price").keyboardType(.decimalPad) }
+                    labelled("Size (optional)") { field("e.g. EU 43", $size, "gear-size") }
+                    labelled("Note (optional)") { field("e.g. race day and fast runs", $note, "gear-note") }
                     if kind == .other {
                         Text("Other counts no sessions by itself: only the kilometres you give it.")
                             .font(.caption).foregroundStyle(Theme.secondary)
@@ -323,7 +359,7 @@ struct GearEditView: View {
             .confirmationDialog("Remove \(item?.name ?? "this")? It is taken off all your devices and cannot be brought back.",
                                 isPresented: $askRemove, titleVisibility: .visible) {
                 Button("Remove", role: .destructive) {
-                    if let item { shelf.remove(for: "gear/" + item.id) }
+                    if let item { shelf.remove(for: "gear/" + item.id); shelf.remove(for: GearPhoto.key(item.id)) }
                     dismiss()
                 }
                 Button("Keep it", role: .cancel) {}
@@ -345,6 +381,12 @@ struct GearEditView: View {
         .onAppear(perform: load)
     }
 
+    private func field(_ hint: String, _ text: Binding<String>, _ id: String) -> some View {
+        TextField(hint, text: text).textFieldStyle(.plain).padding(10)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+            .accessibilityIdentifier(id)
+    }
+
     private func labelled<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(GearLook.ink)
@@ -363,6 +405,10 @@ struct GearEditView: View {
         startKm = item.startKm > 0 ? PlanNumbers.figure(item.startKm).replacingOccurrences(of: ",", with: "") : ""
         limit = item.limitKm.map { PlanNumbers.figure($0).replacingOccurrences(of: ",", with: "") } ?? ""
         if let f = item.periods.last?.from, let d = parseDayKey(f) { since = Self.local(d) }
+        model = item.model; size = item.size; note = item.note
+        price = item.price.map { PlanNumbers.figure($0).replacingOccurrences(of: ",", with: "") } ?? ""
+        if let b = item.boughtOn, let d = parseDayKey(b) { hasBought = true; bought = Self.local(d) }
+        photo = shelf.value(GearPhoto.self, for: GearPhoto.key(item.id)); oldPhoto = photo
     }
 
     /* A day key as a date in the phone's calendar at noon, so the picker shows the same day. */
@@ -377,12 +423,26 @@ struct GearEditView: View {
         let start = max(0, number(startKm) ?? 0)
         let lim = number(limit).flatMap { $0 > 0 ? $0 : nil }
         let day = dayKey(since)
+        func details(_ i: inout GearItem) {
+            i.model = model.trimmingCharacters(in: .whitespaces); i.size = size.trimmingCharacters(in: .whitespaces)
+            i.note = note.trimmingCharacters(in: .whitespaces)
+            i.price = number(price).flatMap { $0 > 0 ? $0 : nil }
+            i.boughtOn = hasBought ? dayKey(bought) : nil
+        }
+        func savePhoto(_ id: String) -> Bool {
+            guard photo != oldPhoto else { return true }
+            if let photo { return shelf.set(photo, for: GearPhoto.key(id)) }
+            shelf.remove(for: GearPhoto.key(id)); return true
+        }
         if var old = item {
             old.name = trimmed; old.kind = kind; old.startKm = start; old.limitKm = lim
+            details(&old)
             if !old.periods.isEmpty { old.periods[old.periods.count - 1].from = day }
-            return shelf.set(old, for: "gear/" + old.id)
+            return shelf.set(old, for: "gear/" + old.id) && savePhoto(old.id)
         }
-        let new = GearItem(name: trimmed, kind: kind, startKm: start, limitKm: lim)
+        var new = GearItem(name: trimmed, kind: kind, startKm: start, limitKm: lim)
+        details(&new)
+        guard savePhoto(new.id) else { return false }
         var list = all + [new]
         if useNow { list = GearSet.using(new.id, from: day, in: list) }
         let before = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })

@@ -641,19 +641,11 @@ struct WeekKey: View {
                 keyItem(DottedFill(colorId: "walk"), "Extra, outside the plan")
                 keyItem(RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(height: 3).frame(maxHeight: .infinity), "Rest day")
             }
-            // The blocks by the figures: only the extras marked as counting
-            // are in them, which the card cannot say for itself.
-            HStack(spacing: 8) {
-                HStack(spacing: 2) {
-                    ForEach(0..<4, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 1, style: .continuous)
-                            .fill(i == 3 ? Theme.extraHour : Theme.today.opacity(0.75))
-                            .frame(width: 5, height: 4)
-                    }
-                }
-                Text("Extra time that counts as training: a block a quarter hour, amber on the hour")
-                    .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-            }
+            // The words under the bar, which the card's shapes cannot say for themselves.
+            Text("Under the bar: the share of the planned time recorded, and whether you are behind, on track or ahead for today. The grey notch marks where the plan expects you by tonight.")
+                .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("+1h extra (amber): time outside the plan that counts as training.")
+                .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(sports, id: \.0) { id, label in
                     HStack(spacing: 6) {
@@ -719,9 +711,11 @@ struct EmptyWorkbook: View {
 
 
 /*
- * The week as one hairline: how much of the planned time is recorded, and a
- * faint notch where the week should stand by the end of today. No words, no
- * percentage — it lives in the space the figures already leave.
+ * The week's bar, readable (2.29, his pick 1): twice the old hairline's
+ * thickness, a taller notch where the week should stand by the end of today,
+ * and words under it — the share recorded and how that stands against the
+ * plan, then any extra time that counts as training, in amber words. The
+ * wordless quarter-hour blocks it had before were too small to read.
  */
 struct WeekProgress: View {
     let done: Double
@@ -730,45 +724,35 @@ struct WeekProgress: View {
     /* Extra activities of this week that count as training. */
     var extra: Double = 0
 
-    /* One block a quarter of an hour, every fourth yellow: each yellow block is an hour done. */
-    private static let blockWidth: CGFloat = 5
-    private static let blockGap: CGFloat = 2
-    private static let maxBlocks = 13
-
     var body: some View {
         let share = planned > 0 ? min(max(done / planned, 0), 1) : 0
         let pace = planned > 0 ? min(max(dueByToday / planned, 0), 1) : 0
-        let blocks = extra > 0 ? min(max(Int((extra / 900).rounded()), 1), Self.maxBlocks) : 0
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .trailing, spacing: 4) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.surface2)
-                    Capsule().fill(Theme.today).frame(width: max(geo.size.width * share, share > 0 ? 3 : 0))
+                    Capsule().fill(Theme.today).frame(width: max(geo.size.width * share, share > 0 ? 8 : 0))
                     if pace > 0.02, pace < 0.98 {
                         // Where tonight's session leaves the week, if nothing slips.
-                        Capsule().fill(Theme.secondary.opacity(0.7))
-                            .frame(width: 1.5, height: geo.size.height + 4)
-                            .offset(x: geo.size.width * pace - 0.75)
+                        Capsule().fill(Theme.secondary)
+                            .frame(width: 2, height: geo.size.height + 6)
+                            .offset(x: geo.size.width * pace - 1)
                     }
                 }
             }
-            .frame(width: 96, height: 4)
-
-            // The extras, beside the plan and never inside it: no number, just
-            // the blocks (his choice, 2026-09-27).
-            if blocks > 0 {
-                HStack(spacing: Self.blockGap) {
-                    ForEach(0..<blocks, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 1, style: .continuous)
-                            .fill((i + 1) % 4 == 0 ? Theme.extraHour : Theme.today.opacity(0.75))
-                            .frame(width: Self.blockWidth)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .frame(width: 96, height: 4)
-                .accessibilityElement()
-                .accessibilityIdentifier("week-extra-blocks")
-                .accessibilityLabel("Extra activities this week: " + formatDuration(extra))
+            .frame(width: 96, height: 8)
+            .padding(.top, 3)
+            (Text(WeekPace.share(done: done, planned: planned)).foregroundStyle(Theme.today)
+             + Text(" \u{00B7} " + WeekPace.words(done: done, dueByToday: dueByToday)).foregroundStyle(Theme.secondary))
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .lineLimit(1).fixedSize()
+                .accessibilityIdentifier("week-pace-words")
+            if extra > 0 {
+                Text("+" + WeekPace.duration(extra) + " extra")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Theme.extraHour)
+                    .lineLimit(1).fixedSize()
+                    .accessibilityIdentifier("week-extra-words")
             }
         }
     }

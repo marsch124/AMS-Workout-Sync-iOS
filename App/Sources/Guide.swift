@@ -51,6 +51,24 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.29 (109)", date: "30 November 2026", headline: "A clearer week bar, and a page for each pair of shoes and bike", items: [
+            "This week card · Bar. Before: the progress bar at the top right of the card was a thin line, 4 points high, with no words. Now: it is twice as thick, 8 points high.",
+            "This week card · Notch. Before: the grey notch, where the week should stand by the end of today, was short. Now: it is taller, so it is easy to see.",
+            "This week card · Words under the bar. Before: nothing was written under the bar. Now: a green line gives your share of the planned time and how you stand against the plan, for example 49 % · 30m behind. It says on track when you are level and, for example, 20m ahead when you are in front.",
+            "This week card · Extras. Before: extra time that counts as training showed as tiny blocks, a quarter of an hour each. Now: the blocks are gone; an amber line says it in words, for example +1h 15m extra. It only shows when there is such extra time.",
+            "This week card · Key. Before: the Key explained the blocks. Now: it says what the words under the bar mean.",
+            "Shoes and bikes · Details for each. Before: a shoe or bike had a name, kilometres and a limit. Now: each can also have a photo, a model, the date you bought it, the price, a size and a note. All of it is optional and is set on its Change page.",
+            "Shoes and bikes · Photo. Take one with the camera or pick one from your photos. It travels to your other devices through iCloud with the rest of that item's data.",
+            "Shoes and bikes · The list. Before: a tile with name, kilometres and a bar. Now: a slim card per item with a round photo, its name and kilometres, a line like 41 runs · since 21 Sep, the limit bar, and an arrow at the end.",
+            "Shoes and bikes · Its own page. Before: a tap on an item did nothing. Now: it opens that item's page with a big photo, what it is, and its name.",
+            "Shoes and bikes · Data. The page has a list: Model, Bought date and price, Size, Cost per km, and your note. Cost per km is the price divided by the kilometres so far.",
+            "Shoes and bikes · Statistics. Six numbers: total kilometres, runs or rides, kilometres per run or ride, the longest, kilometres per week since it came into use, and the last run or ride, for example 2 days ago.",
+            "Shoes and bikes · Kilometres per month. A bar chart of the last 6 months.",
+            "Shoes and bikes · Buttons. The page ends with the limit bar and the buttons Put aside (or Use from today) and Change.",
+            "Shoes and bikes · Put aside. Items you have put aside open the same page.",
+            "How this works and Signs · Changed. The This week and Shoes and bikes parts are updated. Signs now explain the amber words under the week bar and the arrow on a shoes or bikes card, and no longer mention the blocks.",
+            "Unchanged: your plan, logging, Body, Progress, Garmin, Claude, the course and iCloud.",
+        ]),
         Release(version: "2.28 (108)", date: "30 November 2026", headline: "The course opens from Settings", items: [
             "The course · New. Before: the app had no way to open the course, the separate learn-the-app page. Now: Settings, This app, has a new row right under How this works, called The course, with the line Learn the app step by step with practice screens, opens in your browser. A tap opens the course in your browser.",
             "The course · No arrow on purpose. An arrow at the end of a row means a page inside the app. The course opens outside the app, so it has no arrow, and its own line says it opens in your browser.",

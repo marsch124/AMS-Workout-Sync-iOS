@@ -121,7 +121,7 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(app.textFields["extra-field-duration"].exists, "the form closed without saving anything")
     }
 
-    /* 9. An extra done yesterday, marked as counting, is in the week's blocks today. */
+    /* 9. An extra done yesterday, marked as counting, is in the words under the week's bar today. */
     func testAnExtraDoneYesterdayCountsInThisWeek() {
         let app = launch(canLog: true, extraForm: "2026-09-15")
         let minutes = app.textFields["extra-field-duration"]
@@ -136,9 +136,9 @@ final class WorkoutSyncUITests: XCTestCase {
         app.buttons["extra-counts-yes"].tap()
         app.buttons["extra-save"].tap()
 
-        let blocks = app.otherElements["week-extra-blocks"]
-        XCTAssertTrue(blocks.waitForExistence(timeout: 5), "yesterday's extra is not under this week's bar")
-        XCTAssertTrue(blocks.label.contains("40m"), "the week does not count it: \(blocks.label)")
+        let words = app.staticTexts["week-extra-words"]
+        XCTAssertTrue(words.waitForExistence(timeout: 5), "yesterday's extra is not under this week's bar")
+        XCTAssertTrue(words.label.contains("40m"), "the week does not count it: \(words.label)")
 
         app.buttons["tab-plan"].tap()
         app.buttons["sessions-filter-done"].tap()

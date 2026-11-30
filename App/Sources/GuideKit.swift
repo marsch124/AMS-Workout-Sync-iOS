@@ -46,7 +46,7 @@ struct GuideSection: Identifiable {
         case "session", "logform", "done", "sessions", "extra", "week", "month", "year": return Theme.plan
         case "body": return Theme.body
         case "progress", "zones": return Theme.progress
-        case "race", "gear": return Theme.danger
+        case "race", "gear", "geardetail": return Theme.danger
         case "planmaker", "glance": return Theme.season
         default: return Theme.settings
         }

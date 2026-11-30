@@ -79,4 +79,14 @@ final class RaceGearUITests: XCTestCase {
         any(app, "gear-cancel").tap()
         XCTAssertTrue(any(app, "gear-tile-0").waitForExistence(timeout: 5))
     }
+
+    /* 2.29: a tap on a slim card opens the item's own page with its numbers and Change. */
+    func testACardOpensItsOwnPage() {
+        let app = launch("AMSWS_GEAR_PAGE")
+        XCTAssertTrue(any(app, "gear-tile-0").waitForExistence(timeout: 15))
+        any(app, "gear-tile-0").tap()
+        XCTAssertTrue(any(app, "gear-detail").waitForExistence(timeout: 5), "the card did not open its page")
+        XCTAssertTrue(any(app, "gear-stats").exists, "no statistics on its page")
+        XCTAssertTrue(reveal(app, "gear-detail-edit").exists, "no Change on its page")
+    }
 }
