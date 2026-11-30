@@ -114,6 +114,7 @@ enum GuideContent {
         GuideSection(id: "week", title: "Plan on iPad and Mac: Week", picture: "week",
                      marks: [GuideMark(1, 80, 113), GuideMark(2, 220, 96), GuideMark(3, 442, 234), GuideMark(4, 672, 234), GuideMark(5, 424, 300), GuideMark(6, 437, 348), GuideMark(7, 437, 395), GuideMark(8, 775, 167)], lines: [
             .n(1, "The side list: Today, Plan, Sessions, At a glance, Body, Progress and Settings; the sync dot sits at its foot."),
+            .plain("Hold ⌘ on iPad or Mac and each row of the side list shows its key, ⌘1 … ⌘7."),
             .n(2, "Season bars: a bar a week, taller is more planned time, the colour is the phase; tap a bar to see its week."),
             .n(3, "Week, Month and Year switch the view."),
             .n(4, "Print, Previous week, This week and Next week move along and change nothing."),
@@ -334,6 +335,7 @@ enum GuideContent {
             .plain("Each page has its own colour: Today green, Sessions and Plan blue, At a glance amber, Body raspberry, Progress purple, Settings slate."),
             .plain("The tab you are on fills its sixth of the bar; on iPad and Mac a pale box marks the row in the side list."),
             .plain("The swim, bike, run and strength marks on the tabs are decoration only."),
+            .plain("Grey ⌘1 … ⌘7 at the end of a side-list row: the key that opens that page; shown only while ⌘ is held."),
             .head("Colours of the sports"),
             .plain("Blue swim, yellow bike and brick, light green run, orange strength."),
             .plain("Dark cyan rowing, violet mobility and yoga, red race."),

@@ -8,7 +8,7 @@ public enum KeyGuide {
     }
 
     public static let rows: [Row] = [
-        Row(keys: "\u{2318}1 \u{2026} \u{2318}7", action: "Open Today, Plan, Sessions, At a glance, Body, Progress, Settings"),
+        Row(keys: "\u{2318}1 \u{2026} \u{2318}7", action: "Open Today, Plan, Sessions, At a glance, Body, Progress, Settings (hold \u{2318} to see the numbers in the side list)"),
         Row(keys: "\u{2318}N", action: "New session, on the day shown or today"),
         Row(keys: "\u{2190} \u{2192}", action: "On Plan: the week before or after (Week), the month before or after (Month)"),
         Row(keys: "\u{2318}T", action: "Jump to today"),

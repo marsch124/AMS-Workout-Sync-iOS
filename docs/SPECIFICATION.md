@@ -4036,3 +4036,14 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Where it is built.** Core type `Glance` (WorkoutCore/Glance.swift) gathers every figure from the plan and the logged sessions; data test `GlanceTests`. Picture switches for screenshots: `AMSWS_SIDE=glance` (iPad and Mac) and `AMSWS_TAB=glance` (iPhone).
 - **Words in the app.** What's new has "2.25 (105)". How this works: one new part "At a glance" (id `glance`, picture `glance`, lines 1 to 6 = tiles; chart outline and fill; T, S, flag and today's outline; race and how the plan is built; tests and zones; rules and where the hours went), placed after Plan: Year; the Plan: Week line about the side list names the new row. Signs in this app: new lines for the outline bar (planned) and filled bar (done), S for a race simulation, the filled dot and the ring in Tests and zones; At a glance is amber; the tab line now says a sixth of the bar.
 - **Current state, in short.** Everything else is as in 2.24 (104).
+
+## New in 2.26 (106) — Hold ⌘ to see the keys (30 Nov 2026)
+
+- **Before.** Nothing on screen said which number opens which page; only the Keys plate listed ⌘1 … ⌘7. (2.25 had moved the keys: ⌘4 At a glance, ⌘5 Body, ⌘6 Progress, ⌘7 Settings.) **Now.** While ⌘ is held, each row of the side list shows its key.
+- **Where.** iPad with a keyboard and Mac, the wide layout's side list (Today, Plan, Sessions, At a glance, Body, Progress, Settings). Nothing changes on iPhone.
+- **The hint.** Text "⌘N", N = the row's position 1 … 7, the same number as the keyboard shortcut. Font subheadline, regular weight; colour `Theme.secondary` at about 70 % opacity; tabular digits; at the right end of the row. It also shows inside the chosen row's white box.
+- **When.** Shown only while ⌘ is down, watched two ways: every key press the app receives (UIApplication.sendEvent, swapped once at start in CommandKey.swift — SwiftUI ignores an Info.plist NSPrincipalClass) and Apple's GameController keyboard (either ⌘ key, left or right); a key pressed without ⌘ also clears it, in case a release was missed. Hidden again when ⌘ is let go and when the app goes to the background. The row's height and its words never move (the hint takes no space away from them).
+- **Picture switch.** `AMSWS_CMDHELD=1` shows the hints without a key held, for screenshots.
+- **Words in the app.** What's new has "2.26 (106)". How this works: the side list part (Plan: Week) has one new plain line about holding ⌘; Signs in this app has one new line for the grey ⌘1 … ⌘7. The Keys plate's first row (KeyGuide) now ends "(hold ⌘ to see the numbers in the side list)". Only text changed in `KeyGuide`; no key moved.
+- **Files.** `docs/SPECIFICATION 2.md` was an iCloud duplicate of this file; it is left alone and is not part of the spec.
+- **Current state, in short.** Everything else is as in 2.25 (105).

@@ -51,6 +51,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.26 (106)", date: "30 November 2026", headline: "Hold ⌘ to see which key opens which page", items: [
+            "Keys in the side list · New. Before: nothing on the screen said which number opens which page; only the Keys plate listed them. Now: on iPad with a keyboard and on the Mac, hold the Command key and every row of the side list shows its key at its right end, a faint grey ⌘1 for Today, ⌘2 Plan, ⌘3 Sessions, ⌘4 At a glance, ⌘5 Body, ⌘6 Progress and ⌘7 Settings. Let go and they disappear. The key also shows on the row you are on, inside its white box.",
+            "Nothing else moves · Unchanged. Without Command held the side list looks exactly as before; the rows keep their height and their words never move. The keys themselves are the same as in 2.25. Nothing changes on iPhone.",
+            "Keys plate · Changed. The first line now says that holding Command shows the numbers in the side list.",
+            "How this works · Changed. The part on the side list has one new line about holding Command. Signs in this app has one new line: the grey ⌘1 to ⌘7 at the end of a row is the key that opens that page, shown only while Command is held.",
+            "Unchanged: everything else — your plan, logging, Body, Progress, Garmin, Claude and iCloud.",
+        ]),
         Release(version: "2.25 (105)", date: "30 November 2026", headline: "At a glance: the whole season on one page", items: [
             "At a glance · New page. Before: the season was spread over Plan, Progress and Settings. Now: one page gathers it, amber like the race flag. On iPad and Mac it is a row in the side list between Sessions and Body; on iPhone a sixth tab, Glance, between Sessions and Body. The link amsworkoutsync://glance opens it. Nothing on it can be changed; it only gathers what is already in the app.",
             "Six tiles · New. Days to the race, with the race's name and day. Hours done of hours due so far, with the share kept. Key sessions (the star) done of due, with how many were missed. The phase you are in, with week n of N. Hours of the whole season, with the average hours in a load week. Extras: how many and their hours, with how many count as training. Numbers sit beside their names. On iPhone two tiles sit across.",

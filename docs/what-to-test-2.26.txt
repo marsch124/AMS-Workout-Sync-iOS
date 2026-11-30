@@ -1,0 +1,4 @@
+One small thing to look at: the keys in the side list.
+1. On iPad with a keyboard, or on the Mac, hold the Command key. Each row shows a faint grey Command 1 to 7 at its right end, also on the row you are on.
+2. Let go: they disappear and nothing moves.
+3. Press Command 4: At a glance opens. iPhone is unchanged.

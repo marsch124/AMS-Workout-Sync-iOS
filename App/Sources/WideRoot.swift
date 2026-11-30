@@ -164,6 +164,7 @@ struct WideRoot: View {
 
 struct SideList: View {
     @EnvironmentObject var store: Store
+    @ObservedObject private var command = CommandKey.shared
     @Binding var selection: SideRow
     var again: (SideRow) -> Void = { _ in }
     var openKeys: () -> Void = {}
@@ -206,10 +207,20 @@ struct SideList: View {
         return Button {
             if on { again(row) } else { selection = row }
         } label: {
-            Text(row.title)
-                .font(.headline)
-                .foregroundStyle(row.colour)
-                .lineLimit(1)
+            HStack(spacing: 6) {
+                Text(row.title)
+                    .font(.headline)
+                    .foregroundStyle(row.colour)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                /* 2.26: the row's key, faint, only while ⌘ is held (his pick, option 2). */
+                if command.held, let hint = SideKeyHint.label(row: index) {
+                    Text(hint)
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Theme.secondary.opacity(0.7))
+                        .accessibilityHidden(true)
+                }
+            }
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                 .padding(.horizontal, 10)
                 .background(
@@ -222,6 +233,7 @@ struct SideList: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+        .accessibilityValue(command.held ? (SideKeyHint.label(row: index) ?? "") : "")
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("side-" + row.rawValue)
     }
