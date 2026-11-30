@@ -4092,3 +4092,17 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
   - buttons Put aside (Use from today for a retired item) and Change.
 - **Words in the app.** What's new has "2.29 (109)". How this works: This week line and the Shoes and bikes part are rewritten (pictures to be retaken). Signs in this app: the line about quarter-hour blocks is replaced by two lines for the grey notch/green words and the amber "+… extra" words; one line is added for › on a shoes or bikes card.
 - **Current state, in short.** Everything else is as in 2.28 (108).
+
+## New in 2.30 (110) — A gentle note on Today when shoes or a bike pass their limit (30 Nov 2026)
+
+- **Gear limit note.** *Before:* passing the km limit ("Look at it again at … km") only showed as a grey line on the Shoes and bikes page. *Now:* Today also shows a note card for each pair of shoes or bike that is in use and has passed its limit.
+- **Where.** Under today's session, with the other coaching cards.
+- **Look.** Card in the Shoes and bikes slate colour, no red. The item's round photo, or the mark of its kind without a photo. Heading "Blue runners passed 700 km" (name + "passed" + limit). Line "Now at 712 km." plus: shoes "Time to think about a new pair.", bike "Time to look the bike over.", other "Time to look at it again."
+- **Buttons.**
+  - "Open": full colour; opens the item's own page.
+  - "Remind me at 800 km": the button names the next full hundred at least 100 km above today's figure (712 → 800); the note stays hidden until the item reaches it. Stored as shelf key `gearlimit/<id>` (the km named) and travels to the other devices through iCloud.
+- **Who.** Only items in use. Put-aside and retired items never get the note. Several items past the limit give one card each.
+- **Unchanged.** The Shoes and bikes list and item pages.
+- **Code.** `App/Sources/GearLimitCard.swift` (on Today under ClaudeReviewCard), `Core/Sources/WorkoutCore/GearLimitNote.swift` (due, remindAt, line) + `GearLimitNote230Tests`.
+- **Words in the app.** What's new has "2.30 (110)". How this works: one line in Today, further down (the slate note) and one in Shoes and bikes (the limit also brings a note); no new picture or numbered mark. Signs in this app: one line under Today for the slate note card.
+- **Current state, in short.** Everything else is as in 2.29 (109).

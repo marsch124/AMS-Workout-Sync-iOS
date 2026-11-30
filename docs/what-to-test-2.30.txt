@@ -1,0 +1,3 @@
+Two things to look at:
+1. Today: if shoes or a bike in use passed their limit, a slate note sits under today's session. Open goes to its page.
+2. Tap Remind me at ...: the note goes until 100 km more.

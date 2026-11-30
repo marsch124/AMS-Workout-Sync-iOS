@@ -173,6 +173,7 @@ struct TodayView: View {
             ReturnLadderCard(onToday: true)
             BlockIntroCard()
             ClaudeReviewCard()
+            GearLimitCard()
             if !behind.isEmpty {
                 SectionHeading(text: "Behind you, not recorded")
                 ForEach(behind) { w in

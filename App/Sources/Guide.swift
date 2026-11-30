@@ -51,6 +51,18 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.30 (110)", date: "30 November 2026", headline: "A gentle note on Today when shoes or a bike pass their limit", items: [
+            "Today · New note. Before: a limit on shoes or a bike only showed as a grey line on the Shoes and bikes page. Now: when a pair of shoes or a bike in use passes the limit you set (Look at it again at … km), a note also appears on Today, under today's session with the other coaching cards.",
+            "Today · Look. The note is a card in the slate colour of Shoes and bikes, with no red. It has the item's round photo (or the mark of its kind if there is no photo) and a heading like Blue runners passed 700 km.",
+            "Today · Words. A line under the heading says where it stands, for example Now at 712 km. Time to think about a new pair. For a bike it ends Time to look the bike over. For anything else it ends Time to look at it again.",
+            "Today · Open. The full-colour button opens that item's own page.",
+            "Today · Remind me. The second button, for example Remind me at 800 km, hides the note until the item reaches that number — the next full hundred at least 100 km on. The choice travels to your other devices through iCloud, so the note stays hidden there too.",
+            "Today · Who gets a note. Only items in use. Items you have put aside or retired never get one.",
+            "Today · Several items. If several are past their limit, each gets its own card.",
+            "Shoes and bikes · Unchanged. The list, the pages and the grey line past the limit stay as they were.",
+            "How this works and Signs · Changed. The Today part and the Shoes and bikes part tell you about the note, and Signs has a line for the slate note card.",
+            "Unchanged: your plan, logging, Body, Progress, Garmin, Claude, the course and iCloud.",
+        ]),
         Release(version: "2.29 (109)", date: "30 November 2026", headline: "A clearer week bar, and a page for each pair of shoes and bike", items: [
             "This week card · Bar. Before: the progress bar at the top right of the card was a thin line, 4 points high, with no words. Now: it is twice as thick, 8 points high.",
             "This week card · Notch. Before: the grey notch, where the week should stand by the end of today, was short. Now: it is taller, so it is easy to see.",
