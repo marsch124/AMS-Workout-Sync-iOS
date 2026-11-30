@@ -4118,3 +4118,14 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Niggles and shoes.** On Progress › Niggles, under a place, a grey line "Started 9 days after you began Blue runners." when a niggle on that place was first noted within 3 weeks after a pair or bike first came into use. The same line shows on that pair's own page. Plain grey words: no warning colour, no advice.
 - **Words in the app.** What's new has "2.31 (111)". How this works: Logging the details (Shoes row), Shoes and bikes, A shoe's or bike's own page and Progress each have new lines; no new numbered mark (pictures may be retaken). Signs in this app: no new line (the grey niggle line is only words).
 - **Current state, in short.** Everything else is as in 2.30 (110).
+
+## New in 2.32 (112) — A pill for new shoes, and worn-out shoes into PARAGON (30 Nov 2026)
+
+- **New shoes pill.** *Before:* a new pair looked like any other on Today. *Now:* while a pair is new, today's run card shows a small slate-grey pill "New shoes · 2 of 3" beside the time and zone pills.
+- **When a pair is new.** It came with under 50 km (starting kilometres) and has fewer than 3 runs. After the third run the pill is gone by itself; nothing is stored.
+- **Which pair.** The pair the run would count for: the one picked on the log page, otherwise the one the automatic choice gives (as in 2.31).
+- **The tap.** A tap on the pill shows: "Red racers are new. Keep today's run short and easy while they settle in: this is run 2 of 3."
+- **Add to PARAGON.** The "passed 700 km" note on Today has a new button "Add to PARAGON". One tap opens PARAGON with a task in its Inbox: "Buy new running shoes (Blue runners passed 700 km)"; for a bike "Look the bike over (Road bike passed 4,000 km)".
+- **Unchanged.** The note, Open, the 100 km reminder and the Shoes and bikes pages.
+- **Words in the app.** What's new has "2.32 (112)". How this works: Today (pill), Today further down (Add to PARAGON) and Shoes and bikes (new pairs) have new lines; no new numbered mark. Signs in this app: one new line under Today for the slate pill.
+- **Current state, in short.** Everything else is as in 2.31 (111).

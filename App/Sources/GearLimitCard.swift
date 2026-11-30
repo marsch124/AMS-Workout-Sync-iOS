@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WorkoutCore
 
 /*
@@ -41,6 +42,15 @@ struct GearLimitCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("gear-limit-open-\(n)")
+                if item.kind != .other {
+                    Button("Add to PARAGON") { _ = GearParagon.open(item, km: km) }
+                        .font(.subheadline.weight(.semibold)).buttonStyle(.plain).foregroundStyle(GearLook.ink)
+                        .padding(.horizontal, 12).frame(minHeight: 34)
+                        .overlay(Capsule().stroke(GearLook.ink.opacity(0.6), lineWidth: 1.2))
+                        .accessibilityIdentifier("gear-limit-paragon-\(n)")
+                }
+            }
+            HStack {
                 Button("Remind me at \(PlanNumbers.figure(GearLimitNote.remindAt(km))) km") {
                     _ = shelf.set(GearLimitNote.remindAt(km), for: GearLimitNote.key(item.id))
                 }
@@ -64,4 +74,79 @@ struct GearLimitCard: View {
         DispatchQueue.main.async { _ = shelf.set(item, for: "gear/" + item.id) }
     }
     #endif
+}
+
+
+/*
+ * Today's run card: "New shoes · 2 of 3" while the pair the run goes to is new
+ * (2.32, his pick 3 of the picture: the quietest, words behind a tap).
+ */
+struct BreakInPill: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var shelf = ShelfStore.shared
+    let workout: Workout
+    @State private var open = false
+
+    var body: some View {
+        if workout.discipline.id == "run", !workout.logged, workout.dayKey == store.today,
+           let (item, n) = due {
+            Text("New shoes \u{00B7} \(n) of \(GearBreakIn.runs)")
+                .font(.subheadline.weight(.semibold)).foregroundStyle(GearLook.ink)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Capsule().fill(GearLook.tile))
+                .contentShape(Capsule())
+                .highPriorityGesture(TapGesture().onEnded { open = true })
+                .popover(isPresented: $open) {
+                    Text("\(item.name) are new. " + GearBreakIn.line(n))
+                        .font(.subheadline).foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 300).padding(14)
+                        .presentationCompactAdaptation(.popover)
+                        .accessibilityIdentifier("breakin-words")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("breakin-pill")
+        }
+    }
+
+    private var due: (GearItem, Int)? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_BREAKIN"] != nil, shelf.keys(prefix: "gear/").isEmpty {
+            var red = GearItem(id: "g-red", name: "Red racers", kind: .shoes, since: PlanView.addDays(store.today, -6))
+            red.role = .any
+            DispatchQueue.main.async { _ = shelf.set(red, for: "gear/" + red.id) }
+        }
+        #endif
+        let items = shelf.keys(prefix: "gear/").compactMap { shelf.value(GearItem.self, for: $0) }
+        let id = shelf.value(String.self, for: LogExtrasKeys.key(workout.key, "gear"))
+            ?? GearAssign.pick(day: workout.dayKey, sport: "run", hard: GearSession.isHard(workout.planned.intensity), items: items)
+        guard let id, let item = items.first(where: { $0.id == id }),
+              let n = GearBreakIn.nextRun(item, store.gearCounted) else { return nil }
+        return (item, n)
+    }
+}
+
+
+/*
+ * Worn-out shoes into PARAGON (2.32, his yes to idea 25; never Shopping
+ * Companion). PARAGON's own capture link puts one task in its Inbox.
+ */
+enum GearParagon {
+    static func task(_ item: GearItem, km: Double) -> String {
+        GearLimitNote.paragonTask(item, limit: PlanNumbers.figure(item.limitKm ?? km))
+    }
+
+    static func url(_ item: GearItem, km: Double) -> URL? {
+        var c = URLComponents()
+        c.scheme = "amspara"; c.host = "capture"
+        c.queryItems = [URLQueryItem(name: "text", value: task(item, km: km)), URLQueryItem(name: "target", value: "inbox")]
+        return c.url
+    }
+
+    @MainActor static func open(_ item: GearItem, km: Double) -> Bool {
+        guard let u = url(item, km: km) else { return false }
+        UIApplication.shared.open(u)
+        return true
+    }
 }

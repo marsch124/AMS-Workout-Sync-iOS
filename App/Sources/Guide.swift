@@ -51,6 +51,17 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.32 (112)", date: "30 November 2026", headline: "A word for new shoes, and worn-out shoes go to PARAGON in one tap", items: [
+            "Today · New: New shoes. Before: a new pair of shoes looked like any other on Today. Now: while a pair is new, a small slate pill New shoes · 2 of 3 sits on today's run card, beside the time and the zone.",
+            "Today · When a pair is new. A pair is new when it came with under 50 km and has fewer than 3 runs. After the third run the pill goes by itself.",
+            "Today · Which pair. The pill follows the pair the run would count for: the one you picked on the log page, or the one the app chooses.",
+            "Today · The tap. A tap on the pill says, for example: Red racers are new. Keep today's run short and easy while they settle in: this is run 2 of 3.",
+            "Today · New: Add to PARAGON. Before: the note that shoes or a bike passed their limit only had Open and a button to hide it. Now: it also has Add to PARAGON.",
+            "Today · What it does. One tap opens PARAGON with a task in its Inbox, for example Buy new running shoes (Blue runners passed 700 km). For a bike it reads Look the bike over (Road bike passed 4,000 km).",
+            "Today · Nothing else changes. The note, Open and the reminder 100 km later work as before.",
+            "How this works · Changed. The parts Today and Shoes and bikes each have new lines. Signs in this app has one new line for the slate pill.",
+            "Unchanged: your plan, Body, Garmin, Claude, the course and iCloud.",
+        ]),
         Release(version: "2.31 (111)", date: "30 November 2026", headline: "Pick the shoes for each run, an easy pair and a fast pair, and a pair's life story", items: [
             "After a session · New: Shoes. Before: the app chose the shoes for a run by itself, and you could not change it. Now: the log page of a run has a row Shoes, under Notes beside the log. It names the pair the app chose, for example Blue runners · chosen for you.",
             "After a session · Change. The button Change opens a menu of your pairs that are not retired, and Let the app choose. The kilometres of that run then count for the pair you picked, even on a day it was not in use.",

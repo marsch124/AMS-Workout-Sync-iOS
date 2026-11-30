@@ -14,8 +14,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.31"
-    CURRENT_PROJECT_VERSION: "111"
+    MARKETING_VERSION: "2.32"
+    CURRENT_PROJECT_VERSION: "112"
 packages:
   WorkoutCore:
     path: Core

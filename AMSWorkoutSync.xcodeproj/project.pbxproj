@@ -141,6 +141,7 @@
 		8C708378DBFA51487F8EB039 /* Dropbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8818CC51AEF0EDFF1D1E9A41 /* Dropbox.swift */; };
 		8D9450681E2C632AD96D4DF1 /* guide-todaydown-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 36E70C0095364A3431DF5BBC /* guide-todaydown-day.jpg */; };
 		8E4D8D3B2B649981B2C06B5B /* NigglesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F830082B6724012E7CAB6628 /* NigglesCard.swift */; };
+		900B6E5FE72DAF051DBB55B0 /* BreakIn232UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADB0B2B072EEF1D3E5B04414 /* BreakIn232UITests.swift */; };
 		913C5D3E61E1AD4114BE6A9F /* guide-extra-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 86D1EDAA88021FDAC0D4D029 /* guide-extra-day.jpg */; };
 		91C1FADA2BAC3DCB8681900D /* SpotlightIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4050A7154CFB8357CC22F817 /* SpotlightIndex.swift */; };
 		929E29944EDB996C9A11F6F2 /* guide-garmin-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F0A4B71DAF686B2BC02614B1 /* guide-garmin-day.jpg */; };
@@ -409,6 +410,7 @@
 		A9E0BD55A27CE01BB742FCD6 /* PlanTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanTab.swift; sourceTree = "<group>"; };
 		AA1F16D5080FB2389E905D5B /* WideRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WideRoot.swift; sourceTree = "<group>"; };
 		AD18E54C3FEFA618202370C3 /* MonthGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthGrid.swift; sourceTree = "<group>"; };
+		ADB0B2B072EEF1D3E5B04414 /* BreakIn232UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakIn232UITests.swift; sourceTree = "<group>"; };
 		ADB40EE4205D1E5B3E2587DE /* AMSWorkoutSync.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AMSWorkoutSync.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE612C3DFD66333CAE79A92C /* ClaudeReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeReviewView.swift; sourceTree = "<group>"; };
 		B2745EF299285D71F85819ED /* guide-zones-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-zones-day.jpg"; sourceTree = "<group>"; };
@@ -514,6 +516,7 @@
 				4D6D04E4108EDA362A543F0D /* Body29LoadUITests.swift */,
 				BBDDA160CDB65F23569E3E9B /* Body29WorkoutsUITests.swift */,
 				25D11D67C4D17E33FF48EC18 /* BodyUITests.swift */,
+				ADB0B2B072EEF1D3E5B04414 /* BreakIn232UITests.swift */,
 				DADAAD1BA967E052E18FAFBF /* ClaudeReviewUITests.swift */,
 				94330FB5692E564AA2B91591 /* ClaudeUITests.swift */,
 				B836A1606BBA0196D2883A56 /* Coach30UITests.swift */,
@@ -1102,6 +1105,7 @@
 				AF56B73E5EE984647A8F32E3 /* Body29LoadUITests.swift in Sources */,
 				CDD21ADA5CF5698A08BF5372 /* Body29WorkoutsUITests.swift in Sources */,
 				4FEC94AC696B1C83143E08E5 /* BodyUITests.swift in Sources */,
+				900B6E5FE72DAF051DBB55B0 /* BreakIn232UITests.swift in Sources */,
 				8AC56DC57B04E7000D243214 /* ClaudeReviewUITests.swift in Sources */,
 				2D300B276F9CD592D072EEFB /* ClaudeUITests.swift in Sources */,
 				A2A2929855FB3B40F6912C55 /* Coach30UITests.swift in Sources */,
@@ -1190,7 +1194,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 111;
+				CURRENT_PROJECT_VERSION = 112;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1204,7 +1208,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.31;
+				MARKETING_VERSION = 2.32;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1250,7 +1254,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 111;
+				CURRENT_PROJECT_VERSION = 112;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1270,7 +1274,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.31;
+				MARKETING_VERSION = 2.32;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
