@@ -213,6 +213,7 @@ enum GuideContent {
             .n(5, "Copy in Dropbox: while Dropbox is connected, your iPhone also saves the plan there."),
             .n(6, "Mobility and strength, My week shape, Make a new plan and Away follow under Your plan."),
             .plain("Further down: Garmin, Claude, Reminders, Calendar, Race and kit, Apple Health, How this works and What's new."),
+            .plain("The course, right under How this works, opens the step-by-step practice page in your browser."),
         ]),
         GuideSection(id: "garmin", title: "Garmin", picture: "garmin",
                      marks: [GuideMark(1, 132, 30), GuideMark(2, 136, 70), GuideMark(3, 20, 94), GuideMark(4, 140, 94), GuideMark(5, 155, 161), GuideMark(6, 292, 233)], lines: [

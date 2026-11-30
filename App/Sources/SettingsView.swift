@@ -212,6 +212,12 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-how-it-works")
+                    // 2.28: the course, outside the app — no chevron (a chevron opens a page in the app); the line says so.
+                    Button { UIApplication.shared.open(CourseLink.url) } label: {
+                        SettingsRow(title: CourseLink.title, sub: CourseLink.sub)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-course")
                     NavigationLink { WhatsNewView() } label: {
                         SettingsRow(title: "What’s new", sub: "AMS Triathlon Training \(version)", chevron: true)
                     }

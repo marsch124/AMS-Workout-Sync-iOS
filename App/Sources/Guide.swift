@@ -51,6 +51,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.28 (108)", date: "30 November 2026", headline: "The course opens from Settings", items: [
+            "The course · New. Before: the app had no way to open the course, the separate learn-the-app page. Now: Settings, This app, has a new row right under How this works, called The course, with the line Learn the app step by step with practice screens, opens in your browser. A tap opens the course in your browser.",
+            "The course · No arrow on purpose. An arrow at the end of a row means a page inside the app. The course opens outside the app, so it has no arrow, and its own line says it opens in your browser.",
+            "The course · Up to date. Before: the course covered the app up to 2.26, with 18 chapters and 314 steps. Now: it covers everything up to 2.27, with 23 chapters and 408 steps. New are coaching cards, score, drills and swim check, the plan maker and week shape, mobility and strength, and more on the race page.",
+            "The course · Pictures. Before: its pictures from older versions showed five tabs, and its last two old five-tab pictures were still there. Now: about 75 pictures are new or taken again so they show the six iPhone tabs, and the last two old ones are retaken.",
+            "How this works · Changed. Settings tells you that The course opens the practice page in your browser.",
+            "Unchanged: everything else, your plan, logging, Body, Progress, Garmin, Claude and iCloud.",
+        ]),
         Release(version: "2.27 (107)", date: "30 November 2026", headline: "Night look inside pages, zones without a gap, new season colours", items: [
             "Night look inside pages · Fixed. Before: a page opened inside a tab, like Settings then iCloud, stayed in the day look when the device switched to night while it was open. Now: it follows at once, to night and back to day. The photo page that is always dark stays dark.",
             "Zones without a gap · Fixed. Before: every zone start was rounded on its own, so with a threshold pulse of 156 zone 3 ended at 148 and zone 4 began at 150, and a pulse of 149 was in no zone. Now: each zone starts one above where the zone before ends. Pulse 156 gives under 126, 126 to 139, 140 to 148, 149 to 159 and over 159.",

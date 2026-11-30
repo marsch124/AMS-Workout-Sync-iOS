@@ -1,0 +1,3 @@
+Two things to look at:
+1. Settings, This app: under How this works there is a row "The course" with no arrow; its line says it opens in your browser. Tap it: the course opens in the browser.
+2. In the course, the pictures show six tabs (Today, Sessions, Glance, Body, Progress, Settings).

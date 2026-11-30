@@ -4062,3 +4062,13 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The learn-the-app course was brought up to 2.26: new chapters "At a glance" and "Home Screen actions", 18 chapters and 314 steps (was 16 and 284). The app has no link to it.
 - **Words in the app.** What's new has "2.27 (107)". How this works: guide pictures with season bars retaken; "five tabs" is now "six tabs" (Today, Sessions, Glance, Body, Progress, Settings); "Command 1 to 6" is now "1 to 7"; the Signs line for the season bar names the new colours.
 - **Current state, in short.** Everything else is as in 2.26 (106).
+
+## New in 2.28 (108) — The course opens from Settings (30 Nov 2026)
+
+- **The course row.** *Before:* the app had no way to open the course (the separate learn-the-app page). *Now:* Settings › This app has a row "The course" right under "How this works", with the line "Learn the app step by step with practice screens · opens in your browser". A tap opens https://claude.ai/artifact/8rLownadXakfs4pMQhpstf in the browser.
+  - No chevron on purpose: a chevron opens a page inside the app; this row opens outside it, and its line says so.
+  - Code: `Core/Sources/WorkoutCore/CourseLink.swift`, `SettingsView` (id `settings-course`).
+- **The course itself.** *Before:* up to 2.26, 18 chapters, 314 steps. *Now:* up to 2.27, 23 chapters, 408 steps. 2.14–2.18 were added (coaching cards, score/drills/swim check, plan maker + week shape, mobility and strength, more on the race page). About 75 pictures are new or retaken to show the six iPhone tabs; the last two old five-tab pictures are retaken.
+- **Tests.** `CourseLink228Tests`.
+- **Words in the app.** What's new has "2.28 (108)". How this works: Settings names The course. (No Signs line: other rows without an arrow open nothing; the course row's own line says it opens in the browser.)
+- **Current state, in short.** Everything else is as in 2.27 (107).
