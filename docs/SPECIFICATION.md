@@ -4073,7 +4073,7 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.28 (108)". How this works: Settings names The course. (No Signs line: other rows without an arrow open nothing; the course row's own line says it opens in the browser.)
 - **Current state, in short.** Everything else is as in 2.27 (107).
 
-## New in 2.29 (109) — A clearer week bar, and a page for each pair of shoes and bike (30 Nov 2026)
+## New in 2.29 (109) — A clearer week bar, and a page for each pair of shoes and each bike (30 Nov 2026)
 
 - **This week bar.** *Before:* the progress bar at the top right of the Today › "This week" card was a 4 pt hairline with no words; extra time that counts as training showed as small blocks under it, a quarter of an hour each. *Now:* the bar is 8 pt high, and the grey notch (where the week should stand by the end of today) is taller.
 - **Words under the bar.** Two short lines.
