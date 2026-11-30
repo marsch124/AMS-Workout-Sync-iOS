@@ -18,17 +18,19 @@ public struct GearStats: Equatable, Sendable {
     public var months: [(String, Double)]
     /* Price over the kilometres so far; nil without a price or kilometres. */
     public var costPerKm: Double?
+    /* Days it was in use, up to today. */
+    public var daysInUse: Int = 0
 
     public static func == (a: GearStats, b: GearStats) -> Bool {
         a.totalKm == b.totalKm && a.sessions == b.sessions && a.perSession == b.perSession && a.longest == b.longest
-            && a.perWeek == b.perWeek && a.lastDay == b.lastDay && a.costPerKm == b.costPerKm
+            && a.perWeek == b.perWeek && a.lastDay == b.lastDay && a.costPerKm == b.costPerKm && a.daysInUse == b.daysInUse
             && a.months.map(\.0) == b.months.map(\.0) && a.months.map(\.1) == b.months.map(\.1)
     }
 
     public static func make(_ item: GearItem, _ sessions: [GearSession], today: String) -> GearStats {
         let count = item.count(sessions)
         let mine = item.kind.sport.map { sport in
-            sessions.filter { s in s.sport == sport && item.periods.contains(where: { $0.contains(s.day) }) }
+            sessions.filter { s in s.sport == sport && (s.gearId.map { $0 == item.id } ?? item.periods.contains(where: { $0.contains(s.day) })) }
         } ?? []
         let distances = mine.compactMap { $0.km }.filter { $0 > 0 }
         let logged = distances.reduce(0, +)
@@ -55,7 +57,19 @@ public struct GearStats: Equatable, Sendable {
             perWeek: days == 0 ? nil : logged / max(1, Double(days) / 7),
             lastDay: mine.map(\.day).max(),
             months: months,
-            costPerKm: (item.price ?? 0) > 0 && count.km > 0 ? item.price! / count.km : nil)
+            costPerKm: (item.price ?? 0) > 0 && count.km > 0 ? item.price! / count.km : nil,
+            daysInUse: days)
+    }
+
+    /* A retired pair's whole life in one line (2.31, his pick 5): "702 km · 58 runs · 14 months · 2.10 kr per km". */
+    public func lifeLine(_ kind: GearKind) -> String {
+        let months = Int((Double(daysInUse) / 30.44).rounded())
+        let span = daysInUse < 45 ? "\(max(1, Int((Double(daysInUse) / 7).rounded()))) weeks" : months == 1 ? "1 month" : "\(months) months"
+        var parts = ["\(Int(totalKm.rounded())) km"]
+        if kind.sport != nil { parts.append(kind.sessionsWord(sessions)) }
+        if daysInUse > 0 { parts.append(span) }
+        if let c = costPerKm { parts.append(String(format: "%.2f kr per km", c)) }
+        return parts.joined(separator: " \u{00B7} ")
     }
 
     static func previousMonth(_ ym: String) -> String {

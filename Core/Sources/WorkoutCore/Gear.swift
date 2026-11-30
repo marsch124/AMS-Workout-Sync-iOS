@@ -39,6 +39,26 @@ public enum GearKind: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/*
+ * What a pair is for (2.31, his pick 2): two pairs can be in use side by side,
+ * one for easy runs and one for fast runs. "Any" is the one pair for everything,
+ * as before.
+ */
+public enum GearRole: String, Codable, CaseIterable, Sendable {
+    case any, easy, fast
+
+    public var word: String {
+        switch self {
+        case .any: return "Every run"
+        case .easy: return "Easy runs"
+        case .fast: return "Fast runs"
+        }
+    }
+
+    /* Two roles that would both take the same run: putting one in use puts the other aside. */
+    public func clashes(with other: GearRole) -> Bool { self == .any || other == .any || self == other }
+}
+
 /* A stretch of days it was the one in use: `from` counts, `until` (the day it was swapped out) does not. */
 public struct GearPeriod: Codable, Equatable, Sendable {
     public var from: String
@@ -54,8 +74,14 @@ public struct GearSession: Equatable, Sendable {
     public var day: String
     public var sport: String
     public var km: Double?
+    /* The pair or bike it was done with: picked on the log (2.31), or filled in by GearAssign. Nil = the one in use that day. */
+    public var gearId: String?
+    /* Zone 3 or above in the plan: a fast session, for the fast pair. */
+    public var hard: Bool
 
-    public init(day: String, sport: String, km: Double?) { self.day = day; self.sport = sport; self.km = km }
+    public init(day: String, sport: String, km: Double?, gearId: String? = nil, hard: Bool = false) {
+        self.day = day; self.sport = sport; self.km = km; self.gearId = gearId; self.hard = hard
+    }
 }
 
 public struct GearCount: Equatable, Sendable {
@@ -82,6 +108,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
     public var price: Double?
     public var size: String = ""
     public var note: String = ""
+    public var role: GearRole = .any
 
     public init(id: String = UUID().uuidString, name: String, kind: GearKind, since: String? = nil,
                 startKm: Double = 0, limitKm: Double? = nil) {
@@ -91,7 +118,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         self.retired = false; self.finalKm = nil
     }
 
-    private enum Key: String, CodingKey { case id, name, kind, periods, startKm, limitKm, retired, finalKm, model, boughtOn, price, size, note }
+    private enum Key: String, CodingKey { case id, name, kind, periods, startKm, limitKm, retired, finalKm, model, boughtOn, price, size, note, role }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -108,6 +135,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         if let p = try? c.decodeIfPresent(Double.self, forKey: .price), p > 0 { price = p } else { price = nil }
         size = (try? c.decodeIfPresent(String.self, forKey: .size)) ?? ""
         note = (try? c.decodeIfPresent(String.self, forKey: .note)) ?? ""
+        role = (try? c.decodeIfPresent(GearRole.self, forKey: .role)) ?? .any
     }
 
     /* The one in use now: not retired, and its last stretch is still open. */
@@ -120,7 +148,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
     public func count(_ sessions: [GearSession]) -> GearCount {
         var km = startKm, n = 0, without = 0
         if let sport = kind.sport {
-            for s in sessions where s.sport == sport && periods.contains(where: { $0.contains(s.day) }) {
+            for s in sessions where s.sport == sport && (s.gearId.map { $0 == id } ?? periods.contains(where: { $0.contains(s.day) })) {
                 n += 1
                 if let d = s.km, d > 0 { km += d } else { without += 1 }
             }
@@ -146,7 +174,7 @@ public enum GearSet {
             var i = item
             if i.id == id {
                 i.periods.append(GearPeriod(from: day))
-            } else if i.kind == target.kind, i.inUse {
+            } else if i.kind == target.kind, i.inUse, i.role.clashes(with: target.role) {
                 i = closed(i, on: day)
             }
             return i
@@ -175,5 +203,64 @@ public enum GearSet {
         guard var last = i.periods.last, last.until == nil else { return i }
         if last.from >= day { i.periods.removeLast() } else { last.until = day; i.periods[i.periods.count - 1] = last }
         return i
+    }
+}
+
+
+/*
+ * Which pair or bike a session was done with (2.31). The one he picked on the
+ * log wins; otherwise the one in use that day; with two in use side by side,
+ * the fast pair takes the fast sessions and the easy pair the rest.
+ */
+public enum GearAssign {
+    public static func pick(day: String, sport: String, hard: Bool, items: [GearItem]) -> String? {
+        let here = items.filter { $0.kind.sport == sport && $0.periods.contains(where: { $0.contains(day) }) }
+            .sorted { $0.name.lowercased() < $1.name.lowercased() }
+        guard here.count > 1 else { return here.first?.id }
+        let wanted: GearRole = hard ? .fast : .easy
+        return (here.first { $0.role == wanted } ?? here.first { $0.role == .any } ?? here.first)?.id
+    }
+
+    public static func fill(_ sessions: [GearSession], items: [GearItem]) -> [GearSession] {
+        sessions.map { s in
+            guard s.gearId == nil else { return s }
+            var t = s
+            t.gearId = pick(day: s.day, sport: s.sport, hard: s.hard, items: items)
+            return t
+        }
+    }
+}
+
+/*
+ * A niggle that began soon after a new pair or bike came into use (2.31, his
+ * pick 6). A notebook line, not a diagnosis: the days between, nothing more.
+ */
+public struct GearNiggleLink: Equatable, Sendable {
+    public var place: String
+    public var itemId: String
+    public var itemName: String
+    public var days: Int
+}
+
+public enum GearNiggle {
+    public static let window = 21
+
+    public static func links(_ spots: [(place: String, since: String)], items: [GearItem]) -> [GearNiggleLink] {
+        var out: [GearNiggleLink] = []
+        for spot in spots {
+            for item in items where item.kind.sport != nil {
+                guard let began = item.periods.first?.from, began <= spot.since else { continue }
+                var d = began, n = 0
+                while d < spot.since, n <= window { n += 1; d = PlanView.addDays(d, 1) }
+                if n <= window { out.append(GearNiggleLink(place: spot.place, itemId: item.id, itemName: item.name, days: n)) }
+            }
+        }
+        return out
+    }
+
+    /* "Started 9 days after you began Blue runners." */
+    public static func words(_ l: GearNiggleLink) -> String {
+        let when = l.days == 0 ? "the day you began" : l.days == 1 ? "1 day after you began" : "\(l.days) days after you began"
+        return "Started \(when) \(l.itemName)."
     }
 }

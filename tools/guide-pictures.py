@@ -32,7 +32,7 @@ PHONE = {
     "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card",
     "stop":      "AMSWS_STOP=1",
     "session":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1",
-    "logform":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_LOGFORM=1",
+    "logform":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_LOGFORM=1 AMSWS_GEAR_PAGE=1",
     "done":      "AMSWS_DONE=run AMSWS_FAKE_GARMIN=1 AMSWS_FAKE_PATH=/tmp AMSWS_FILE={done}",
     "sessions":  "AMSWS_TAB=plan",
     "extra":     "AMSWS_EXTRAFORM=1",

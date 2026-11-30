@@ -90,3 +90,28 @@ final class RaceGearUITests: XCTestCase {
         XCTAssertTrue(reveal(app, "gear-detail-edit").exists, "no Change on its page")
     }
 }
+
+/* 2.31: the run's log page offers the shoes; a pick is kept. */
+final class GearPick231UITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    func testTheLogPageOffersTheShoes() {
+        let app = XCUIApplication()
+        let plan = Bundle(for: Self.self).url(forResource: "plan", withExtension: "xlsx")!
+        app.launchEnvironment["AMSWS_FILE"] = plan.path
+        app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
+        app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_PLANNED"] = "run"
+        app.launchEnvironment["AMSWS_LOGFORM"] = "1"
+        app.launchEnvironment["AMSWS_GEAR_PAGE"] = "1"
+        app.launch()
+        let value = app.staticTexts["gear-row-value"]
+        var n = 0
+        while !(value.exists && value.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        XCTAssertTrue(value.waitForExistence(timeout: 10), "no Shoes row on the run's log page")
+        XCTAssertTrue(value.label.contains("chosen for you"), "the row said \(value.label)")
+        app.buttons["gear-row"].tap()
+        app.buttons["Red racers"].tap()
+        XCTAssertTrue(app.staticTexts["gear-row-value"].label.hasPrefix("Red racers"), "the pick did not show")
+    }
+}

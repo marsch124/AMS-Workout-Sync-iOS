@@ -51,6 +51,21 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.31 (111)", date: "30 November 2026", headline: "Pick the shoes for each run, an easy pair and a fast pair, and a pair's life story", items: [
+            "After a session · New: Shoes. Before: the app chose the shoes for a run by itself, and you could not change it. Now: the log page of a run has a row Shoes, under Notes beside the log. It names the pair the app chose, for example Blue runners · chosen for you.",
+            "After a session · Change. The button Change opens a menu of your pairs that are not retired, and Let the app choose. The kilometres of that run then count for the pair you picked, even on a day it was not in use.",
+            "After a session · Rides. On a ride the row is called Bike and works the same way.",
+            "Shoes and bikes · Used for. Before: a pair was either in use or not, and putting one in use put the other aside. Now: on a pair's Change page you can say what it is used for: Every run, Easy runs or Fast runs.",
+            "Shoes and bikes · Two pairs side by side. An easy pair and a fast pair can now be in use at the same time. Putting one in use only puts another aside when both would take the same runs.",
+            "Shoes and bikes · Who gets a run. When you do not pick on the log page, a session in zone 3 or above goes to the fast pair and the rest go to the easy pair.",
+            "Shoes and bikes · Where you see it. The slim card and the item's own page say what it is used for, for example Easy runs.",
+            "Shoes and bikes · Its life. Before: a retired pair's page opened like any other. Now: it opens with Its life, one line such as 702 km · 58 runs · 14 months · 2.10 kr per km.",
+            "Shoes and bikes · Retired list. The same line sits under each name in the Retired list, so you can compare pairs at a glance.",
+            "Progress · Niggles. Under a place there can now be a grey line, for example Started 9 days after you began Blue runners. It shows when you first noted a niggle on that place within 3 weeks after a pair or bike first came into use.",
+            "Shoes and bikes · The same line. It also shows on that pair's own page. It is a note in a notebook: no warning colour, no advice.",
+            "How this works · Changed. The parts for logging the details, Shoes and bikes, a shoe's or bike's own page, and Progress tell you about all this. Signs has no new line, because the grey niggle line is just words.",
+            "Unchanged: your plan, Today, Body, Garmin, Claude, the course and iCloud.",
+        ]),
         Release(version: "2.30 (110)", date: "30 November 2026", headline: "A gentle note on Today when shoes or a bike pass their limit", items: [
             "Today · New note. Before: a limit on shoes or a bike only showed as a grey line on the Shoes and bikes page. Now: when a pair of shoes or a bike in use passes the limit you set (Look at it again at … km), a note also appears on Today, under today's session with the other coaching cards.",
             "Today · Look. The note is a card in the slate colour of Shoes and bikes, with no red. It has the item's round photo (or the mark of its kind if there is no photo) and a heading like Blue runners passed 700 km.",

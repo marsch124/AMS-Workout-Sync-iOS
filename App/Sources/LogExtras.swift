@@ -19,12 +19,15 @@ struct LogExtrasDraft: Equatable {
     var wetsuit: Bool?
     var temp = ""
     var waterLine = ""
+    /* 2.31: the pair or bike he picked for this session; nil = let the app choose. */
+    var gear: String?
 
     /* Which of the rows belong to this session (stomach depends on its length, so it is asked each time). */
-    struct Applies { var brick = false, stomach = false, water = false }
+    struct Applies { var brick = false, stomach = false, water = false, gear = false }
 
     static func applies(_ w: Workout, seconds: Double?) -> Applies {
-        Applies(brick: w.discipline.id == "brick", stomach: StomachNote.applies(seconds: seconds), water: w.discipline.id == "swim")
+        Applies(brick: w.discipline.id == "brick", stomach: StomachNote.applies(seconds: seconds), water: w.discipline.id == "swim",
+                gear: w.discipline.id == "run" || w.discipline.id == "bike")
     }
 
     @MainActor static func load(_ key: String) -> LogExtrasDraft {
@@ -37,6 +40,7 @@ struct LogExtrasDraft: Equatable {
         }
         if let s = shelf.value(StomachNote.self, for: LogExtrasKeys.key(key, "stomach")) { d.stomach = s.answer; d.stomachLine = s.line }
         d.niggle = shelf.value(NiggleNote.self, for: LogExtrasKeys.key(key, "niggle"))
+        d.gear = shelf.value(String.self, for: LogExtrasKeys.key(key, "gear"))
         if let o = shelf.value(OpenWaterNote.self, for: LogExtrasKeys.key(key, "openwater")) {
             d.waterOn = true; d.wetsuit = o.wetsuit; d.temp = o.tempC.map(String.init) ?? ""; d.waterLine = o.line
         }
@@ -72,6 +76,7 @@ struct LogExtrasDraft: Equatable {
         if a.brick { sync(BrickLog.make(bike: bike, change: change, run: run), "brick") }
         if a.stomach { sync(StomachNote.make(answer: stomach, line: stomachLine), "stomach") }
         sync(niggle, "niggle")
+        if a.gear { sync(gear, "gear") }
         if a.water { sync(OpenWaterNote.make(on: waterOn, wetsuit: wetsuit, temp: temp, line: waterLine), "openwater") }
         return (differs, kept)
     }
@@ -128,10 +133,11 @@ struct LogExtrasSection: View {
     var body: some View {
         let a = forced ?? LogExtrasDraft.applies(workout, seconds: seconds)
         VStack(alignment: .leading, spacing: 10) {
-            if a.brick || a.stomach || a.water || includeNiggle {
+            if a.brick || a.stomach || a.water || a.gear || includeNiggle {
                 SectionHeading(text: "Notes beside the log")
             }
             if a.brick { brick }
+            if a.gear { gearRow }
             if a.stomach { stomach }
             if includeNiggle { niggle }
             if a.water { water }
@@ -192,6 +198,42 @@ struct LogExtrasSection: View {
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+    }
+
+    /* 2.31, his pick 1: which shoes (or bike) this was; the app's choice until he picks one. */
+    @ViewBuilder
+    private var gearRow: some View {
+        let shelf = ShelfStore.shared
+        let kind: GearKind = workout.discipline.id == "bike" ? .bike : .shoes
+        let all = shelf.keys(prefix: "gear/").compactMap { shelf.value(GearItem.self, for: $0) }
+        let mine = all.filter { $0.kind == kind && !$0.retired }.sorted { $0.name.lowercased() < $1.name.lowercased() }
+        if !mine.isEmpty {
+            let auto = GearAssign.pick(day: workout.dayKey, sport: workout.discipline.id,
+                                       hard: GearSession.isHard(workout.planned.intensity), items: all)
+            let shown = draft.gear.flatMap { id in all.first { $0.id == id } }
+            HStack(spacing: 8) {
+                Text(kind == .bike ? "Bike" : "Shoes").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(shown?.name ?? auto.flatMap { id in all.first { $0.id == id }?.name }.map { $0 + " \u{00B7} chosen for you" } ?? "None in use that day")
+                    .font(.footnote).foregroundStyle(Theme.secondary).lineLimit(1)
+                    .accessibilityIdentifier("gear-row-value")
+                Spacer(minLength: 0)
+                Menu {
+                    ForEach(mine) { i in
+                        Button { draft.gear = i.id } label: {
+                            if draft.gear == i.id { Label(i.name, systemImage: "checkmark") } else { Text(i.name) }
+                        }
+                    }
+                    Divider()
+                    Button("Let the app choose") { draft.gear = nil }
+                } label: {
+                    Text("Change").font(.subheadline.weight(.semibold))
+                }
+                .tint(Theme.plan)
+                .accessibilityIdentifier("gear-row")
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+        }
     }
 
     private var niggle: some View {

@@ -8,6 +8,19 @@ struct NiggleEntry: Identifiable, Equatable {
     var note: NiggleNote
 }
 
+extension Store {
+    /* Each noted place with the day it was first noted: for the line about new shoes (2.31). */
+    @MainActor var niggleSpots: [(place: String, since: String)] {
+        let shelf = ShelfStore.shared
+        let list: [(day: String, note: NiggleNote)] = shelf.keys(prefix: LogExtrasKeys.prefix).compactMap { k in
+            guard let wk = LogExtrasKeys.workoutKey(from: k, fact: "niggle"), let w = workout(wk),
+                  let n = shelf.value(NiggleNote.self, for: k) else { return nil }
+            return (day: w.dayKey, note: n)
+        }
+        return NiggleCount.spots(list).map { (place: $0.label, since: $0.sinceDay) }
+    }
+}
+
 /*
  * Progress: "Niggles" — each place with how often and since when, then every note by date.
  * A notebook, not a diagnosis: no advice, no warning colours. Hidden until he has noted one.
@@ -41,11 +54,20 @@ struct NigglesCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(12)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.progress))
+                let gear = shelf.keys(prefix: "gear/").compactMap { shelf.value(GearItem.self, for: $0) }
+                let links = GearNiggle.links(spots.map { (place: $0.label, since: $0.sinceDay) }, items: gear)
                 ForEach(spots, id: \.label) { s in
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(s.label).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-                        Text("· \(NiggleCount.countWords(s.count)) since \(Dates.short(s.sinceDay))")
-                            .font(.footnote).foregroundStyle(Theme.secondary)
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(s.label).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                            Text("· \(NiggleCount.countWords(s.count)) since \(Dates.short(s.sinceDay))")
+                                .font(.footnote).foregroundStyle(Theme.secondary)
+                        }
+                        // 2.31: a niggle that began soon after new shoes or a new bike — words only, no warning.
+                        ForEach(links.filter { $0.place == s.label }, id: \.itemId) { l in
+                            Text(GearNiggle.words(l)).font(.footnote).foregroundStyle(Theme.secondary)
+                                .accessibilityIdentifier("niggle-gear-line")
+                        }
                     }
                 }
                 Divider()

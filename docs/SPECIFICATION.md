@@ -4106,3 +4106,15 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Code.** `App/Sources/GearLimitCard.swift` (on Today under ClaudeReviewCard), `Core/Sources/WorkoutCore/GearLimitNote.swift` (due, remindAt, line) + `GearLimitNote230Tests`.
 - **Words in the app.** What's new has "2.30 (110)". How this works: one line in Today, further down (the slate note) and one in Shoes and bikes (the limit also brings a note); no new picture or numbered mark. Signs in this app: one line under Today for the slate note card.
 - **Current state, in short.** Everything else is as in 2.29 (109).
+
+## New in 2.31 (111) — Shoes per run, an easy pair and a fast pair, a retired pair's life, niggles and shoes (30 Nov 2026)
+
+- **Shoes (Bike) row on the log page.** *Before:* the pair for a run was chosen by the app alone. *Now:* the log page of a run or ride has a row "Shoes" ("Bike" for a ride) under "Notes beside the log". It shows the pair the app chose, "Blue runners · chosen for you", and a button "Change" with a menu: the pairs that are not retired, and "Let the app choose".
+- **Effect of a pick.** The run's kilometres count for the picked pair, even on a day the pair was not in use. "Let the app choose" removes the pick.
+- **Used for.** On a pair's Change page: "Used for" with Every run / Easy runs / Fast runs. The slim card and the item's page show it, for example "Easy runs".
+- **Two pairs side by side.** An easy pair and a fast pair can both be in use. Putting a pair in use puts another aside only when both would take the same runs.
+- **Automatic choice.** When nothing is picked on the log page: a session in zone 3 or above goes to the fast pair, the rest to the easy pair. With one pair, or "Every run", that pair takes all.
+- **Its life.** A retired pair's own page opens with "Its life": "702 km · 58 runs · 14 months · 2.10 kr per km" (kilometres, runs or rides, months in use, cost per km when a price is set). The Retired list on Shoes and bikes shows the same line under each name.
+- **Niggles and shoes.** On Progress › Niggles, under a place, a grey line "Started 9 days after you began Blue runners." when a niggle on that place was first noted within 3 weeks after a pair or bike first came into use. The same line shows on that pair's own page. Plain grey words: no warning colour, no advice.
+- **Words in the app.** What's new has "2.31 (111)". How this works: Logging the details (Shoes row), Shoes and bikes, A shoe's or bike's own page and Progress each have new lines; no new numbered mark (pictures may be retaken). Signs in this app: no new line (the grey niggle line is only words).
+- **Current state, in short.** Everything else is as in 2.30 (110).

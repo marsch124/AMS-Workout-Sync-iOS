@@ -92,6 +92,24 @@ struct GearDetailPage: View {
                 Text(item.retired ? "Retired" + (item.periods.last?.until.map { " " + Dates.short($0) } ?? "")
                      : item.inUse ? "In use since " + (item.since.map(Dates.short) ?? "") : "Not in use now")
                     .font(.footnote).foregroundStyle(Theme.secondary)
+                if item.role != .any { Text("Used for " + item.role.word.lowercased()).font(.footnote).foregroundStyle(Theme.secondary) }
+            }
+            if item.retired {
+                // 2.31, his pick 5: the whole life in one line.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("ITS LIFE").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(.white.opacity(0.85))
+                    Text(s.lifeLine(item.kind)).font(.headline.monospacedDigit()).foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(GearLook.fill))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("gear-life")
+            }
+            ForEach(GearNiggle.links(store.niggleSpots, items: [item]), id: \.place) { l in
+                Text("\(l.place) niggle: first noted " + (l.days == 0 ? "the day it came into use." : l.days == 1 ? "1 day after it came into use." : "\(l.days) days after it came into use."))
+                    .font(.footnote).foregroundStyle(Theme.secondary)
             }
             dataList(item, s)
             heading("Statistics")

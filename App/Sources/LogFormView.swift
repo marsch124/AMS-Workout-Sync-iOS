@@ -151,6 +151,9 @@ struct LogFormView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        #if DEBUG
+        GearSeed.forPicture(today: store.today)
+        #endif
         extras = LogExtrasDraft.load(workout.key)
         let waiting = store.queue.last { $0.workoutKey == workout.key }?.entry
         var filled: [String: String] = [:]

@@ -74,6 +74,8 @@ enum GuideContent {
             .n(5, "Save writes what you filled in; Cancel leaves the session as it was."),
             .plain("A swim adds open water, a long session Stomach OK?, a brick its three times."),
             .plain("Niggle? notes where something hurt, for yourself only."),
+            .plain("Shoes, under Notes beside the log, names the pair the app chose; Change picks another, or lets the app choose."),
+            .plain("On a ride this row is called Bike."),
         ]),
         GuideSection(id: "done", title: "A done session", picture: "done",
                      marks: [GuideMark(1, 336, 45), GuideMark(2, 106, 298), GuideMark(3, 165, 465), GuideMark(4, 334, 578)], lines: [
@@ -173,6 +175,7 @@ enum GuideContent {
             .n(4, "The race, with the flag, shows what the race is and the season's phases."),
             .n(5, "Is it working? compares you with yourself once enough sessions carry distance, time and pulse."),
             .plain("Once the tiles scroll away, a slim row of chips stays at the top to jump between parts."),
+            .plain("Under a place in Niggles, a grey line may say it started soon after you began a pair or bike; it is a note, nothing more."),
             .plain("Progress only shows; it suggests nothing and changes nothing."),
         ]),
         GuideSection(id: "zones", title: "Your zones", picture: "zones",
@@ -196,7 +199,7 @@ enum GuideContent {
             .plain("Further down: your own plan for the day, the fuel plan and the kit list; open the page from Settings or from the race flag."),
         ]),
         GuideSection(id: "gear", title: "Shoes and bikes", picture: "gear",
-                     marks: [GuideMark(1, 112, 110), GuideMark(2, 200, 200), GuideMark(3, 12, 241), GuideMark(4, 345, 208), GuideMark(5, 240, 516)], lines: [
+                     marks: [GuideMark(1, 112, 110), GuideMark(2, 200, 200), GuideMark(3, 12, 241), GuideMark(4, 345, 208), GuideMark(5, 240, 532)], lines: [
             .n(1, "The slate card counts the shoes and bikes in use."),
             .n(2, "Each slim card: its round photo, name, kilometres, runs or rides, and since when it is in use."),
             .n(3, "The bar runs to the limit you set; the coloured part is done."),
@@ -204,7 +207,9 @@ enum GuideContent {
             .n(5, "Add shoes or a bike opens a page with Cancel and Save."),
             .plain("Past your limit one grey line says so, with no red."),
             .plain("Past the limit also brings a note on Today, with Open and a reminder 100 km later."),
-            .plain("Kilometres are your starting kilometres plus the done runs or rides on its days."),
+            .plain("Kilometres are your starting kilometres plus the done runs or rides on its days, and the runs you gave it on the log page."),
+            .plain("An easy pair and a fast pair can be in use together; zone 3 or above goes to the fast pair."),
+            .plain("Retired pairs show their life in one line under the name, such as 702 km · 58 runs · 14 months."),
         ]),
         GuideSection(id: "geardetail", title: "A shoe's or bike's own page", picture: "geardetail",
                      marks: [GuideMark(1, 195, 150), GuideMark(2, 12, 347), GuideMark(3, 12, 490), GuideMark(4, 12, 627), GuideMark(5, 12, 756)], lines: [
@@ -214,6 +219,9 @@ enum GuideContent {
             .n(4, "Kilometres per month, the last six months."),
             .n(5, "The bar to the limit you set."),
             .plain("Below: Put aside or Use from today, and Change for the photo, model, price, size, note or limit."),
+            .plain("Change also says what it is used for: every run, easy runs or fast runs."),
+            .plain("A retired pair opens with Its life: kilometres, runs, months and cost per km."),
+            .plain("A grey line may say when a niggle started after you began using it; it is a note, not a warning."),
             .plain("Photos travel to your other devices through iCloud with the rest."),
         ]),
         GuideSection(id: "settings", title: "Settings", picture: "settings",
