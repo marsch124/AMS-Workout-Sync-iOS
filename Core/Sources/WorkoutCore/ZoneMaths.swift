@@ -62,25 +62,40 @@ public enum ZoneMaths {
 
     static func band(_ base: Double, _ low: Double, _ high: Double) -> String { whole(base * low) + "–" + whole(base * high) }
 
+    static func r(_ x: Double) -> Double { x.rounded(.toNearestOrAwayFromZero) }
+
+    /*
+     * 2.27: each zone starts one above where the zone before it ends, so no whole number falls between two zones.
+     * Before, every zone's start was worked out from its own share and rounded on its own: with a threshold pulse of
+     * 156, zone 3 ended at 148 (95 %) and zone 4 began at 150 (96 %), and a pulse of 149 was in no zone.
+     * The top of each zone is the share it always had; zone 1 stays "below zone 2", the last zone "above the one before".
+     */
+    static func steps(_ base: Double, highs: [Double]) -> [Double] { highs.map { r(base * $0) } }
+
     /* A heart-rate row, by its zone number. Nil for a row this arithmetic does not know. */
     static func heart(_ label: String, _ lthr: Double) -> String? {
+        let hi = steps(lthr, highs: [0.89, 0.95, 1.02])   // tops of zones 2, 3, 4
+        let z2low = r(lthr * 0.81)
+        func n(_ x: Double) -> String { jsNumberString(x) }
         switch Zones.zoneNumber(of: label) {
-        case 1: return "< " + whole(lthr * 0.81)
-        case 2: return band(lthr, 0.81, 0.89)
-        case 3: return band(lthr, 0.90, 0.95)
-        case 4: return band(lthr, 0.96, 1.02)
-        case 5: return "> " + whole(lthr * 1.02)
+        case 1: return "< " + n(z2low)
+        case 2: return n(z2low) + "–" + n(hi[0])
+        case 3: return n(hi[0] + 1) + "–" + n(hi[1])
+        case 4: return n(hi[1] + 1) + "–" + n(hi[2])
+        case 5: return "> " + n(hi[2])
         default: return nil
         }
     }
 
     static func bike(_ label: String, _ ftp: Double) -> String? {
         if label.contains("70.3") { return band(ftp, 0.75, 0.82) }
+        let hi = steps(ftp, highs: [0.55, 0.75, 0.90, 1.05])   // tops of zones 1, 2, 3, 4
+        func n(_ x: Double) -> String { jsNumberString(x) }
         switch Zones.zoneNumber(of: label) {
-        case 1: return "< " + whole(ftp * 0.55)
-        case 2: return band(ftp, 0.56, 0.75)
-        case 3: return band(ftp, 0.76, 0.90)
-        case 4: return band(ftp, 0.91, 1.05)
+        case 1: return "< " + n(hi[0] + 1)
+        case 2: return n(hi[0] + 1) + "–" + n(hi[1])
+        case 3: return n(hi[1] + 1) + "–" + n(hi[2])
+        case 4: return n(hi[2] + 1) + "–" + n(hi[3])
         default: return nil
         }
     }
@@ -108,6 +123,18 @@ extension Zones {
      * does not know keeps what it said; a number that is missing leaves its
      * table's rows empty, as the sheet's formulas did.
      */
+    /*
+     * 2.27, for showing a saved plan: each table row worked out afresh where the tests give a number, so a plan saved
+     * before the zone-gap fix shows no gap; a row the tests cannot fill keeps what was saved. Nothing is written.
+     */
+    public func withoutGaps(from tests: [TestResult]) -> Zones {
+        let fresh = recalculated(from: tests)
+        let shown = zip(tables, fresh.tables).map { saved, new in
+            ZoneTable(title: saved.title, rows: zip(saved.rows, new.rows).map { s, n in n.value.isEmpty ? s : n })
+        }
+        return Zones(sheet: sheet, current: current, latestTest: latestTest, tables: shown, note: note, abbreviations: abbreviations)
+    }
+
     public func recalculated(from tests: [TestResult]) -> Zones {
         let now = ZoneMaths.current(tests)
         func value(_ label: String) -> String? {

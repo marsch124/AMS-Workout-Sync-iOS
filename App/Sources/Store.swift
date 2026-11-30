@@ -717,7 +717,9 @@ final class Store: ObservableObject {
         self.book = book
         plan = book.sessions
         extras = book.extras
-        zones = book.zones
+        // 2.27: shown worked out afresh from the tests, so a plan saved before the zone-gap fix shows no gap either
+        // (only what is shown; the saved plan changes at the next test, as before).
+        zones = book.zones.map { $0.withoutGaps(from: book.tests) }
         mapping = book.mapping
         fromCache = false
         phase = .ready

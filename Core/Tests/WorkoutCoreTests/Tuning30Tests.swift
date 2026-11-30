@@ -257,10 +257,10 @@ final class Tuning30Tests: XCTestCase {
 
     func testRunPowerBandsAndTargets() {
         XCTAssertEqual(RunPowerZones.rows(250).map(\.value),
-                       ["up to 200 W", "203\u{2013}220 W", "223\u{2013}238 W", "240\u{2013}263 W", "from 265 W"])
-        XCTAssertEqual(RunPowerZones.target(intensity: "Z2", threshold: 250), "203\u{2013}220 W")
+                       ["up to 200 W", "201\u{2013}220 W", "221\u{2013}238 W", "239\u{2013}263 W", "from 264 W"])
+        XCTAssertEqual(RunPowerZones.target(intensity: "Z2", threshold: 250), "201\u{2013}220 W")
         XCTAssertEqual(RunPowerZones.target(intensity: "Z1–Z2", threshold: 250), "up to 220 W")
-        XCTAssertEqual(RunPowerZones.target(intensity: "Z4–Z5", threshold: 250), "from 240 W")
+        XCTAssertEqual(RunPowerZones.target(intensity: "Z4–Z5", threshold: 250), "from 239 W")
         XCTAssertNil(RunPowerZones.target(intensity: "RPE 6", threshold: 250))
     }
 }

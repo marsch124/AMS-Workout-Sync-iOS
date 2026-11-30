@@ -51,6 +51,16 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.27 (107)", date: "30 November 2026", headline: "Night look inside pages, zones without a gap, new season colours", items: [
+            "Night look inside pages · Fixed. Before: a page opened inside a tab, like Settings then iCloud, stayed in the day look when the device switched to night while it was open. Now: it follows at once, to night and back to day. The photo page that is always dark stays dark.",
+            "Zones without a gap · Fixed. Before: every zone start was rounded on its own, so with a threshold pulse of 156 zone 3 ended at 148 and zone 4 began at 150, and a pulse of 149 was in no zone. Now: each zone starts one above where the zone before ends. Pulse 156 gives under 126, 126 to 139, 140 to 148, 149 to 159 and over 159.",
+            "Zones without a gap · Bike and run. Before: with a bike FTP of 176 the zones read under 97, 99 to 132, 134 to 158 and 160 to 185. Now: under 98, 98 to 132, 133 to 158 and 159 to 185. Run power at 250 W read 203 to 220, 223 to 238, 240 to 263 and from 265; now it reads up to 200, 201 to 220, 221 to 238, 239 to 263 and from 264.",
+            "Zones without a gap · Your saved plan. A plan you saved before shows the new numbers at once. Nothing stored in the plan changes until you enter your next test.",
+            "Season bar colours · Changed. Before: the colours ran blue, teal, green, light green, amber, orange, red, so Build looked teal-green. Now: blue, light green, yellow, orange, warm red and red, so with a six-phase season Base is blue, Build light green, Peak yellow, Taper orange and Race red. No teal and no dark green. The same colours stand on the Week, Month and Year bars, the phase strip and At a glance.",
+            "How this works · Changed. The pictures with season bars are taken again with the new colours. Three lines are fixed: the iPhone has six tabs (it said five), Command 1 to 7 choose a page (it said 1 to 6), and the bar colour line now names the new colours.",
+            "The course · Changed. The course (the separate learn-the-app page) is up to date with 2.26: two new chapters, At a glance and Home Screen actions. It now has 18 chapters and 314 steps (before: 16 chapters and 284 steps).",
+            "Unchanged: everything else, your plan, logging, Body, Progress, Garmin, Claude and iCloud.",
+        ]),
         Release(version: "2.26 (106)", date: "30 November 2026", headline: "Hold ⌘ to see which key opens which page", items: [
             "Keys in the side list · New. Before: nothing on the screen said which number opens which page; only the Keys plate listed them. Now: on iPad with a keyboard and on the Mac, hold the Command key and every row of the side list shows its key at its right end, a faint grey ⌘1 for Today, ⌘2 Plan, ⌘3 Sessions, ⌘4 At a glance, ⌘5 Body, ⌘6 Progress and ⌘7 Settings. Let go and they disappear. The key also shows on the row you are on, inside its white box.",
             "Nothing else moves · Unchanged. Without Command held the side list looks exactly as before; the rows keep their height and their words never move. The keys themselves are the same as in 2.25. Nothing changes on iPhone.",

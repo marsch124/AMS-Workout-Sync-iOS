@@ -191,13 +191,13 @@ struct Pill: View {
 /*
  * The build, phase by phase: cool at the start, warm at the race. The colour
  * is the plan's own shape — a block says where in the build it sits without a
- * word (his ask for more colour, 2026-10-01).
+ * word (his ask for more colour, 2026-10-01). 2.27 (his pick 3, 30 Nov 2026,
+ * "Blue, then warm"): no teal and no dark green any more — blue, light green,
+ * amber, orange, warm red, red.
  */
 extension Theme {
     private static let phaseHues: [UInt32] = [
         0x4f87f8,   // the swim's blue — the far start
-        0x18a5b8,   // teal
-        0x14a37a,   // green
         0x85ce6c,   // the run's green
         0xd8b931,   // amber
         0xff8c1a,   // the strength orange

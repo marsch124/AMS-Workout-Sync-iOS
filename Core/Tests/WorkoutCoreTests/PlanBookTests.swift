@@ -113,8 +113,12 @@ final class PlanBookTests: XCTestCase {
         var book = try book()
         let zones = try XCTUnwrap(book.zones, "the test plan has a zones sheet")
         XCTAssertFalse(book.tests.isEmpty, "the test rows come in with the plan")
-        // Worked out in the app from the same numbers, the tables say what Excel said.
-        XCTAssertEqual(zones.recalculated(from: book.tests).tables, zones.tables)
+        // Worked out in the app from the same numbers, the tables say what Excel said — except where Excel left a
+        // gap (2.27): with LTHR 156 the sheet's Z4 began at 150, so 149 was in no zone; the app starts it at 149.
+        let sheetWithoutGap = zones.tables.map { t in
+            ZoneTable(title: t.title, rows: t.rows.map { $0.value == "150\u{2013}159" ? ZoneRow(label: $0.label, value: "149\u{2013}159") : $0 })
+        }
+        XCTAssertEqual(zones.recalculated(from: book.tests).tables, sheetWithoutGap)
 
         let before = try XCTUnwrap(zones.lthr)
         let next = try XCTUnwrap(book.tests.first { !$0.hasNumbers } ?? book.tests.last)

@@ -149,17 +149,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .k-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); display: grid; place-items: center; z-index: 20 }
 [data-part="today"] { --pc: var(--i-today); --pt: var(--i-today) } [data-part="plan"] { --pc: var(--i-plan); --pt: var(--i-plan) }
 [data-part="sessions"] { --pc: var(--i-sessions); --pt: var(--i-sessions) } [data-part="body"] { --pc: var(--i-body); --pt: var(--i-body) }
-[data-part="progress"] { --pc: var(--i-progress); --pt: var(--i-progress) } [data-part="settings"] { --pc: var(--i-settings); --pt: var(--i-settings) }
+[data-part="glance"] { --pc: var(--i-season); --pt: var(--i-season) } [data-part="progress"] { --pc: var(--i-progress); --pt: var(--i-progress) } [data-part="settings"] { --pc: var(--i-settings); --pt: var(--i-settings) }
 
 /* iPhone: 304 × 642 on a desk, its page 290 wide (the real one is 390 points: everything here is about three quarters of real size) */
 .desk { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(160deg, var(--desk-a), var(--desk-b)) }
 .phone { position: relative; width: 304px; height: 642px; border-radius: 38px; background: var(--win); border: 7px solid var(--phone-edge); overflow: hidden; display: flex; flex-direction: column }
 .phone-body { position: relative; min-width: 0; overflow: hidden; flex: 1 }
 .phone .pane { padding: 30px 12px 12px }
-.phone-tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--win-line); background: var(--card) }
+.phone-tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--win-line); background: var(--card) }
 .phone-tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; font-size: 8.5px; font-weight: 600; color: var(--win-muted); cursor: pointer; padding: 6px 0 14px; --pc: var(--i-today) }
 .phone-tabs button[data-part="sessions"] { --pc: var(--i-sessions) } .phone-tabs button[data-part="body"] { --pc: var(--i-body) }
-.phone-tabs button[data-part="progress"] { --pc: var(--i-progress) } .phone-tabs button[data-part="settings"] { --pc: var(--i-settings) }
+.phone-tabs button[data-part="glance"] { --pc: var(--i-season) } .phone-tabs button[data-part="progress"] { --pc: var(--i-progress) } .phone-tabs button[data-part="settings"] { --pc: var(--i-settings) }
 .phone-tabs button svg { width: 19px; height: 19px; color: var(--pc) }
 .phone-tabs button.k-on { color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent) }
 .phone .k-dim { place-items: end center }
@@ -171,8 +171,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .pad-app { font-size: 11px; font-weight: 600; color: var(--win-muted); padding: 2px 8px 8px }
 .pad-part { display: flex; align-items: center; padding: 6px 9px; border: 0; background: none; border-radius: 7px; text-align: left; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--i-today) }
 .pad-part[data-part="plan"], .pad-part[data-part="sessions"] { color: var(--i-plan) } .pad-part[data-part="body"] { color: var(--i-body) }
-.pad-part[data-part="progress"] { color: var(--i-progress) } .pad-part[data-part="settings"] { color: var(--i-settings) }
+.pad-part[data-part="glance"] { color: var(--i-season) } .pad-part[data-part="progress"] { color: var(--i-progress) } .pad-part[data-part="settings"] { color: var(--i-settings) }
 .pad-part.k-on { background: var(--win-sel) }
+.pad-part { justify-content: space-between } .pad-cmd { font: inherit; font-size: 11px; font-weight: 500; color: var(--win-muted) }
 .pad-foot { margin-top: auto; font-size: 11px; color: var(--win-muted); padding: 4px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 .pad-body { position: relative; min-width: 0; overflow: hidden }
 .pad .k-dim { place-items: center }
@@ -602,6 +603,36 @@ button.tod-card { cursor: pointer }
 .pln-keyhead { background: var(--i-settings); color: #fff; border-radius: 16px; padding: 10px 14px }
 .pln-keyhead b { font-size: 19px; display: block }
 .pln-keyhead span { font-size: 12px; opacity: .92 }
+
+/* ===== 065-gla.css ===== */
+/* Chapter 6b — At a glance. Amber is var(--pc) inside data-part="glance". */
+.gla-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.gla-tiles.gla-w { grid-template-columns: repeat(3, 1fr) }
+.gla-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; background: var(--card); border: 0; border-radius: 10px; padding: 7px 8px; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.gla-tile b { font-size: 15px; font-weight: 700 } .gla-tile b.gla-race { color: var(--i-season) }
+.gla-tile span { font-size: 10.5px } .gla-tile small { font-size: 9.5px; color: var(--win-muted) }
+.gla-h { color: var(--i-season); font-size: 12.5px }
+.gla-bars { display: flex; align-items: flex-end; gap: 3px; height: 64px; margin-top: 4px }
+.gla-bar { flex: 1; position: relative; border: 1px solid var(--win-muted); border-radius: 2px; display: block }
+.gla-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #E0B400; opacity: .85 }
+.gla-bar.gla-now { border-color: var(--i-today); border-width: 2px }
+.gla-ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 }
+.gla-ph em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--i-today); margin-left: 5px }
+.gla-track { width: 84px; height: 6px; border-radius: 3px; background: var(--win-line); overflow: hidden; display: block }
+.gla-track i { display: block; height: 100%; background: var(--i-season) }
+
+/* ===== 066-hsa.css ===== */
+/* Chapter 6c — Home Screen actions. */
+.hsa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; margin-top: 8px }
+.hsa-app { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; font: inherit; color: inherit; padding: 0 }
+.hsa-app i { width: 40px; height: 40px; border-radius: 10px; background: var(--win-line); display: grid; place-items: center }
+.hsa-app small { font-size: 9px }
+.hsa-ours { cursor: pointer } .hsa-ours i { background: var(--i-today); color: #fff } .hsa-ours svg { width: 24px; height: 24px }
+.hsa-menu { margin-top: 10px; background: var(--card); border-radius: 14px; padding: 4px 0; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(0, 0, 0, .18) }
+.hsa-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 7px 12px; cursor: pointer }
+.hsa-item b { font-size: 12.5px } .hsa-item small { font-size: 10px; color: var(--win-muted) } .hsa-item svg { width: 18px; height: 18px }
+.hsa-sys { font-size: 10px; color: var(--win-muted); padding: 6px 12px; border-top: 1px solid var(--win-line) }
+.hsa-title { font-size: 17px; line-height: 1.2 }
 
 /* ===== 07-bod.css ===== */
 /* Chapter 7 — Body. Raspberry is the part's own colour (var(--pc) inside data-part="body"). */
@@ -1083,11 +1114,12 @@ const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hid
 const num = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const kr = n => num(n) + ' kr';
 
-/* The app's parts, with the app's names. The iPhone has five tabs along the bottom; the iPad and the Mac have a side list with
+/* The app's parts, with the app's names. The iPhone has six tabs along the bottom; the iPad and the Mac have a side list with
    one more page, "Plan". Each part has its own colour, as in the app. */
-const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['body', 'Body', 'body'],
+const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['glance', 'At a glance', 'mobility'], ['body', 'Body', 'body'],
   ['progress', 'Progress', 'run'], ['settings', 'Settings', 'strength']];
-const PHONE_TABS = ['today', 'sessions', 'body', 'progress', 'settings'];   // the iPhone's five tabs, in the app's order
+const PHONE_TABS = ['today', 'sessions', 'glance', 'body', 'progress', 'settings'];   // since 2.25 the iPhone has six tabs, in the app's order
+const PHONE_LABEL = { glance: 'Glance' };   // the tab is called Glance; the side list row is called At a glance
 const partName = id => (PARTS.find(p => p[0] === id) || [0, id])[1];
 /* A length the way the app writes it: 35m, 1h 05m. */
 const dur = min => { const m = Math.round(min), h = Math.floor(m / 60); return h > 0 ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
@@ -1168,7 +1200,7 @@ function shotHTML() {
 }
 function sideHTML() {
   return `<div class="pad-side"><div class="pad-app">Triathlon</div>${PARTS.map(([id, t]) =>
-    `<button class="pad-part${S.part === id ? ' k-on' : ''}" data-part="${id}" data-act="side" data-arg="${id}" data-t="side.${id}"><span>${t}</span></button>`).join('')}
+    `<button class="pad-part${S.part === id ? ' k-on' : ''}" data-part="${id}" data-act="side" data-arg="${id}" data-t="side.${id}"><span>${t}</span>${S.cmdkeys ? `<kbd class="pad-cmd">⌘${PARTS.findIndex(p => p[0] === id) + 1}</kbd>` : ''}</button>`).join('')}
     <div class="pad-foot">${CHAPTERS[ci] && CHAPTERS[ci].sidefoot ? CHAPTERS[ci].sidefoot(S) : ''}<span>Practice copy</span></div></div>`;
 }
 function stageHTML() {
@@ -1182,7 +1214,7 @@ function stageHTML() {
   if (S.shot) return `<div class="desk"><div class="phone phone-shot">${shotHTML()}</div></div>`;
   return `<div class="desk"><div class="phone"><div class="phone-body" data-part="${S.part}"><div class="pane">${body}</div></div>
     <div class="phone-tabs">${PHONE_TABS.map(id => { const p = PARTS.find(x => x[0] === id);
-      return `<button class="${S.part === id ? 'k-on' : ''}" data-part="${id}" data-act="tab" data-arg="${id}" data-t="tab.${id}">${icon(p[2])}<span>${p[1]}</span></button>`; }).join('')}</div>${sheet}</div></div>${toastBox}`;
+      return `<button class="${S.part === id ? 'k-on' : ''}" data-part="${id}" data-act="tab" data-arg="${id}" data-t="tab.${id}">${icon(p[2])}<span>${PHONE_LABEL[id] || p[1]}</span></button>`; }).join('')}</div>${sheet}</div></div>${toastBox}`;
 }
 
 /* ===== 00-wel.js ===== */
@@ -1219,7 +1251,7 @@ CHAPTER({
       <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span>
       <div class="k-card"><span class="k-cap">Purpose</span><span>Turnover</span></div>
       <div class="k-line">${K.btn('Done · 35m', 'wel.note', { main: true, icon: 'check' })}${K.btn('Log details', 'wel.note')}${K.btn('Move', 'wel.note')}</div>`,
-    /* The same app on the iPad and the Mac: a side list instead of the five tabs, with one more page — Plan. */
+    /* The same app on the iPad and the Mac: a side list instead of the six tabs, with one more page — Plan. */
     'wel.wide': S => `
       <h1 class="k-h1">Today</h1>
       <div class="k-cols">
@@ -1245,23 +1277,24 @@ CHAPTER({
     { kind: 'look', head: 'The practice copy', target: 'wel.ses',
       text: 'This is the practice iPhone. It opens on <b>Today</b>, with today’s session on a card. A yellow ring shows what a step is about.',
       real: 'the app opens on Today' },
-    { kind: 'try', head: 'Five tabs along the bottom', text: 'Press <b>Sessions</b>, <b>Body</b>, <b>Progress</b> and <b>Settings</b>, one after the other. Each has its own colour.',
-      target: S => ['sessions', 'body', 'progress', 'settings'].filter(p => !S.wel_seen.includes(p)).map(p => 'tab.' + p)[0] || 'tab.today',
-      until: S => ['sessions', 'body', 'progress', 'settings'].every(p => S.wel_seen.includes(p)),
-      ok: 'Today is green, Sessions blue, Body raspberry, Progress purple, Settings slate grey.',
-      robot: [['act', 'tab', 'sessions'], ['act', 'tab', 'body'], ['act', 'tab', 'progress'], ['act', 'tab', 'settings']] },
+    { kind: 'try', head: 'Six tabs along the bottom', text: 'Press <b>Sessions</b>, <b>Glance</b>, <b>Body</b>, <b>Progress</b> and <b>Settings</b>, one after the other. Each has its own colour.',
+      target: S => ['sessions', 'glance', 'body', 'progress', 'settings'].filter(p => !S.wel_seen.includes(p)).map(p => 'tab.' + p)[0] || 'tab.today',
+      until: S => ['sessions', 'glance', 'body', 'progress', 'settings'].every(p => S.wel_seen.includes(p)),
+      ok: 'Today is green, Sessions blue, Glance amber, Body raspberry, Progress purple, Settings slate grey.',
+      robot: [['act', 'tab', 'sessions'], ['act', 'tab', 'glance'], ['act', 'tab', 'body'], ['act', 'tab', 'progress'], ['act', 'tab', 'settings']] },
     { kind: 'try', head: 'Open today’s session', text: 'Press the card <b>Easy run + 4x20 s strides</b>.', target: 'wel.ses',
       until: S => S.wel_open, ok: 'The session’s own page is open. The arrow at the top left leads back to Today.', robot: [['act', 'wel.open']] },
     { kind: 'look', head: 'iPad and Mac: a side list', set: { device: 'pad', screen: 'wel.wide' }, target: 'side.plan', only: 'iPad and Mac',
-      text: 'On the iPad and the Mac the five tabs become a list on the left, and there is one more page: <b>Plan</b>, with the week, the month and the year.',
+      text: 'On the iPad and the Mac the six tabs become a list on the left, and there is one more page: <b>Plan</b>, with the week, the month and the year. <b>At a glance</b> is a row there too.',
       hint: 'The plan and what you did are the same on every device: they travel through iCloud.' },
     { kind: 'try', head: 'Find the Plan page', set: { device: 'pad', screen: 'wel.wide' }, target: 'side.plan', only: 'iPad and Mac',
       text: 'Press <b>Plan</b> in the side list.', until: S => S.wel_seen.includes('plan'), ok: 'Plan is the page the iPhone does not have.', robot: [['act', 'side', 'plan']] },
     { kind: 'look', head: 'Today on a real iPad', shot: 'tod-90-pad', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'The real app on an iPad. On the left the side list: Today, Plan, Sessions, Body, Progress, Settings, and at its foot <b>Keys</b>. The page beside it is the same Today as on the iPhone, only wider.' },
+      text: 'The real app on an iPad. On the left the side list and, at its foot, <b>Keys</b>. The page beside it is the same Today as on the iPhone, only wider.',
+      hint: 'This picture is older than 2.25, so its side list lacks the row At a glance, which stands between Sessions and Body.' },
     { kind: 'check', head: 'Where is the Plan page?', text: 'You want to see the whole month on one page. Where do you look?',
-      answers: ['On the iPhone, in a sixth tab', 'On the iPad or the Mac, in the side list', 'Only on paper, after printing'], right: 1,
-      ok: 'Right. The iPhone has five tabs; Plan is on the iPad and the Mac.' },
+      answers: ['On the iPhone, in the Sessions tab', 'On the iPad or the Mac, in the side list', 'Only on paper, after printing'], right: 1,
+      ok: 'Right. The iPhone has six tabs and no Plan; Plan is a row of the side list on the iPad and the Mac.' },
   ],
 });
 SCREENS['wel.other'] = S => `<h1 class="k-h1">${esc(partName(S.part))}</h1><p class="k-muted">This part has its own chapter. Press the next tab.</p>`;
@@ -1363,8 +1396,10 @@ CHAPTER({
       <span class="tod-grey" data-t="tod.behind">Behind you, not recorded</span>
       <div class="k-card"><span class="k-line">${K.sport('swim')}<span class="k-col tod-words"><span class="k-sportword k-sp-swim">Swim</span>
         <b class="tod-title">Easy technique: 4x50 drill, then 6x50 smooth</b><span class="k-line">${K.chip('Wed 9 Sep')}${K.chip('30m')}${K.chip('Z1-Z2')}</span></span></span></div>
-      <div class="tod-toprow"><span class="tod-tomtab" data-t="tod.tomorrow">TOMORROW</span><button class="tod-pill" data-act="tod.extraopen" data-t="tod.extra">${icon('plus')}Extra workout</button></div>
+      <div class="tod-toprow"><span class="tod-tomtab" data-t="tod.tomorrow">TOMORROW</span></div>
       <div class="tod-tom" style="margin-top:-6px">${todSession(S, 'Bike', 'Steady aerobic ride, flat to rolling', false, ['1h 00m', 'Z2'], 'bike', true, 'tod.tomses')}</div>
+      <div class="tod-toprow" style="justify-content:flex-end"><button class="tod-pill" data-act="tod.extraopen" data-t="tod.extra">${icon('plus')}Extra workout</button></div>
+      ${todSoFar}
       <div class="tod-foot"><button class="k-pill k-grey" data-act="tod.note" data-t="tod.notwell">Not well?</button></div>`,
   },
   sheets: {
@@ -1414,7 +1449,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Today, from the top down', shot: 'tod-01-morning',
-      text: 'Today is the page the app opens on. At the top: the heading, then the white card <b>How do you feel?</b> with five faces, the <b>This week</b> card, and today’s session. Under them, a small <b>+ Extra workout</b> pill and the first of the sessions behind you.',
+      text: 'Today is the page the app opens on. At the top: the heading, then the white card <b>How do you feel?</b> with five faces, the <b>This week</b> card, and today’s session. Under them, the first of the sessions behind you.',
       hint: 'You never have to do anything here. Every card is there to read.' },
     { kind: 'try', head: 'Answer the morning question', target: 'tod.f:good',
       text: 'Under the heading a card asks <b>How do you feel?</b> Press <b>Good</b>.',
@@ -1453,10 +1488,10 @@ CHAPTER({
       text: 'Sessions of the last seven days that have no log stand here as ordinary cards, each with its day as the first chip: “Thu 10 Sep”, then the length and the zone. Press one to open it and log it or mark it missed. A day still ahead of you is shown under TOMORROW on its own pale ground.',
       hint: 'Nothing here is a warning. It is only what has no mark yet.' },
     { kind: 'look', head: 'The foot of Today', shot: 'tod-07-foot',
-      text: 'Near the foot: the small <b>+ Extra workout</b> pill at the right, the <b>WEEK SO FAR</b> card, and last of all, centred, the small grey pill <b>Not well?</b>. It stands quietly at the bottom on purpose; the next chapter explains it.',
-      hint: 'With a plan for tomorrow, the Extra workout pill stands beside the word TOMORROW instead.' },
+      text: 'Near the foot: the small <b>+ Extra workout</b> pill on a line of its own at the right, directly above the <b>WEEK SO FAR</b> card, and last of all, centred, the small grey pill <b>Not well?</b>. It stands quietly at the bottom on purpose; the next chapter explains it.',
+      hint: 'Since 2.19 the pill is in this place every day, with or without a plan for tomorrow. Before, it stood at the end of the Tomorrow line.' },
     { kind: 'try', head: 'Add an extra workout', set: { screen: 'tod.lower', tod_feel: 'good' }, target: S => S.sheet ? (!S.tod_what ? 'tod.what' : !S.tod_dur ? 'tod.dur' : 'tod.save') : 'tod.extra',
-      text: 'Next to <b>TOMORROW</b> stands a small <b>Extra workout</b> pill. Press it, say what it was (“Dog walk”), type <b>35</b> for the minutes, and press <b>Save</b>.',
+      text: 'Above the <b>WEEK SO FAR</b> card stands a small <b>Extra workout</b> pill. Press it, say what it was (“Dog walk”), type <b>35</b> for the minutes, and press <b>Save</b>.',
       until: S => S.tod_extras.length === 1, ok: 'Back on Today, a card under “Extra, outside the plan” shows the walk with its 35m. It sits outside the plan: the plan does not change.',
       robot: [['act', 'tod.extraopen'], ['in', 'tod_what', 'Dog walk'], ['in', 'tod_dur', '35'], ['act', 'tod.save']],
       real: 'Today › Extra workout',
@@ -2440,7 +2475,7 @@ CHAPTER({
   sidefoot: S => `<button class="pln-keys" data-act="pln.keys" data-t="pln.keys">Keys</button><span class="pln-sync"><i></i>Same on all devices</span>`,
   sheets: {
     'pln.keys': S => `<div class="pln-keyhead" data-t="pln.keysplate"><b>Keys</b><span>For an iPad with a keyboard, and the Mac. Hold ⌘ on an iPad to see them too.</span></div>
-      ${[['⌘1 … ⌘6', 'Open Today, Plan, Sessions, Body, Progress, Settings'], ['⌘N', 'New session, on the day shown or today'],
+      ${[['⌘1 … ⌘7', 'Open Today, Plan, Sessions, At a glance, Body, Progress, Settings (hold ⌘ to see the numbers in the side list)'], ['⌘N', 'New session, on the day shown or today'],
         ['← →', 'On Plan: the week before or after (Week), the month before or after (Month)'], ['⌘T', 'Jump to today'],
         ['Space', 'On an open session: Done as planned, where that button is'], ['⌘F', 'Go to the search box, on a page that has one'],
         ['Esc', 'Close the open page without saving'], ['? or ⌘/', 'Show this list']].map(([k, a]) => `<div class="pln-keyrow"><code>${k}</code><span>${a}</span></div>`).join('')}
@@ -2488,6 +2523,9 @@ CHAPTER({
     { kind: 'look', head: 'One page for the whole plan', shot: 'pln-01-week', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'This is <b>Plan</b>, the page the iPhone does not have. At the top are the season’s bars, one for each week. Under them are the switch <b>Week · Month · Year</b> and small green buttons, the line "Drag a session to another day", the week as a board with <b>+ Add</b> in each day, and below it your numbers: By sport, Load and Plan followed.',
       hint: 'At the foot of the side list stand the word Keys and a dot with its words, here "iCloud is off". Wide enough, the numbers stand in a column beside the board.' },
+    { kind: 'look', head: 'Make a new plan is in Settings', set: { device: 'pad' }, only: 'iPad and Mac',
+      text: 'Before 2.21 a full-colour button, Make a new plan, stood under the Plan heading. It is gone from here and from the Sessions tab. It is now a row in Settings › Your plan, under My week shape, on iPhone, iPad and Mac. It shows only while your plan lives in the app.',
+      hint: 'Print, + Session and Ask about your plan stay where they were.', real: 'Settings › Your plan › Make a new plan' },
     { kind: 'try', head: 'Choose a week from the season', set: { pln_mode: 'month' }, target: 'pln.bar:2026-09-07', only: 'iPad and Mac',
       text: 'Each bar is a week, as tall as the hours planned in it. A line marks today. Press the <b>first</b> bar.',
       until: S => S.pln_mode === 'week' && S.pln_week === '2026-09-07', real: 'Plan, the bars at the top',
@@ -2499,6 +2537,12 @@ CHAPTER({
       robot: [['act', 'pln.mode', 'year'], ['act', 'pln.openmonth', '2026-09']] },
     { kind: 'look', head: 'The Year view', shot: 'pln-03-year',
       text: 'The title now says <b>Season 2026</b>. Under it a block for each month, here <b>September 2026</b>, with a small calendar of squares. A square has the colour of the day\u2019s main sport, pale while still to do. The green outline is today. The line under the blocks explains the squares. Press a block to open that month.' },
+    { kind: 'look', head: 'A new year in the season', shot: 'pln-09-year-strip', set: { device: 'pad' }, only: 'iPad and Mac',
+      text: 'When the season crosses a new year, a thin strip sits under the block names: 2026 at the left and, where 1 January falls, a short tick with 2027 in bold. On Year the months stand under a bold blue heading for each year, and January starts a new row. A season inside one year shows neither.',
+      hint: 'The strip shows on Week, Month and Year. The picture is the Year view; its title reads Season 2026–27.', real: 'Plan › Year (2.23)' },
+    { kind: 'look', head: 'The outline round the whole season', shot: 'pln-09-year-strip', set: { device: 'pad' }, only: 'iPad and Mac',
+      text: 'On Year, every bar of the season stands inside one dark outline. Where the plan goes on after the last bar the outline has no right side and stays open: the year goes on past the bars. When the plan ends at the race, as here, the box is closed on all four sides.',
+      hint: 'On Week the outline is round the chosen week, on Month round the weeks of the month.', real: 'Plan › Year (2.21)' },
     { kind: 'look', head: 'The month as a calendar', shot: 'pln-02-month', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'The Month view has a row for each week, with the week’s hours at its left, and a cell for each day. Today’s cell is green. The days of the neighbouring months are pale. The numbers under it now say <b>September 2026</b>.',
       hint: 'A session still to do can be dragged to another day in the Month too, exactly as in the Week.' },
@@ -2527,8 +2571,11 @@ CHAPTER({
       until: S => S.sheet === 'pln.keys', ok: 'The plate lists every key, with its action beside it. Done closes it, and so does Esc.',
       hint: 'The dot always comes with words: Same on all devices, On its way, iCloud is off, or the words of a problem.',
       robot: [['key', '?']] },
-    { kind: 'look', head: 'What each key does', shot: 'pln-04-keys', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'The slate head card says the keys are for an iPad with a keyboard and the Mac. Eight tiles follow: <b>⌘1 … ⌘6</b> open the six pages, <b>⌘N</b> a new session, <b>← →</b> the week or month before or after, <b>⌘T</b> today, <b>Space</b> Done as planned, <b>⌘F</b> the search box, <b>Esc</b> closes a page without saving, and <b>?</b> shows the list.' },
+    { kind: 'look', head: 'What each key does', set: { device: 'pad', sheet: 'pln.keys' }, target: 'pln.keysplate', only: 'iPad and Mac',
+      text: 'The head says the keys are for an iPad with a keyboard and the Mac. Eight rows follow: <b>⌘1 … ⌘7</b> open the seven pages, <b>⌘N</b> a new session, <b>← →</b> the week or month before or after, <b>⌘T</b> today, <b>Space</b> Done as planned, <b>⌘F</b> the search box, <b>Esc</b> closes a page without saving, and <b>?</b> shows the list.' },
+    { kind: 'look', head: 'Hold ⌘ to see the numbers', set: { device: 'pad', cmdkeys: true }, target: 'side.glance', only: 'iPad and Mac',
+      text: 'On an iPad with a keyboard, or on the Mac, hold the Command key. Each row of the side list shows its key at the right end: ⌘1 Today, ⌘2 Plan, ⌘3 Sessions, ⌘4 At a glance, ⌘5 Body, ⌘6 Progress, ⌘7 Settings. Let go and they disappear.',
+      hint: 'The key also shows on the row you are on, inside its white box. Nothing else moves while ⌘ is held. The iPhone has no side list.', real: 'The side list, while ⌘ is held (2.26)' },
     { kind: 'try', head: 'Step through weeks with the arrows', only: 'iPad and Mac', target: 'pln.next',
       text: 'On the Plan page, press the right arrow key to go to the next week, then the left arrow key to come back.',
       until: S => S.pln_week === '2026-09-21', ok: 'The week after. In Month the same arrows move a month; in Year they do nothing. They never act while you type or while a page lies over the Plan.',
@@ -2551,6 +2598,139 @@ CHAPTER({
   ],
 });
 PLN.long = d => { const t = PLN.dt(d); return PLN.wd[t.getUTCDay()] + ' ' + t.getUTCDate() + ' ' + PLN.mo[t.getUTCMonth()]; };
+
+/* ===== 065-gla.js ===== */
+/* Chapter 6b — At a glance (2.25 and 2.26): the whole season on one page, amber. A row in the side list on the iPad and the Mac,
+   the sixth tab, Glance, on the iPhone. Sources: GlancePage (tiles, chart, cards), AMSWorkoutSyncApp (BottomBar), KeyGuide, SideKeyHint.
+   Every figure comes from the guide picture's invented plan. */
+const GLA_TILES = [['104', 'days to race', 'Lakeside Half · Sun 14 Mar'], ['59h 58m', 'done of 73h 35m due', '81 % kept'], ['—', 'key sessions', 'no star in this plan'],
+  ['Build', 'now · week 14 of 28', 'build week'], ['170h 05m', 'whole season', 'about 6.1 h in a load week'], ['1', 'extras · 35m', '0 count as training']];
+const GLA_BARS = [[40, 30], [40, 36], [38, 20], [26, 10], [40, 33], [38, 17], [40, 36], [26, 14], [54, 50], [58, 52], [58, 54], [40, 22], [60, 46], [60, 0], [60, 0], [38, 0]];
+const glaTiles = wide => `<div class="gla-tiles${wide ? ' gla-w' : ''}">${GLA_TILES.map((t, i) => `<button class="gla-tile" data-act="gla.tile" data-t="gla.tile${i ? ':' + i : ''}"><b class="${i === 0 ? 'gla-race' : ''}">${esc(t[0])}</b><span>${esc(t[1])}</span><small>${esc(t[2])}</small></button>`).join('')}</div>`;
+const glaChart = () => `<div class="k-card" data-t="gla.chart"><b class="gla-h">Hours, week by week</b><div class="gla-bars">${GLA_BARS.map(([p, d], i) =>
+  `<span class="gla-bar${i === 13 ? ' gla-now' : ''}" style="height:${p}px"><i style="height:${d}px"></i></span>`).join('')}</div></div>`;
+CHAPTER({
+  id: 'gla',
+  title: 'At a glance',
+  icon: 'mobility',
+  needs: 'Nothing. The page only gathers what the app already holds: your plan, what you did and your zones.',
+  gives: 'You can read the whole season on one page: days to the race, hours done and due, the phase, every week as a bar, and the rules for bending the plan.',
+  start: () => ({ device: 'phone', part: 'today', screen: 'gla.today', gla_tap: 0 }),
+  screens: {
+    'gla.today': S => `<h1 class="k-h1">Today</h1><div class="k-card"><b>This week</b><span class="k-muted">1h 16m of 3h 40m</span>${K.bar(35)}</div>
+      <p class="k-muted k-small">Look at the tabs below: since 2.25 there are six.</p>`,
+    'gla.other': S => `<h1 class="k-h1">${esc(partName(S.part))}</h1><p class="k-muted">This part has its own chapter.</p>`,
+    'gla.page': S => `<h1 class="k-h1">At a glance</h1>${glaTiles()}${glaChart()}
+      <div class="k-card" data-t="gla.phases"><b class="gla-h">Phases</b>
+        ${[['Base', 100, false], ['Build', 48, true], ['Peak', 0, false], ['Taper', 0, false]].map(([n, p, now]) => `<div class="gla-ph"><span><b class="k-small">${n}</b>${now ? '<em>now</em>' : ''}</span><span class="gla-track"><i style="width:${p}%"></i></span></div>`).join('')}</div>`,
+    'gla.wide': S => `<h1 class="k-h1">At a glance</h1>${glaTiles(true)}`,
+  },
+  actions: {
+    tab(arg, S) { S.part = arg; S.screen = arg === 'glance' ? 'gla.page' : arg === 'today' ? 'gla.today' : 'gla.other'; },
+    side(arg, S) { S.part = arg; S.screen = arg === 'glance' ? 'gla.wide' : 'gla.other'; },
+    'gla.tile'(arg, S) { S.gla_tap++; toast('Nothing happens: At a glance only shows what is already in the app.'); },
+  },
+  steps: [
+    { kind: 'look', head: 'The season on one page', shot: 'gla-01-glance', set: { device: 'pad' }, only: 'iPad and Mac',
+      text: 'The real <b>At a glance</b> page on an iPad, with an invented plan. It is amber, like the race flag. In the side list it is a row between <b>Sessions</b> and <b>Body</b>. On the iPhone it is a sixth tab, <b>Glance</b>.',
+      hint: 'Nothing on it can be changed. It only gathers what is already in the app.', real: 'At a glance (2.25)' },
+    { kind: 'try', head: 'Open the Glance tab', text: 'Press <b>Glance</b> on the bar at the bottom.', target: 'tab.glance', only: 'iPhone',
+      until: S => S.part === 'glance', ok: 'Amber is this page’s own colour, as green is Today’s. The tab between Sessions and Body is new in 2.25.', robot: [['act', 'tab', 'glance']] },
+    { kind: 'look', head: 'Six tiles at the top', shot: 'gla-01-glance', set: { device: 'pad' },
+      text: 'At the top stand six tiles. Days to the race, with its name and day. Hours done of hours due so far, with the share kept. Key sessions, the ones with the star, done of due; this plan has none, so a dash. The phase you are in, with its week. Hours of the whole season. Extras.',
+      hint: 'A figure always stands right above its name. On the iPhone two tiles sit across.' },
+    { kind: 'try', head: 'Press a tile', set: { part: 'glance', screen: 'gla.page' }, target: 'gla.tile', text: 'Press the first tile, the days to the race.',
+      until: S => S.gla_tap > 0, ok: 'Nothing happens. The tiles only show; they are not buttons that open or change anything.', robot: [['act', 'gla.tile']] },
+    { kind: 'look', head: 'Hours, week by week', shot: 'gla-01-glance', set: { device: 'pad' },
+      text: 'The wide card below the tiles has a bar for every week up to the race. The outline is the time planned; the colour is what you did: swim blue, bike yellow, run green, strength orange, other grey. A thin strip under each bar has its phase colour, with the phase names under it. This week has a green outline.',
+      hint: 'Above a bar, T marks a test week and S a race simulation in that week; the flag marks the race week.' },
+    { kind: 'look', head: 'The race and how the plan is built', shot: 'gla-01-glance', set: { device: 'pad' },
+      text: 'Under the chart, at the left, the race card: its name, the day, and the distances when the name says its kind, here 1.9 km swim, 90 km bike and 21.1 km run. Below it <b>How the plan is built</b>: Rest day, Swims, Strength, Load week, Biggest week and Phases, all counted from your plan.' },
+    { kind: 'look', head: 'Tests and zones', shot: 'gla-01-glance', set: { device: 'pad' },
+      text: 'In the middle column, <b>Tests and zones</b>: the numbers in use, here 156 threshold pulse, 114 swim /100 m and 74 weight, a line saying which test they come from, and the zone tables, Pulse and Swim /100 m. A filled dot is a test week that is past, a ring one still to come.',
+      hint: 'The dots for the test weeks stand above the numbers when the plan has test weeks; this picture’s plan has none.' },
+    { kind: 'look', head: 'Rules and where the hours went', shot: 'gla-01-glance', set: { device: 'pad' },
+      text: 'At the right, <b>Rules for bending the plan</b>: six short rules, Protect, Drop first, Missed a day, Back from illness, Warning signs and Never shrinks. They are fixed advice, the same for every plan. Under them, <b>Where the hours went</b>: each sport’s hours, its share and the plan’s share, like “Swim 11h 12m, 19 % · plan 20 %”.' },
+    { kind: 'look', head: 'Phases on the iPhone', set: { part: 'glance', screen: 'gla.page' }, target: 'gla.phases', only: 'iPhone',
+      text: 'On the iPhone a <b>Phases</b> card stands under the chart: a row for each phase with its weeks, its dates, its hours a week and an amber bar for how much of it is done. The phase you are in says <b>now</b>.',
+      hint: 'Wide screens do not need it: the strip under the bars already names the phases.' },
+    { kind: 'try', head: 'Find it in the side list', set: { device: 'pad', part: 'today', screen: 'gla.today' }, target: 'side.glance', only: 'iPad and Mac',
+      text: 'Press <b>At a glance</b> in the side list.', until: S => S.part === 'glance', ok: 'It stands between Sessions and Body. On a keyboard, ⌘4 opens it.', robot: [['act', 'side', 'glance']] },
+    { kind: 'check', head: 'What can you change here?', text: 'You press a tile and a bar on At a glance. What does the app change?',
+      answers: ['The planned hours of that week', 'Nothing: the page only gathers what the app already holds', 'The race day'], right: 1,
+      ok: 'Right. To change the plan, use Sessions or Plan; At a glance only shows.' },
+    { kind: 'check', head: 'Which key opens it?', only: 'iPad and Mac', text: 'Before 2.25 Body was ⌘4. Which key opens At a glance now, and what happened to the others?',
+      answers: ['⌘4; Body, Progress and Settings each moved up by one', '⌘7; the others stay', '⌘4; Body, Progress and Settings stay'], right: 0,
+      ok: 'Right. ⌘1 to ⌘7: Today, Plan, Sessions, At a glance, Body, Progress, Settings. Hold ⌘ to see them in the side list.' },
+  ],
+});
+
+/* ===== 066-hsa.js ===== */
+/* Chapter 6c — Home Screen actions (2.24): press and hold the app's icon on the iPhone or the iPad.
+   Sources: HomeActions (Core), QuickActions (App), the specification's 2.24 section. The practice session is the invented plan's Wednesday run. */
+CHAPTER({
+  id: 'hsa',
+  title: 'Home Screen actions',
+  icon: 'triathlon',
+  needs: 'Nothing, except that you have opened the app once after the update. The menu is made by the app.',
+  gives: 'You can reach today’s session, Done as planned, the Sessions tab and Body with one press and hold on the icon.',
+  start: () => ({ device: 'phone', part: 'today', screen: 'hsa.home', hsa_menu: false, hsa_done: false, hsa_opened: '' }),
+  screens: {
+    'hsa.home': S => `<p class="k-muted k-small">Home Screen of the practice iPhone</p>
+      <div class="hsa-grid">${['Mail', 'Maps', 'Notes', 'Clock', 'Photos', 'Weather', 'Files'].map(n => `<span class="hsa-app"><i></i><small>${n}</small></span>`).join('')}
+        <button class="hsa-app hsa-ours" data-act="hsa.press" data-t="hsa.icon"><i>${icon('triathlon')}</i><small>Triathlon</small></button></div>
+      ${S.hsa_menu ? `<div class="hsa-menu">
+        <button class="hsa-item" data-act="hsa.pick" data-arg="today" data-t="hsa.item:today"><span class="k-col"><b>Today’s run</b><small>35 min · Easy run + 4x20 s strides</small></span>${K.sport('run', { size: 22 })}</button>
+        <button class="hsa-item" data-act="hsa.pick" data-arg="done" data-t="hsa.item:done"><span class="k-col"><b>Mark run done</b><small>35 min, as planned</small></span>${icon('check')}</button>
+        <button class="hsa-item" data-act="hsa.pick" data-arg="sessions" data-t="hsa.item:sessions"><span class="k-col"><b>Sessions</b><small>Tomorrow: Run, 45 min</small></span></button>
+        <button class="hsa-item" data-act="hsa.pick" data-arg="body" data-t="hsa.item:body"><span class="k-col"><b>Body</b><small>Body Battery and sleep from Garmin</small></span></button>
+        <span class="hsa-sys">Edit Home Screen · Share App · Remove App</span></div>` : ''}`,
+    'hsa.session': S => `<h1 class="k-h1">Today</h1>
+      <span class="k-line">${K.sport('run', { size: 40 })}<span class="k-col"><span class="k-sportword k-sp-run">Run</span><span class="k-muted">Wednesday 16 September</span></span></span>
+      <b class="hsa-title">Easy run + 4x20 s strides</b><span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span>
+      ${S.hsa_done ? `<div class="k-band k-ok" data-t="hsa.logged">${K.done()}<span>Done · 35m</span></div><span class="k-muted k-small">Logged as planned. It can be undone as usual.</span>` : '<span class="k-muted k-small">Still to do.</span>'}`,
+    'hsa.other': S => `<h1 class="k-h1">${esc(S.hsa_opened)}</h1><p class="k-muted">The icon’s action opened this page.</p>`,
+  },
+  actions: {
+    'hsa.press'(a, S) { S.hsa_menu = true; },
+    'hsa.pick'(a, S) {
+      S.hsa_menu = false;
+      if (a === 'today') S.screen = 'hsa.session';
+      else if (a === 'done') { S.hsa_done = true; S.screen = 'hsa.session'; }
+      else { S.hsa_opened = a === 'sessions' ? 'Sessions' : 'Body'; S.screen = 'hsa.other'; }
+    },
+  },
+  steps: [
+    { kind: 'look', head: 'Press and hold the icon', set: { hsa_menu: false }, target: 'hsa.icon', only: 'iPhone and iPad',
+      text: 'On the Home Screen of an iPhone or an iPad, press and hold the app’s icon. Before 2.24 only the system’s own items showed. Now up to four actions of the app stand above them. The Mac has no Home Screen, so nothing changes there.',
+      hint: 'After the update the actions appear once you have opened the app once.', real: 'The Home Screen, on the app’s icon (2.24)' },
+    { kind: 'try', head: 'Open the menu', text: 'Press the icon <b>Triathlon</b>. The practice copy cannot hold; a press does the same.', target: 'hsa.icon', only: 'iPhone and iPad',
+      until: S => S.hsa_menu, ok: 'Four actions stand above the system’s own items: Edit Home Screen, Share App and Remove App.', robot: [['act', 'hsa.press']] },
+    { kind: 'look', head: 'The first action: today’s session', set: { hsa_menu: true }, target: 'hsa.item:today', only: 'iPhone and iPad',
+      text: 'It is called <b>Today’s run</b>, or Today’s swim, bike, strength or mobility, after the first session of today still to do. The grey line gives the length and the title. When that session is done the line reads Done, when it was marked missed it reads Missed. A tap opens its page.',
+      hint: 'On a rest day the action is called Today and the line reads Rest day; with nothing planned it reads Nothing planned, and a tap opens Today.' },
+    { kind: 'look', head: 'Mark run done', set: { hsa_menu: true }, target: 'hsa.item:done', only: 'iPhone and iPad',
+      text: 'The second action logs today’s session as planned and opens its page, where it can be undone as usual. Its grey line gives the length, like <b>35 min, as planned</b>. It shows only when that is possible now: the session is today, not done, not missed, not a rest day, has a planned length, and this device may log.',
+      hint: 'It uses the same safe rule as the key in Deck Mate.' },
+    { kind: 'try', head: 'Mark the run done', set: { hsa_menu: true }, target: 'hsa.item:done', text: 'Press <b>Mark run done</b>.', only: 'iPhone and iPad',
+      until: S => S.hsa_done, ok: 'Today’s run is logged as planned, 35m, and its page is open. Done on that page is the green tick circle, as everywhere; the tick beside Mark done in the menu is grey, because the system draws it.',
+      robot: [['act', 'hsa.pick', 'done']] },
+    { kind: 'look', head: 'Sessions and Body', set: { hsa_menu: true }, target: ['hsa.item:sessions', 'hsa.item:body'], only: 'iPhone and iPad',
+      text: '<b>Sessions</b> opens the Sessions tab (on an iPad, the Sessions row). Its grey line says what tomorrow holds, like Tomorrow: Run, 45 min, or Tomorrow: Rest day; with nothing planned tomorrow it has no second line. <b>Body</b> opens the Body page, with the line Body Battery and sleep from Garmin.' },
+    { kind: 'look', head: 'Where the Sessions action lands', shot: 'hsa-01-sessions', only: 'iPhone and iPad',
+      text: 'The real Sessions page, with an invented plan, as the action opens it: the heading, the small word buttons <b>Print</b> and <b>+ Session</b>, the search box, the four lists Upcoming, Done, Missed and All, and then the sessions by day.',
+      hint: 'The picture shows the top of the page.' },
+    { kind: 'look', head: 'The menu keeps itself up to date', set: { hsa_menu: true }, only: 'iPhone and iPad',
+      text: 'The menu is renewed by itself whenever the app opens, the plan changes, a session is logged, and at midnight. So it is right after a log you made on another device, once the app opens.',
+      hint: 'It is made from the same note that tells Deck Mate and PARAGON today’s session.' },
+    { kind: 'check', head: 'A rest day', only: 'iPhone and iPad', text: 'Today is a rest day. What does the first action say?',
+      answers: ['Today’s run', 'Today, with the grey line Rest day', 'The menu is empty'], right: 1,
+      ok: 'Right. Mark done does not show on a rest day; Sessions and Body still do.' },
+    { kind: 'check', head: 'Already done', only: 'iPhone and iPad', text: 'You logged today’s run already. Which actions stand above the system items?',
+      answers: ['Today’s run with the line Done, Sessions and Body; no Mark done', 'The same four as before', 'Only Body'], right: 0,
+      ok: 'Right. Mark done shows only while the session is still to do.' },
+  ],
+});
 
 /* ===== 07-bod.js ===== */
 /* Chapter 7 — Body. The Body tab: the Body Battery card with its curve, the workouts drawn on it, the week, the range switch, the six tiles,
@@ -2690,7 +2870,7 @@ function bodTiles(S) {
 
 /* ---- New in 2.9 (85): the Training part under the tiles. The app's own invented figures (the picture switch AMSWS_FAKE_GARMIN). ---- */
 const BOD_GYM = [
-  { day: 'Mon 14 Sep', len: '1h 04m', kg: '4,320', counts: '4 machines · 11 sets · felt good · 2 days ago', vs: 'vs the one before: +2 sets · −17 min · +640 kg', m: [0, 1, 2, 3], w: 100 },
+  { day: 'Mon 14 Sep', len: '1h 04m', kg: '4,320', counts: '4 machines · 11 sets · felt good · 2 days ago', vs: 'vs the one before: +2 sets · −17 min', m: [0, 1, 2, 3], w: 100 },
   { day: 'Fri 11 Sep', len: '1h 21m', kg: '3,680', counts: '3 machines · 9 sets · felt ok · 5 days ago', m: [0, 1, 2], w: 85 },
   { day: 'Mon 7 Sep', len: '1h 02m', kg: '2,950', counts: '3 machines · 9 sets · felt great · 9 days ago', m: [1, 2, 3], w: 68 },
   { day: 'Thu 3 Sep', len: '55m', kg: '1,980', counts: '2 machines · 6 sets · 13 days ago', m: [0, 1], w: 46 },
@@ -2719,12 +2899,12 @@ function bodTraining(S) {
         <span class="bod-fig"><b>52</b><span>fitness age</span></span><span class="k-muted bod-note bod-wrap">Real age 58 · 6 years younger</span>
         <span class="k-muted bod-note bod-wrap">VO2 max: Garmin does not share it yet</span></div></div>
     <div class="bod-card bod-gym bod-c-gym" data-t="bod.gym"><span class="bod-cap">GYM SESSIONS</span>
-      <span class="bod-fig"><b>${g.kg}</b><span>kg</span></span>
-      <span class="k-muted k-small">${g.day} · City Gym · ${g.len}</span><span class="k-muted k-small">${g.counts}</span>
+      <span class="bod-fig"><b>${g.len}</b></span>
+      <span class="k-muted k-small">${g.day} · City Gym</span><span class="k-muted k-small">${g.counts}</span>
       ${g.vs ? `<span class="k-muted k-small">${g.vs}</span>` : ''}
       <div class="k-col bod-mach">${g.m.map(k => `<span><b>${BOD_MACH[k][0]}</b> <span class="k-muted">· ${BOD_MACH[k][1]}${latest && k === 0 ? ' · new best' : ''}</span></span>`).join('')}</div>
       ${BOD_GYM.map((r, i) => `<button class="bod-grow${(S.bod_gym || 0) === i ? ' bod-sel' : ''}" data-act="bod.gym" data-arg="${i}" data-t="bod.grow:${i}">
-        <span><b>${r.day}</b> <span class="k-muted">City Gym · ${r.len}</span> <b>${r.kg} kg</b></span><i style="width:${r.w}%"></i></button>`).join('')}
+        <span><b>${r.day}</b> <span class="k-muted">City Gym</span> <b>${r.len}</b></span><i style="width:${r.w}%"></i></button>`).join('')}
       ${latest ? '' : `<button class="k-link bod-back" data-act="bod.gymback" data-t="bod.gymback">Back to the latest</button>`}
       <span class="k-muted bod-tiny">Tap a session to see it here.</span></div>
     <div class="bod-card bod-month bod-c-month" data-t="bod.month"><span class="bod-cap">WORKOUTS · SEPTEMBER</span>
@@ -2735,14 +2915,14 @@ function bodTraining(S) {
 }
 
 /* The Health part: sleep debt (slept, need in minutes; null = no watch), weight, energy, water. */
-const BOD_NIGHTS = [['Thu 10 Sep', 'T', 408, 480], ['Fri 11 Sep', 'F', 444, 480], ['Sat 12 Sep', 'S', null, 460], ['Sun 13 Sep', 'S', 432, 500],
-  ['Mon 14 Sep', 'M', 480, 480], ['Tue 15 Sep', 'T', 396, 460], ['Wed 16 Sep', 'W', 438, 480]];
+const BOD_NIGHTS = [['Thu 10 Sep', 'T', 408, 360], ['Fri 11 Sep', 'F', 444, 360], ['Sat 12 Sep', 'S', null, 360], ['Sun 13 Sep', 'S', 432, 360],
+  ['Mon 14 Sep', 'M', 480, 360], ['Tue 15 Sep', 'T', 396, 360], ['Wed 16 Sep', 'W', 438, 360]];
 const bodHM = m => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
 function bodHealth(S) {
   return `<h2 class="k-h2 bod-part">Health</h2>
     <button class="bod-card bod-btn bod-c-sleep" data-act="bod.sleepdebt" data-t="bod.sleepdebt"><span class="bod-cap">SLEEP DEBT</span>
-      <span class="bod-fig"><b>−4h 42m</b><span>7 nights</span></span>
-      <span class="k-muted k-small">Need about 8h a night · 1 night without the watch. Tap for each night.</span>
+      <span class="bod-fig"><b>+7h 18m</b><span>7 nights</span></span>
+      <span class="k-muted k-small">Need 6h a night (your setting) · 1 night without the watch. Tap for each night.</span>
       <span class="bod-nights">${BOD_NIGHTS.map((n, i) => `<span class="bod-night"><span class="bod-need">${n[2] == null ? '<u>–</u>' : `<b style="height:${Math.round(100 * Math.min(1, n[2] / n[3]))}%"></b>`}</span><em class="${i === 6 ? 'bod-today' : ''}">${n[1]}</em></span>`).join('')}</span></button>
     <div class="bod-card bod-c-weight" data-t="bod.weight"><span class="bod-cap">WEIGHT</span><span class="bod-fig"><b>72.2</b><span>kg</span></span>
       <span class="k-muted k-small">Weighed Tue 15 Sep · +0.4 kg in 90 days · goal 78.0 kg. Tap for each weigh-in.</span></div>
@@ -2776,7 +2956,7 @@ CHAPTER({
       <span class="k-line">${K.sport('strength', { size: 40 })}<span class="k-col"><span class="k-sportword k-sp-strength">Strength</span><span class="k-muted">Monday 14 September</span></span></span>
       <b class="bod-sestitle">Strength A</b>
       <div class="bod-card bod-gym" data-t="bod.gymblk"><span class="bod-cap">GYM</span>
-        <span class="k-muted k-small">City Gym · 1h 04m · 4 machines · 11 sets · 4,320 kg</span>
+        <span class="k-muted k-small">City Gym · 1h 04m · 4 machines · 11 sets</span>
         <div class="k-col bod-mach">${BOD_MACH.map((m, k) => `<span><b>${m[0]}</b> <span class="k-muted">· ${m[1]}</span></span>`).join('')}</div></div>
       <span class="k-muted k-small">Only a strength session shows it, and only when the gym file has a session on that day.</span>`,
     'bod.nokey': S => `${bodHeading(S)}
@@ -2838,7 +3018,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Done', 'bod.done', { main: true, t: 'bod.done' })}</div></div>`,
     'bod.sleep': S => `<div class="bod-sh bod-c-sleep"><h3>Sleep debt · last 7 nights</h3>
       <div class="k-col">${BOD_NIGHTS.slice().reverse().map(n => `<div class="bod-prow"><span class="k-muted">${n[0]}</span><b class="${n[2] == null ? 'bod-none' : ''}">${n[2] == null ? 'no reading' : bodHM(n[2]) + ' of ' + bodHM(n[3])}</b></div>`).join('')}</div>
-      <span class="k-muted k-small">Sleep and naps against the need Garmin gives for each night (8h where it gives none). A night without the watch is left out.</span>
+      <span class="k-muted k-small">Sleep and naps against your own need of 6h a night (Settings › Garmin › Sleep need). A night without the watch is left out.</span>
       <div class="k-foot">${K.btn('Done', 'bod.done', { main: true, t: 'bod.done' })}</div></div>`,
     'bod.keyhelp': S => `<h3>Garmin has its own chapter</h3>
       <span>The key goes in once, on the page Settings › Garmin. The chapter Garmin and Health shows it step by step.</span>
@@ -2902,7 +3082,7 @@ CHAPTER({
       text: 'With 4 weeks chosen, every tile shows four bars, one for each week, named by its Monday’s day of the month: 24, 31, 7 and 14. The grey line gives the 4-week average. The note under the switch says what a bar is.' },
     { kind: 'look', head: 'Under the tiles: Training', shot: 'bod-12-training',
       text: 'Scroll past the six tiles to a raspberry heading, <b>Training</b>. First <b>Training load</b> and <b>Fitness</b> side by side, then the wide <b>Gym sessions</b> card. Training load is the last 7 days (288), the 4-week average and the ratio, with a word: here Productive.',
-      hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; VO2 max shows only when a workout holds it.', real: 'Body, under the tiles' },
+      hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; VO2 max shows only when a workout holds it. This picture is older than 2.19: since then the Gym sessions card shows the session’s time (like 1h 04m) where it shows kilograms here.', real: 'Body, under the tiles' },
     { kind: 'try', head: 'Open the training load', set: { screen: 'bod.train' }, target: 'bod.load',
       text: 'Press the <b>Training load</b> card.',
       until: S => S.sheet === 'bod.load', ok: 'A page rises with twelve weekly bars. The last, in full colour, is this week so far. It only shows; it gives no advice.',
@@ -2911,14 +3091,14 @@ CHAPTER({
       text: 'The page <b>Training load</b> has twelve slim bars, one for each week; the numbers count the weeks back, and <b>now</b> is this week. Under them: <b>Productive · ratio 1.14</b> and three calm sentences. Around 0.8 to 1.3 is a steady week. <b>Done</b> closes it.' },
     { kind: 'try', head: 'Look at an older gym session', set: { screen: 'bod.train' }, target: 'bod.grow:1',
       text: 'In the <b>Gym sessions</b> card, press the row <b>Fri 11 Sep</b>.',
-      until: S => S.bod_gym === 1, ok: 'The card now shows that session: its kilograms, place, length and machines. The row is shaded. <b>Back to the latest</b> brings the newest one back.',
-      hint: 'The card shows the gym sessions you log in the Workout Companion app. It has no page of its own; the six latest sit under it as rows, each with a slim bar for its kilograms.',
+      until: S => S.bod_gym === 1, ok: 'The card now shows that session: its time, place and machines. The row is shaded. <b>Back to the latest</b> brings the newest one back.',
+      hint: 'The card shows the gym sessions you log in the Workout Companion app. It has no page of its own; the six latest sit under it as rows, each with its time and a slim bar. The big figure is the session’s time; the app shows no total of kilograms.',
       robot: [['act', 'bod.gym', '1']], real: 'Body › Gym sessions' },
     { kind: 'look', head: 'Before the gym folder is chosen', shot: 'bod-19-gym-nofolder',
       text: 'Until you choose the folder, the Gym sessions card is small: a grey line says: “Your gym sessions come from the Workout Companion app. Tap Choose folder and pick AMS Workout Companion app to Garmin — it is in iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training. Once.” Under it a button, <b>Choose folder</b>. Workouts · September stands right under the card.',
       hint: 'The app only reads that folder and writes nothing in it. The choice stays on this device: the iPad and the Mac each need their own.', real: 'Body › Gym sessions' },
     { kind: 'look', head: 'The gym block on a strength session', set: { screen: 'bod.gymblock' }, target: 'bod.gymblk',
-      text: 'Open a strength session on a day you trained in the gym and a small <b>GYM</b> block shows that day’s place, length, machines, sets, kilograms and each machine’s best set. Other kinds of session show nothing, and so does a strength day with no gym session.' },
+      text: 'Open a strength session on a day you trained in the gym and a small <b>GYM</b> block shows that day’s place, time, machines, sets and each machine’s best set. Other kinds of session show nothing, and so does a strength day with no gym session.' },
     { kind: 'look', head: 'Workouts this month', shot: 'bod-14-month',
       text: 'The wide card <b>Workouts · September</b> counts the month: 9 workouts, 7h 57m and 84.5 km. Under it the newest six, each with a coloured tag for its sport, day and time, name, length, distance and pulse. The rows above are the gym sessions.',
       hint: 'A workout of Garmin’s that your plan does not have is here too; a grey tag means a sport with no colour in the plan. A press on a row opens the workout as a press on the curve does, and changes nothing.', real: 'Body › Workouts' },
@@ -2929,11 +3109,11 @@ CHAPTER({
       robot: [['act', 'bod.all']], real: 'Body › All workouts' },
     { kind: 'look', head: 'Health: four more cards', shot: 'bod-16-health',
       text: 'Below Training comes a raspberry heading, <b>Health</b>: <b>Sleep debt</b> with its seven bars, <b>Weight</b> with a thin line, then <b>Energy</b> (today’s calories) and <b>Water</b> with a slim bar against Garmin’s goal. All four are only shown.',
-      hint: 'Energy grows through the day. Water is what you logged in Garmin Connect: the app does not log it. A card with nothing yet says in one grey line what is missing, never a zero.', real: 'Body, under Training' },
+      hint: 'Energy grows through the day. Water is what you logged in Garmin Connect: the app does not log it. A card with nothing yet says in one grey line what is missing, never a zero. In this older picture the Sleep debt card says Need about 8h; since 2.19 it says Need 6h a night (your setting), unless you choose Garmin’s estimate.', real: 'Body, under Training' },
     { kind: 'try', head: 'Open the sleep debt', set: { screen: 'bod.train' }, target: 'bod.sleepdebt',
       text: 'Press the <b>Sleep debt</b> card.',
       until: S => S.sheet === 'bod.sleep', ok: 'Each of the 7 nights, newest first: what you slept of what you needed. A night without the watch says no reading and is left out. Sleep never leads to a suggestion.',
-      hint: 'The thin grey outline behind each bar is that night’s need. A dash is a night with no reading. Naps count; where Garmin gives no need, 8 hours is used.',
+      hint: 'The thin grey outline behind each bar is that night’s need. A dash is a night with no reading. Naps count. Your need is 6 hours unless you choose Garmin’s estimate in Settings › Garmin › Sleep need; then 8 hours is used where Garmin gives none.',
       robot: [['act', 'bod.sleepdebt']], real: 'Body › Sleep debt' },
     { kind: 'look', head: 'Weight: every weigh-in', shot: 'bod-18-weight-sheet',
       text: 'A press on the <b>Weight</b> card opens a page with each weigh-in of the last 90 days, newest first, each day beside its kilograms. The card itself gives the latest, its day, the change in 90 days and Garmin’s goal when it has one.',
@@ -3128,7 +3308,13 @@ CHAPTER({
     'pro.note'() { toast('The report has its own chapter, the next one.'); },
   },
   steps: [
-    { kind: 'look', head: 'The Progress tab', shot: 'pro-01-top', text: 'Progress only shows: it suggests nothing and changes nothing in the plan. Nothing on it is stored in the plan; every figure is worked out from your sessions each time it opens. At the top, the head card (<b>4 days to go</b>), then <b>Is it working?</b>, then <b>Load</b>. The next chapter reads tests, zones and steady weeks.',
+    { kind: 'look', head: 'Colour tiles to jump with', shot: 'pro-06-tiles',
+      text: 'Right under the title stand colour tiles, each one part of Progress with a live figure: here Race 4 days, Fitness Not yet, Load 1h 20m, Routes Map, Kept 8 of 8 and Bests 5. Zones and Month join them when they have something to show. Tap a tile and the page scrolls to that part.',
+      hint: 'The grey line says it: Tap a tile to jump to that part. The tiles only show and jump; they change nothing. The iPhone shows two columns of tiles, iPad on its side and the Mac four. The picture is an iPhone.', real: 'Progress, under the title (2.20)' },
+    { kind: 'look', head: 'A pinned row of chips', set: { screen: 'pro.top' },
+      text: 'Scroll down until the tiles are out of sight: a slim row of the same colours stays at the top. The part on screen is a filled chip, the others are pale. Tap a chip to jump there. Scroll back to the top and the row goes away, because the tiles are there again.',
+      hint: 'The first card of each part has a strip of the part’s colour along its top edge, so you see where a part starts.', real: 'Progress, scrolled down (2.20)' },
+    { kind: 'look', head: 'The Progress tab', shot: 'pro-01-top', text: 'Progress only shows: it suggests nothing and changes nothing in the plan. Nothing on it is stored in the plan; every figure is worked out from your sessions each time it opens. Under the colour tiles, the head card (<b>4 days to go</b>), then <b>Is it working?</b>, then <b>Load</b>. The next chapter reads tests, zones and steady weeks.',
       real: 'the Progress tab (purple)' },
     { kind: 'look', head: 'The head card: the road to the race', target: 'pro.head', text: 'The big number is the time to the race: weeks to go, or days to go from 21 days out. Under it, the day of the race, then the phases of your build as one bar, with a thin green line for today. The words under the bar say which phase you are in.' },
     { kind: 'try', head: 'Ask what the race is', target: 'pro.race', text: 'Press <b>The race</b>, the button with the flag.', until: S => S.pro_race,
@@ -3169,6 +3355,12 @@ CHAPTER({
       text: 'Longest ride, run and swim by time, with the distance beside it and the date: here a ride of 1h 02m, 28.4 km. The grey <b>Farthest</b> line shows only when another session went farther (42 km). Pressing a ride, run or swim tile opens that session. <b>Biggest week</b> and <b>Longest row of weeks</b> come from logged, not-missed plan sessions, never extras.' },
     { kind: 'look', head: 'The lower block of Progress', shot: 'pro-03-new-cards',
       text: 'Further down the page: <b>Steady weeks</b> with its row of squares, then <b>Your bests</b>, then <b>Tests</b> with the threshold pulse. The next chapter reads Steady weeks and Tests. At the very foot a grey line says the figures are worked out each time the page opens: nothing here is stored in the plan, and nothing here changes it.' },
+    { kind: 'look', head: 'Routes: the month on a map', set: { screen: 'pro.top' },
+      text: 'The card <b>ROUTES</b> shows this month’s outdoor routes from Garmin on a small map, each sport in its own colour, with a line like “12 routes · 5 runs · 6 rides · 1 hike”. Outdoor means runs, rides, open-water swims, hikes and walks with a GPS track; a treadmill run, a pool swim and the gym are not on it.',
+      hint: 'Without a Garmin key the card says: Routes come from Garmin. Add your Garmin key in Settings › Garmin. While it reads it says Reading your routes…; if Garmin did not answer, Garmin did not answer just now. Tap to try again. The map is taller on iPad and Mac (240 points) than on iPhone (140).', real: 'Progress › Routes (2.19)' },
+    { kind: 'look', head: 'The Routes page', set: { screen: 'pro.top' },
+      text: 'A tap on the card opens a full map you can move and zoom. At the top the month, with ‹ and › to go back and forward. The chips <b>Run</b>, <b>Bike</b>, <b>Swim</b> and <b>Hike</b> are filled when that sport’s routes are shown and outlined when hidden. A tap on a route gives a small plate: the day, Garmin’s name, the distance in km and the time. <b>Done</b> closes it.',
+      hint: 'On the Mac, Escape closes it too. The map first frames the area where most of your routes are; a far-away route is still drawn, so move or zoom the map to see it. Up to 20 new routes are read on each visit, and each is kept on the device.', real: 'Progress › Routes › the map (2.19)' },
     { kind: 'check', head: 'A hike with no number', text: 'Apple Health holds a 90-minute hike that is in neither the plan nor your extras, and you never answered How hard?. What does the Load card do with it?',
       answers: ['Leaves it out', 'Counts it in a dotted bar as 3, which is easy, and says so', 'Asks the plan for a zone'], right: 1,
       ok: 'Right. It counts in the dotted bar with 3 for easy, and the card says how many were counted that way.' },
@@ -4422,7 +4614,10 @@ const SET_ROWS = {
   lives: ['Lives in this app', 'since 16 Sep 2026 · 11 training sessions · 2 rest days', 'Says the plan lives here, not in Excel.', 'Where your plan lives'],
   safety: ['Safety copies', '2 days, newest 15 Sep', 'The plan as it was at the start of each day it changed, kept for 30 days, with a way to put one back.', 'Where your plan lives'],
   sheet: ['Spreadsheet copy', 'last 16 Sep', 'A spreadsheet of the plan to keep or send; the app also saves one every week.', 'Where your plan lives'],
-  thursday: ['Thursday rides', 'One easy ride every Thursday, from next Monday to your race', 'It adds one easy ride on every Thursday, from next Monday up to your race, and the page says which.', ''],
+  mobility: ['Mobility and strength', 'Mobility Mon · Wed · Fri, strength Tue · Thu, 30 min each', 'Adds mobility on Monday, Wednesday and Friday and strength on Tuesday and Thursday, 30 minutes each, to the plan.', ''],
+  weekshape: ['My week shape', 'Long ride Sat · long run Sun · rest Mon', 'The days of your long ride, your long run and your rest day.', ''],
+  planmaker: ['Make a new plan', 'A draft of a new season beside your plan — you switch when you choose', 'Opens the page Plan maker. Once a draft exists the row reads Your new plan (draft). Since 2.21 it lives here only, and shows only while your plan lives in the app.', ''],
+  sleepneed: ['Sleep need', '6h a night — your setting', 'Your own sleep need, used by Body › Sleep debt. The page offers Garmin’s estimate and 5h to 9h; it is the same on every device.', 'Body'],
   favs: ['Favourite sessions', '3 kept — fill the New session page in one tap', 'The sessions you saved, in your order, arranged by drag; Save as favourite is on a session\u2019s page.', 'A session\u2019s page, and this chapter'],
   changes: ['Changes to the plan', '4 so far', 'Every change to the plan, each with its Undo.', 'Sessions, and The Plan page'],
   suggest: ['Suggestions', 'On — the app suggests, you decide', 'The rule book’s suggestions on Today, on or off.', 'Suggestions and Not well?'],
@@ -4440,8 +4635,8 @@ const SET_ROWS = {
   dropbox: ['Not connected', 'Only needed for going back to Excel.', 'iPhone only: the link to the Excel file in Dropbox.', 'Where your plan lives'],
 };
 const SET_GROUPS = {
-  'set.l1': [['Your plan', ['icloud', 'lives', 'safety', 'sheet', 'thursday', 'favs', 'changes', 'suggest', 'away']]],
-  'set.l2': [['Race and kit', ['race', 'gear']], ['Photos', ['photos']], ['Apple Health', ['health']], ['Garmin', ['garmin']], ['Claude', ['claude']]],
+  'set.l1': [['Your plan', ['icloud', 'lives', 'safety', 'sheet', 'mobility', 'favs', 'changes', 'suggest', 'away', 'weekshape', 'planmaker']]],
+  'set.l2': [['Race and kit', ['race', 'gear']], ['Photos', ['photos']], ['Apple Health', ['health']], ['Garmin', ['garmin', 'sleepneed']], ['Claude', ['claude']]],
   'set.l3': [['Your two neighbour apps', ['neighbours']], ['Reminders', ['reminders']], ['Weather', ['weather']], ['Calendar', ['calendar']], ['Dropbox', ['dropbox']]],
 };
 const SET_SIGNS = {
@@ -4481,7 +4676,7 @@ CHAPTER({
       <p class="set-part">The same plan on all your devices</p>
       <p class="set-part">Notes that travel beside the plan</p>
       <p class="set-part">Today</p>
-      <span class="k-muted k-small">One long page: each part has a green heading and the page ends with</span>
+      <span class="k-muted k-small">Each part is one picture of the real screen with a few one-sentence lines, and the page ends with</span>
       <p class="set-part" data-t="set.signsh">Signs in this app</p>`,
     'set.signs': S => `
       ${K.back('Settings', 'set.back')}
@@ -4499,6 +4694,12 @@ CHAPTER({
     'set.new': S => `
       ${K.back('Settings', 'set.back')}
       <b class="set-title">What’s new</b>
+      <div class="k-card"><b>2.26 (106)</b><span class="k-muted k-small">30 November 2026</span>
+        <b class="k-small">Hold ⌘ to see which key opens which page</b>
+        <span class="k-small">Keys in the side list · New. On iPad with a keyboard and on the Mac, hold the Command key and every row of the side list shows its key.</span></div>
+      <div class="k-card"><b>2.25 (105)</b><span class="k-muted k-small">30 November 2026</span>
+        <b class="k-small">At a glance: the whole season on one page</b>
+        <span class="k-small">At a glance · New page. One page gathers the season, amber like the race flag: a row in the side list, a sixth tab, Glance, on iPhone.</span></div>
       <div class="k-card"><b>2.13 (89)</b><span class="k-muted k-small">26 November 2026</span>
         <b class="k-small">The gym folder now lives in your AMS Triathlon Training folder</b>
         <span class="k-small">Body and Settings › Garmin · Changed: the folder AMS Workout Companion app to Garmin no longer sits at the top of iCloud Drive. The card before the choice and Settings › Garmin › Gym sessions now say where it is: iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training. The button is still Choose the folder.</span></div>
@@ -4558,9 +4759,9 @@ CHAPTER({
     'set.open'() { toast('A tap opens that session.'); },
   },
   steps: [
-    { kind: 'look', head: 'Settings, from the top', shot: 'set-01-top',
-      text: 'The first group is <b>Your plan</b>: <b>iCloud</b> with its dot, <b>Lives in this app</b>, <b>Safety copies</b>, <b>Spreadsheet copy</b> with <b>Save a copy now</b>, <b>Copy in Dropbox</b> and <b>Thursday rides</b>. Each row says in a line what is behind it.',
-      hint: 'Where your plan lives teaches the first five.', real: 'Settings, the last tab on the bar' },
+    { kind: 'look', head: 'Settings, from the top', shot: 'set-07-yourplan',
+      text: 'The first group is <b>Your plan</b>: <b>iCloud</b> with its dot, <b>Lives in this app</b>, <b>Safety copies</b>, <b>Spreadsheet copy</b> with <b>Save a copy now</b>, <b>Copy in Dropbox</b> and <b>Mobility and strength</b>. Further down: <b>My week shape</b> and <b>Make a new plan</b>.',
+      hint: 'Where your plan lives teaches the first five. Thursday rides is gone since 2.19; its rides stay in the plan.', real: 'Settings, the last tab on the bar' },
     { kind: 'try', head: 'Press a row to learn what it is', text: 'Press <b>Safety copies</b>. Under the list, a card says what is behind the row and which chapter teaches it.',
       set: { screen: 'set.l1' }, target: 'set.row:safety', until: S => S.set_pick === 'safety',
       ok: 'The plan as it was at the start of each day it changed, kept for 30 days. Where your plan lives teaches it.', robot: [['act', 'set.pick', 'safety']] },
@@ -4573,17 +4774,17 @@ CHAPTER({
     { kind: 'try', head: 'Garmin, Claude and the rest', text: 'Press the row <b>Claude</b>.', set: { screen: 'set.l2' }, target: 'set.row:claude', until: S => S.set_pick === 'claude',
       ok: 'Optional, and it needs your own key. Its own chapter teaches it. Garmin has one too, and Apple Health follows it.', robot: [['act', 'set.pick', 'claude']] },
     { kind: 'look', head: 'The foot of Settings', shot: 'set-06-foot',
-      text: 'Below Claude: <b>Your two neighbour apps</b>, <b>Reminders</b>, <b>Weather</b>, <b>Calendar</b> and <b>Dropbox</b> (the last two are on the iPhone only). Then <b>This app</b>, with <b>How this works</b> and <b>What’s new</b>; What’s new reads the version under its name, here AMS Triathlon Training 2.13 (89).',
+      text: 'Below Claude: <b>Your two neighbour apps</b>, <b>Reminders</b>, <b>Weather</b>, <b>Calendar</b> and <b>Dropbox</b> (the last two are on the iPhone only). Then <b>This app</b>, with <b>How this works</b> and <b>What’s new</b>; What’s new reads the version under its name, here AMS Triathlon Training 2.26 (106).',
       hint: 'On an iPad and a Mac the word Keys at the foot of the side list shows every key.', real: 'Settings, at the foot' },
     { kind: 'try', head: 'Open How this works', text: 'Press <b>How this works</b>.', set: { screen: 'set.l3' }, target: 'set.row:guide', until: S => S.screen === 'set.guide',
-      ok: 'One long page. Each part has a green heading; the last part is Signs in this app.', robot: [['act', 'set.guide']] },
+      ok: 'Each part has a picture of the real screen and a few short lines; the last part is Signs in this app.', robot: [['act', 'set.guide']] },
     { kind: 'try', head: 'Read six signs', text: 'Press each of the six signs: the tick, red, the moon, the dot, blue and the green button.',
       set: { screen: 'set.signs' }, target: S => ['tick', 'red', 'moon', 'dot', 'blue', 'main'].filter(x => !S.set_seen.includes(x)).map(x => 'set.sign:' + x)[0] || 'set.sign:tick',
       until: S => S.set_seen.length === 6, ok: 'Each sign means one thing in the whole app. The tick means done and nothing else; the dot of the iCloud line always has its words beside it.',
       robot: [['act', 'set.sign', 'tick'], ['act', 'set.sign', 'red'], ['act', 'set.sign', 'moon'], ['act', 'set.sign', 'dot'], ['act', 'set.sign', 'blue'], ['act', 'set.sign', 'main']],
       real: 'How this works › Signs in this app' },
     { kind: 'try', head: 'See what is new', text: 'Press <b>What’s new</b>. Every version stands there, newest first.', set: { screen: 'set.l3' }, target: 'set.row:new', until: S => S.screen === 'set.new',
-      ok: 'The entry 2.13 (89), 26 November 2026, says every new, changed and fixed thing, in plain words.', robot: [['act', 'set.new']] },
+      ok: 'The newest entry, 2.26 (106), 30 November 2026, says every new, changed and fixed thing, in plain words.', robot: [['act', 'set.new']] },
     { kind: 'look', head: 'Your favourite sessions', shot: 'set-04-favourites',
       text: 'Settings \u203a Your plan \u203a Favourite sessions. A blue card counts them (here 3 favourites, kept for the New session page and on all your devices). Each row has three lines at the left, the session\u2019s mark, its name, length, zone and sport, and the small buttons <b>Rename</b> and <b>Remove</b>.',
       hint: 'Done is at the top left.', real: 'Settings \u203a Your plan \u203a Favourite sessions' },
@@ -4609,8 +4810,8 @@ function setList(S, id, withHead) {
     if (key === 'weather') return `<div class="k-card"><b class="k-small">${esc(r[0])}</b><span class="k-muted k-small">${esc(r[1])}</span></div>`;
     return K.nav(r[0], 'set.pick', { arg: key, sub: r[1], t: 'set.row:' + key });
   };
-  const extra = id === 'set.l3' ? `<span class="k-cap">This app</span>${K.nav('How this works', 'set.guide', { sub: 'The week strip, logging, syncing and what keeps your plan safe', t: 'set.row:guide' })}
-      ${K.nav('What’s new', 'set.new', { sub: 'AMS Triathlon Training 2.13 (89)', t: 'set.row:new' })}` : '';
+  const extra = id === 'set.l3' ? `<span class="k-cap">This app</span>${K.nav('How this works', 'set.guide', { sub: 'Every part of the app in a picture and a few lines', t: 'set.row:guide' })}
+      ${K.nav('What’s new', 'set.new', { sub: 'AMS Triathlon Training 2.26 (106)', t: 'set.row:new' })}` : '';
   return `${withHead ? '<h1 class="k-h1">Settings</h1>' : ''}
     ${picked ? `<div class="k-band k-ok" data-t="set.card">${icon('info')}<span class="k-small"><b>${esc(picked[0])}</b> — ${esc(picked[2])} ${picked[3] ? 'Taught in: ' + esc(picked[3]) + '.' : ''}</span></div>` : ''}
     ${SET_GROUPS[id].map(([g, keys]) => `<span class="k-cap">${esc(g)}</span>${keys.map(row).join('')}`).join('')}${extra}`;
@@ -4636,6 +4837,7 @@ FINALE = {
         'Open <b>Progress</b> and read the week: what you planned, what you did, and your load.',
         'On the iPad or the Mac, open <b>Plan</b> and look at the week to come; change to <b>Month</b> and <b>Year</b> to see where the season stands.',
         'Open <b>Sessions</b> and use the search to find a session you want to look at again.',
+        'Open <b>At a glance</b> (the Glance tab on the iPhone, a row in the side list on the iPad and the Mac) and read the season: the tiles, the bars week by week, and where the hours went.',
         'If you have set a key for Claude, read <b>Your week with Claude</b> on Today (Sunday evening and Monday) and ask one question in <b>Ask about your plan</b>.',
       ] },
     { title: 'Set up once', note: 'Each takes a few minutes and makes a page tell more.',
@@ -4660,7 +4862,9 @@ FINALE = {
         'A change made on the iPhone showing on the iPad and the Mac a moment later.',
         'A comment with <b>How do you feel?</b> on the iPhone: type a few words and press Save. Then look at Today on the Mac; the words should stand under the morning line.',
         'Dragging to arrange: your favourites, the kit list, the fuel rows.',
-        'On the iPad or the Mac: the <b>Keys</b> plate, and the keys it lists.',
+        'On the iPad or the Mac: the <b>Keys</b> plate, and the keys it lists. Hold <b>⌘</b> and the side list shows ⌘1 to ⌘7.',
+        'On the iPhone or the iPad: press and hold the app’s icon on the Home Screen and read the actions above the system’s items.',
+        '<b>Progress › Routes</b> with your own Garmin key: this month’s outdoor routes on the map.',
         'Printing a week or a month on paper.',
       ] },
   ],

@@ -6,7 +6,10 @@ const SET_ROWS = {
   lives: ['Lives in this app', 'since 16 Sep 2026 · 11 training sessions · 2 rest days', 'Says the plan lives here, not in Excel.', 'Where your plan lives'],
   safety: ['Safety copies', '2 days, newest 15 Sep', 'The plan as it was at the start of each day it changed, kept for 30 days, with a way to put one back.', 'Where your plan lives'],
   sheet: ['Spreadsheet copy', 'last 16 Sep', 'A spreadsheet of the plan to keep or send; the app also saves one every week.', 'Where your plan lives'],
-  thursday: ['Thursday rides', 'One easy ride every Thursday, from next Monday to your race', 'It adds one easy ride on every Thursday, from next Monday up to your race, and the page says which.', ''],
+  mobility: ['Mobility and strength', 'Mobility Mon · Wed · Fri, strength Tue · Thu, 30 min each', 'Adds mobility on Monday, Wednesday and Friday and strength on Tuesday and Thursday, 30 minutes each, to the plan.', ''],
+  weekshape: ['My week shape', 'Long ride Sat · long run Sun · rest Mon', 'The days of your long ride, your long run and your rest day.', ''],
+  planmaker: ['Make a new plan', 'A draft of a new season beside your plan — you switch when you choose', 'Opens the page Plan maker. Once a draft exists the row reads Your new plan (draft). Since 2.21 it lives here only, and shows only while your plan lives in the app.', ''],
+  sleepneed: ['Sleep need', '6h a night — your setting', 'Your own sleep need, used by Body › Sleep debt. The page offers Garmin’s estimate and 5h to 9h; it is the same on every device.', 'Body'],
   favs: ['Favourite sessions', '3 kept — fill the New session page in one tap', 'The sessions you saved, in your order, arranged by drag; Save as favourite is on a session\u2019s page.', 'A session\u2019s page, and this chapter'],
   changes: ['Changes to the plan', '4 so far', 'Every change to the plan, each with its Undo.', 'Sessions, and The Plan page'],
   suggest: ['Suggestions', 'On — the app suggests, you decide', 'The rule book’s suggestions on Today, on or off.', 'Suggestions and Not well?'],
@@ -24,8 +27,8 @@ const SET_ROWS = {
   dropbox: ['Not connected', 'Only needed for going back to Excel.', 'iPhone only: the link to the Excel file in Dropbox.', 'Where your plan lives'],
 };
 const SET_GROUPS = {
-  'set.l1': [['Your plan', ['icloud', 'lives', 'safety', 'sheet', 'thursday', 'favs', 'changes', 'suggest', 'away']]],
-  'set.l2': [['Race and kit', ['race', 'gear']], ['Photos', ['photos']], ['Apple Health', ['health']], ['Garmin', ['garmin']], ['Claude', ['claude']]],
+  'set.l1': [['Your plan', ['icloud', 'lives', 'safety', 'sheet', 'mobility', 'favs', 'changes', 'suggest', 'away', 'weekshape', 'planmaker']]],
+  'set.l2': [['Race and kit', ['race', 'gear']], ['Photos', ['photos']], ['Apple Health', ['health']], ['Garmin', ['garmin', 'sleepneed']], ['Claude', ['claude']]],
   'set.l3': [['Your two neighbour apps', ['neighbours']], ['Reminders', ['reminders']], ['Weather', ['weather']], ['Calendar', ['calendar']], ['Dropbox', ['dropbox']]],
 };
 const SET_SIGNS = {
@@ -65,7 +68,7 @@ CHAPTER({
       <p class="set-part">The same plan on all your devices</p>
       <p class="set-part">Notes that travel beside the plan</p>
       <p class="set-part">Today</p>
-      <span class="k-muted k-small">One long page: each part has a green heading and the page ends with</span>
+      <span class="k-muted k-small">Each part is one picture of the real screen with a few one-sentence lines, and the page ends with</span>
       <p class="set-part" data-t="set.signsh">Signs in this app</p>`,
     'set.signs': S => `
       ${K.back('Settings', 'set.back')}
@@ -83,6 +86,12 @@ CHAPTER({
     'set.new': S => `
       ${K.back('Settings', 'set.back')}
       <b class="set-title">What’s new</b>
+      <div class="k-card"><b>2.26 (106)</b><span class="k-muted k-small">30 November 2026</span>
+        <b class="k-small">Hold ⌘ to see which key opens which page</b>
+        <span class="k-small">Keys in the side list · New. On iPad with a keyboard and on the Mac, hold the Command key and every row of the side list shows its key.</span></div>
+      <div class="k-card"><b>2.25 (105)</b><span class="k-muted k-small">30 November 2026</span>
+        <b class="k-small">At a glance: the whole season on one page</b>
+        <span class="k-small">At a glance · New page. One page gathers the season, amber like the race flag: a row in the side list, a sixth tab, Glance, on iPhone.</span></div>
       <div class="k-card"><b>2.13 (89)</b><span class="k-muted k-small">26 November 2026</span>
         <b class="k-small">The gym folder now lives in your AMS Triathlon Training folder</b>
         <span class="k-small">Body and Settings › Garmin · Changed: the folder AMS Workout Companion app to Garmin no longer sits at the top of iCloud Drive. The card before the choice and Settings › Garmin › Gym sessions now say where it is: iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training. The button is still Choose the folder.</span></div>
@@ -142,9 +151,9 @@ CHAPTER({
     'set.open'() { toast('A tap opens that session.'); },
   },
   steps: [
-    { kind: 'look', head: 'Settings, from the top', shot: 'set-01-top',
-      text: 'The first group is <b>Your plan</b>: <b>iCloud</b> with its dot, <b>Lives in this app</b>, <b>Safety copies</b>, <b>Spreadsheet copy</b> with <b>Save a copy now</b>, <b>Copy in Dropbox</b> and <b>Thursday rides</b>. Each row says in a line what is behind it.',
-      hint: 'Where your plan lives teaches the first five.', real: 'Settings, the last tab on the bar' },
+    { kind: 'look', head: 'Settings, from the top', shot: 'set-07-yourplan',
+      text: 'The first group is <b>Your plan</b>: <b>iCloud</b> with its dot, <b>Lives in this app</b>, <b>Safety copies</b>, <b>Spreadsheet copy</b> with <b>Save a copy now</b>, <b>Copy in Dropbox</b> and <b>Mobility and strength</b>. Further down: <b>My week shape</b> and <b>Make a new plan</b>.',
+      hint: 'Where your plan lives teaches the first five. Thursday rides is gone since 2.19; its rides stay in the plan.', real: 'Settings, the last tab on the bar' },
     { kind: 'try', head: 'Press a row to learn what it is', text: 'Press <b>Safety copies</b>. Under the list, a card says what is behind the row and which chapter teaches it.',
       set: { screen: 'set.l1' }, target: 'set.row:safety', until: S => S.set_pick === 'safety',
       ok: 'The plan as it was at the start of each day it changed, kept for 30 days. Where your plan lives teaches it.', robot: [['act', 'set.pick', 'safety']] },
@@ -157,17 +166,17 @@ CHAPTER({
     { kind: 'try', head: 'Garmin, Claude and the rest', text: 'Press the row <b>Claude</b>.', set: { screen: 'set.l2' }, target: 'set.row:claude', until: S => S.set_pick === 'claude',
       ok: 'Optional, and it needs your own key. Its own chapter teaches it. Garmin has one too, and Apple Health follows it.', robot: [['act', 'set.pick', 'claude']] },
     { kind: 'look', head: 'The foot of Settings', shot: 'set-06-foot',
-      text: 'Below Claude: <b>Your two neighbour apps</b>, <b>Reminders</b>, <b>Weather</b>, <b>Calendar</b> and <b>Dropbox</b> (the last two are on the iPhone only). Then <b>This app</b>, with <b>How this works</b> and <b>What’s new</b>; What’s new reads the version under its name, here AMS Triathlon Training 2.13 (89).',
+      text: 'Below Claude: <b>Your two neighbour apps</b>, <b>Reminders</b>, <b>Weather</b>, <b>Calendar</b> and <b>Dropbox</b> (the last two are on the iPhone only). Then <b>This app</b>, with <b>How this works</b> and <b>What’s new</b>; What’s new reads the version under its name, here AMS Triathlon Training 2.26 (106).',
       hint: 'On an iPad and a Mac the word Keys at the foot of the side list shows every key.', real: 'Settings, at the foot' },
     { kind: 'try', head: 'Open How this works', text: 'Press <b>How this works</b>.', set: { screen: 'set.l3' }, target: 'set.row:guide', until: S => S.screen === 'set.guide',
-      ok: 'One long page. Each part has a green heading; the last part is Signs in this app.', robot: [['act', 'set.guide']] },
+      ok: 'Each part has a picture of the real screen and a few short lines; the last part is Signs in this app.', robot: [['act', 'set.guide']] },
     { kind: 'try', head: 'Read six signs', text: 'Press each of the six signs: the tick, red, the moon, the dot, blue and the green button.',
       set: { screen: 'set.signs' }, target: S => ['tick', 'red', 'moon', 'dot', 'blue', 'main'].filter(x => !S.set_seen.includes(x)).map(x => 'set.sign:' + x)[0] || 'set.sign:tick',
       until: S => S.set_seen.length === 6, ok: 'Each sign means one thing in the whole app. The tick means done and nothing else; the dot of the iCloud line always has its words beside it.',
       robot: [['act', 'set.sign', 'tick'], ['act', 'set.sign', 'red'], ['act', 'set.sign', 'moon'], ['act', 'set.sign', 'dot'], ['act', 'set.sign', 'blue'], ['act', 'set.sign', 'main']],
       real: 'How this works › Signs in this app' },
     { kind: 'try', head: 'See what is new', text: 'Press <b>What’s new</b>. Every version stands there, newest first.', set: { screen: 'set.l3' }, target: 'set.row:new', until: S => S.screen === 'set.new',
-      ok: 'The entry 2.13 (89), 26 November 2026, says every new, changed and fixed thing, in plain words.', robot: [['act', 'set.new']] },
+      ok: 'The newest entry, 2.26 (106), 30 November 2026, says every new, changed and fixed thing, in plain words.', robot: [['act', 'set.new']] },
     { kind: 'look', head: 'Your favourite sessions', shot: 'set-04-favourites',
       text: 'Settings \u203a Your plan \u203a Favourite sessions. A blue card counts them (here 3 favourites, kept for the New session page and on all your devices). Each row has three lines at the left, the session\u2019s mark, its name, length, zone and sport, and the small buttons <b>Rename</b> and <b>Remove</b>.',
       hint: 'Done is at the top left.', real: 'Settings \u203a Your plan \u203a Favourite sessions' },
@@ -193,8 +202,8 @@ function setList(S, id, withHead) {
     if (key === 'weather') return `<div class="k-card"><b class="k-small">${esc(r[0])}</b><span class="k-muted k-small">${esc(r[1])}</span></div>`;
     return K.nav(r[0], 'set.pick', { arg: key, sub: r[1], t: 'set.row:' + key });
   };
-  const extra = id === 'set.l3' ? `<span class="k-cap">This app</span>${K.nav('How this works', 'set.guide', { sub: 'The week strip, logging, syncing and what keeps your plan safe', t: 'set.row:guide' })}
-      ${K.nav('What’s new', 'set.new', { sub: 'AMS Triathlon Training 2.13 (89)', t: 'set.row:new' })}` : '';
+  const extra = id === 'set.l3' ? `<span class="k-cap">This app</span>${K.nav('How this works', 'set.guide', { sub: 'Every part of the app in a picture and a few lines', t: 'set.row:guide' })}
+      ${K.nav('What’s new', 'set.new', { sub: 'AMS Triathlon Training 2.26 (106)', t: 'set.row:new' })}` : '';
   return `${withHead ? '<h1 class="k-h1">Settings</h1>' : ''}
     ${picked ? `<div class="k-band k-ok" data-t="set.card">${icon('info')}<span class="k-small"><b>${esc(picked[0])}</b> — ${esc(picked[2])} ${picked[3] ? 'Taught in: ' + esc(picked[3]) + '.' : ''}</span></div>` : ''}
     ${SET_GROUPS[id].map(([g, keys]) => `<span class="k-cap">${esc(g)}</span>${keys.map(row).join('')}`).join('')}${extra}`;

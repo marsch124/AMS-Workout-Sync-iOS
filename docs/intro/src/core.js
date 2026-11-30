@@ -10,11 +10,12 @@ const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hid
 const num = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const kr = n => num(n) + ' kr';
 
-/* The app's parts, with the app's names. The iPhone has five tabs along the bottom; the iPad and the Mac have a side list with
+/* The app's parts, with the app's names. The iPhone has six tabs along the bottom; the iPad and the Mac have a side list with
    one more page, "Plan". Each part has its own colour, as in the app. */
-const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['body', 'Body', 'body'],
+const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['glance', 'At a glance', 'mobility'], ['body', 'Body', 'body'],
   ['progress', 'Progress', 'run'], ['settings', 'Settings', 'strength']];
-const PHONE_TABS = ['today', 'sessions', 'body', 'progress', 'settings'];   // the iPhone's five tabs, in the app's order
+const PHONE_TABS = ['today', 'sessions', 'glance', 'body', 'progress', 'settings'];   // since 2.25 the iPhone has six tabs, in the app's order
+const PHONE_LABEL = { glance: 'Glance' };   // the tab is called Glance; the side list row is called At a glance
 const partName = id => (PARTS.find(p => p[0] === id) || [0, id])[1];
 /* A length the way the app writes it: 35m, 1h 05m. */
 const dur = min => { const m = Math.round(min), h = Math.floor(m / 60); return h > 0 ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
@@ -95,7 +96,7 @@ function shotHTML() {
 }
 function sideHTML() {
   return `<div class="pad-side"><div class="pad-app">Triathlon</div>${PARTS.map(([id, t]) =>
-    `<button class="pad-part${S.part === id ? ' k-on' : ''}" data-part="${id}" data-act="side" data-arg="${id}" data-t="side.${id}"><span>${t}</span></button>`).join('')}
+    `<button class="pad-part${S.part === id ? ' k-on' : ''}" data-part="${id}" data-act="side" data-arg="${id}" data-t="side.${id}"><span>${t}</span>${S.cmdkeys ? `<kbd class="pad-cmd">⌘${PARTS.findIndex(p => p[0] === id) + 1}</kbd>` : ''}</button>`).join('')}
     <div class="pad-foot">${CHAPTERS[ci] && CHAPTERS[ci].sidefoot ? CHAPTERS[ci].sidefoot(S) : ''}<span>Practice copy</span></div></div>`;
 }
 function stageHTML() {
@@ -109,5 +110,5 @@ function stageHTML() {
   if (S.shot) return `<div class="desk"><div class="phone phone-shot">${shotHTML()}</div></div>`;
   return `<div class="desk"><div class="phone"><div class="phone-body" data-part="${S.part}"><div class="pane">${body}</div></div>
     <div class="phone-tabs">${PHONE_TABS.map(id => { const p = PARTS.find(x => x[0] === id);
-      return `<button class="${S.part === id ? 'k-on' : ''}" data-part="${id}" data-act="tab" data-arg="${id}" data-t="tab.${id}">${icon(p[2])}<span>${p[1]}</span></button>`; }).join('')}</div>${sheet}</div></div>${toastBox}`;
+      return `<button class="${S.part === id ? 'k-on' : ''}" data-part="${id}" data-act="tab" data-arg="${id}" data-t="tab.${id}">${icon(p[2])}<span>${PHONE_LABEL[id] || p[1]}</span></button>`; }).join('')}</div>${sheet}</div></div>${toastBox}`;
 }

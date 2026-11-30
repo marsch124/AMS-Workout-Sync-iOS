@@ -94,8 +94,10 @@ CHAPTER({
       <span class="tod-grey" data-t="tod.behind">Behind you, not recorded</span>
       <div class="k-card"><span class="k-line">${K.sport('swim')}<span class="k-col tod-words"><span class="k-sportword k-sp-swim">Swim</span>
         <b class="tod-title">Easy technique: 4x50 drill, then 6x50 smooth</b><span class="k-line">${K.chip('Wed 9 Sep')}${K.chip('30m')}${K.chip('Z1-Z2')}</span></span></span></div>
-      <div class="tod-toprow"><span class="tod-tomtab" data-t="tod.tomorrow">TOMORROW</span><button class="tod-pill" data-act="tod.extraopen" data-t="tod.extra">${icon('plus')}Extra workout</button></div>
+      <div class="tod-toprow"><span class="tod-tomtab" data-t="tod.tomorrow">TOMORROW</span></div>
       <div class="tod-tom" style="margin-top:-6px">${todSession(S, 'Bike', 'Steady aerobic ride, flat to rolling', false, ['1h 00m', 'Z2'], 'bike', true, 'tod.tomses')}</div>
+      <div class="tod-toprow" style="justify-content:flex-end"><button class="tod-pill" data-act="tod.extraopen" data-t="tod.extra">${icon('plus')}Extra workout</button></div>
+      ${todSoFar}
       <div class="tod-foot"><button class="k-pill k-grey" data-act="tod.note" data-t="tod.notwell">Not well?</button></div>`,
   },
   sheets: {
@@ -145,7 +147,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Today, from the top down', shot: 'tod-01-morning',
-      text: 'Today is the page the app opens on. At the top: the heading, then the white card <b>How do you feel?</b> with five faces, the <b>This week</b> card, and today’s session. Under them, a small <b>+ Extra workout</b> pill and the first of the sessions behind you.',
+      text: 'Today is the page the app opens on. At the top: the heading, then the white card <b>How do you feel?</b> with five faces, the <b>This week</b> card, and today’s session. Under them, the first of the sessions behind you.',
       hint: 'You never have to do anything here. Every card is there to read.' },
     { kind: 'try', head: 'Answer the morning question', target: 'tod.f:good',
       text: 'Under the heading a card asks <b>How do you feel?</b> Press <b>Good</b>.',
@@ -184,10 +186,10 @@ CHAPTER({
       text: 'Sessions of the last seven days that have no log stand here as ordinary cards, each with its day as the first chip: “Thu 10 Sep”, then the length and the zone. Press one to open it and log it or mark it missed. A day still ahead of you is shown under TOMORROW on its own pale ground.',
       hint: 'Nothing here is a warning. It is only what has no mark yet.' },
     { kind: 'look', head: 'The foot of Today', shot: 'tod-07-foot',
-      text: 'Near the foot: the small <b>+ Extra workout</b> pill at the right, the <b>WEEK SO FAR</b> card, and last of all, centred, the small grey pill <b>Not well?</b>. It stands quietly at the bottom on purpose; the next chapter explains it.',
-      hint: 'With a plan for tomorrow, the Extra workout pill stands beside the word TOMORROW instead.' },
+      text: 'Near the foot: the small <b>+ Extra workout</b> pill on a line of its own at the right, directly above the <b>WEEK SO FAR</b> card, and last of all, centred, the small grey pill <b>Not well?</b>. It stands quietly at the bottom on purpose; the next chapter explains it.',
+      hint: 'Since 2.19 the pill is in this place every day, with or without a plan for tomorrow. Before, it stood at the end of the Tomorrow line.' },
     { kind: 'try', head: 'Add an extra workout', set: { screen: 'tod.lower', tod_feel: 'good' }, target: S => S.sheet ? (!S.tod_what ? 'tod.what' : !S.tod_dur ? 'tod.dur' : 'tod.save') : 'tod.extra',
-      text: 'Next to <b>TOMORROW</b> stands a small <b>Extra workout</b> pill. Press it, say what it was (“Dog walk”), type <b>35</b> for the minutes, and press <b>Save</b>.',
+      text: 'Above the <b>WEEK SO FAR</b> card stands a small <b>Extra workout</b> pill. Press it, say what it was (“Dog walk”), type <b>35</b> for the minutes, and press <b>Save</b>.',
       until: S => S.tod_extras.length === 1, ok: 'Back on Today, a card under “Extra, outside the plan” shows the walk with its 35m. It sits outside the plan: the plan does not change.',
       robot: [['act', 'tod.extraopen'], ['in', 'tod_what', 'Dog walk'], ['in', 'tod_dur', '35'], ['act', 'tod.save']],
       real: 'Today › Extra workout',

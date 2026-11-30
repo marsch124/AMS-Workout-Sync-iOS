@@ -64,13 +64,16 @@ struct RootView: View {
     private var wide: Bool { sizeClass == .regular && UIDevice.current.userInterfaceIdiom != .phone }
 
     var body: some View {
-        if wide {
-            WideRoot()
-                .tint(Theme.today)
-                .overlay { debugScreens }
-        } else {
-            phoneBody
+        Group {
+            if wide {
+                WideRoot()
+                    .tint(Theme.today)
+                    .overlay { debugScreens }
+            } else {
+                phoneBody
+            }
         }
+        .modifier(FollowsLook())   // 2.27: pages pushed inside a tab turn to night too
     }
 
     private var phoneBody: some View {

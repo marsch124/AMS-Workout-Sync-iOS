@@ -4047,3 +4047,18 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.26 (106)". How this works: the side list part (Plan: Week) has one new plain line about holding ⌘; Signs in this app has one new line for the grey ⌘1 … ⌘7. The Keys plate's first row (KeyGuide) now ends "(hold ⌘ to see the numbers in the side list)". Only text changed in `KeyGuide`; no key moved.
 - **Files.** `docs/SPECIFICATION 2.md` was an iCloud duplicate of this file; it is left alone and is not part of the spec.
 - **Current state, in short.** Everything else is as in 2.25 (105).
+
+## New in 2.27 (107) — Night look in pages, zones without a gap, season colours (30 Nov 2026)
+
+- **Night look inside pages.** *Before:* a page pushed inside a tab (Settings › iCloud was the one seen; any page inside Today, Plan, Settings and so on) kept the day look when the device switched to night while it was open. *Cause:* the top screen heard the change, but the navigation layers inside it kept the old look. *Now:* new `App/Sources/FollowsLook.swift` passes the look to every layer, both ways, at once. A layer with its own look, such as the always-dark photo page, is left alone. Screen test `ICloudNight227UITests`.
+- **Zones without a gap.** *Before:* each zone's start was rounded on its own; heart threshold 156 gave zone 3 up to 148 and zone 4 from 150, so 149 was in no zone. *Now:* each zone starts one above where the zone before ends (`ZoneMaths.heart/bike`, `RunPowerZones.top/bottom`).
+  - Heart 156: < 126 · 126–139 · 140–148 · 149–159 · > 159.
+  - Bike FTP 176: < 98 · 98–132 · 133–158 · 159–185 (before < 97 · 99–132 · 134–158 · 160–185).
+  - Run power 250 W: up to 200 · 201–220 · 221–238 · 239–263 · from 264 (before 203–220, 223–238, 240–263, from 265).
+- **Plans saved before.** `Zones.withoutGaps(from:)` is used by Store when it shows a plan, so the new numbers appear at once; nothing in the saved plan changes until the next test is entered.
+- **Tests.** `ZoneGap227Tests` (new), `Tuning30Tests`, `PlanBookTests` (the sheet's own 150–159 is now expected as 149–159), `ICloudNight227UITests`.
+- **Season bar colours.** His pick from a picture (option 3, "Blue, then warm"). *Before:* blue, teal, green, light green, amber, orange, red (Build was teal-green). *Now:* blue, light green, amber-yellow, orange, warm red, red; with the invented 6-phase season Base blue, Build light green, Peak yellow, Taper orange, Race red. No teal, no dark green. Same colours on the Week, Month and Year season bars, the phase strip and At a glance.
+- **Checked, not changed.** The today note for Deck Mate, PARAGON and Tria Menu is rewritten at midnight and every five minutes while the app runs; the Garmin numbers are read at start (since 2.9).
+- **Course.** The learn-the-app course was brought up to 2.26: new chapters "At a glance" and "Home Screen actions", 18 chapters and 314 steps (was 16 and 284). The app has no link to it.
+- **Words in the app.** What's new has "2.27 (107)". How this works: guide pictures with season bars retaken; "five tabs" is now "six tabs" (Today, Sessions, Glance, Body, Progress, Settings); "Command 1 to 6" is now "1 to 7"; the Signs line for the season bar names the new colours.
+- **Current state, in short.** Everything else is as in 2.26 (106).

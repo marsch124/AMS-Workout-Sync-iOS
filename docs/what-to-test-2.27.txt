@@ -1,0 +1,4 @@
+Three things to look at:
+1. Open Settings, then iCloud. Switch the device to night and back: the page follows at once.
+2. Plan, zones: with a threshold pulse of 156 the zones read under 126, 126-139, 140-148, 149-159, over 159. No pulse falls between two zones.
+3. Season bars: blue, light green, yellow, orange, red. No teal.

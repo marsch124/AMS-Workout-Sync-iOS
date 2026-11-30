@@ -335,25 +335,32 @@ public enum RunPowerZones {
 
     static func watts(_ x: Double) -> String { jsNumberString(x.rounded(.toNearestOrAwayFromZero)) }
 
-    /* The five rows, "Z2 — Endurance" · "211–229 W". */
+    /* The top of a zone in whole watts; nil for the last zone (no top). */
+    static func top(_ zone: Int, _ t: Double) -> Double? { bands[zone - 1].high.map { (t * $0).rounded(.toNearestOrAwayFromZero) } }
+
+    /* 2.27: a zone starts one watt above the top of the zone before it, so no whole watt falls between two zones
+       (before, 250 W gave Z2 "203–220" and Z3 "223–238": 221 and 222 were in no zone). */
+    static func bottom(_ zone: Int, _ t: Double) -> Double? { zone <= 1 ? nil : top(zone - 1, t).map { $0 + 1 } }
+
+    /* The five rows, "Z2 — Endurance" · "201–220 W". */
     public static func rows(_ threshold: Double) -> [ZoneRow] {
-        bands.map { b in ZoneRow(label: b.label, value: range(b.low, b.high, threshold)) }
+        bands.map { b in ZoneRow(label: b.label, value: range(bottom(b.zone, threshold), top(b.zone, threshold))) }
     }
 
-    static func range(_ low: Double?, _ high: Double?, _ t: Double) -> String {
+    static func range(_ low: Double?, _ high: Double?) -> String {
         switch (low, high) {
-        case let (l?, h?): return watts(t * l) + "\u{2013}" + watts(t * h) + " W"
-        case let (nil, h?): return "up to " + watts(t * h) + " W"
-        case let (l?, nil): return "from " + watts(t * l) + " W"
+        case let (l?, h?): return watts(l) + "\u{2013}" + watts(h) + " W"
+        case let (nil, h?): return "up to " + watts(h) + " W"
+        case let (l?, nil): return "from " + watts(l) + " W"
         default: return ""
         }
     }
 
-    /* The power the intensity names ("Z2" → "211–229 W", "Z1–Z2" → "up to 229 W"), or nil when it names no zone 1–5. */
+    /* The power the intensity names ("Z2" → "201–220 W", "Z1–Z2" → "up to 220 W"), or nil when it names no zone 1–5. */
     public static func target(intensity: String, threshold: Double) -> String? {
         let zs = Zones.zones(in: intensity).filter { (1...5).contains($0) }
         guard let lo = zs.min(), let hi = zs.max(), threshold > 0 else { return nil }
-        return range(bands[lo - 1].low, bands[hi - 1].high, threshold)
+        return range(bottom(lo, threshold), top(hi, threshold))
     }
 }
 

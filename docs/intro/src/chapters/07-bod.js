@@ -135,7 +135,7 @@ function bodTiles(S) {
 
 /* ---- New in 2.9 (85): the Training part under the tiles. The app's own invented figures (the picture switch AMSWS_FAKE_GARMIN). ---- */
 const BOD_GYM = [
-  { day: 'Mon 14 Sep', len: '1h 04m', kg: '4,320', counts: '4 machines · 11 sets · felt good · 2 days ago', vs: 'vs the one before: +2 sets · −17 min · +640 kg', m: [0, 1, 2, 3], w: 100 },
+  { day: 'Mon 14 Sep', len: '1h 04m', kg: '4,320', counts: '4 machines · 11 sets · felt good · 2 days ago', vs: 'vs the one before: +2 sets · −17 min', m: [0, 1, 2, 3], w: 100 },
   { day: 'Fri 11 Sep', len: '1h 21m', kg: '3,680', counts: '3 machines · 9 sets · felt ok · 5 days ago', m: [0, 1, 2], w: 85 },
   { day: 'Mon 7 Sep', len: '1h 02m', kg: '2,950', counts: '3 machines · 9 sets · felt great · 9 days ago', m: [1, 2, 3], w: 68 },
   { day: 'Thu 3 Sep', len: '55m', kg: '1,980', counts: '2 machines · 6 sets · 13 days ago', m: [0, 1], w: 46 },
@@ -164,12 +164,12 @@ function bodTraining(S) {
         <span class="bod-fig"><b>52</b><span>fitness age</span></span><span class="k-muted bod-note bod-wrap">Real age 58 · 6 years younger</span>
         <span class="k-muted bod-note bod-wrap">VO2 max: Garmin does not share it yet</span></div></div>
     <div class="bod-card bod-gym bod-c-gym" data-t="bod.gym"><span class="bod-cap">GYM SESSIONS</span>
-      <span class="bod-fig"><b>${g.kg}</b><span>kg</span></span>
-      <span class="k-muted k-small">${g.day} · City Gym · ${g.len}</span><span class="k-muted k-small">${g.counts}</span>
+      <span class="bod-fig"><b>${g.len}</b></span>
+      <span class="k-muted k-small">${g.day} · City Gym</span><span class="k-muted k-small">${g.counts}</span>
       ${g.vs ? `<span class="k-muted k-small">${g.vs}</span>` : ''}
       <div class="k-col bod-mach">${g.m.map(k => `<span><b>${BOD_MACH[k][0]}</b> <span class="k-muted">· ${BOD_MACH[k][1]}${latest && k === 0 ? ' · new best' : ''}</span></span>`).join('')}</div>
       ${BOD_GYM.map((r, i) => `<button class="bod-grow${(S.bod_gym || 0) === i ? ' bod-sel' : ''}" data-act="bod.gym" data-arg="${i}" data-t="bod.grow:${i}">
-        <span><b>${r.day}</b> <span class="k-muted">City Gym · ${r.len}</span> <b>${r.kg} kg</b></span><i style="width:${r.w}%"></i></button>`).join('')}
+        <span><b>${r.day}</b> <span class="k-muted">City Gym</span> <b>${r.len}</b></span><i style="width:${r.w}%"></i></button>`).join('')}
       ${latest ? '' : `<button class="k-link bod-back" data-act="bod.gymback" data-t="bod.gymback">Back to the latest</button>`}
       <span class="k-muted bod-tiny">Tap a session to see it here.</span></div>
     <div class="bod-card bod-month bod-c-month" data-t="bod.month"><span class="bod-cap">WORKOUTS · SEPTEMBER</span>
@@ -180,14 +180,14 @@ function bodTraining(S) {
 }
 
 /* The Health part: sleep debt (slept, need in minutes; null = no watch), weight, energy, water. */
-const BOD_NIGHTS = [['Thu 10 Sep', 'T', 408, 480], ['Fri 11 Sep', 'F', 444, 480], ['Sat 12 Sep', 'S', null, 460], ['Sun 13 Sep', 'S', 432, 500],
-  ['Mon 14 Sep', 'M', 480, 480], ['Tue 15 Sep', 'T', 396, 460], ['Wed 16 Sep', 'W', 438, 480]];
+const BOD_NIGHTS = [['Thu 10 Sep', 'T', 408, 360], ['Fri 11 Sep', 'F', 444, 360], ['Sat 12 Sep', 'S', null, 360], ['Sun 13 Sep', 'S', 432, 360],
+  ['Mon 14 Sep', 'M', 480, 360], ['Tue 15 Sep', 'T', 396, 360], ['Wed 16 Sep', 'W', 438, 360]];
 const bodHM = m => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
 function bodHealth(S) {
   return `<h2 class="k-h2 bod-part">Health</h2>
     <button class="bod-card bod-btn bod-c-sleep" data-act="bod.sleepdebt" data-t="bod.sleepdebt"><span class="bod-cap">SLEEP DEBT</span>
-      <span class="bod-fig"><b>−4h 42m</b><span>7 nights</span></span>
-      <span class="k-muted k-small">Need about 8h a night · 1 night without the watch. Tap for each night.</span>
+      <span class="bod-fig"><b>+7h 18m</b><span>7 nights</span></span>
+      <span class="k-muted k-small">Need 6h a night (your setting) · 1 night without the watch. Tap for each night.</span>
       <span class="bod-nights">${BOD_NIGHTS.map((n, i) => `<span class="bod-night"><span class="bod-need">${n[2] == null ? '<u>–</u>' : `<b style="height:${Math.round(100 * Math.min(1, n[2] / n[3]))}%"></b>`}</span><em class="${i === 6 ? 'bod-today' : ''}">${n[1]}</em></span>`).join('')}</span></button>
     <div class="bod-card bod-c-weight" data-t="bod.weight"><span class="bod-cap">WEIGHT</span><span class="bod-fig"><b>72.2</b><span>kg</span></span>
       <span class="k-muted k-small">Weighed Tue 15 Sep · +0.4 kg in 90 days · goal 78.0 kg. Tap for each weigh-in.</span></div>
@@ -221,7 +221,7 @@ CHAPTER({
       <span class="k-line">${K.sport('strength', { size: 40 })}<span class="k-col"><span class="k-sportword k-sp-strength">Strength</span><span class="k-muted">Monday 14 September</span></span></span>
       <b class="bod-sestitle">Strength A</b>
       <div class="bod-card bod-gym" data-t="bod.gymblk"><span class="bod-cap">GYM</span>
-        <span class="k-muted k-small">City Gym · 1h 04m · 4 machines · 11 sets · 4,320 kg</span>
+        <span class="k-muted k-small">City Gym · 1h 04m · 4 machines · 11 sets</span>
         <div class="k-col bod-mach">${BOD_MACH.map((m, k) => `<span><b>${m[0]}</b> <span class="k-muted">· ${m[1]}</span></span>`).join('')}</div></div>
       <span class="k-muted k-small">Only a strength session shows it, and only when the gym file has a session on that day.</span>`,
     'bod.nokey': S => `${bodHeading(S)}
@@ -283,7 +283,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Done', 'bod.done', { main: true, t: 'bod.done' })}</div></div>`,
     'bod.sleep': S => `<div class="bod-sh bod-c-sleep"><h3>Sleep debt · last 7 nights</h3>
       <div class="k-col">${BOD_NIGHTS.slice().reverse().map(n => `<div class="bod-prow"><span class="k-muted">${n[0]}</span><b class="${n[2] == null ? 'bod-none' : ''}">${n[2] == null ? 'no reading' : bodHM(n[2]) + ' of ' + bodHM(n[3])}</b></div>`).join('')}</div>
-      <span class="k-muted k-small">Sleep and naps against the need Garmin gives for each night (8h where it gives none). A night without the watch is left out.</span>
+      <span class="k-muted k-small">Sleep and naps against your own need of 6h a night (Settings › Garmin › Sleep need). A night without the watch is left out.</span>
       <div class="k-foot">${K.btn('Done', 'bod.done', { main: true, t: 'bod.done' })}</div></div>`,
     'bod.keyhelp': S => `<h3>Garmin has its own chapter</h3>
       <span>The key goes in once, on the page Settings › Garmin. The chapter Garmin and Health shows it step by step.</span>
@@ -347,7 +347,7 @@ CHAPTER({
       text: 'With 4 weeks chosen, every tile shows four bars, one for each week, named by its Monday’s day of the month: 24, 31, 7 and 14. The grey line gives the 4-week average. The note under the switch says what a bar is.' },
     { kind: 'look', head: 'Under the tiles: Training', shot: 'bod-12-training',
       text: 'Scroll past the six tiles to a raspberry heading, <b>Training</b>. First <b>Training load</b> and <b>Fitness</b> side by side, then the wide <b>Gym sessions</b> card. Training load is the last 7 days (288), the 4-week average and the ratio, with a word: here Productive.',
-      hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; VO2 max shows only when a workout holds it.', real: 'Body, under the tiles' },
+      hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; VO2 max shows only when a workout holds it. This picture is older than 2.19: since then the Gym sessions card shows the session’s time (like 1h 04m) where it shows kilograms here.', real: 'Body, under the tiles' },
     { kind: 'try', head: 'Open the training load', set: { screen: 'bod.train' }, target: 'bod.load',
       text: 'Press the <b>Training load</b> card.',
       until: S => S.sheet === 'bod.load', ok: 'A page rises with twelve weekly bars. The last, in full colour, is this week so far. It only shows; it gives no advice.',
@@ -356,14 +356,14 @@ CHAPTER({
       text: 'The page <b>Training load</b> has twelve slim bars, one for each week; the numbers count the weeks back, and <b>now</b> is this week. Under them: <b>Productive · ratio 1.14</b> and three calm sentences. Around 0.8 to 1.3 is a steady week. <b>Done</b> closes it.' },
     { kind: 'try', head: 'Look at an older gym session', set: { screen: 'bod.train' }, target: 'bod.grow:1',
       text: 'In the <b>Gym sessions</b> card, press the row <b>Fri 11 Sep</b>.',
-      until: S => S.bod_gym === 1, ok: 'The card now shows that session: its kilograms, place, length and machines. The row is shaded. <b>Back to the latest</b> brings the newest one back.',
-      hint: 'The card shows the gym sessions you log in the Workout Companion app. It has no page of its own; the six latest sit under it as rows, each with a slim bar for its kilograms.',
+      until: S => S.bod_gym === 1, ok: 'The card now shows that session: its time, place and machines. The row is shaded. <b>Back to the latest</b> brings the newest one back.',
+      hint: 'The card shows the gym sessions you log in the Workout Companion app. It has no page of its own; the six latest sit under it as rows, each with its time and a slim bar. The big figure is the session’s time; the app shows no total of kilograms.',
       robot: [['act', 'bod.gym', '1']], real: 'Body › Gym sessions' },
     { kind: 'look', head: 'Before the gym folder is chosen', shot: 'bod-19-gym-nofolder',
       text: 'Until you choose the folder, the Gym sessions card is small: a grey line says: “Your gym sessions come from the Workout Companion app. Tap Choose folder and pick AMS Workout Companion app to Garmin — it is in iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training. Once.” Under it a button, <b>Choose folder</b>. Workouts · September stands right under the card.',
       hint: 'The app only reads that folder and writes nothing in it. The choice stays on this device: the iPad and the Mac each need their own.', real: 'Body › Gym sessions' },
     { kind: 'look', head: 'The gym block on a strength session', set: { screen: 'bod.gymblock' }, target: 'bod.gymblk',
-      text: 'Open a strength session on a day you trained in the gym and a small <b>GYM</b> block shows that day’s place, length, machines, sets, kilograms and each machine’s best set. Other kinds of session show nothing, and so does a strength day with no gym session.' },
+      text: 'Open a strength session on a day you trained in the gym and a small <b>GYM</b> block shows that day’s place, time, machines, sets and each machine’s best set. Other kinds of session show nothing, and so does a strength day with no gym session.' },
     { kind: 'look', head: 'Workouts this month', shot: 'bod-14-month',
       text: 'The wide card <b>Workouts · September</b> counts the month: 9 workouts, 7h 57m and 84.5 km. Under it the newest six, each with a coloured tag for its sport, day and time, name, length, distance and pulse. The rows above are the gym sessions.',
       hint: 'A workout of Garmin’s that your plan does not have is here too; a grey tag means a sport with no colour in the plan. A press on a row opens the workout as a press on the curve does, and changes nothing.', real: 'Body › Workouts' },
@@ -374,11 +374,11 @@ CHAPTER({
       robot: [['act', 'bod.all']], real: 'Body › All workouts' },
     { kind: 'look', head: 'Health: four more cards', shot: 'bod-16-health',
       text: 'Below Training comes a raspberry heading, <b>Health</b>: <b>Sleep debt</b> with its seven bars, <b>Weight</b> with a thin line, then <b>Energy</b> (today’s calories) and <b>Water</b> with a slim bar against Garmin’s goal. All four are only shown.',
-      hint: 'Energy grows through the day. Water is what you logged in Garmin Connect: the app does not log it. A card with nothing yet says in one grey line what is missing, never a zero.', real: 'Body, under Training' },
+      hint: 'Energy grows through the day. Water is what you logged in Garmin Connect: the app does not log it. A card with nothing yet says in one grey line what is missing, never a zero. In this older picture the Sleep debt card says Need about 8h; since 2.19 it says Need 6h a night (your setting), unless you choose Garmin’s estimate.', real: 'Body, under Training' },
     { kind: 'try', head: 'Open the sleep debt', set: { screen: 'bod.train' }, target: 'bod.sleepdebt',
       text: 'Press the <b>Sleep debt</b> card.',
       until: S => S.sheet === 'bod.sleep', ok: 'Each of the 7 nights, newest first: what you slept of what you needed. A night without the watch says no reading and is left out. Sleep never leads to a suggestion.',
-      hint: 'The thin grey outline behind each bar is that night’s need. A dash is a night with no reading. Naps count; where Garmin gives no need, 8 hours is used.',
+      hint: 'The thin grey outline behind each bar is that night’s need. A dash is a night with no reading. Naps count. Your need is 6 hours unless you choose Garmin’s estimate in Settings › Garmin › Sleep need; then 8 hours is used where Garmin gives none.',
       robot: [['act', 'bod.sleepdebt']], real: 'Body › Sleep debt' },
     { kind: 'look', head: 'Weight: every weigh-in', shot: 'bod-18-weight-sheet',
       text: 'A press on the <b>Weight</b> card opens a page with each weigh-in of the last 90 days, newest first, each day beside its kilograms. The card itself gives the latest, its day, the change in 90 days and Garmin’s goal when it has one.',

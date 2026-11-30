@@ -1,0 +1,15 @@
+/* Chapter 6b — At a glance. Amber is var(--pc) inside data-part="glance". */
+.gla-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.gla-tiles.gla-w { grid-template-columns: repeat(3, 1fr) }
+.gla-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; background: var(--card); border: 0; border-radius: 10px; padding: 7px 8px; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.gla-tile b { font-size: 15px; font-weight: 700 } .gla-tile b.gla-race { color: var(--i-season) }
+.gla-tile span { font-size: 10.5px } .gla-tile small { font-size: 9.5px; color: var(--win-muted) }
+.gla-h { color: var(--i-season); font-size: 12.5px }
+.gla-bars { display: flex; align-items: flex-end; gap: 3px; height: 64px; margin-top: 4px }
+.gla-bar { flex: 1; position: relative; border: 1px solid var(--win-muted); border-radius: 2px; display: block }
+.gla-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #E0B400; opacity: .85 }
+.gla-bar.gla-now { border-color: var(--i-today); border-width: 2px }
+.gla-ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 }
+.gla-ph em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--i-today); margin-left: 5px }
+.gla-track { width: 84px; height: 6px; border-radius: 3px; background: var(--win-line); overflow: hidden; display: block }
+.gla-track i { display: block; height: 100%; background: var(--i-season) }
