@@ -118,7 +118,7 @@ CHAPTER({
       robot: [['act', 'hom.put', '2026-09-14'], ['act', 'hom.confirmput']], real: 'Settings › Safety copies' },
     { kind: 'look', head: 'iCloud keeps every device in step', shot: 'hom-01-icloud-page',
       text: 'Settings › iCloud. The dot always has its words: grey <b>iCloud is off</b>, amber <b>On its way</b>, green <b>Same on all devices</b>, red with the problem in words. Below: your devices, what is shared, and the copy from before iCloud.',
-      hint: 'In this picture the plan has not moved into the app yet, so only your morning answers are shared. With iCloud signed out the dot is grey and there is no Sync now.', real: 'Settings › iCloud' },
+      hint: 'In this picture the plan is already in the app and shared. With iCloud signed out the dot is grey and there is no Sync now.', real: 'Settings › iCloud' },
     { kind: 'try', head: 'Meet iCloud now', text: 'The plan is on its way. Press <b>Sync now</b>.', set: { screen: 'hom.icloud', hom_cloud: 'working' }, target: 'hom.sync',
       until: S => S.hom_cloud === 'same', ok: 'The dot turns green: Same on all devices, and Last met iCloud shows the time. The app also meets iCloud by itself when you open it, after each change and every half minute while it is open.',
       robot: [['act', 'hom.sync']], real: 'Settings › iCloud' },
