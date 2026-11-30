@@ -1,0 +1,33 @@
+/* Every class a chapter invents starts with its id. The nine card colours only tell the cards apart. */
+.swm-words { gap: 2px; flex: 1 }
+.swm-title { font-size: 16px; line-height: 1.2 }
+.swm-score { display: flex; flex-direction: column; gap: 1px }
+.swm-word { font-size: 15px; color: var(--i-plan) }
+.swm-plan { color: var(--i-plan) }
+.swm-cap { font-size: 10px; font-weight: 700; letter-spacing: .07em }
+.swm-acc { color: var(--sw) }
+.swm-head { display: flex; flex-direction: column; gap: 2px; border-radius: 14px; padding: 10px 12px; color: #fff; background: color-mix(in srgb, var(--i-plan) 78%, #000) }
+.swm-head .swm-cap { opacity: .85 }
+.swm-btn { display: flex; align-items: center; justify-content: center; border: 1.2px solid color-mix(in srgb, var(--i-plan) 78%, #000); background: color-mix(in srgb, var(--i-plan) 78%, #000); color: #fff;
+  border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; text-align: center }
+.swm-btn.swm-out { background: none; color: var(--i-plan); border-color: color-mix(in srgb, var(--i-plan) 60%, transparent) }
+.swm-sec { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--win-muted); margin-top: 4px }
+.swm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.swm-tile { display: flex; flex-direction: column; gap: 3px; border: 0; border-radius: 12px; padding: 6px; background: color-mix(in srgb, var(--sw) 14%, var(--card)); font: inherit; cursor: pointer; min-width: 0; text-align: left }
+.swm-tn { font-size: 10px; font-weight: 700; letter-spacing: .05em; color: var(--sw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.swm-art { display: grid; place-items: center; height: 38px; border-radius: 9px; color: var(--sw); background: color-mix(in srgb, var(--sw) 12%, var(--card)) }
+.swm-art svg { width: 26px; height: 26px; stroke-width: 1.9 }
+.swm-cardbody { display: flex; flex-direction: column; gap: 6px }
+.swm-cardhead { display: flex; flex-direction: column; gap: 1px; border-radius: 14px; padding: 8px 12px; color: #fff; background: var(--sw) }
+.swm-cardhead .swm-cap { opacity: .85 }
+.swm-cardname { font-size: 17px }
+.swm-steps { display: flex; flex-direction: column; gap: 6px; background: var(--card); border-radius: 12px; padding: 9px 10px }
+.swm-step { display: flex; gap: 8px; align-items: flex-start }
+.swm-step i { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--sw); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: grid; place-items: center }
+.swm-trains { display: flex; flex-direction: column; gap: 2px; border-radius: 12px; padding: 8px 10px; background: color-mix(in srgb, var(--sw) 14%, var(--card)) }
+.swm-frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px }
+.swm-frame { position: relative; height: 62px; border-radius: 9px; background: var(--card-2) }
+.swm-frame i { position: absolute; top: 4px; left: 4px; width: 17px; height: 17px; border-radius: 50%; background: var(--i-plan); color: #fff; font-style: normal; font-size: 10px; font-weight: 700; display: grid; place-items: center }
+.swm-tip { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 9px 10px; background: color-mix(in srgb, var(--sw) 14%, var(--card)) }
+.swm-h0 { --sw: #2563EB } .swm-h1 { --sw: #7C3AED } .swm-h2 { --sw: #D97706 } .swm-h3 { --sw: #C026D3 } .swm-h4 { --sw: #EA580C }
+.swm-h5 { --sw: #4F46E5 } .swm-h6 { --sw: #DB2777 } .swm-h7 { --sw: #92400E } .swm-h8 { --sw: #475569 }

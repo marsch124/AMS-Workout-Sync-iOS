@@ -1,0 +1,38 @@
+/* Every class a chapter invents starts with its id. Amber is the season (var(--i-season)); the cards' colours only tell them apart. */
+.pmk-btn { display: inline-flex; align-items: center; justify-content: center; border: 1.2px solid color-mix(in srgb, var(--i-plan) 60%, transparent); background: none; color: var(--i-plan);
+  border-radius: 10px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer }
+.pmk-btn.pmk-main { background: color-mix(in srgb, var(--i-season) 78%, #000); border-color: color-mix(in srgb, var(--i-season) 78%, #000); color: #fff; padding: 9px 12px; width: 100% }
+.pmk-btn.pmk-danger { color: var(--s-fail-text); border-color: color-mix(in srgb, var(--s-fail-text) 60%, transparent) }
+.pmk-btn:disabled { opacity: .45; cursor: default }
+.k-top .pmk-btn.pmk-main { width: auto; background: var(--i-settings); border-color: var(--i-settings); padding: 5px 14px }
+.pmk-hero { display: flex; flex-direction: column; gap: 3px; border-radius: 14px; padding: 11px 13px; color: #fff; background: color-mix(in srgb, var(--i-settings) 85%, #000) }
+.pmk-hero.pmk-amberhero { background: color-mix(in srgb, var(--i-season) 78%, #000) }
+.pmk-cap { font-size: 10px; font-weight: 700; letter-spacing: .07em; opacity: .85 }
+.pmk-card .pmk-cap, .pmk-weeks .pmk-cap { opacity: 1; color: var(--pk) }
+.pmk-big { font-size: 15px; line-height: 1.2 }
+.pmk-huge { font-size: 26px; line-height: 1 }
+.pmk-huge2 { font-size: 20px }
+.pmk-card { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 9px 11px; background: color-mix(in srgb, var(--pk) 13%, var(--card)); min-width: 0 }
+.pmk-card.pmk-plain { background: var(--card) }
+.pmk-indigo { --pk: #4F46E5 } .pmk-gold { --pk: #B45309 } .pmk-rust { --pk: #C2410C } .pmk-magenta { --pk: #A21CAF } .pmk-slate { --pk: #475569 } .pmk-amber { --pk: #B45309 }
+.pmk-day { display: flex; flex-direction: column; gap: 3px }
+.pmk-chips { display: flex; flex-wrap: wrap; gap: 4px }
+.pmk-chip { border: 1px solid color-mix(in srgb, var(--pk) 60%, transparent); background: none; color: var(--pk); border-radius: 20px; padding: 3px 9px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer }
+.pmk-chip.pmk-on { background: color-mix(in srgb, var(--pk) 88%, #000); border-color: transparent; color: #fff }
+.pmk-chip:disabled { opacity: .45; cursor: default; border-color: var(--win-line) }
+.pmk-problem { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 600; border-radius: 10px; padding: 8px 10px; background: color-mix(in srgb, #B45309 16%, var(--card)) }
+.pmk-fig { font-variant-numeric: tabular-nums }
+.pmk-hrow { display: flex; align-items: center; gap: 8px }
+.pmk-step { width: 30px; height: 28px; border: 1px solid var(--win-line); border-radius: 8px; background: var(--card); font: inherit; font-size: 16px; color: inherit; cursor: pointer }
+.pmk-seasonbar { display: flex; gap: 2px; height: 14px }
+.pmk-seasonbar i { border-radius: 4px; min-width: 3px }
+.pmk-b0 { background: #F5C26B } .pmk-b1 { background: #E8A13A } .pmk-b2 { background: #C97A12 } .pmk-b3 { background: #A5600D } .pmk-b4 { background: #7C4A0A } .pmk-b5 { background: #D9C3A0 }
+.pmk-legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11px }
+.pmk-ink0 { color: var(--pk) }
+.pmk-rustink { color: #C2410C }
+.pmk-weeks { display: flex; flex-direction: column; gap: 4px; background: var(--card); border-radius: 12px; padding: 9px 4px 9px }
+.pmk-weeks > .pmk-cap, .pmk-weeks > .k-small { padding: 0 8px }
+.pmk-wrow { display: flex; flex-direction: column; gap: 2px; border: 0; border-top: 1px solid var(--win-line); background: none; padding: 6px 8px; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.pmk-wbar { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, #C2410C 18%, transparent) }
+.pmk-wbar i { display: block; height: 100%; border-radius: 3px; background: #C2410C }
+.pmk-sw { gap: 1px; flex: 1 }

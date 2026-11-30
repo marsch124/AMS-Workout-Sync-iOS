@@ -1,0 +1,22 @@
+/* Chapter 2b — Coaching cards on Today (2.18). Indigo = next week tuned, fuchsia = zones from your sessions, gold = run power zones,
+   green = a new block. The colour only tells the cards apart. Every class starts with nxt-. */
+.nxt-head { color: #fff; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 2px }
+.nxt-head .nxt-cap { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .88 }
+.nxt-head b { font-size: 15px; line-height: 1.2 }
+.nxt-head b.nxt-fig { font-size: 22px }
+.nxt-i { background: #4F46E5 } .nxt-f { background: #A21CAF } .nxt-g { background: #A16207 } .nxt-b { background: #92400E }
+.nxt-tile { border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; margin-top: 5px }
+.nxt-ti { background: color-mix(in srgb, #4F46E5 12%, var(--card)) } .nxt-tf { background: color-mix(in srgb, #A21CAF 12%, var(--card)) }
+.nxt-tg { background: color-mix(in srgb, #A16207 14%, var(--card)) } .nxt-tb { background: color-mix(in srgb, var(--i-today) 12%, var(--card)) }
+.nxt-line { font-weight: 700; line-height: 1.25 }
+.nxt-why { color: var(--win-muted); font-size: 11.5px }
+.nxt-two { display: flex; gap: 6px }
+.nxt-eq { flex: 1; font: inherit; font-weight: 600; font-size: 12px; background: none; border-radius: 9px; padding: 7px 4px; cursor: pointer; border: 1.5px solid currentColor }
+.nxt-ci { color: #4F46E5 } .nxt-cf { color: #A21CAF } .nxt-cg { color: #A16207 }
+.nxt-small { font-size: 10px; color: var(--win-muted) }
+.nxt-cap2 { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase }
+.nxt-undo { font: inherit; font-weight: 600; font-size: 12px; background: none; border: 1px solid currentColor; border-radius: 8px; padding: 2px 9px; cursor: pointer }
+.nxt-fig2 { font-size: 17px; font-weight: 700 } .nxt-fig2 small { font-size: 11px; font-weight: 600 }
+.nxt-wh { font-size: 10px; font-weight: 700; letter-spacing: .07em }
+.nxt-pow { display: flex; gap: 10px; font-size: 12px } .nxt-pow b { font-variant-numeric: tabular-nums }
+.nxt-grey { color: var(--win-muted); font-size: 11.5px }

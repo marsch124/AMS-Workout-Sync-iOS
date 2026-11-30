@@ -1,0 +1,56 @@
+/* Every class a chapter invents starts with its id. Red is the race; indigo, orange and violet only tell the cards apart. */
+:root { --rcx-flat: #2563EB; --rcx-rolling: #4F46E5; --rcx-climb: #EA580C; --rcx-descent: #7C3AED; --rcx-turns: #D97706 }
+.rcx-head { background: var(--sp-race); color: #fff; border-radius: 14px; padding: 11px 13px; display: flex; flex-direction: column; gap: 2px }
+.rcx-cap { font-size: 10px; font-weight: 700; letter-spacing: .07em; opacity: .85 }
+.rcx-title { font-size: 18px; line-height: 1.15 }
+.rcx-days { font-size: 24px; font-weight: 700 }
+.rcx-h1 { color: var(--ink-race) }
+.rcx-h2 { color: var(--ink-race); font-size: 15px }
+.rcx-btn { display: inline-flex; align-items: center; justify-content: center; border: 1.2px solid color-mix(in srgb, var(--i-plan) 60%, transparent); background: none; color: var(--i-plan); border-radius: 10px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer }
+.rcx-btn.rcx-pill { border-radius: 20px; padding: 3px 10px; font-size: 11.5px }
+.rcx-btn.rcx-main { background: var(--i-plan); border-color: var(--i-plan); color: #fff; border-radius: 20px; padding: 7px 14px }
+.rcx-btn.rcx-danger { color: var(--s-fail-text); border-color: color-mix(in srgb, var(--s-fail-text) 60%, transparent) }
+.rcx-btn:disabled { opacity: .45; cursor: default }
+.rcx-forecast { display: flex; flex-direction: column; gap: 6px }
+.rcx-fhead { display: flex; flex-direction: column; gap: 2px; border-radius: 14px; padding: 11px 13px; color: #fff; background: color-mix(in srgb, #4F46E5 82%, #000) }
+.rcx-total { font-size: 20px }
+.rcx-ltile, .rcx-trend { display: flex; flex-direction: column; gap: 1px; border-radius: 10px; padding: 7px 9px; background: color-mix(in srgb, #4F46E5 13%, var(--card)); min-width: 0 }
+.rcx-ltile b { font-size: 12.5px }
+.rcx-tn { font-size: 10.5px; font-weight: 700; letter-spacing: .05em }
+.rcx-ind { color: #4F46E5 } .rcx-orange { color: #C2410C } .rcx-red { color: var(--ink-race) } .rcx-keepink { color: #6D28D9 }
+.rcx-bars { display: flex; align-items: flex-end; gap: 4px; height: 52px }
+.rcx-bars > span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; font-size: 9px }
+.rcx-bars i { display: block; width: 100%; border-radius: 3px; background: #4F46E5 }
+.rcx-gain { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 9px 11px; background: color-mix(in srgb, #EA580C 13%, var(--card)) }
+.rcx-grow { display: flex; flex-direction: column; gap: 2px }
+.rcx-bold { font-weight: 700 }
+.rcx-gbar, .rcx-sbar { display: block; position: relative; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--rk, #C2410C) 20%, transparent) }
+.rcx-gbar i, .rcx-sbar i { display: block; height: 100%; border-radius: 3px; background: var(--rk, #C2410C) }
+.rcx-sbar u { position: absolute; top: -3px; width: 2px; height: 11px; background: var(--win-fg); text-decoration: none }
+.rcx-pacehead { display: flex; flex-direction: column; gap: 5px; border-radius: 14px; padding: 10px 12px; color: #fff; background: color-mix(in srgb, var(--i-plan) 70%, #000) }
+.rcx-pbar { display: flex; gap: 2px; height: 8px }
+.rcx-pbar i { display: block; border-radius: 3px }
+.rcx-sec { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; padding: 8px 10px; background: color-mix(in srgb, var(--rk) 13%, var(--card)) }
+.rcx-kind { font-size: 10.5px; letter-spacing: .06em; color: var(--rk) }
+.rcx-legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11px }
+.rcx-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px }
+.rcx-tile { display: flex; flex-direction: column; gap: 1px; border-radius: 12px; padding: 9px 11px; background: color-mix(in srgb, var(--sp-race) 14%, var(--card)) }
+.rcx-room { display: flex; flex-direction: column; gap: 4px; border-radius: 12px; padding: 10px 12px; background: var(--card) }
+.rcx-wcard { display: flex; flex-direction: column; gap: 2px; border: 0; border-radius: 14px; padding: 11px 13px; text-align: left; font: inherit; color: #fff; background: color-mix(in srgb, #4F46E5 88%, #000); cursor: pointer }
+.rcx-whead { cursor: default }
+.rcx-day { display: flex; flex-direction: column; gap: 1px; border-radius: 12px; padding: 7px 9px; background: color-mix(in srgb, var(--rd) 13%, var(--card)) }
+.rcx-dn { color: var(--rd); font-size: 11px; letter-spacing: .05em }
+.rcx-today { color: var(--i-today); font-size: 11px }
+.rcx-d0 { --rd: #4F46E5 } .rcx-d1 { --rd: #7C3AED } .rcx-d2 { --rd: #C026D3 } .rcx-d3 { --rd: #DB2777 } .rcx-d4 { --rd: #EA580C } .rcx-d5 { --rd: #B45309 } .rcx-d6 { --rd: #475569 }
+.rcx-tick { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 3px 0; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.rcx-ring { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--win-muted); flex: none }
+.rcx-on { width: 18px; height: 18px; border-radius: 50%; background: var(--s-ok); color: #fff; display: grid; place-items: center; flex: none }
+.rcx-on svg { width: 11px; height: 11px; stroke-width: 3 }
+.rcx-morning { display: flex; flex-direction: column; gap: 4px; border-radius: 12px; padding: 8px 10px; background: color-mix(in srgb, #A21CAF 13%, var(--card)) }
+.rcx-mn { color: #A21CAF; font-size: 11px; letter-spacing: .05em }
+.rcx-mrow { display: flex; gap: 10px } .rcx-mrow b { width: 42px; flex: none }
+.rcx-rhead { display: flex; flex-direction: column; gap: 2px; border-radius: 14px; padding: 11px 13px; color: #fff; background: #7C3AED }
+.rcx-rtotal { font-size: 24px }
+.rcx-leg { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; padding: 8px 10px; background: color-mix(in srgb, var(--rk) 13%, var(--card)) }
+.rcx-rk { color: var(--rk) }
+.rcx-keep { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; padding: 8px 10px; background: color-mix(in srgb, #7C3AED 12%, var(--card)) }
