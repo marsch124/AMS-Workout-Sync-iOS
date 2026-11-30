@@ -79,6 +79,7 @@ struct RootView: View {
                       goToSettings: { withAnimation(.easeInOut(duration: 0.2)) { tab = "settings" } })
                 .tag("today")
             PlanTab(path: $planPath).tag("plan")
+            GlancePage().tag("glance")
             BodyView().tag("body")
             ProgressView().tag("progress")
             SettingsView(path: $settingsPath).tag("settings")
@@ -237,6 +238,7 @@ struct RootView: View {
         switch tab {
         case "plan": return Theme.plan
         case "body": return Theme.body
+        case "glance": return Theme.season
         case "progress": return Theme.progress
         case "settings": return Theme.settings
         default: return Theme.today
@@ -258,6 +260,8 @@ struct BottomBar: View {
      */
     private let items: [(id: String, label: String, icon: String, colour: Color)] = [
         ("today", "Today", "icon-swim", Theme.today), ("plan", "Sessions", "icon-bike", Theme.plan),
+        // 2.25: At a glance, the whole season on one page (his pick, 30 Nov 2026).
+        ("glance", "Glance", "icon-mobility", Theme.season),
         // Body sits in the middle with a mark of its own, the heart with a pulse line (his yes to the picture, 25 Nov 2026).
         ("body", "Body", "icon-body", Theme.body),
         ("progress", "Progress", "icon-run", Theme.progress), ("settings", "Settings", "icon-strength", Theme.settings)

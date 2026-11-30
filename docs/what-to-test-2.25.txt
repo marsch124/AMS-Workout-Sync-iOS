@@ -1,0 +1,3 @@
+One new page to look at: At a glance.
+1. Open it: the Glance tab on iPhone, or the At a glance row on iPad and Mac. Check the six tiles and the week-by-week bars: outline = planned, colour = done, green outline = this week.
+2. On iPad or Mac press Command 4 for At a glance; Body is now Command 5. Scroll down to Tests and zones and the rules.

@@ -49,11 +49,14 @@ PHONE = {
     "safety":    "AMSWS_SAFETY=1",
     "planmaker": "AMSWS_PLANMAKER=draft",
     "reminders": "AMSWS_REMINDERS_PAGE=1",
+    "glancephone": "AMSWS_TAB=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
 }
 PAD = {
     "week":  "AMSWS_SIDE=plan AMSWS_PLAN=week AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
     "month": "AMSWS_SIDE=plan AMSWS_PLAN=month AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
     "year":  "AMSWS_SIDE=plan AMSWS_PLAN=year AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
+    # 2.25: At a glance, some weeks into the invented season so the bars have colour.
+    "glance": "AMSWS_SIDE=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
 }
 
 
@@ -103,7 +106,7 @@ CUTS = {
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "settings": (0, 50, 390, 760),
     "garmin": (0, 95, 390, 430), "claude": (0, 560, 390, 780), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
-    "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915),
+    "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070),
 }
 
 
