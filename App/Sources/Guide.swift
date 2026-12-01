@@ -51,6 +51,21 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.34 (114)", date: "1 December 2026", headline: "Done sessions gets the normal spreadsheet tools: sort, search, filter, totals and an Excel file", items: [
+            "Table · Sort: New. Before: the rows were always newest first. Now: tap a column heading to sort by it, and tap the same heading again to reverse it.",
+            "Table · The arrow. A small arrow beside the heading shows which column is sorted and which way: up or down. It starts as Date, newest first.",
+            "Table · How it sorts. Time, Distance, Pulse and Effort sort as numbers, Date as dates, and words from A to Z. Empty cells always go last, whichever way you sort. The Photos column cannot be sorted.",
+            "Table · Search: New. Before: you had to scroll to find a session. Now: a box Search the table sits above the table and keeps only the rows with your word in any column: session, notes, sport, from or date.",
+            "Table · Sport filter: New. A button under the search shows the chosen sport, All sports to begin with. Tap it to choose All sports, Swim, Bike, Run, Strength, Mobility, Other or Extras, like the filter arrow in Excel.",
+            "Table · Totals row: New. Before: the table had no sums. Now: a light row stays pinned at the bottom of the table with the number of rows shown, the total planned time, the total time, the total distance, the average pulse and the average effort.",
+            "Table · What the totals count. Only the rows you see, after the search and the filter. The averages count only rows that have a value, so an empty cell does not pull them down.",
+            "Table · Excel: New. A button Excel (a square with an arrow) sits at the top of the page. It makes a real Excel file, Done sessions with the date in its name (for example Done sessions 2026-12-01.xlsx), of exactly the rows shown, in the order shown.",
+            "Table · In the file. Planned, Time, Distance, Pulse and Effort are real numbers (Planned min, Time min, Distance km), so Excel and Numbers can add them up. The headings are bold and the last row holds the totals.",
+            "Table · After the file. The share sheet opens, so you can Save to Files, AirDrop it, send it in Mail or open it in Numbers or Excel.",
+            "Table · Summary line. Before: the line under the title said All done sessions as a table. Now: it counts, for example 24 of 115 rows · sorted by Pulse, highest first.",
+            "How this works · Changed. The part Done sessions as a table explains sorting, search, the sport filter, the totals row and Excel. Signs in this app has new lines for the sort arrow and the totals row.",
+            "Unchanged: your plan, Body, Garmin, Claude, the course and iCloud.",
+        ]),
         Release(version: "2.33 (113)", date: "1 December 2026", headline: "A full name, a table of all done sessions, and a pill that says where a session came from", items: [
             "Name · New: AMS Triathlon Training. Before: the app was called Triathlon in the side list and short names elsewhere. Now: it is called AMS Triathlon Training everywhere.",
             "Name · Where. Under the icon on iPhone and iPad (iOS may cut it short, for example AMS Triath…), in the Mac's Applications folder, Alfred and the Dock, and as the title at the top of the side list on iPad and Mac.",

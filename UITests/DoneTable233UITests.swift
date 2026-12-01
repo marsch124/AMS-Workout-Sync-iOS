@@ -19,6 +19,11 @@ final class DoneTable233UITests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 15))
         button.tap()
         XCTAssertTrue(any["done-table-row-0"].waitForExistence(timeout: 10))
+        // 2.34: a heading sorts, the totals row and the Excel button are there.
+        any["done-table-head-sport"].tap()
+        XCTAssertTrue((any["done-table-summary"].label as String).contains("Sport, A to Z"))
+        XCTAssertTrue(any["done-table-totals"].exists)
+        XCTAssertTrue(any["done-table-excel"].exists)
         app.buttons["done-table-close"].tap()
         XCTAssertTrue(button.waitForExistence(timeout: 5))
     }

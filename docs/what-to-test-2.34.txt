@@ -1,0 +1,6 @@
+Five things to look at in Sessions > Table (Done sessions):
+1. Tap a column heading, for example Pulse: the rows sort and a small arrow shows the way. Tap it again to reverse.
+2. Type a word in Search the table: only rows with that word stay, and the line under the title counts them.
+3. Tap the sport button and pick Run: only runs stay. The light totals row at the bottom adds up what you see.
+4. Tap Excel: the share sheet opens with Done sessions and the date as a .xlsx file. Save it to Files and open it in Numbers.
+5. In How it works, Done sessions as a table explains all of this.

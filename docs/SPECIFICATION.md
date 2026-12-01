@@ -4119,6 +4119,19 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.31 (111)". How this works: Logging the details (Shoes row), Shoes and bikes, A shoe's or bike's own page and Progress each have new lines; no new numbered mark (pictures may be retaken). Signs in this app: no new line (the grey niggle line is only words).
 - **Current state, in short.** Everything else is as in 2.30 (110).
 
+## New in 2.34 (114) — Spreadsheet tools in Done sessions (1 Dec 2026)
+
+- **Sort.** *Before:* Done sessions was always newest first. *Now:* tap a column heading to sort by it; tap the same heading again to reverse. Identifier `done-table-head-<column title lowercase>` (for example `done-table-head-pulse`). A small chevron up/down beside the heading shows the sorted column and direction. Starts as Date, newest first.
+- **Sort rules.** Numbers sort as numbers (Planned, Time, Distance, Pulse, Effort), dates as dates, words A–Z (Sport, Session, From, Notes). Empty cells always go last, in both directions. The Photos column cannot be sorted (no tap).
+- **Search.** Box "Search the table" above the table, identifier `done-table-search`. Keeps only rows with the typed word in any column (session, notes, sport, from, date). Not case-sensitive.
+- **Sport filter.** A menu button, identifier `done-table-sport`, showing the chosen sport ("All sports" by default). Choices: All sports, Swim, Bike, Run, Strength, Mobility, Other, Extras. Like Excel's filter arrow. Works together with the search.
+- **Totals row.** Identifier `done-table-totals`. Pinned at the bottom of the table, light-coloured, always in view. Shows the number of rows shown, total planned time, total time, total distance, average pulse and average effort, counted from the rows shown (after search and filter). Averages count only rows that have a value.
+- **Excel.** Button "Excel" (SF Symbol `square.and.arrow.up`) at the top, identifier `done-table-excel`. Makes a real Excel file (.xlsx) named "Done sessions <date>.xlsx" of exactly the rows shown, in the order shown. Numbers are real numbers: Planned (min), Time (min), Distance (km), Pulse, Effort. Headings in bold; a totals row at the bottom. Then the share sheet opens (Save to Files, AirDrop, Mail, Numbers/Excel).
+- **Summary line.** *Before:* "All done sessions as a table". *Now:* for example "24 of 115 rows · sorted by Pulse, highest first".
+- **Unchanged.** Columns, From, Notes, Photos, empty cell "–", sticky header, sideways scrolling on iPhone, tap a row to open it, Done/Escape to close.
+- **Words in the app.** What's new has "2.34 (114)". How this works: the part Done sessions as a table has new lines for sort, search, the sport filter, totals and Excel. Signs in this app: two new lines (sort arrow; totals row).
+- **Current state, in short.** Everything else is as in 2.33 (113).
+
 ## New in 2.33 (113) — Full name, Done sessions table, source pill (1 Dec 2026)
 
 - **Full name.** The app is called "AMS Triathlon Training" everywhere. *Before:* "Triathlon" as the title at the top of the side list on iPad/Mac and short names elsewhere. *Now:* the display name under the icon on iPhone/iPad (iOS may cut it short, e.g. "AMS Triath…"), the Mac app name in Applications, Alfred and the Dock, and the side-list title all read "AMS Triathlon Training".
