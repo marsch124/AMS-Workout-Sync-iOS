@@ -1223,6 +1223,12 @@ final class Store: ObservableObject {
                 let km: Double? = ["run": 8.0, "bike": 42.0, "swim": 1.5].first(where: { w.discipline.id.lowercased().contains($0.key) })?.value
                 if let km { e.actualDistance = String(mapping.units.distance == "m" ? km * 1000 : km) }
                 e.avgHr = String(132 + n % 9); e.rpe = String(4 + n % 3)
+                // 2.33 pictures: where a tick came from, and a comment, as the table and the cards show them.
+                switch w.discipline.id {
+                case "strength": e.tickedFrom = "workouts"
+                case "mobility": e.tickedFrom = "morning"
+                default: if n % 2 == 1 { e.notes = "Felt good, legs a bit heavy at the start" }
+                }
             }
             queue.append(QueuedEntry(workout: w, entry: e))
         }

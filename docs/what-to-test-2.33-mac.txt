@@ -1,0 +1,5 @@
+Four things to look at:
+1. The app is called AMS Triathlon Training in Applications, Alfred and the Dock, and the side list says it at the top.
+2. Sessions: click the new Table button beside Print and + Session. Done sessions opens as a table, newest first. Scroll down (the header stays), click a row to open that session, then press Escape to close.
+3. A session ticked by itself from Workout Companion shows a green Workout Companion pill on its card.
+4. In How it works, The Sessions tab explains Table, the pill and the bar's three fills.

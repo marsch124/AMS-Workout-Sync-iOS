@@ -1,0 +1,5 @@
+Four things to look at:
+1. The name under the app icon now starts with AMS Triathlon Training (iOS may cut it short).
+2. Sessions: tap the new Table button beside Print and + Session. Done sessions opens as a table, newest first. Scroll down (the header stays) and sideways, tap a row to open that session, then tap Done.
+3. A session ticked by itself from Workout Companion shows a green Workout Companion pill on its card.
+4. In How it works, The Sessions tab explains Table, the pill and the bar's three fills.

@@ -13,6 +13,13 @@ struct PlanTab: View {
     }()
     @State private var openExtra: ExtraSummary?
     @State private var addingSession = false
+    @State private var showingTable: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_TABLE"] != nil
+        #else
+        return false
+        #endif
+    }()
     /* The session whose figures are being mended from the list. */
     @State private var adjusting: SessionKey?
     /* The extra being mended from the list. */
@@ -55,6 +62,9 @@ struct PlanTab: View {
     private var sessionButtonRow: some View {
         HStack(spacing: 8) {
             PlanPrintButton()
+            Button { showingTable = true } label: { Label("Table", systemImage: "tablecells") }
+                .settingsButton(tint: Theme.plan)
+                .accessibilityIdentifier("sessions-table")
             if store.canChangePlan {
                 Button("+ Session") { addingSession = true }
                     .settingsButton(tint: Theme.plan)
@@ -170,6 +180,7 @@ struct PlanTab: View {
                     .environmentObject(store)
             }
             .sheet(item: $openExtra) { x in ExtraDetailView(extra: x).environmentObject(store) }
+            .fullScreenCover(isPresented: $showingTable) { DoneTablePage().environmentObject(store) }
             .sheet(item: $adjustingExtra) { x in
                 ExtraFormView(day: x.dayKey, editing: x).environmentObject(store)
             }

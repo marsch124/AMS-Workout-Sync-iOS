@@ -171,7 +171,7 @@ struct SideList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Triathlon")
+            Text("AMS Triathlon Training")
                 .font(.title3.weight(.bold)).foregroundStyle(Theme.text)
                 .padding(.horizontal, 10).padding(.bottom, 10)
                 .accessibilityAddTraits(.isHeader)

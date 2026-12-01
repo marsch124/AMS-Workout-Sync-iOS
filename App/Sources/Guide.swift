@@ -51,6 +51,23 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.33 (113)", date: "1 December 2026", headline: "A full name, a table of all done sessions, and a pill that says where a session came from", items: [
+            "Name · New: AMS Triathlon Training. Before: the app was called Triathlon in the side list and short names elsewhere. Now: it is called AMS Triathlon Training everywhere.",
+            "Name · Where. Under the icon on iPhone and iPad (iOS may cut it short, for example AMS Triath…), in the Mac's Applications folder, Alfred and the Dock, and as the title at the top of the side list on iPad and Mac.",
+            "Sessions · New: Table. Before: Sessions had Print and + Session. Now: a small button Table sits beside them.",
+            "Sessions · Done sessions. Table opens a page Done sessions, with the line All done sessions as a table. It has one row for each done session and each extra, newest first, like a spreadsheet.",
+            "Sessions · The columns. Date, Sport, Session, Planned (the planned time), Time (what you did), Distance, Pulse (average heart rate, bpm), Effort (1 to 10), From, Notes and Photos.",
+            "Sessions · From. It says Workout Companion, Magic Morning or Garmin when the session was ticked by itself from there, and stays blank when you logged it by hand.",
+            "Sessions · Notes and photos. Notes shows the whole comment and wraps over several lines. Photos shows up to 3 small pictures, and +2 when there are more.",
+            "Sessions · Empty cells. A cell with nothing in it shows a dash.",
+            "Sessions · Moving around. The header row stays at the top while you scroll down. On iPhone the table also scrolls sideways.",
+            "Sessions · Open and close. A tap on a row opens that session, or that extra. Done closes the page; on the Mac Escape does too.",
+            "Session cards · New: source pill. Before: only the session's own page said, in a grey line, Ticked from Workout Companion. Now: the card itself carries a small green pill with a small arrow-in mark and the name: Workout Companion, Magic Morning or Garmin.",
+            "Session cards · Where. In the Sessions list and everywhere else the session card shows. A session you ticked by hand has no pill.",
+            "How this works · Changed. The part The Sessions tab explains Table, the source pill and what the three fills of the bar mean. Signs in this app has new lines for the green source pill and for the bar.",
+            "The bar under the four counts: it is the whole plan. Solid blue is done, striped is missed, light blue is still to come, with the same counts as the four numbers above it.",
+            "Unchanged: your plan, Body, Garmin, Claude, the course and iCloud.",
+        ]),
         Release(version: "2.32 (112)", date: "30 November 2026", headline: "A word for new shoes, and worn-out shoes go to PARAGON in one tap", items: [
             "Today · New: New shoes. Before: a new pair of shoes looked like any other on Today. Now: while a pair is new, a small slate pill New shoes · 2 of 3 sits on today's run card, beside the time and the zone.",
             "Today · When a pair is new. A pair is new when it came with under 50 km and has fewer than 3 runs. After the third run the pill goes by itself.",

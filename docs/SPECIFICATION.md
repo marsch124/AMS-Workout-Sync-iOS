@@ -4119,6 +4119,23 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.31 (111)". How this works: Logging the details (Shoes row), Shoes and bikes, A shoe's or bike's own page and Progress each have new lines; no new numbered mark (pictures may be retaken). Signs in this app: no new line (the grey niggle line is only words).
 - **Current state, in short.** Everything else is as in 2.30 (110).
 
+## New in 2.33 (113) — Full name, Done sessions table, source pill (1 Dec 2026)
+
+- **Full name.** The app is called "AMS Triathlon Training" everywhere. *Before:* "Triathlon" as the title at the top of the side list on iPad/Mac and short names elsewhere. *Now:* the display name under the icon on iPhone/iPad (iOS may cut it short, e.g. "AMS Triath…"), the Mac app name in Applications, Alfred and the Dock, and the side-list title all read "AMS Triathlon Training".
+- **Table button.** Sessions page, small button "Table" (SF Symbol `tablecells`) beside Print and + Session. Accessibility identifier `sessions-table`.
+- **Done sessions page.** Identifier `done-table`. Title "Done sessions", subtitle "All done sessions as a table". One row per done session and per extra, newest first, like a spreadsheet. Rows carry `done-table-row-<n>` (n = position from 0 at the top).
+- **Columns.** Date, Sport, Session (title), Planned (planned time), Time (actual time), Distance, Pulse (average heart rate, bpm), Effort (RPE 1–10), From, Notes, Photos.
+- **From.** "Workout Companion", "Magic Morning" or "Garmin" when the session was ticked by itself from that source; blank when logged by hand.
+- **Notes.** The comment in full, wrapping over lines. **Photos:** up to 3 small pictures; "+2" (the number left over) when there are more.
+- **Empty cells.** Show "–".
+- **Header and scrolling.** The header row stays at the top while scrolling down. On iPhone the table also scrolls sideways.
+- **Tap a row.** Opens that session, or that extra, as a tap on a card does.
+- **Closing.** Button "Done"; Escape on the Mac.
+- **Source pill on cards.** *Before:* only the session's own page showed a grey line "Ticked from Workout Companion". *Now:* the session card, wherever it appears (Sessions list and elsewhere), carries a small green pill with a small arrow-in symbol and the name "Workout Companion", "Magic Morning" or "Garmin". Identifier `card-source-pill`. A session ticked by hand has no pill. The grey line on the session's own page stays.
+- **The bar (explained, unchanged).** The bar under the four counts on Sessions is the whole plan: solid blue = done, striped = missed, light blue = still to come; same counts as the four numbers above it.
+- **Words in the app.** What's new has "2.33 (113)". How this works: The Sessions tab has new lines for Table, the source pill and the bar's three fills. Signs in this app: two new lines (green pill with a name; the bar's fills).
+- **Current state, in short.** Everything else is as in 2.32 (112).
+
 ## New in 2.32 (112) — A pill for new shoes, and worn-out shoes into PARAGON (30 Nov 2026)
 
 - **New shoes pill.** *Before:* a new pair looked like any other on Today. *Now:* while a pair is new, today's run card shows a small slate-grey pill "New shoes · 2 of 3" beside the time and zone pills.

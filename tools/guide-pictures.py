@@ -35,6 +35,8 @@ PHONE = {
     "logform":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_LOGFORM=1 AMSWS_GEAR_PAGE=1",
     "done":      "AMSWS_DONE=run AMSWS_FAKE_GARMIN=1 AMSWS_FAKE_PATH=/tmp AMSWS_FILE={done}",
     "sessions":  "AMSWS_TAB=plan",
+    "sessionsdone": "AMSWS_TAB=plan AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_LIST=Done",
+    "table":     "AMSWS_TAB=plan AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_TABLE=1",
     "extra":     "AMSWS_EXTRAFORM=1",
     "body":      "AMSWS_TAB=body AMSWS_FAKE_GARMIN=1",
     "progress":  "AMSWS_TAB=progress AMSWS_FAKE_DONE=1 AMSWS_FILE={done}",
@@ -53,6 +55,7 @@ PHONE = {
     "glancephone": "AMSWS_TAB=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
 }
 PAD = {
+    "tablewide": "AMSWS_SIDE=sessions AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_TABLE=1",
     "week":  "AMSWS_SIDE=plan AMSWS_PLAN=week AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
     "month": "AMSWS_SIDE=plan AMSWS_PLAN=month AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
     "year":  "AMSWS_SIDE=plan AMSWS_PLAN=year AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
@@ -103,7 +106,7 @@ def make_season(fixture, path):
 CUTS = {
     "today": (0, 50, 390, 600), "todaydown": (0, 180, 390, 420), "suggest": (0, 50, 390, 470), "stop": (0, 50, 390, 440),
     "session": (0, 50, 390, 540), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 700), "watch": (0, 50, 390, 735),
-    "sessions": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
+    "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760),
     "garmin": (0, 95, 390, 430), "claude": (0, 560, 390, 780), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),

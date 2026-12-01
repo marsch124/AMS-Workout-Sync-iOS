@@ -14,8 +14,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.32"
-    CURRENT_PROJECT_VERSION: "112"
+    MARKETING_VERSION: "2.33"
+    CURRENT_PROJECT_VERSION: "113"
 packages:
   WorkoutCore:
     path: Core
@@ -59,7 +59,7 @@ targets:
         # name, AMS Triathlon Training, is on TestFlight and inside the app.
         # Up to 1.1 the app was called Workout Sync. Bundle id, URL scheme and
         # target names keep the old word on purpose: same app, same data.
-        CFBundleDisplayName: Triathlon
+        CFBundleDisplayName: AMS Triathlon Training
         CFBundleName: AMS Triathlon Training
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

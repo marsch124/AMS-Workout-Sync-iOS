@@ -102,6 +102,7 @@ struct SessionCard: View {
                     if workout.missed { Pill(text: "Missed", tint: Theme.danger) }
                     if let label = workout.waitingLabel { Pill(text: label, tint: Theme.secondary) }
                     AwayChip(workout: workout)
+                    SourcePill(workout: workout)
                     if showsWhy { BreakInPill(workout: workout) }
                     if cornerRoom == 0 {
                         PhotoCountPill(count: PhotoStore.shared.count(for: PhotoOwner(workout)))
@@ -290,5 +291,24 @@ struct ExtraCard: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             .foregroundStyle(Theme.sport(activity.colorId)))
+    }
+}
+
+/* 2.33 (his ask, 1 Dec 2026): a session that ticked itself from another app says so on its card —
+   "Workout Companion", "Magic Morning" or "Garmin" — not only on its own page. Green = done, as the tick. */
+struct SourcePill: View {
+    let workout: Workout
+    var body: some View {
+        let word = DoneTable.fromWord(NeighbourRules.tickedFrom(workout))
+        if !word.isEmpty && workout.state == .done {
+            Label(word, systemImage: "arrow.down.circle")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.today)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Capsule().fill(Theme.today.opacity(0.12)))
+                .accessibilityIdentifier("card-source-pill")
+        }
     }
 }
