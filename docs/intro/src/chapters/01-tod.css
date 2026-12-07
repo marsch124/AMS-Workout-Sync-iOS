@@ -66,4 +66,10 @@ button.tod-card { cursor: pointer }
 .tod-ex { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-rest, var(--win-muted)) }
 .tod-card[data-act] { cursor: pointer }
 .tod-noterow { display: flex; gap: 6px; justify-content: flex-end }
-.tod-comment { border: 0; background: none; font: inherit; font-size: 11.5px; color: var(--win-muted); text-align: left; padding: 0 2px; margin-top: -4px; cursor: pointer }
+.tod-comment { border: 0; background: none; font: inherit; font-size: 11.5px; color: var(--win-muted); text-align: left; padding: 0 2px; margin-top: 0; cursor: pointer }
+.tod-slim { padding: 6px 8px }
+.tod-slim .tod-faces { align-items: center; gap: 4px }
+.tod-slim .tod-q { white-space: nowrap; margin-right: 2px }
+.tod-slim .tod-face { padding: 3px 0; border-radius: 8px }
+.tod-slim .tod-face svg { width: 16px; height: 16px }
+.tod-slim .tod-comment { display: block; margin-top: 3px }

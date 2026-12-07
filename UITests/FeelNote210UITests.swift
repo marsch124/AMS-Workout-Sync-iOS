@@ -1,6 +1,6 @@
 import XCTest
 
-/* 2.10: a tap on a face keeps the card for a few words; Save puts them under the morning line. */
+/* 2.10: a tap on a face keeps the card for a few words; Save puts them under the faces (2.36: the slim row). */
 final class FeelNote210UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
@@ -19,9 +19,9 @@ final class FeelNote210UITests: XCTestCase {
         field.tap()
         field.typeText("sore legs")
         app.buttons["feel-note-save"].tap()
-        XCTAssertTrue(field.waitForNonExistence(timeout: 5), "the card stays after Save")
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5), "the field stays after Save")
         let line = app.descendants(matching: .any).matching(identifier: "feel-note-line").firstMatch
-        XCTAssertTrue(line.waitForExistence(timeout: 5), "the comment is not shown under the morning line")
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "the comment is not shown under the faces")
         XCTAssertTrue(line.label.contains("sore legs"), "the line reads: \(line.label)")
     }
 }

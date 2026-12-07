@@ -264,3 +264,4 @@ Same switches as before unless noted; `AMSWS_HOME=app`, `AMSWS_TODAY=2026-09-16`
 - **log-05-niggles** — `AMSWS_TAB=progress AMSWS_NIGGLES_CARD=1` (2.35 build, iPhone 17e; its last line now reads “… is under Unwell on Today.”)
 - **tst-06-niggles** — a copy of log-05-niggles (2.35 build)
 - **set-06-foot** — `AMSWS_TAB=settings AMSWS_TODAY_OFFSET=3400` (2.35 build, iPhone 17e; was taken by hand before)
+- **tod-02-session-weather** — `AMSWS_TAB=today AMSWS_FAKE_WEATHER=1 AMSWS_FAKE_DONE=1 AMSWS_FEEL=4` (2.36 build, iPhone 17e: shows the slim faces row)

@@ -99,6 +99,10 @@ private struct FaceEyes: Shape {
  * Six faces since 2.35, each in its own colour (Theme.feel). Unwell is an
  * answer like the others; the page that holds the card also opens the
  * "Not well?" plate on it, so there is one place for both (his ask, 7 Dec 2026).
+ *
+ * Since 2.36 the card stays all day: once answered, and with the few words
+ * saved or skipped, it is one slim row — the question and six small faces,
+ * today's answer framed. A tap on a small face answers like a big one.
  */
 struct FeelCard: View {
     /* Today's answer while he is changing it; nil the first time. */
@@ -107,21 +111,90 @@ struct FeelCard: View {
     var note: String = ""
     /* Unwell is offered only where the plan lives in the app: Stop sign and I'm ill need it. */
     var showsUnwell = true
+    /* Answered, and not adding words: one slim row instead of the whole card. */
+    var slim = false
     let pick: (Feel) -> Void
     var saveNote: (String) -> Void = { _ in }
     var skip: () -> Void = {}
+    /* A tap on the saved words under the slim row: the field comes back. */
+    var editNote: () -> Void = {}
 
     @State private var text = ""
     @FocusState private var focused: Bool
 
+    private var faces: [Feel] {
+        // An Unwell answer that came from another device stays in view even where it cannot be given.
+        showsUnwell || current == .unwell ? Feel.allCases : Feel.moods
+    }
+
     var body: some View {
+        Group {
+            if slim { slimRow } else { whole }
+        }
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+        .onAppear {
+            text = note
+            if !slim, current != nil, current != .unwell { focused = true }
+        }
+        .onChange(of: current) { old, new in
+            // Unwell opens a page of its own: no keyboard under it.
+            if old == nil, new != nil, new != .unwell { focused = true }
+        }
+        .onChange(of: slim) { _, small in
+            // The card opens again for a few words: the saved ones are in the field.
+            if small { focused = false } else { text = note; if current != nil, current != .unwell { focused = true } }
+        }
+    }
+
+    /* The whole day after the answer: the question and six small faces on one row. */
+    private var slimRow: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 8) {
+                Text("How do you feel?")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .accessibilityIdentifier("feel-question")
+                HStack(spacing: 4) {
+                    ForEach(faces) { f in
+                        let hue = Theme.feel(f)
+                        Button { pick(f) } label: {
+                            FaceMark(feel: f, size: 19).foregroundStyle(hue)
+                                .frame(width: 28, height: 28)
+                                .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .fill(current == f ? hue.opacity(0.16) : Theme.surface))
+                                .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .strokeBorder(current == f ? hue : Theme.border, lineWidth: 1.5))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help(f.word)
+                        .accessibilityIdentifier("feel-\(f.rawValue)")
+                        .accessibilityLabel(f.word)
+                        .accessibilityAddTraits(current == f ? .isSelected : [])
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if !note.isEmpty {
+                Text("\u{201C}" + note + "\u{201D}")
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { editNote() }
+                    .accessibilityIdentifier("feel-note-line")
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+    }
+
+    private var whole: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("How do you feel?")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 .accessibilityIdentifier("feel-question")
-            HStack(spacing: showsUnwell ? 5 : 6) {
-                // An Unwell answer that came from another device stays in view even where it cannot be given.
-                ForEach(showsUnwell || current == .unwell ? Feel.allCases : Feel.moods) { f in
+            HStack(spacing: faces.count > 5 ? 5 : 6) {
+                ForEach(faces) { f in
                     let hue = Theme.feel(f)
                     Button {
                         // Unwell opens a page: the keyboard, if up, goes down first.
@@ -181,20 +254,11 @@ struct FeelCard: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-        .onAppear {
-            text = note
-            if current != nil, current != .unwell { focused = true }
-        }
-        .onChange(of: current) { old, new in
-            // Unwell opens a page of its own: no keyboard under it.
-            if old == nil, new != nil, new != .unwell { focused = true }
-        }
     }
 }
 
 extension Feel {
-    /* As it reads on the morning line: "Feeling good", "Feeling OK". */
+    /* As a neighbour app's answer reads on its line: "Feeling good", "Feeling OK". */
     var spoken: String { "Feeling " + (self == .ok ? "OK" : word.lowercased()) }
 }
 

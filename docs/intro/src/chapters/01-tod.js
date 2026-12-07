@@ -60,18 +60,18 @@ CHAPTER({
     /* The top of Today, in the app's order: heading, morning line, the question, the week card, today's session and its weather,
        extras, the Garmin line, Week so far. */
     'tod.today': S => {
-      const answered = S.tod_feel && !S.tod_changing;
+      const slim = !!S.tod_feel && !S.tod_noting;
       return `
       <div class="tod-toprow"><h1 class="k-h1">Today</h1></div>
       ${S.tod_from && S.tod_feel ? `<span class="tod-line" data-t="tod.line">Feeling <b>${todFeelWord(S.tod_feel)}</b> — from ${esc(S.tod_from)}</span>
         <span class="k-line"><span class="k-muted k-small" data-t="tod.fromnote">Answered in ${esc(S.tod_from)} — change it there.</span><button class="tod-unwellbtn" data-act="tod.feel" data-arg="unwell" data-t="tod.unwellhere">Unwell</button></span>`
-        : answered ? `<button class="tod-line" data-act="tod.change" data-t="tod.line">Feeling <b>${todFeelWord(S.tod_feel)}</b></button>` : ''}
-      ${answered && !S.tod_noting && !S.tod_from && S.tod_note ? `<button class="tod-comment" data-act="tod.reopen" data-t="tod.comment">“${esc(S.tod_note)}”</button>` : ''}
+        : ''}
       ${S.tod_garmin_line ? todGarmin : ''}
-      ${!S.tod_from && (!S.tod_feel || S.tod_changing || S.tod_noting) ? `<div class="k-card" data-t="tod.ask"><b class="k-small">How do you feel?</b>
-        <div class="tod-faces">${TOD_FEELS.map(([id, w]) => `<button class="tod-face tod-f-${id} ${S.tod_feel === id ? 'tod-on' : ''}" data-act="tod.feel" data-arg="${id}" data-t="tod.f:${id}">${icon('tod-' + id)}<span>${w}</span></button>`).join('')}</div>
+      ${!S.tod_from ? `<div class="k-card ${slim ? 'tod-slim' : ''}" data-t="tod.ask">${slim ? '' : '<b class="k-small">How do you feel?</b>'}
+        <div class="tod-faces">${slim ? '<b class="k-small tod-q">How do you feel?</b>' : ''}${TOD_FEELS.map(([id, w]) => `<button class="tod-face tod-f-${id} ${S.tod_feel === id ? 'tod-on' : ''}" data-act="tod.feel" data-arg="${id}" data-t="tod.f:${id}" title="${w}" aria-label="${w}">${icon('tod-' + id)}${slim ? '' : `<span>${w}</span>`}</button>`).join('')}</div>
         ${S.tod_noting && S.tod_feel ? `<b class="k-small">Anything to add?</b>${K.input('tod_note', S, { ph: 'A few words, like slept badly or sore legs', t: 'tod.notefield' })}
-          <div class="tod-noterow">${K.btn('Skip', 'tod.skip', { t: 'tod.skip' })}${K.btn('Save', 'tod.savenote', { main: true, t: 'tod.savenote' })}</div>` : ''}</div>` : ''}
+          <div class="tod-noterow">${K.btn('Skip', 'tod.skip', { t: 'tod.skip' })}${K.btn('Save', 'tod.savenote', { main: true, t: 'tod.savenote' })}</div>` : ''}
+        ${S.tod_feel && !S.tod_noting && S.tod_note ? `<button class="tod-comment" data-act="tod.reopen" data-t="tod.comment">“${esc(S.tod_note)}”</button>` : ''}</div>` : ''}
       ${todWeek(S)}
       ${todSession(S)}
       ${todWeather}
@@ -130,7 +130,6 @@ CHAPTER({
     'tod.skip'(arg, S) { S.tod_noting = false; },
     'tod.reopen'(arg, S) { S.tod_noting = true; },
     'key'(key, S) { if (key === 'Escape' && S.tod_noting) S.tod_noting = false; },
-    'tod.change'(arg, S) { S.tod_changing = true; },
     'tod.key'(arg, S, el) { S.tod_key = !S.tod_key; },
     'tod.open'(arg, S) { S.screen = 'tod.session'; S.tod_back = false; },
     'tod.back'(arg, S) { S.screen = 'tod.today'; S.tod_back = true; },
@@ -157,23 +156,23 @@ CHAPTER({
       text: 'Under the heading a card asks <b>How do you feel?</b> Press <b>Good</b>.',
       until: S => S.tod_feel === 'good', ok: 'The face stays, framed and filled pale in its own light green, and the card stays open with a new question, Anything to add? You can leave it for the next step.', robot: [['act', 'tod.feel', 'good']],
       real: 'Today, top', hint: 'Six faces, each in its own colour: Unwell, Bad, Tired, OK, Good, Great. Answered once a day. It is never written into the plan. With suggestions on, two poor mornings in a row (Bad or Tired) can bring a card; there is no score.' },
-    { kind: 'try', head: 'Change your answer', set: { tod_feel: 'ok' }, target: S => S.tod_changing ? 'tod.f:great' : 'tod.line',
-      text: 'Press the words <b>Feeling OK</b> under the heading. The question comes back with your answer outlined. Press <b>Great</b>.',
-      until: S => S.tod_feel === 'great' && !S.tod_changing, ok: 'Your answer is now Great. A later tap on a face replaces the earlier one: there is one answer a day.',
-      robot: [['act', 'tod.change'], ['act', 'tod.feel', 'great']] },
+    { kind: 'try', head: 'Change your answer', set: { tod_feel: 'ok' }, target: 'tod.f:great',
+      text: 'The card <b>How do you feel?</b> stays at the top all day as one slim row of small faces, with <b>OK</b> framed. Press the small <b>Great</b>.',
+      until: S => S.tod_feel === 'great', ok: 'Your answer is now Great, and the card opens to full size again with Anything to add? A press on another face replaces the earlier one: there is one answer a day.',
+      robot: [['act', 'tod.feel', 'great']] },
     { kind: 'try', head: 'Unwell opens Not well?', target: 'tod.f:unwell',
       text: 'The first face is <b>Unwell</b>, in red, with a wavy mouth. Press it.',
-      until: S => S.tod_feel === 'unwell' && S.sheet === 'tod.notwell', ok: 'Unwell is kept as today’s answer, and the page <b>Not well?</b> opens with two rows, Stop sign and I’m ill. Later in the day, press the line Feeling … at the top, then Unwell.',
+      until: S => S.tod_feel === 'unwell' && S.sheet === 'tod.notwell', ok: 'Unwell is kept as today’s answer, and the page <b>Not well?</b> opens with two rows, Stop sign and I’m ill. Unwell is always one press away, on the small row too.',
       robot: [['act', 'tod.feel', 'unwell']], real: 'Today › How do you feel? › Unwell',
-      hint: 'The next chapter takes the two rows one by one. The morning line then reads Feeling unwell.' },
+      hint: 'The next chapter takes the two rows one by one. The slim row then shows Unwell framed.' },
     { kind: 'try', head: 'Add a few words to your answer', set: { tod_feel: 'good', tod_noting: true }, target: S => S.tod_noting ? (S.tod_note ? 'tod.savenote' : 'tod.notefield') : 'tod.comment',
       text: 'After a face, the card asks <b>Anything to add?</b> Type a few words, like “slept badly”, and press <b>Save</b>. <b>Skip</b> leaves it empty; on a Mac, Escape does the same.',
-      until: S => !S.tod_noting && S.tod_note === 'slept badly', ok: 'The card closes. Under the line Feeling good the words show in grey, in quotes. Press them and the card opens again.',
+      until: S => !S.tod_noting && S.tod_note === 'slept badly', ok: 'The card shrinks to one slim row of small faces without words, and under it inside the card the words show in grey, in quotes. Press them and the field opens again.',
       robot: [['in', 'tod_note', 'slept badly'], ['act', 'tod.savenote']], real: 'Today › How do you feel?',
       hint: 'The words are kept with your answer in your own iCloud, never in the plan. The app gives no advice about them.' },
-    { kind: 'look', head: 'The comment under the morning line', shot: 'tod-09-feel-note',
-      text: 'The real card after a face: the face you pressed stays outlined, then <b>Anything to add?</b>, the field with its grey words, a green <b>Save</b> and <b>Skip</b>. Once saved, your words stand under the morning line in grey, in quotes.',
-      hint: 'A press on those words opens the card again. The comment shows on the iPad and the Mac too.' },
+    { kind: 'look', head: 'Your words stay under the faces', shot: 'tod-09-feel-note',
+      text: 'The real card after a face: the face you pressed stays outlined, then <b>Anything to add?</b>, the field with its grey words, a green <b>Save</b> and <b>Skip</b>. Once saved, the card shrinks to one slim row: the question and six small faces without their words, today’s face framed. Your words stand under that row in grey, in quotes.',
+      hint: 'A press on those words, or on any small face, opens the full card again. The comment shows on the iPad and the Mac too.' },
     { kind: 'try', head: 'Open the key under This week', target: 'tod.keybtn', set: { tod_feel: 'good' },
       text: 'The card draws the week: a column a day, a block a session. Press <b>Key</b> to see what the blocks mean.',
       until: S => S.tod_key, ok: 'Solid = recorded, lighter = still to do, dotted = an extra outside the plan, a flat line = a rest day. The key lists Missed too. Pressing the card does the same.',
@@ -204,7 +203,7 @@ CHAPTER({
       real: 'Today › Extra workout',
       hint: 'Press Save with nothing typed and a red line asks for at least a duration, or a word about what it was.' },
     { kind: 'try', head: 'Garmin’s numbers from this morning', set: { tod_feel: 'good', tod_garmin_line: true }, target: S => S.sheet ? 'tod.platedone' : 'tod.garmin', only: 'a device with a Garmin key saved',
-      text: 'With a Garmin key saved (Settings › Garmin), a grey line under the morning line gives HRV, Sleep, Resting and Body Battery. HRV and Resting have how far they sit from your own normal in brackets. Press the line.',
+      text: 'With a Garmin key saved (Settings › Garmin), a grey line under the heading gives HRV, Sleep, Resting and Body Battery. HRV and Resting have how far they sit from your own normal in brackets. Press the line.',
       until: S => !!S.tod_plateseen, ok: 'A small plate shows each number with your own normal, and says the numbers are shown only and never change your plan. Done closes it.',
       robot: [['act', 'tod.plate'], ['act', 'tod.plateclose']] },
     { kind: 'look', head: 'Garmin’s plate, and pulling down', shot: 'tod-08-garmin-plate',

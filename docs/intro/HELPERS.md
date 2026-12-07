@@ -1,6 +1,6 @@
 # The Triathlon Training Course — how a chapter is written
 
-The course teaches Martin his own app, AMS Triathlon Training 2.35 (115): a chapter rail, a coach card (Look / Try it / Check), **real
+The course teaches Martin his own app, AMS Triathlon Training 2.36 (116): a chapter rail, a coach card (Look / Try it / Check), **real
 pictures of the app** and a **pretend iPhone** (for the Plan page a pretend iPad) that he presses. It is one web page,
 `docs/intro/index.html`, put together by `build.py` from `src/`, with the pictures in `shots/` beside it. Nothing in it touches the
 real app. **Update the course in the release that changes a taught screen.**

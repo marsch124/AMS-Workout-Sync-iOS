@@ -19,7 +19,7 @@ struct TodayView: View {
     /* How he felt each morning, kept on the phone. */
     @ObservedObject private var diary = Diary.shared
     @ObservedObject private var neighbours = Neighbours.shared
-    /* He tapped "Feeling good" to change it: the question comes back for one tap. */
+    /* A face was just tapped, or the saved words: the card is whole, with "Anything to add?". */
     @State private var changingFeel = TodayView.feelNoteSwitch
     /* The "Not well?" plate and its pages, opened by the Unwell face (2.35). */
     @State private var notWell: NotWellPill.Page?
@@ -77,29 +77,23 @@ struct TodayView: View {
             header(view, today)
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
-            // "Feeling good" joins the night's numbers on the one line; a tap
-            // on the line brings the question back to change the answer.
-            MorningLine(today: today, feel: changingFeel ? nil : diary.feel.answer(on: today),
-                        feelFrom: changingFeel ? nil : neighbours.feelSource(today: today, answer: diary.feel.answer(on: today)),
-                        change: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } },
+            // The night's numbers on one line. His own answer is not said there any more (2.36):
+            // the framed face in the card below says it. Another app's answer keeps its own line.
+            let answer = diary.feel.answer(on: today)
+            let feelFrom = neighbours.feelSource(today: today, answer: answer)
+            MorningLine(today: today, feel: changingFeel || feelFrom == nil ? nil : answer,
+                        feelFrom: changingFeel ? nil : feelFrom,
                         unwell: store.planLivesHere ? { diary.setFeel(.unwell, on: today); notWell = .plate } : nil)
-            // The morning question: once a day, one tap, and it is gone until
-            // tomorrow. Nothing else on this screen reacts to the answer.
-            // A face saves at once; the card then stays for "Anything to add?".
-            let askingFeel = (diary.feel.asks(on: today) && !neighbours.hasFeel(today: today)) || changingFeel
-            if !askingFeel, !neighbours.hasFeel(today: today), let note = diary.feelNote(on: today) {
-                Text("\u{201C}" + note + "\u{201D}")
-                    .font(.footnote).foregroundStyle(Theme.secondary)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 2).padding(.top, -9)
-                    .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } }
-                    .accessibilityIdentifier("feel-note-line")
-            }
-            if askingFeel {
-                FeelCard(current: diary.feel.answer(on: today), note: diary.feelNote(on: today) ?? "",
+            // The morning question stays all day (2.36): whole until it is answered and while a few
+            // words are added, then one slim row of small faces. Nothing else on this screen reacts
+            // to the answer. A face saves at once; the card then stays whole for "Anything to add?".
+            let question = MorningQuestion.look(answered: answer != nil, answerFromNeighbour: feelFrom != nil,
+                                                neighbourWaiting: neighbours.hasFeel(today: today),
+                                                noting: changingFeel)
+            if question != .hidden {
+                FeelCard(current: answer, note: diary.feelNote(on: today) ?? "",
                          showsUnwell: store.planLivesHere,
+                         slim: question == .slim,
                          pick: { f in
                              diary.setFeel(f, on: today)
                              withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true }
@@ -110,7 +104,8 @@ struct TodayView: View {
                              diary.setFeelNote(text, on: today)
                              withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false }
                          },
-                         skip: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false } })
+                         skip: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false } },
+                         editNote: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } })
             }
             // The rule book's one card of the day, right under the morning question.
             SuggestionArea()
@@ -279,11 +274,10 @@ struct TodayView: View {
         @ObservedObject private var health = HealthImport.shared
         @ObservedObject private var garmin = GarminReader.shared
         let today: String
-        /* This morning's answer to "How do you feel?", once given. */
+        /* This morning's answer, only when another app gave it (his own stands framed in the card). */
         var feel: Feel? = nil
         /* "Magic Morning" when that app gave the answer: then it has a line of its own. */
         var feelFrom: String? = nil
-        var change: () -> Void = {}
         /* Another app gave today's answer, so the faces are not shown: Unwell stays one tap away, here. */
         var unwell: (() -> Void)? = nil
         var body: some View {
@@ -291,7 +285,7 @@ struct TodayView: View {
             let shown = health.shownMorning(today: today)
             // Garmin's numbers take the place of Health's for the same thing: never two numbers side by side.
             let m = garmin.withoutDuplicates(of: shown.morning)
-            let healthLine = !m.isEmpty || shownFeel != nil
+            let healthLine = !m.isEmpty
             if healthLine || garmin.shown != nil || feelFrom != nil {
                 VStack(alignment: .leading, spacing: 1) {
                 if healthLine {
@@ -311,8 +305,6 @@ struct TodayView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityIdentifier("morning-line")
                     .accessibilityLabel(spoken(m))
-                    .contentShape(Rectangle())
-                    .onTapGesture { if shownFeel != nil { change() } }
                     .opacity(shown.stale ? 0.6 : 1)
                     if let from = shown.from, !m.isEmpty {
                         Text(from).font(.caption2).foregroundStyle(Theme.secondary)
@@ -356,9 +348,6 @@ struct TodayView: View {
             }
         }
 
-        /* On the numbers row only when it was his own answer here. */
-        private var shownFeel: Feel? { feelFrom == nil ? feel : nil }
-
         private func line(_ m: HealthImport.Morning) -> Text {
             var parts: [Text] = []
             if let s = m.sleepHours { parts.append(name("Slept ") + value(hours(s))) }
@@ -370,7 +359,6 @@ struct TodayView: View {
                 parts.append(name("HRV ") + value("\(Int(v.rounded()))")
                              + delta(v, m.hrvNormal, days: m.hrvDays, lowerIsBetter: false))
             }
-            if let feel = shownFeel { parts.append(name("Feeling ") + value(feel == .ok ? "OK" : feel.word.lowercased())) }
             guard var out = parts.first else { return Text("") }
             for part in parts.dropFirst() { out = out + Text("   ").foregroundStyle(Theme.secondary) + part }
             return out
@@ -410,7 +398,6 @@ struct TodayView: View {
                 out.append("Resting heart rate \(Int(r.rounded()))" + spokenDelta(r, m.restingHRNormal, days: m.restingDays))
             }
             if let v = m.hrv { out.append("HRV \(Int(v.rounded()))" + spokenDelta(v, m.hrvNormal, days: m.hrvDays)) }
-            if let feel = shownFeel { out.append(feel.spoken) }
             return out.joined(separator: ". ")
         }
 

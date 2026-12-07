@@ -45,3 +45,8 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sug-f-unwell { --fc: #FF6B6B } :root:not([data-theme="light"]) .sug-f-bad { --fc: #FF9A3D } :root:not([data-theme="light"]) .sug-f-tired { --fc: #F2CC3D } :root:not([data-theme="light"]) .sug-f-ok { --fc: #A3B1C2 } :root:not([data-theme="light"]) .sug-f-good { --fc: #A6DC5A } :root:not([data-theme="light"]) .sug-f-great { --fc: #00B87C } }
 :root[data-theme="dark"] .sug-f-unwell { --fc: #FF6B6B } :root[data-theme="dark"] .sug-f-bad { --fc: #FF9A3D } :root[data-theme="dark"] .sug-f-tired { --fc: #F2CC3D } :root[data-theme="dark"] .sug-f-ok { --fc: #A3B1C2 } :root[data-theme="dark"] .sug-f-good { --fc: #A6DC5A } :root[data-theme="dark"] .sug-f-great { --fc: #00B87C }
 .sug-face.sug-on { border-color: var(--fc); background: color-mix(in srgb, var(--fc) 16%, var(--card)) }
+.sug-ask.sug-slim { flex-direction: row; align-items: center; gap: 6px; padding: 6px 8px }
+.sug-ask.sug-slim b { white-space: nowrap }
+.sug-slim .sug-faces { flex: 1; min-width: 0 }
+.sug-slim .sug-face { padding: 3px 0; border-radius: 8px }
+.sug-slim .sug-face svg { width: 16px; height: 16px }

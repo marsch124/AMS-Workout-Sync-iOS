@@ -18,8 +18,8 @@ enum GuideContent {
             .plain("On iPad and Mac the tabs are a list down the left, with Plan added."),
         ]),
         GuideSection(id: "today", title: "Today", picture: "today",
-                     marks: [GuideMark(1, 112, 46), GuideMark(2, 232, 96), GuideMark(3, 178, 159), GuideMark(4, 140, 379), GuideMark(5, 308, 512)], lines: [
-            .n(1, "Tap one of six faces, each in its own colour, to say how you feel; your answer stands here afterwards, and a tap changes it."),
+                     marks: [GuideMark(1, 364, 122), GuideMark(2, 232, 80), GuideMark(3, 178, 200), GuideMark(4, 140, 420), GuideMark(5, 308, 554)], lines: [
+            .n(1, "Tap one of six faces to say how you feel; afterwards the card shrinks to one slim row of small faces, today's answer is framed, and a tap on another face changes it."),
             .n(2, "The Garmin line gives HRV, sleep, resting pulse and Body Battery; a bracket says how far each sits from your own normal."),
             .n(3, "The week card has a column a day: solid is recorded, light is still to do, hatched is missed, dotted is an extra; under its bar two short lines give your share and your extras; Key explains it."),
             .n(4, "Today's session: tap it to open it; Why: says what it is for."),
@@ -31,7 +31,7 @@ enum GuideContent {
                      marks: [GuideMark(1, 247, 31), GuideMark(2, 140, 68)], lines: [
             .n(1, "+ Extra workout adds something you did outside the plan."),
             .n(2, "Week so far shows each sport's time done of the time planned: full colour is done, pale is still to do."),
-            .plain("Unwell, the first face at the top of Today, opens Stop sign and I'm ill."),
+            .plain("Unwell, the first face at the top of Today, big or small, opens Stop sign and I'm ill."),
             .plain("Some days bring more cards here: next week on a Sunday, your week with Claude, the way back after an illness."),
             .plain("A slate note under today's session: shoes or a bike in use have passed the limit you set."),
             .plain("On that note, Add to PARAGON puts a task about it in the Inbox of PARAGON."),
@@ -40,7 +40,7 @@ enum GuideContent {
         GuideSection(id: "suggest", title: "Suggestions and away", picture: "suggest",
                      marks: [GuideMark(1, 377, 54), GuideMark(2, 165, 113), GuideMark(3, 262, 259), GuideMark(4, 30, 330), GuideMark(5, 200, 330), GuideMark(6, 135, 378)], lines: [
             .n(1, "When you are away, a grey line says so; tap it to change what you have there."),
-            .n(2, "How do you feel?: tap one of six faces, once a day."),
+            .n(2, "How do you feel?: tap one of six faces, one answer a day; afterwards they stay as small faces, and a tap on one opens the card again."),
             .n(3, "A suggestion card shows one change, and Why: under it."),
             .n(4, "Take it makes that change in your plan."),
             .n(5, "Keep my plan leaves everything as it is, and weighs as much as Take it."),
@@ -54,7 +54,7 @@ enum GuideContent {
             .n(3, "A doctor has seen me ends the pause."),
             .n(4, "Opened by mistake ends it too, on the same day."),
             .plain("Opening the page pauses all suggestions at once, on all your devices."),
-            .plain("I'm ill, reached through Unwell on Today or the Not well? pill on a session's page, asks about fever and brings you back step by step."),
+            .plain("I'm ill, reached through the Unwell face on Today or the Not well? pill on a session's page, asks about fever and brings you back step by step."),
             .plain("Something hurts? is asked once after a session; all of this is training rules, not medical advice."),
         ]),
         GuideSection(id: "session", title: "A session's page", picture: "session",
@@ -373,7 +373,7 @@ enum GuideContent {
             .plain("Small grey dash: no reading that day, never a zero."),
             .plain("Pale blue ground: tomorrow."),
             .plain("Red face: Unwell, which also opens Stop sign and I'm ill; orange is Bad, amber Tired, slate grey OK, light green Good, green Great."),
-            .plain("Face with a frame and a pale fill in its own colour: today's answer."),
+            .plain("A face framed in its colour: today's answer."),
             .head("Pages"),
             .plain("Each page has its own colour: Today green, Sessions and Plan blue, At a glance amber, Body raspberry, Progress purple, Settings slate."),
             .plain("The tab you are on fills its sixth of the bar; on iPad and Mac a pale box marks the row in the side list."),

@@ -40,7 +40,7 @@ FINALE = {
         'A reminder arriving on the iPhone, and the buttons on it.',
         'The weather line under an outdoor session, after you have allowed the app to know roughly where you are.',
         'A change made on the iPhone showing on the iPad and the Mac a moment later.',
-        'A comment with <b>How do you feel?</b> on the iPhone: type a few words and press Save. Then look at Today on the Mac; the words should stand under the morning line.',
+        'A comment with <b>How do you feel?</b> on the iPhone: type a few words and press Save. Then look at Today on the Mac; the card should be one slim row with the words in grey under it.',
         'Dragging to arrange: your favourites, the kit list, the fuel rows.',
         'On the iPad or the Mac: the <b>Keys</b> plate, and the keys it lists. Hold <b>⌘</b> and the side list shows ⌘1 to ⌘7.',
         'On the iPhone or the iPad: press and hold the app’s icon on the Home Screen and read the actions above the system’s items.',

@@ -51,6 +51,20 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.36 (116)", date: "7 December 2026", headline: "How do you feel? shrinks to one slim row of six small faces after you answer", items: [
+            "Today · A slim row: New. Before: once you had answered, the card How do you feel? went away and only small grey words such as Feeling bad were left under the heading. Now: the card stays all day, on iPhone, iPad and Mac, as one slim row: the words How do you feel? and, on the same row, the six faces small and without their words.",
+            "Today · Before you answer. In the morning the card is full size, with six big faces and their words, as before.",
+            "Today · After you tap a face. The answer is saved and the card stays full size with Anything to add?, Save and Skip. Before: after Save or Skip the whole card went away. Now: after Save or Skip it shrinks to the slim row.",
+            "Today · Today's answer. Before: nothing showed what you had chosen once the faces were hidden. Now: in the slim row, today's face is framed and filled pale in its own colour.",
+            "Today · A tap on a small face: New. It saves that answer (still one answer a day) and the card opens to full size again, with the words under the faces and Anything to add?.",
+            "Today · Your words. Words you added show in grey, in quotes, under the slim row inside the card. A tap on them opens the full card with the field.",
+            "Today · Unwell stays one tap away. Before: after answering, Unwell could only be reached through the grey Feeling words. Now: it is the first small face all day, and it opens Not well? with Stop sign and I'm ill.",
+            "Today · On the Mac, resting the pointer on a small face shows its word.",
+            "Today · The grey words Feeling bad or Feeling good under the heading are gone, because the framed face says it. The morning numbers line (HRV, Sleep, Resting and the rest) is unchanged.",
+            "Fixed: after you answered, the faces were hidden behind small grey words, and nothing on the screen said that a tap on them brings the faces back.",
+            "Unchanged: when Magic Morning or Workout Companion has already given today's answer, there are no faces; the line Feeling good — from Magic Morning, the grey Answered in Magic Morning — change it there. and the small Unwell button stay as before. Unwell is still not offered on a device where the plan does not live.",
+            "Unchanged: the Not well? page, Stop sign, I'm ill, the small grey Not well? button at the foot of a session's page, and your plan.",
+        ]),
         Release(version: "2.35 (115)", date: "7 December 2026", headline: "Unwell becomes a face at the top of Today, and the grey Not well? button at the foot is gone", items: [
             "Today · Unwell: New. Before: How do you feel? had five faces: Bad, Tired, OK, Good and Great. Now: it has six, and Unwell is the first in the row, with a wavy mouth.",
             "Today · One place instead of two. Before: Not well? was a second small grey button at the very foot of Today, under Tomorrow. Now: there is none there (one button before, none now); everything starts from the faces at the top.",

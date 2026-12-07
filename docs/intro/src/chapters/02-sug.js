@@ -26,11 +26,11 @@ CHAPTER({
     sug_state: 'open', sug_other: false, sug_took: 0, sug_paused: false, sug_ill: null, sug_undone: false, sug_askundo: false,
     sug_day: 'wed', sug_moved: false }),
   screens: {
-    /* Today's top with the question and its six faces (Unwell is the way in to Not well?), the rule book's card, and today's session. */
+    /* Today's top with the slim question row and its six small faces (Unwell is the way in to Not well?), the rule book's card, and today's session. */
     'sug.today': S => `
       <div class="sug-top"><h1 class="k-h1">Today</h1></div>
-      <div class="sug-ask"><b class="k-small">How do you feel?</b><div class="sug-faces">${[['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']].map(([id, w]) =>
-        `<button class="sug-face sug-f-${id} ${id === 'tired' ? 'sug-on' : ''}" ${id === 'unwell' ? 'data-act="sug.notwell" data-t="sug.notwell"' : 'data-act="sug.note"'}>${icon('tod-' + id)}<span>${w}</span></button>`).join('')}</div></div>
+      <div class="sug-ask sug-slim"><b class="k-small">How do you feel?</b><div class="sug-faces">${[['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']].map(([id, w]) =>
+        `<button class="sug-face sug-f-${id} ${id === 'tired' ? 'sug-on' : ''}" ${id === 'unwell' ? 'data-act="sug.notwell" data-t="sug.notwell"' : 'data-act="sug.note"'}>${icon('tod-' + id)}</button>`).join('')}</div></div>
       ${S.sug_paused ? `<span class="sug-grey" data-t="sug.ladderline">Suggestions are paused — Stop sign</span>`
         : S.sug_state === 'open' ? `<div class="sug-card" data-t="sug.card">
             <span class="sug-head">${SUG_HEAD}</span><span class="sug-why">${SUG_WHY}</span>

@@ -4119,6 +4119,22 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.31 (111)". How this works: Logging the details (Shoes row), Shoes and bikes, A shoe's or bike's own page and Progress each have new lines; no new numbered mark (pictures may be retaken). Signs in this app: no new line (the grey niggle line is only words).
 - **Current state, in short.** Everything else is as in 2.30 (110).
 
+## New in 2.36 (116) — How do you feel? becomes one slim row (7 Dec 2026)
+
+- **The card stays, smaller.** *Before:* once today was answered, the card "How do you feel?" went away; only small grey words such as "Feeling bad" stayed on the line under the heading, and a press on those words brought the faces back (nothing on the screen said so; since 2.35 (115) it was also the only way on Today to Unwell). *Now:* the card stays at the top of Today all day, on iPhone, iPad and Mac.
+- **Before the answer.** Full size: "How do you feel?" with six big faces and their words, as in 2.35 (115).
+- **After a press on a face.** The answer is saved; the card stays full size with "Anything to add?", Save and Skip under the faces. *Before:* after Save or Skip the whole card went away. *Now:* after Save or Skip the card shrinks to ONE slim row: the words "How do you feel?" and, on the same row, the six faces small and without their words. It stays like that all day.
+- **Today's answer.** In the slim row, the small face of today's answer is framed and filled pale in its own colour (Unwell red, Bad orange, Tired amber, OK slate grey, Good light green, Great green; unchanged from 2.35).
+- **A press on a small face.** Works like on a big one: it saves that answer (still one answer a day, so it replaces the old one) and the card opens to full size again (words under the faces, "Anything to add?"). A press on the small Unwell face also opens "Not well?" (Stop sign `stop-sign`, I'm ill `ill-button`).
+- **Words you added.** Grey, in quotes, under the slim row inside the card. A press on them opens the full card with the "Anything to add?" field.
+- **Mac.** Resting the pointer on a small face shows its word.
+- **The line under the heading.** *Before:* the grey words "Feeling bad" / "Feeling good" etc. sat there after answering (and were the hidden press target). *Now:* gone for your own answer (the framed face says it). The morning numbers line (HRV, Sleep, Resting, …) is unchanged.
+- **Identifiers.** Faces `feel-0` (Unwell) … `feel-5` (Great) stay, in both sizes.
+- **Unchanged.** When Magic Morning or Workout Companion gave today's answer there are no faces; the line "Feeling good — from Magic Morning", the grey "Answered in Magic Morning — change it there." and the small "Unwell" button (`feel-unwell-here`) stay as in 2.35 (115). On a device where the plan does not live in the app, Unwell is not offered. The "Not well?" pill at the foot of a session's page, Stop sign, I'm ill and the plan are unchanged.
+- **Older text.** Earlier sections that say the faces go away after answering, or that a press on the "Feeling …" line brings them back (including 2.35 (115): "tap the Feeling line at the top, then Unwell"), describe 2.35 (115) and before; from 2.36 (116) the slim row of small faces is always there.
+- **Words in the app.** What's new has "2.36 (116)". How this works: Today, Suggestions and away, Today further down and Stop sign / I'm ill are reworded. Signs in this app: the framed-face line reads "A face framed in its colour: today's answer."
+- **Current state, in short.** Everything else is as in 2.35 (115).
+
 ## New in 2.35 (115) — Unwell is a face at the top of Today (7 Dec 2026)
 
 - **Unwell, new.** *Before:* "How do you feel?" at the top of Today had five faces (Bad, Tired, OK, Good, Great), all in the same dark colour, and a second small grey button "Not well?" sat at the very foot of Today, under Tomorrow (two places, one grey button at the foot). *Now:* one place, at the top. The card has six faces: Unwell, Bad, Tired, OK, Good, Great. Unwell is first in the row and has a wavy mouth. The grey "Not well?" button at the foot of Today is gone (1 before, 0 now).
