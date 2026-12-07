@@ -26,10 +26,11 @@ CHAPTER({
     sug_state: 'open', sug_other: false, sug_took: 0, sug_paused: false, sug_ill: null, sug_undone: false, sug_askundo: false,
     sug_day: 'wed', sug_moved: false }),
   screens: {
-    /* Today's top with the rule book's card directly under the morning line, today's session, and the grey pill at the foot. */
+    /* Today's top with the question and its six faces (Unwell is the way in to Not well?), the rule book's card, and today's session. */
     'sug.today': S => `
       <div class="sug-top"><h1 class="k-h1">Today</h1></div>
-      <span class="sug-grey">Feeling <b>tired</b></span>
+      <div class="sug-ask"><b class="k-small">How do you feel?</b><div class="sug-faces">${[['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']].map(([id, w]) =>
+        `<button class="sug-face sug-f-${id} ${id === 'tired' ? 'sug-on' : ''}" ${id === 'unwell' ? 'data-act="sug.notwell" data-t="sug.notwell"' : 'data-act="sug.note"'}>${icon('tod-' + id)}<span>${w}</span></button>`).join('')}</div></div>
       ${S.sug_paused ? `<span class="sug-grey" data-t="sug.ladderline">Suggestions are paused — Stop sign</span>`
         : S.sug_state === 'open' ? `<div class="sug-card" data-t="sug.card">
             <span class="sug-head">${SUG_HEAD}</span><span class="sug-why">${SUG_WHY}</span>
@@ -40,7 +41,7 @@ CHAPTER({
         : S.sug_state === 'taken' ? `<div class="sug-card" data-t="sug.changed"><div class="sug-changed"><b class="k-small">Changed —</b><button class="sug-undo" data-act="sug.todayundo" data-t="sug.undo">Undo</button></div>
             <span class="k-muted k-small">${[SUG_HEAD, SUG_OTHER, SUG_OTHER2][S.sug_took]}</span></div>` : ''}
       ${sugSession(S)}
-      <div class="sug-pillrow"><button class="sug-pill" data-act="sug.notwell" data-t="sug.notwell">Not well?</button></div>`,
+`,
     /* Settings › Changes to the plan */
     'sug.changes': S => `
       ${K.back('Settings', 'sug.note')}
@@ -112,7 +113,7 @@ CHAPTER({
       hint: 'The tiny grey words at the foot, Training suggestion — not medical advice., are on every card.' },
     { kind: 'look', head: 'Most days there is no card', set: { sug_state: 'kept' },
       text: 'One card a day at most, two in any seven days, never two open at once, none in race week. It reads your morning answers, how hard sessions felt, and the minutes done. It never reads your sleep, resting pulse or HRV. After Keep my plan it leaves that subject alone for days.',
-      hint: 'A quiet Today is normal. The grey pill at the foot is there when you need it.' },
+      hint: 'A quiet Today is normal. The face Unwell at the top is there when you need it.' },
     { kind: 'try', head: 'See the other choice', target: 'sug.other',
       text: 'On the practice card, press the small blue word <b>Other choice</b>.',
       until: S => S.sug_other, ok: 'Two more ways to answer the same thing appear, each with its own Take it.',
@@ -127,9 +128,9 @@ CHAPTER({
       robot: [['act', 'sug.chundo'], ['act', 'sug.undoyes']], real: 'Settings › Your plan › Changes to the plan',
       hint: 'The rule book remembers an undone card as Keep my plan.' },
     { kind: 'try', head: 'Open Not well? and the Stop sign', target: S => S.sheet === 'sug.plate' ? 'sug.stoprow' : 'sug.notwell',
-      text: 'At the very foot of Today stands a small grey pill, <b>Not well?</b>. Press it, then press <b>Stop sign</b>.',
+      text: 'At the top of Today, in <b>How do you feel?</b>, the first face is <b>Unwell</b>, in red. Press it, then press <b>Stop sign</b>.',
       until: S => S.sheet === 'sug.stop' && S.sug_paused, ok: 'Opening the page paused every suggestion at once, as its words say. The page’s words are fixed, and Stop training now. is the only red heading there.',
-      robot: [['act', 'sug.notwell'], ['act', 'sug.stoprow']], real: 'Today, the last thing on the page',
+      robot: [['act', 'sug.notwell'], ['act', 'sug.stoprow']], real: 'Today › How do you feel? › Unwell › Stop sign',
       hint: '“Opened by mistake” takes it back, but only on the same day.' },
     { kind: 'look', head: 'The real Stop sign page', shot: 'sug-03-stop',
       text: 'This is the page. Stop training now. is in red, then the signs, then that these need a doctor before you train again, and that you should call 112 if it is strong or does not pass. At the foot of the card: <b>Paused</b>, the button <b>A doctor has seen me</b>, and the grey <b>Opened by mistake</b>.',
@@ -139,16 +140,16 @@ CHAPTER({
       until: S => !S.sug_paused, ok: 'The pause is over and cards may come again. While paused, Today has no card and one grey line: Suggestions are paused — Stop sign.',
       robot: [['act', 'sug.doctor']] },
     { kind: 'try', head: 'I’m ill, and the steps back', target: S => S.sheet === 'sug.ill' ? 'sug.yes' : S.sheet === 'sug.plate' ? 'sug.illrow' : 'sug.notwell',
-      text: 'A cold never has to read the stop sign. Press <b>Not well?</b>, then <b>I’m ill</b>, and answer <b>Yes</b> to the fever question.',
+      text: 'A cold never has to read the stop sign. Press the face <b>Unwell</b>, then <b>I’m ill</b>, and answer <b>Yes</b> to the fever question.',
       until: S => S.sug_ill === 'fever', ok: 'The page gives the first step, Rest, and draws The way back under it: Rest, Two easy days, Week 1 back, Week 2 back, Back on your plan. When it has passed you pick the day in Symptom-free since and press Save.',
-      robot: [['act', 'sug.notwell'], ['act', 'sug.illrow'], ['act', 'sug.ill', 'fever']], real: 'Today › Not well? › I’m ill',
+      robot: [['act', 'sug.notwell'], ['act', 'sug.illrow'], ['act', 'sug.ill', 'fever']], real: 'Today › How do you feel? › Unwell › I’m ill',
       hint: 'No card comes while you are resting. Without fever, a cold above the neck means easy only and shorter until it has gone.' },
     { kind: 'look', head: 'The way back, on Today', shot: 'sug-05-ladder',
       text: 'While you are coming back, <b>THE WAY BACK</b> stands on Today under your session. The step you are on is filled green, a step behind carries the white tick in the green circle, and a step ahead is pale. It only shows what the rule book does; it changes nothing.',
       hint: 'It stays for the week after you are back on your plan.' },
     { kind: 'look', head: 'Something hurts?', shot: 'sug-06-hurts',
       text: 'After you log a session of today or yesterday, its page asks <b>Something hurts?</b> once, under <b>How hard was it?</b>: Calf, Achilles, Knee, Other, Nothing hurts. Calf, Achilles or Knee can bring a card for the next easy run: a row, an easy spin, or rest.',
-      hint: 'It is not under Not well?: it sits on the session’s page. The app never says what is wrong.' },
+      hint: 'It is not under Unwell: it sits on the session’s page. The app never says what is wrong.' },
     { kind: 'try', head: 'Go against the rule book', set: { sheet: 'sug.move' }, target: S => S.sug_day === 'wed' ? 'sug.moveday' : 'sug.movedo',
       text: 'Move today’s run to <b>Fri 18 Sep</b>, then press <b>Move the session</b>.',
       until: S => S.sug_moved, ok: 'One calm grey line said Friday is your rest day, and the move was made all the same. The rule book never blocks your own edit, never turns red and never asks a question.',

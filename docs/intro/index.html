@@ -328,7 +328,15 @@ button.k-chip { cursor: pointer }
 .tod-face { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; min-width: 0; padding: 6px 0 4px; border: 1.5px solid var(--win-line); border-radius: 11px; background: var(--card); color: var(--win-fg); font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer }
 .tod-face svg { width: 22px; height: 22px; stroke-width: 1.6 }
 .tod-face span { color: var(--win-muted) }
-.tod-face.tod-on { border-color: var(--i-today); background: color-mix(in srgb, var(--i-today) 14%, var(--card)) }
+.tod-face svg { color: var(--fc) }
+.tod-f-unwell { --fc: #C81E1E } .tod-f-bad { --fc: #E8710A } .tod-f-tired { --fc: #C49A00 } .tod-f-ok { --fc: #5A6B7B } .tod-f-good { --fc: #6BA81E } .tod-f-great { --fc: #00875A }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tod-f-unwell { --fc: #FF6B6B } :root:not([data-theme="light"]) .tod-f-bad { --fc: #FF9A3D } :root:not([data-theme="light"]) .tod-f-tired { --fc: #F2CC3D } :root:not([data-theme="light"]) .tod-f-ok { --fc: #A3B1C2 } :root:not([data-theme="light"]) .tod-f-good { --fc: #A6DC5A } :root:not([data-theme="light"]) .tod-f-great { --fc: #00B87C } }
+:root[data-theme="dark"] .tod-f-unwell { --fc: #FF6B6B } :root[data-theme="dark"] .tod-f-bad { --fc: #FF9A3D } :root[data-theme="dark"] .tod-f-tired { --fc: #F2CC3D } :root[data-theme="dark"] .tod-f-ok { --fc: #A3B1C2 } :root[data-theme="dark"] .tod-f-good { --fc: #A6DC5A } :root[data-theme="dark"] .tod-f-great { --fc: #00B87C }
+.tod-face.tod-on { border-color: var(--fc); background: color-mix(in srgb, var(--fc) 16%, var(--card)) }
+.tod-unwellbtn { margin-left: auto; border: 0; background: var(--card-2); color: var(--win-muted); border-radius: 12px; font: inherit; font-size: 10.5px; padding: 2px 10px; cursor: pointer }
+.tod-nwrow { display: block; width: 100%; text-align: left; border: 0; background: var(--card); border-radius: 11px; padding: 10px 11px; font: inherit; color: inherit; cursor: pointer }
+.tod-nwrow b { display: block; font-size: 14px }
+.tod-nwrow span { display: block; font-size: 11.5px; color: var(--win-muted); margin-top: 2px }
 .tod-faces { display: flex; gap: 5px }
 .tod-line { font-size: 11.5px; color: var(--win-muted); padding: 0 2px; margin-top: -4px; border: 0; background: none; text-align: left; font-family: inherit }
 .tod-line b { color: var(--win-fg) }
@@ -375,7 +383,6 @@ button.tod-card { cursor: pointer }
 .tod-pill svg { width: 11px; height: 11px }
 .tod-toprow { display: flex; align-items: center; justify-content: space-between; gap: 6px }
 .tod-chipbtn { border: 0; background: color-mix(in srgb, var(--i-today) 18%, transparent); color: var(--i-today); border-radius: 12px; font: inherit; font-size: 10.5px; font-weight: 600; padding: 3px 9px; cursor: pointer; white-space: nowrap }
-.tod-foot { display: flex; justify-content: center; padding-top: 2px }
 .tod-g { display: flex; flex-direction: column; gap: 4px; cursor: pointer; border: 0; background: none; text-align: left; font: inherit; color: inherit; padding: 0 2px; margin-top: -4px }
 .tod-gline { font-size: 11px; color: var(--win-muted) }
 .tod-gline b { color: var(--win-fg) }
@@ -408,8 +415,6 @@ button.tod-card { cursor: pointer }
 .sug-ses { border: 0; text-align: left; font: inherit; color: inherit; width: 100% }
 .sug-words { gap: 2px; flex: 1; min-width: 0 }
 .sug-title { font-size: 14px; line-height: 1.2 }
-.sug-pill { align-self: center; border: 1px solid var(--win-line); background: var(--card-2); color: var(--win-muted); border-radius: 12px; font: inherit; font-size: 10.5px; padding: 2px 11px; cursor: pointer }
-.sug-pillrow { display: flex; justify-content: center; padding-top: 2px }
 .sug-row { display: block; width: 100%; text-align: left; border: 0; background: var(--card); border-radius: 11px; padding: 10px 11px; font: inherit; color: inherit; cursor: pointer }
 .sug-row b { display: block; font-size: 14px }
 .sug-row span { display: block; font-size: 11.5px; color: var(--win-muted); margin-top: 2px }
@@ -427,6 +432,16 @@ button.tod-card { cursor: pointer }
 .sug-chbtn { border: 0; background: color-mix(in srgb, var(--i-today) 18%, transparent); color: var(--i-today); border-radius: 12px; font: inherit; font-size: 11px; font-weight: 650; padding: 2px 10px; cursor: pointer }
 .sug-boxed { background: var(--card); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px }
 .sug-sel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+
+.sug-ask { background: var(--card); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px }
+.sug-faces { display: flex; gap: 4px }
+.sug-face { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; min-width: 0; padding: 5px 0 3px; border: 1.5px solid var(--win-line); border-radius: 10px; background: var(--card); font: inherit; font-size: 9.5px; font-weight: 600; cursor: pointer; color: var(--win-fg) }
+.sug-face svg { width: 19px; height: 19px; stroke-width: 1.6; color: var(--fc) }
+.sug-face span { color: var(--win-muted) }
+.sug-f-unwell { --fc: #C81E1E } .sug-f-bad { --fc: #E8710A } .sug-f-tired { --fc: #C49A00 } .sug-f-ok { --fc: #5A6B7B } .sug-f-good { --fc: #6BA81E } .sug-f-great { --fc: #00875A }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sug-f-unwell { --fc: #FF6B6B } :root:not([data-theme="light"]) .sug-f-bad { --fc: #FF9A3D } :root:not([data-theme="light"]) .sug-f-tired { --fc: #F2CC3D } :root:not([data-theme="light"]) .sug-f-ok { --fc: #A3B1C2 } :root:not([data-theme="light"]) .sug-f-good { --fc: #A6DC5A } :root:not([data-theme="light"]) .sug-f-great { --fc: #00B87C } }
+:root[data-theme="dark"] .sug-f-unwell { --fc: #FF6B6B } :root[data-theme="dark"] .sug-f-bad { --fc: #FF9A3D } :root[data-theme="dark"] .sug-f-tired { --fc: #F2CC3D } :root[data-theme="dark"] .sug-f-ok { --fc: #A3B1C2 } :root[data-theme="dark"] .sug-f-good { --fc: #A6DC5A } :root[data-theme="dark"] .sug-f-great { --fc: #00B87C }
+.sug-face.sug-on { border-color: var(--fc); background: color-mix(in srgb, var(--fc) 16%, var(--card)) }
 
 /* ===== 025-nxt.css ===== */
 /* Chapter 2b — Coaching cards on Today (2.18). Indigo = next week tuned, fuchsia = zones from your sessions, gold = run power zones,
@@ -1474,13 +1489,14 @@ SCREENS['wel.other'] = S => `<h1 class="k-h1">${esc(partName(S.part))}</h1><p cl
 /* ===== 01-tod.js ===== */
 /* Chapter 1 — Today. Everything on the first page, top to bottom. All words are the app's own (TodayView, FeelViews,
    TodayWeather, WeekSoFarStrip, MorningNumbersView, ExtraViews, SundayCardView); the plan is the invented one (Wednesday 16 September). */
+ICON['tod-unwell'] = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17 M9 8.5v2.4 M15 8.5v2.4 M7.8 15.8q1.05-1.5 2.1 0t2.1 0t2.1 0t2.1 0';
 ICON['tod-bad'] = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17 M8 16.4c.9-1.6 2.2-2.4 4-2.4s3.1.8 4 2.4 M9 8.5v2.4 M15 8.5v2.4';
 ICON['tod-tired'] = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17 M7.6 10h2.6 M13.8 10h2.6 M8.7 16c1-.8 2.1-1.2 3.3-1.2s2.3.4 3.3 1.2';
 ICON['tod-ok'] = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17 M9 8.5v2.4 M15 8.5v2.4 M8.4 15.4h7.2';
 ICON['tod-good'] = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17 M9 8.5v2.4 M15 8.5v2.4 M8 14.2c.9 1.7 2.3 2.6 4 2.6s3.1-.9 4-2.6';
 ICON['tod-great'] = 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17 M9 7.8v2.8 M15 7.8v2.8 M7.2 13.3h9.6c-.4 2.7-2.2 4.3-4.8 4.3s-4.4-1.6-4.8-4.3z';
 
-const TOD_FEELS = [['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']];
+const TOD_FEELS = [['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']];
 const todFeelWord = f => f === 'ok' ? 'OK' : String(f).toLowerCase();
 
 /* One column of the week card: blocks from the bottom up. [colour, height, kind, tick] */
@@ -1537,12 +1553,12 @@ CHAPTER({
       return `
       <div class="tod-toprow"><h1 class="k-h1">Today</h1></div>
       ${S.tod_from && S.tod_feel ? `<span class="tod-line" data-t="tod.line">Feeling <b>${todFeelWord(S.tod_feel)}</b> — from ${esc(S.tod_from)}</span>
-        <span class="k-muted k-small" data-t="tod.fromnote">Answered in ${esc(S.tod_from)} — change it there.</span>`
+        <span class="k-line"><span class="k-muted k-small" data-t="tod.fromnote">Answered in ${esc(S.tod_from)} — change it there.</span><button class="tod-unwellbtn" data-act="tod.feel" data-arg="unwell" data-t="tod.unwellhere">Unwell</button></span>`
         : answered ? `<button class="tod-line" data-act="tod.change" data-t="tod.line">Feeling <b>${todFeelWord(S.tod_feel)}</b></button>` : ''}
       ${answered && !S.tod_noting && !S.tod_from && S.tod_note ? `<button class="tod-comment" data-act="tod.reopen" data-t="tod.comment">“${esc(S.tod_note)}”</button>` : ''}
       ${S.tod_garmin_line ? todGarmin : ''}
       ${!S.tod_from && (!S.tod_feel || S.tod_changing || S.tod_noting) ? `<div class="k-card" data-t="tod.ask"><b class="k-small">How do you feel?</b>
-        <div class="tod-faces">${TOD_FEELS.map(([id, w]) => `<button class="tod-face ${S.tod_feel === id ? 'tod-on' : ''}" data-act="tod.feel" data-arg="${id}" data-t="tod.f:${id}">${icon('tod-' + id)}<span>${w}</span></button>`).join('')}</div>
+        <div class="tod-faces">${TOD_FEELS.map(([id, w]) => `<button class="tod-face tod-f-${id} ${S.tod_feel === id ? 'tod-on' : ''}" data-act="tod.feel" data-arg="${id}" data-t="tod.f:${id}">${icon('tod-' + id)}<span>${w}</span></button>`).join('')}</div>
         ${S.tod_noting && S.tod_feel ? `<b class="k-small">Anything to add?</b>${K.input('tod_note', S, { ph: 'A few words, like slept badly or sore legs', t: 'tod.notefield' })}
           <div class="tod-noterow">${K.btn('Skip', 'tod.skip', { t: 'tod.skip' })}${K.btn('Save', 'tod.savenote', { main: true, t: 'tod.savenote' })}</div>` : ''}</div>` : ''}
       ${todWeek(S)}
@@ -1571,10 +1587,13 @@ CHAPTER({
       <div class="tod-toprow"><span class="tod-tomtab" data-t="tod.tomorrow">TOMORROW</span></div>
       <div class="tod-tom" style="margin-top:-6px">${todSession(S, 'Bike', 'Steady aerobic ride, flat to rolling', false, ['1h 00m', 'Z2'], 'bike', true, 'tod.tomses')}</div>
       <div class="tod-toprow" style="justify-content:flex-end"><button class="tod-pill" data-act="tod.extraopen" data-t="tod.extra">${icon('plus')}Extra workout</button></div>
-      ${todSoFar}
-      <div class="tod-foot"><button class="k-pill k-grey" data-act="tod.note" data-t="tod.notwell">Not well?</button></div>`,
+      ${todSoFar}`,
   },
   sheets: {
+    'tod.notwell': S => `<h3>Not well?</h3>
+      <button class="tod-nwrow" data-act="tod.note"><b>Stop sign</b><span>Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign and pauses suggestions.</span></button>
+      <button class="tod-nwrow" data-act="tod.note"><b>I’m ill</b><span>A cold, fever or stomach bug. Opens the illness questions and the steps back.</span></button>
+      <div class="k-foot">${K.btn('Done', 'sheet.close', { main: true })}</div>`,
     'tod.extraform': S => `<h3>Extra workout</h3>
       <div class="k-field"><label>What kind of thing</label><span class="k-chip">${icon('walk')}Walk</span></div>
       <div class="k-field"><label for="in-tod_what">What it was</label>${K.input('tod_what', S, { ph: 'e.g. Dog walk along the river', t: 'tod.what' })}</div>
@@ -1595,7 +1614,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Done', 'tod.plateclose', { t: 'tod.platedone', main: true })}</div>`,
   },
   actions: {
-    'tod.feel'(arg, S) { S.tod_feel = arg; S.tod_changing = false; S.tod_noting = true; },
+    'tod.feel'(arg, S) { S.tod_feel = arg; S.tod_changing = false; if (arg === 'unwell') { S.tod_noting = false; S.sheet = 'tod.notwell'; } else S.tod_noting = true; },
     'tod.savenote'(arg, S) { S.tod_note = String(S.tod_note).trim(); S.tod_noting = false; },
     'tod.skip'(arg, S) { S.tod_noting = false; },
     'tod.reopen'(arg, S) { S.tod_noting = true; },
@@ -1621,16 +1640,21 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Today, from the top down', shot: 'tod-01-morning',
-      text: 'Today is the page the app opens on. At the top: the heading, then the white card <b>How do you feel?</b> with five faces, the <b>This week</b> card, and today’s session. Under them, the first of the sessions behind you.',
+      text: 'Today is the page the app opens on. At the top: the heading, then the white card <b>How do you feel?</b> with six faces, the first one red, the <b>This week</b> card, and today’s session. Under them, the first of the sessions behind you.',
       hint: 'You never have to do anything here. Every card is there to read.' },
     { kind: 'try', head: 'Answer the morning question', target: 'tod.f:good',
       text: 'Under the heading a card asks <b>How do you feel?</b> Press <b>Good</b>.',
-      until: S => S.tod_feel === 'good', ok: 'The face stays, outlined, and the card stays open with a new question, Anything to add? You can leave it for the next step.', robot: [['act', 'tod.feel', 'good']],
-      real: 'Today, top', hint: 'Five faces: Bad, Tired, OK, Good, Great. Answered once a day. It is never written into the plan. With suggestions on, two poor mornings in a row (Bad or Tired) can bring a card; there is no score.' },
+      until: S => S.tod_feel === 'good', ok: 'The face stays, framed and filled pale in its own light green, and the card stays open with a new question, Anything to add? You can leave it for the next step.', robot: [['act', 'tod.feel', 'good']],
+      real: 'Today, top', hint: 'Six faces, each in its own colour: Unwell, Bad, Tired, OK, Good, Great. Answered once a day. It is never written into the plan. With suggestions on, two poor mornings in a row (Bad or Tired) can bring a card; there is no score.' },
     { kind: 'try', head: 'Change your answer', set: { tod_feel: 'ok' }, target: S => S.tod_changing ? 'tod.f:great' : 'tod.line',
       text: 'Press the words <b>Feeling OK</b> under the heading. The question comes back with your answer outlined. Press <b>Great</b>.',
       until: S => S.tod_feel === 'great' && !S.tod_changing, ok: 'Your answer is now Great. A later tap on a face replaces the earlier one: there is one answer a day.',
       robot: [['act', 'tod.change'], ['act', 'tod.feel', 'great']] },
+    { kind: 'try', head: 'Unwell opens Not well?', target: 'tod.f:unwell',
+      text: 'The first face is <b>Unwell</b>, in red, with a wavy mouth. Press it.',
+      until: S => S.tod_feel === 'unwell' && S.sheet === 'tod.notwell', ok: 'Unwell is kept as today’s answer, and the page <b>Not well?</b> opens with two rows, Stop sign and I’m ill. Later in the day, press the line Feeling … at the top, then Unwell.',
+      robot: [['act', 'tod.feel', 'unwell']], real: 'Today › How do you feel? › Unwell',
+      hint: 'The next chapter takes the two rows one by one. The morning line then reads Feeling unwell.' },
     { kind: 'try', head: 'Add a few words to your answer', set: { tod_feel: 'good', tod_noting: true }, target: S => S.tod_noting ? (S.tod_note ? 'tod.savenote' : 'tod.notefield') : 'tod.comment',
       text: 'After a face, the card asks <b>Anything to add?</b> Type a few words, like “slept badly”, and press <b>Save</b>. <b>Skip</b> leaves it empty; on a Mac, Escape does the same.',
       until: S => !S.tod_noting && S.tod_note === 'slept badly', ok: 'The card closes. Under the line Feeling good the words show in grey, in quotes. Press them and the card opens again.',
@@ -1660,8 +1684,8 @@ CHAPTER({
       text: 'Sessions of the last seven days that have no log stand here as ordinary cards, each with its day as the first chip: “Thu 10 Sep”, then the length and the zone. Press one to open it and log it or mark it missed. A day still ahead of you is shown under TOMORROW on its own pale ground.',
       hint: 'Nothing here is a warning. It is only what has no mark yet.' },
     { kind: 'look', head: 'The foot of Today', shot: 'tod-07-foot',
-      text: 'Near the foot: the small <b>+ Extra workout</b> pill on a line of its own at the right, directly above the <b>WEEK SO FAR</b> card, and last of all, centred, the small grey pill <b>Not well?</b>. It stands quietly at the bottom on purpose; the next chapter explains it.',
-      hint: 'Since 2.19 the pill is in this place every day, with or without a plan for tomorrow. Before, it stood at the end of the Tomorrow line.' },
+      text: 'Near the foot: the small <b>+ Extra workout</b> pill on a line of its own at the right, directly above the <b>WEEK SO FAR</b> card. That card is the last thing on Today. Nothing stands under it.',
+      hint: 'Since 2.35 there is no Not well? at the foot. The way in is the face Unwell at the top. A session’s own page still has the grey pill at its foot.' },
     { kind: 'try', head: 'Add an extra workout', set: { screen: 'tod.lower', tod_feel: 'good' }, target: S => S.sheet ? (!S.tod_what ? 'tod.what' : !S.tod_dur ? 'tod.dur' : 'tod.save') : 'tod.extra',
       text: 'Above the <b>WEEK SO FAR</b> card stands a small <b>Extra workout</b> pill. Press it, say what it was (“Dog walk”), type <b>35</b> for the minutes, and press <b>Save</b>.',
       until: S => S.tod_extras.length === 1, ok: 'Back on Today, a card under “Extra, outside the plan” shows the walk with its 35m. It sits outside the plan: the plan does not change.',
@@ -1715,10 +1739,11 @@ CHAPTER({
     sug_state: 'open', sug_other: false, sug_took: 0, sug_paused: false, sug_ill: null, sug_undone: false, sug_askundo: false,
     sug_day: 'wed', sug_moved: false }),
   screens: {
-    /* Today's top with the rule book's card directly under the morning line, today's session, and the grey pill at the foot. */
+    /* Today's top with the question and its six faces (Unwell is the way in to Not well?), the rule book's card, and today's session. */
     'sug.today': S => `
       <div class="sug-top"><h1 class="k-h1">Today</h1></div>
-      <span class="sug-grey">Feeling <b>tired</b></span>
+      <div class="sug-ask"><b class="k-small">How do you feel?</b><div class="sug-faces">${[['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']].map(([id, w]) =>
+        `<button class="sug-face sug-f-${id} ${id === 'tired' ? 'sug-on' : ''}" ${id === 'unwell' ? 'data-act="sug.notwell" data-t="sug.notwell"' : 'data-act="sug.note"'}>${icon('tod-' + id)}<span>${w}</span></button>`).join('')}</div></div>
       ${S.sug_paused ? `<span class="sug-grey" data-t="sug.ladderline">Suggestions are paused — Stop sign</span>`
         : S.sug_state === 'open' ? `<div class="sug-card" data-t="sug.card">
             <span class="sug-head">${SUG_HEAD}</span><span class="sug-why">${SUG_WHY}</span>
@@ -1729,7 +1754,7 @@ CHAPTER({
         : S.sug_state === 'taken' ? `<div class="sug-card" data-t="sug.changed"><div class="sug-changed"><b class="k-small">Changed —</b><button class="sug-undo" data-act="sug.todayundo" data-t="sug.undo">Undo</button></div>
             <span class="k-muted k-small">${[SUG_HEAD, SUG_OTHER, SUG_OTHER2][S.sug_took]}</span></div>` : ''}
       ${sugSession(S)}
-      <div class="sug-pillrow"><button class="sug-pill" data-act="sug.notwell" data-t="sug.notwell">Not well?</button></div>`,
+`,
     /* Settings › Changes to the plan */
     'sug.changes': S => `
       ${K.back('Settings', 'sug.note')}
@@ -1801,7 +1826,7 @@ CHAPTER({
       hint: 'The tiny grey words at the foot, Training suggestion — not medical advice., are on every card.' },
     { kind: 'look', head: 'Most days there is no card', set: { sug_state: 'kept' },
       text: 'One card a day at most, two in any seven days, never two open at once, none in race week. It reads your morning answers, how hard sessions felt, and the minutes done. It never reads your sleep, resting pulse or HRV. After Keep my plan it leaves that subject alone for days.',
-      hint: 'A quiet Today is normal. The grey pill at the foot is there when you need it.' },
+      hint: 'A quiet Today is normal. The face Unwell at the top is there when you need it.' },
     { kind: 'try', head: 'See the other choice', target: 'sug.other',
       text: 'On the practice card, press the small blue word <b>Other choice</b>.',
       until: S => S.sug_other, ok: 'Two more ways to answer the same thing appear, each with its own Take it.',
@@ -1816,9 +1841,9 @@ CHAPTER({
       robot: [['act', 'sug.chundo'], ['act', 'sug.undoyes']], real: 'Settings › Your plan › Changes to the plan',
       hint: 'The rule book remembers an undone card as Keep my plan.' },
     { kind: 'try', head: 'Open Not well? and the Stop sign', target: S => S.sheet === 'sug.plate' ? 'sug.stoprow' : 'sug.notwell',
-      text: 'At the very foot of Today stands a small grey pill, <b>Not well?</b>. Press it, then press <b>Stop sign</b>.',
+      text: 'At the top of Today, in <b>How do you feel?</b>, the first face is <b>Unwell</b>, in red. Press it, then press <b>Stop sign</b>.',
       until: S => S.sheet === 'sug.stop' && S.sug_paused, ok: 'Opening the page paused every suggestion at once, as its words say. The page’s words are fixed, and Stop training now. is the only red heading there.',
-      robot: [['act', 'sug.notwell'], ['act', 'sug.stoprow']], real: 'Today, the last thing on the page',
+      robot: [['act', 'sug.notwell'], ['act', 'sug.stoprow']], real: 'Today › How do you feel? › Unwell › Stop sign',
       hint: '“Opened by mistake” takes it back, but only on the same day.' },
     { kind: 'look', head: 'The real Stop sign page', shot: 'sug-03-stop',
       text: 'This is the page. Stop training now. is in red, then the signs, then that these need a doctor before you train again, and that you should call 112 if it is strong or does not pass. At the foot of the card: <b>Paused</b>, the button <b>A doctor has seen me</b>, and the grey <b>Opened by mistake</b>.',
@@ -1828,16 +1853,16 @@ CHAPTER({
       until: S => !S.sug_paused, ok: 'The pause is over and cards may come again. While paused, Today has no card and one grey line: Suggestions are paused — Stop sign.',
       robot: [['act', 'sug.doctor']] },
     { kind: 'try', head: 'I’m ill, and the steps back', target: S => S.sheet === 'sug.ill' ? 'sug.yes' : S.sheet === 'sug.plate' ? 'sug.illrow' : 'sug.notwell',
-      text: 'A cold never has to read the stop sign. Press <b>Not well?</b>, then <b>I’m ill</b>, and answer <b>Yes</b> to the fever question.',
+      text: 'A cold never has to read the stop sign. Press the face <b>Unwell</b>, then <b>I’m ill</b>, and answer <b>Yes</b> to the fever question.',
       until: S => S.sug_ill === 'fever', ok: 'The page gives the first step, Rest, and draws The way back under it: Rest, Two easy days, Week 1 back, Week 2 back, Back on your plan. When it has passed you pick the day in Symptom-free since and press Save.',
-      robot: [['act', 'sug.notwell'], ['act', 'sug.illrow'], ['act', 'sug.ill', 'fever']], real: 'Today › Not well? › I’m ill',
+      robot: [['act', 'sug.notwell'], ['act', 'sug.illrow'], ['act', 'sug.ill', 'fever']], real: 'Today › How do you feel? › Unwell › I’m ill',
       hint: 'No card comes while you are resting. Without fever, a cold above the neck means easy only and shorter until it has gone.' },
     { kind: 'look', head: 'The way back, on Today', shot: 'sug-05-ladder',
       text: 'While you are coming back, <b>THE WAY BACK</b> stands on Today under your session. The step you are on is filled green, a step behind carries the white tick in the green circle, and a step ahead is pale. It only shows what the rule book does; it changes nothing.',
       hint: 'It stays for the week after you are back on your plan.' },
     { kind: 'look', head: 'Something hurts?', shot: 'sug-06-hurts',
       text: 'After you log a session of today or yesterday, its page asks <b>Something hurts?</b> once, under <b>How hard was it?</b>: Calf, Achilles, Knee, Other, Nothing hurts. Calf, Achilles or Knee can bring a card for the next easy run: a row, an easy spin, or rest.',
-      hint: 'It is not under Not well?: it sits on the session’s page. The app never says what is wrong.' },
+      hint: 'It is not under Unwell: it sits on the session’s page. The app never says what is wrong.' },
     { kind: 'try', head: 'Go against the rule book', set: { sheet: 'sug.move' }, target: S => S.sug_day === 'wed' ? 'sug.moveday' : 'sug.movedo',
       text: 'Move today’s run to <b>Fri 18 Sep</b>, then press <b>Move the session</b>.',
       until: S => S.sug_moved, ok: 'One calm grey line said Friday is your rest day, and the move was made all the same. The rule book never blocks your own edit, never turns red and never asks a question.',
@@ -2187,7 +2212,7 @@ CHAPTER({
       text: '<b>Fuel notes</b> opens a page with a blue head card that counts your answers (4 long sessions · 2 fine · 1 so-so · 1 upset), then one card for each long session, newest first: the date, the title, your answer, the length and your words.',
       hint: 'For learning what you take on long days. It gives no advice.', real: 'Stomach OK? › Fuel notes' },
     { kind: 'look', head: 'Niggles on Progress', shot: 'log-05-niggles',
-      text: 'Every niggle you note is counted on Progress in a purple card <b>NIGGLES</b>: how many are noted and on how many places, each place with how often and since when, then every note by date. The last line points to the Stop sign page under Not well?',
+      text: 'Every niggle you note is counted on Progress in a purple card <b>NIGGLES</b>: how many are noted and on how many places, each place with how often and since when, then every note by date. The last line reads “If something hurts, the Stop sign page is under Unwell on Today.”',
       hint: 'The card is hidden until you have noted one.', real: 'Progress › Niggles' },
     { kind: 'look', head: 'The extra workout form', shot: 'log-06-extra-form',
       text: 'On Today, <b>Extra workout</b> opens this form: When, a note about Apple Health, <b>What kind of thing</b> (Walk here), <b>What it was</b>, Duration, Distance and Average heart rate, with Cancel and a green Save. Further down are Effort, Counts as training? and Notes.',
@@ -4249,7 +4274,7 @@ CHAPTER({
         <hr class="tst-hr">
         ${[['SAT 12 SEP', 'Right knee — twinge on the stairs', 'Easy ride'], ['WED 9 SEP', 'Left calf — tight after the hills', 'Hill run'], ['TUE 8 SEP', 'Left calf', 'Steady swim'], ['MON 7 SEP', 'Left calf — a little stiff', 'Easy run']].map(([d, w, t]) =>
           `<div class="k-col" style="gap:1px"><b class="tst-nd">${d}</b><span class="k-small">${w}</span><span class="k-muted k-small">${t}</span></div>`).join('')}
-        <span class="k-muted k-small" data-t="tst.nline">If something hurts, the Stop sign page is under Not well?</span></div>`,
+        <span class="k-muted k-small" data-t="tst.nline">If something hurts, the Stop sign page is under Unwell on Today.</span></div>`,
     'tst.done': S => `
       ${K.back('Sessions', 'tst.note')}
       <b style="font-size:17px">Easy run + 4x20 s strides</b>
@@ -4368,7 +4393,7 @@ CHAPTER({
       text: 'A purple head card, <b>4 noted on 2 places</b>. Each place says how often and since when, left and right apart. Below, every note by date, newest first, with the session it belongs to. The card appears once you have noted one, and gives no advice.' },
     { kind: 'try', head: 'Note a niggle on a done session', set: { screen: 'tst.done', part: 'sessions' }, target: S => !S.sheet ? 'tst.nopen' : !S.tst_nplace ? 'tst.place:Calf' : !S.tst_nside ? 'tst.side:left' : 'tst.nsave', real: 'a done session’s page',
       text: 'A niggle comes from a note beside a log. Press <b>Niggle?</b>, choose <b>Calf</b> and <b>Left</b>, then press <b>Save</b>.', until: S => !!S.tst_ndone,
-      ok: 'The session’s page now reads “Niggle: left calf”. Progress counts it in the Niggles card. If something hurts, the Stop sign page is under Not well?.',
+      ok: 'The session’s page now reads “Niggle: left calf”. Progress counts it in the Niggles card. If something hurts, the Stop sign page is under Unwell on Today.',
       robot: [['act', 'tst.nopen'], ['act', 'tst.place', 'Calf'], ['act', 'tst.side', 'left'], ['act', 'tst.nsave']] },
     { kind: 'try', head: 'Make the month report', set: { screen: 'tst.report' }, target: 'tst.make', real: 'Progress › Month in review › Report as PDF',
       text: 'The button <b>Report as PDF</b> on the month card opens this page first: it lists exactly what the PDF holds. Press <b>Make the PDF</b>.', until: S => S.tst_made,
@@ -5054,7 +5079,7 @@ CHAPTER({
 const CLA_ARROW = () => icon('right');
 const CLA_ILL = /\b(ill|sick|fever|pain|hurt|injur|ache|chest)/i;
 const CLA_ANSWER = 'Thursday is the lighter day between the Wednesday run and the long ride on Saturday, so the plan keeps it short and easy. The rule book does not let a suggestion make a session longer. If you want it different, use Move or Change on that session; the app will show one grey line if it breaks a rule, and you can still go on.';
-const CLA_DOCTOR = 'That is a question for a doctor. The app’s Stop sign page is under Not well? at the foot of Today.';
+const CLA_DOCTOR = 'That is a question for a doctor. The app’s Stop sign page is under Unwell, the first face at the top of Today.';
 const CLA_EXAMPLES = ['Why is Thursday’s ride only 45 minutes?', 'What does this week’s easy week change?', 'Can I move Saturday’s long run to Sunday?'];
 const CLA_LINES = ['Most of the planned bike and run minutes were done; the swim was the lightest part.',
   'Mornings were mixed: two Good, two OK, one Tired and two without an answer.',
@@ -5186,7 +5211,7 @@ CHAPTER({
       ok: 'The key is gone and the switch is off. The suggestions come from the rule book alone; you can type a key again at any time.',
       robot: [['act', 'cla.remove'], ['act', 'cla.confirm']] },
     { kind: 'look', head: 'When Claude chooses a suggestion', shot: 'cla-03-card-picked',
-      text: 'The rule book alone decides that a card exists and what its choices are. Claude may take the first place for another choice and word the reason. The grey line under the reason says so: <b>Picked by Claude from the rule book\u2019s choices</b>. The buttons stay Take it and Keep my plan.',
+      text: 'The rule book alone decides that a card exists and what its choices are. Claude may take the first place for another choice and word the reason. A grey line under the reason then says so: <b>Picked by Claude from the rule book\u2019s choices</b>. The picture shows the card as the rule book made it, without that line. The buttons stay Take it and Keep my plan.',
       hint: 'The card is shown at once. Claude has one try of at most 20 seconds and the card never waits for it.', real: 'Today, the suggestion card' },
     { kind: 'try', head: 'Touch the card', text: 'Press <b>Other choice</b>.', set: { screen: 'cla.card', part: 'today' }, target: 'cla.other',
       until: S => S.cla_touch, ok: 'The other choices show. From now on a late answer from Claude is thrown away, so the words never change under your finger.',

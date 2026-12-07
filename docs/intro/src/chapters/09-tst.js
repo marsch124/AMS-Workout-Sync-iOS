@@ -75,7 +75,7 @@ CHAPTER({
         <hr class="tst-hr">
         ${[['SAT 12 SEP', 'Right knee — twinge on the stairs', 'Easy ride'], ['WED 9 SEP', 'Left calf — tight after the hills', 'Hill run'], ['TUE 8 SEP', 'Left calf', 'Steady swim'], ['MON 7 SEP', 'Left calf — a little stiff', 'Easy run']].map(([d, w, t]) =>
           `<div class="k-col" style="gap:1px"><b class="tst-nd">${d}</b><span class="k-small">${w}</span><span class="k-muted k-small">${t}</span></div>`).join('')}
-        <span class="k-muted k-small" data-t="tst.nline">If something hurts, the Stop sign page is under Not well?</span></div>`,
+        <span class="k-muted k-small" data-t="tst.nline">If something hurts, the Stop sign page is under Unwell on Today.</span></div>`,
     'tst.done': S => `
       ${K.back('Sessions', 'tst.note')}
       <b style="font-size:17px">Easy run + 4x20 s strides</b>
@@ -194,7 +194,7 @@ CHAPTER({
       text: 'A purple head card, <b>4 noted on 2 places</b>. Each place says how often and since when, left and right apart. Below, every note by date, newest first, with the session it belongs to. The card appears once you have noted one, and gives no advice.' },
     { kind: 'try', head: 'Note a niggle on a done session', set: { screen: 'tst.done', part: 'sessions' }, target: S => !S.sheet ? 'tst.nopen' : !S.tst_nplace ? 'tst.place:Calf' : !S.tst_nside ? 'tst.side:left' : 'tst.nsave', real: 'a done session’s page',
       text: 'A niggle comes from a note beside a log. Press <b>Niggle?</b>, choose <b>Calf</b> and <b>Left</b>, then press <b>Save</b>.', until: S => !!S.tst_ndone,
-      ok: 'The session’s page now reads “Niggle: left calf”. Progress counts it in the Niggles card. If something hurts, the Stop sign page is under Not well?.',
+      ok: 'The session’s page now reads “Niggle: left calf”. Progress counts it in the Niggles card. If something hurts, the Stop sign page is under Unwell on Today.',
       robot: [['act', 'tst.nopen'], ['act', 'tst.place', 'Calf'], ['act', 'tst.side', 'left'], ['act', 'tst.nsave']] },
     { kind: 'try', head: 'Make the month report', set: { screen: 'tst.report' }, target: 'tst.make', real: 'Progress › Month in review › Report as PDF',
       text: 'The button <b>Report as PDF</b> on the month card opens this page first: it lists exactly what the PDF holds. Press <b>Make the PDF</b>.', until: S => S.tst_made,

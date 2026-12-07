@@ -4,7 +4,7 @@
 const CLA_ARROW = () => icon('right');
 const CLA_ILL = /\b(ill|sick|fever|pain|hurt|injur|ache|chest)/i;
 const CLA_ANSWER = 'Thursday is the lighter day between the Wednesday run and the long ride on Saturday, so the plan keeps it short and easy. The rule book does not let a suggestion make a session longer. If you want it different, use Move or Change on that session; the app will show one grey line if it breaks a rule, and you can still go on.';
-const CLA_DOCTOR = 'That is a question for a doctor. The app’s Stop sign page is under Not well? at the foot of Today.';
+const CLA_DOCTOR = 'That is a question for a doctor. The app’s Stop sign page is under Unwell, the first face at the top of Today.';
 const CLA_EXAMPLES = ['Why is Thursday’s ride only 45 minutes?', 'What does this week’s easy week change?', 'Can I move Saturday’s long run to Sunday?'];
 const CLA_LINES = ['Most of the planned bike and run minutes were done; the swim was the lightest part.',
   'Mornings were mixed: two Good, two OK, one Tired and two without an answer.',
@@ -136,7 +136,7 @@ CHAPTER({
       ok: 'The key is gone and the switch is off. The suggestions come from the rule book alone; you can type a key again at any time.',
       robot: [['act', 'cla.remove'], ['act', 'cla.confirm']] },
     { kind: 'look', head: 'When Claude chooses a suggestion', shot: 'cla-03-card-picked',
-      text: 'The rule book alone decides that a card exists and what its choices are. Claude may take the first place for another choice and word the reason. The grey line under the reason says so: <b>Picked by Claude from the rule book\u2019s choices</b>. The buttons stay Take it and Keep my plan.',
+      text: 'The rule book alone decides that a card exists and what its choices are. Claude may take the first place for another choice and word the reason. A grey line under the reason then says so: <b>Picked by Claude from the rule book\u2019s choices</b>. The picture shows the card as the rule book made it, without that line. The buttons stay Take it and Keep my plan.',
       hint: 'The card is shown at once. Claude has one try of at most 20 seconds and the card never waits for it.', real: 'Today, the suggestion card' },
     { kind: 'try', head: 'Touch the card', text: 'Press <b>Other choice</b>.', set: { screen: 'cla.card', part: 'today' }, target: 'cla.other',
       until: S => S.cla_touch, ok: 'The other choices show. From now on a late answer from Claude is thrown away, so the words never change under your finger.',

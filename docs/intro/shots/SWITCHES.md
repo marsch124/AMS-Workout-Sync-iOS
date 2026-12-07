@@ -247,3 +247,19 @@ No script line found (taken by hand; see PICTURES.md): gar-02-page-nokey, rem-03
   - `AMSWS_TAB=settings AMSWS_GARMIN_PAGE=1 AMSWS_FAKE_GARMIN=1`
 - **tod-09-feel-note** (2.12 build; grant location first: `simctl privacy <udid> grant location-always com.schabbauer.AMSWorkoutSync`)
   - `AMSWS_TAB=today AMSWS_FEEL_NOTE=1 AMSWS_FAKE_WEATHER=1`
+
+## Retaken with the 2.35 (115) build (7 Dec 2026) — six faces, no "Not well?" pill at the foot of Today
+Same switches as before unless noted; `AMSWS_HOME=app`, `AMSWS_TODAY=2026-09-16` (shot.sh) and Location already answered on the simulator. Script: `docs/intro/shots-raw/retake235.sh`.
+- **cla-03-card-picked** — `AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card AMSWS_FAKE_CLAUDE=1 AMSWS_TAB=today` (2.35 build)
+- **cla-04-cannot-choose** — `AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card AMSWS_FAKE_CLAUDE=1 AMSWS_CLAUDE_TROUBLE=key AMSWS_TAB=today` (2.35 build)
+- **gar-03-today-numbers** — `AMSWS_FAKE_GARMIN=1 AMSWS_TAB=today` (2.35 build)
+- **rem-05-today-away** — `AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card` (2.35 build)
+- **sug-01-card** — `AMSWS_TAB=today AMSWS_SUGGEST=card` (2.35 build)
+- **sug-02-other** — `AMSWS_TAB=today AMSWS_SUGGEST=other` (2.35 build)
+- **tod-01-morning** — `AMSWS_TAB=today` (2.35 build)
+- **tod-03-week-so-far** — `AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_TODAY_OFFSET=500` (2.35 build; the old picture showed the start of the grey pill at its foot)
+- **tod-07-foot** — `AMSWS_TAB=today AMSWS_TODAY_OFFSET=1500` (2.35 build; the end of Today: Extra workout, WEEK SO FAR, nothing under it)
+- **tod-09-feel-note** — `AMSWS_TAB=today AMSWS_FEEL_NOTE=1 AMSWS_FAKE_WEATHER=1` was the old line; retaken with `AMSWS_TAB=today AMSWS_FEEL_NOTE=1` (2.35 build)
+- **tod-90-pad** — iPad 13-inch: `AMSWS_SIDE=today AMSWS_FAKE_GARMIN=1` (2.35 build)
+- **log-05-niggles** — `AMSWS_TAB=progress AMSWS_NIGGLES_CARD=1` (2.35 build, iPhone 17e; its last line now reads “… is under Unwell on Today.”)
+- **tst-06-niggles** — a copy of log-05-niggles (2.35 build)

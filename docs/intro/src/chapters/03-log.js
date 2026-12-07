@@ -207,7 +207,7 @@ CHAPTER({
       text: '<b>Fuel notes</b> opens a page with a blue head card that counts your answers (4 long sessions · 2 fine · 1 so-so · 1 upset), then one card for each long session, newest first: the date, the title, your answer, the length and your words.',
       hint: 'For learning what you take on long days. It gives no advice.', real: 'Stomach OK? › Fuel notes' },
     { kind: 'look', head: 'Niggles on Progress', shot: 'log-05-niggles',
-      text: 'Every niggle you note is counted on Progress in a purple card <b>NIGGLES</b>: how many are noted and on how many places, each place with how often and since when, then every note by date. The last line points to the Stop sign page under Not well?',
+      text: 'Every niggle you note is counted on Progress in a purple card <b>NIGGLES</b>: how many are noted and on how many places, each place with how often and since when, then every note by date. The last line reads “If something hurts, the Stop sign page is under Unwell on Today.”',
       hint: 'The card is hidden until you have noted one.', real: 'Progress › Niggles' },
     { kind: 'look', head: 'The extra workout form', shot: 'log-06-extra-form',
       text: 'On Today, <b>Extra workout</b> opens this form: When, a note about Apple Health, <b>What kind of thing</b> (Walk here), <b>What it was</b>, Duration, Distance and Average heart rate, with Cancel and a green Save. Further down are Effort, Counts as training? and Notes.',
