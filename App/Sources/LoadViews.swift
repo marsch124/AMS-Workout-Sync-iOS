@@ -187,7 +187,7 @@ struct LoadCard: View {
                         ForEach(Array(board.mornings.enumerated()), id: \.offset) { _, feel in
                             RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                                 .fill(feel == nil ? Theme.border : Theme.progress)
-                                .frame(width: 8, height: feel.map { CGFloat($0.rawValue) * 4 + 2 } ?? 2)
+                                .frame(width: 8, height: feel.map { CGFloat($0.rawValue) * 4 + 4 } ?? 2)
                         }
                     }
                     .frame(height: 22, alignment: .bottom)

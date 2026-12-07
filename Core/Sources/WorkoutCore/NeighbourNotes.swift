@@ -222,7 +222,7 @@ public enum NeighbourRules {
     public static func takeOverFeel(notes: NeighbourNotes?, ownAnswerToday: Feel?, today: String,
                                     ownAnswerWasTakenOver: Bool = false) -> Feel? {
         guard let notes, let feel = notes.feel, feel.day == today, let v = feel.value,
-              let theirs = Feel(rawValue: v) else { return nil }
+              v >= 1, let theirs = Feel(rawValue: v) else { return nil }
         guard let own = ownAnswerToday else { return theirs }
         guard ownAnswerWasTakenOver, feel.from != "training", own != theirs else { return nil }
         return theirs
@@ -238,13 +238,13 @@ public enum NeighbourRules {
         var base = notes ?? NeighbourNotes()
         if (base.format ?? NeighbourNotes.knownFormat) > NeighbourNotes.knownFormat { return nil }
         if let there = base.feel, there.day == today {
-            guard there.from == "training", there.value != own.rawValue else { return nil }
+            guard there.from == "training", there.value != own.neighbourValue else { return nil }
         }
         let formatter = ISO8601DateFormatter()
         var feel = base.feel?.day == today ? base.feel! : NeighbourFeel(day: today, value: nil, at: nil, from: nil)
         if base.feel?.day != today { feel.extra = [:] }
         feel.day = today
-        feel.value = own.rawValue
+        feel.value = own.neighbourValue
         feel.at = formatter.string(from: now)
         feel.from = "training"
         base.feel = feel

@@ -82,7 +82,7 @@ struct NigglesCard: View {
                 if list.count > shown {
                     Text("\(list.count - shown) earlier ones are kept.").font(.caption).foregroundStyle(Theme.secondary)
                 }
-                Text("If something hurts, the Stop sign page is under Not well?")
+                Text("If something hurts, the Stop sign page is under Unwell on Today.")
                     .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(12)

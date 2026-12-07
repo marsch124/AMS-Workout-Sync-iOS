@@ -52,6 +52,18 @@ enum Theme {
        sport — the bike's yellow would have said "ride" under a strip where it does. */
     static let extraHour = Color.dynamic(light: 0xDE9B26, dark: 0xF0B855)
 
+    /* The six faces of "How do you feel?" (2.35): one scale, red for unwell through to green for great. */
+    static func feel(_ f: Feel) -> Color {
+        switch f {
+        case .unwell: return danger
+        case .bad: return Color.dynamic(light: 0xE8710A, dark: 0xFF9A3D)
+        case .tired: return Color.dynamic(light: 0xC49A00, dark: 0xF2CC3D)
+        case .ok: return Color.dynamic(light: 0x5A6B7B, dark: 0xA3B1C2)
+        case .good: return Color.dynamic(light: 0x6BA81E, dark: 0xA6DC5A)
+        case .great: return today
+        }
+    }
+
     /* The ground under Tomorrow: pale blue by day, a deep quiet blue at night —
        a place, not a state, so it never competes with a sport's colour. */
     static let tomorrow = Color.dynamic(light: 0xe8f1fb, dark: 0x122b3d)

@@ -1,0 +1,4 @@
+Three things to look at on Today:
+1. The How do you feel? card now has six faces, each in its own colour. Unwell is the first, with a wavy mouth.
+2. Tap Unwell: it opens Not well? with Stop sign and I'm ill. The grey Not well? at the foot of Today is gone.
+3. Tap the Feeling line at the top, then Unwell, to get back to it later.

@@ -60,12 +60,12 @@ public enum ClaudeAsk {
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let noChange = "Claude explains only. To change something, use Move or Change on a session, or the suggestion card on Today."
     /* Illness and pain are never put to Claude. */
-    public static let doctorLine = "That is a question for a doctor. The app\u{2019}s Stop sign page is under Not well? at the foot of Today."
+    public static let doctorLine = "That is a question for a doctor. The app\u{2019}s Stop sign page is under Unwell, the first face at the top of Today."
 
     public static let system = """
     You explain ONE athlete's training plan and the app's rule book, in plain British English, in at most 120 words. Answer only from the plan and rules you are given, inside them. You never change the plan.
     If he wants a change, say what the rule book allows and point to the app's own buttons: Move or Change on a session, or the suggestion card on Today. Never offer a button or a step of your own.
-    No medical advice: for illness or pain say only "That is a question for a doctor; the app's Stop sign page is under Not well?". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
+    No medical advice: for illness or pain say only "That is a question for a doctor; the app's Stop sign page is under Unwell at the top of Today". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
     Reply with the JSON only: {"answer": "<text>"}.
     """
 

@@ -23,7 +23,7 @@ public struct DiaryDoc: Codable, Equatable, Sendable {
     public static let currentFormat = 1
 
     public var format: Int = DiaryDoc.currentFormat
-    /* Day key → 1…5 (Feel). */
+    /* Day key → 0…5 (Feel; 0 = Unwell since 2.35, read as "no answer" by older builds). */
     public var feel: [String: Int]
     /* Health workout id → 1…10. */
     public var answers: [String: Double]

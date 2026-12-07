@@ -106,7 +106,7 @@ extension ClaudeContext {
             guard planned > 0 || done > 0 || !extras.isEmpty || input.feel.answer(on: day) != nil else { continue }
             past.append(ClaudeDay(day: day, plannedMinutes: planned, doneMinutes: done,
                                   hard: rpes.max().map { "\($0) of 10" },
-                                  morning: input.feel.answer(on: day)?.rawValue,
+                                  morning: input.feel.answer(on: day)?.neighbourValue,   // 1 to 5: Unwell goes as 1
                                   extras: extraWords.isEmpty ? nil : extraWords))
         }
         var ahead: [ClaudeAheadDay] = []

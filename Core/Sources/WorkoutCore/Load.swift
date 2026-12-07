@@ -250,10 +250,16 @@ public enum Load {
  * replaces the first rather than adding to it.
  */
 public enum Feel: Int, CaseIterable, Codable, Identifiable, Sendable {
-    case bad = 1, tired, ok, good, great
+    /* Unwell (2.35) is the one answer that is not a mood: a tap on it also opens Stop sign and I'm ill. */
+    case unwell = 0, bad, tired, ok, good, great
     public var id: Int { rawValue }
+    /* The five moods of 1.2, without Unwell. */
+    public static let moods: [Feel] = [.bad, .tired, .ok, .good, .great]
+    /* What the neighbour apps are told: they know the five only, so Unwell goes out as Bad. */
+    public var neighbourValue: Int { max(1, rawValue) }
     public var word: String {
         switch self {
+        case .unwell: return "Unwell"
         case .bad: return "Bad"
         case .tired: return "Tired"
         case .ok: return "OK"

@@ -21,6 +21,8 @@ struct TodayView: View {
     @ObservedObject private var neighbours = Neighbours.shared
     /* He tapped "Feeling good" to change it: the question comes back for one tap. */
     @State private var changingFeel = TodayView.feelNoteSwitch
+    /* The "Not well?" plate and its pages, opened by the Unwell face (2.35). */
+    @State private var notWell: NotWellPill.Page?
 
     /* DEBUG only: AMSWS_FEEL_NOTE=1 opens the card in its comment step (see Diary). */
     private static var feelNoteSwitch: Bool {
@@ -79,7 +81,8 @@ struct TodayView: View {
             // on the line brings the question back to change the answer.
             MorningLine(today: today, feel: changingFeel ? nil : diary.feel.answer(on: today),
                         feelFrom: changingFeel ? nil : neighbours.feelSource(today: today, answer: diary.feel.answer(on: today)),
-                        change: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } })
+                        change: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } },
+                        unwell: store.planLivesHere ? { diary.setFeel(.unwell, on: today); notWell = .plate } : nil)
             // The morning question: once a day, one tap, and it is gone until
             // tomorrow. Nothing else on this screen reacts to the answer.
             // A face saves at once; the card then stays for "Anything to add?".
@@ -96,9 +99,12 @@ struct TodayView: View {
             }
             if askingFeel {
                 FeelCard(current: diary.feel.answer(on: today), note: diary.feelNote(on: today) ?? "",
+                         showsUnwell: store.planLivesHere,
                          pick: { f in
                              diary.setFeel(f, on: today)
                              withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true }
+                             // Unwell is an answer like the others, and the one way on Today to Stop sign and I'm ill.
+                             if f == .unwell, store.planLivesHere { notWell = .plate }
                          },
                          saveNote: { text in
                              diary.setFeelNote(text, on: today)
@@ -253,12 +259,10 @@ struct TodayView: View {
                 }
                 .padding(.horizontal, -12)
             }
-            // "Not well?" — one small grey pill, the last thing on the page (2.4.2;
-            // before, at the top beside the morning question).
-            if store.planLivesHere {
-                HStack { Spacer(); NotWellPill(); Spacer() }
-            }
+            // 2.35, his ask: no second question at the foot. "Not well?" is the Unwell face of the
+            // morning question at the top (before, a small grey pill here, the last thing on the page).
         }
+        .notWellSheet($notWell)
     }
 
     /*
@@ -280,6 +284,8 @@ struct TodayView: View {
         /* "Magic Morning" when that app gave the answer: then it has a line of its own. */
         var feelFrom: String? = nil
         var change: () -> Void = {}
+        /* Another app gave today's answer, so the faces are not shown: Unwell stays one tap away, here. */
+        var unwell: (() -> Void)? = nil
         var body: some View {
             // On the iPad and the Mac the numbers may be the iPhone's: then they say so, and when.
             let shown = health.shownMorning(today: today)
@@ -326,11 +332,19 @@ struct TodayView: View {
                         .accessibilityIdentifier("feel-from-neighbour")
                         .accessibilityLabel(feel.spoken + " — from " + source)
                     // Not his answer to change here: the app that wrote it is the one to change it.
-                    Text("Answered in " + source + " — change it there.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 2)
-                        .accessibilityIdentifier("feel-from-neighbour-note")
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("Answered in " + source + " — change it there.")
+                            .font(.caption).foregroundStyle(Theme.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("feel-from-neighbour-note")
+                        if let unwell {
+                            Button("Unwell") { unwell() }
+                                .font(.caption)
+                                .buttonStyle(.bordered).controlSize(.mini).tint(Theme.secondary)
+                                .accessibilityIdentifier("feel-unwell-here")
+                        }
+                    }
+                    .padding(.horizontal, 2)
                 }
                 GarminMorningRow(today: today, alone: !healthLine && (feel == nil || feelFrom == nil))
                 }

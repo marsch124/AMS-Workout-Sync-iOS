@@ -199,7 +199,8 @@ struct LadderLine: View {
 }
 
 /*
- * One small grey pill, "Not well?", at the foot of Today and of every session page. It
+ * One small grey pill, "Not well?", at the foot of every session page (on Today the
+ * Unwell face of "How do you feel?" opens the same plate since 2.35). It
  * opens a plate with the two ways in: "Stop sign" (opening it pauses
  * suggestions) and "I'm ill", which opens only the illness questions — a cold
  * never has to read the stop sign's words. The plate and both pages are one
@@ -219,13 +220,20 @@ struct NotWellPill: View {
             .font(.caption)
             .buttonStyle(.bordered).controlSize(.mini).tint(Theme.secondary)
             .accessibilityIdentifier("not-well")
-            .sheet(item: $page) { p in
-                switch p {
-                case .plate: NotWellPlate(pick: { page = $0 }).presentationDetents([.medium])
-                case .stop: StopSignView()
-                case .ill: IllnessView()
-                }
+            .notWellSheet($page)
+    }
+}
+
+extension View {
+    /* The plate and its two pages, as one sheet: from the pill, and from the Unwell face on Today. */
+    func notWellSheet(_ page: Binding<NotWellPill.Page?>) -> some View {
+        sheet(item: page) { p in
+            switch p {
+            case .plate: NotWellPlate(pick: { page.wrappedValue = $0 }).presentationDetents([.medium])
+            case .stop: StopSignView()
+            case .ill: IllnessView()
             }
+        }
     }
 }
 

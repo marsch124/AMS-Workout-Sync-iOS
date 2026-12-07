@@ -51,6 +51,17 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.35 (115)", date: "7 December 2026", headline: "Unwell becomes a face at the top of Today, and the grey Not well? button at the foot is gone", items: [
+            "Today · Unwell: New. Before: How do you feel? had five faces: Bad, Tired, OK, Good and Great. Now: it has six, and Unwell is the first in the row, with a wavy mouth.",
+            "Today · One place instead of two. Before: Not well? was a second small grey button at the very foot of Today, under Tomorrow. Now: there is none there (one button before, none now); everything starts from the faces at the top.",
+            "Today · What a tap on Unwell does. It keeps Unwell as today's answer and opens the same Not well? page as before, with its two rows, Stop sign and I'm ill. To reach it later in the day, tap the Feeling line at the top, then Unwell.",
+            "Today · Colours: New. Before: all five faces were the same dark colour and the chosen one was always green. Now: each of the six has its own colour (Unwell red, Bad orange, Tired amber, OK slate grey, Good light green, Great green), and the chosen face gets a frame and a pale fill in its own colour.",
+            "Today · Answered elsewhere. When Magic Morning or Workout Companion has already given today's answer, the faces stay hidden as before. The line Answered in Magic Morning — change it there. now has a small grey button, Unwell, at its right end, which does the same.",
+            "Today · The morning line reads Feeling unwell when you chose it. Unwell shows only when your plan lives in the app, like the old button.",
+            "Neighbour apps and Progress. Magic Morning and Workout Companion know five answers only, so they are told Bad. Progress › Load shows an Unwell morning as the shortest coloured bar, and the month review lists the word Unwell only in a month that had one.",
+            "Niggles. The grey line now reads If something hurts, the Stop sign page is under Unwell on Today.",
+            "Unchanged: the small grey Not well? button at the foot of a session's own page, the Not well? page, Stop sign, I'm ill, and your plan.",
+        ]),
         Release(version: "2.34 (114)", date: "1 December 2026", headline: "Done sessions gets the normal spreadsheet tools: sort, search, filter, totals and an Excel file", items: [
             "Table · Sort: New. Before: the rows were always newest first. Now: tap a column heading to sort by it, and tap the same heading again to reverse it.",
             "Table · The arrow. A small arrow beside the heading shows which column is sorted and which way: up or down. It starts as Date, newest first.",

@@ -83,7 +83,7 @@ final class ICloudUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 30), .completed,
                        "still on the old workbook: Today offers Dropbox although the plan is in iCloud")
         // The plan lives in the app now: it can be added to here.
-        XCTAssertTrue(app.buttons["today-add-extra"].waitForExistence(timeout: 10) || app.buttons["not-well"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["today-add-extra"].waitForExistence(timeout: 10) || app.buttons["feel-0"].waitForExistence(timeout: 5),
                       "the plan from iCloud did not become the plan here")
     }
 }

@@ -106,14 +106,14 @@ struct MonthReviewCard: View {
         }
     }
 
-    /* How he felt: each of the five words with how many mornings it was. Counted, never scored. */
+    /* How he felt: each word with how many mornings it was (Unwell only when there was one). Counted, never scored. */
     private func felt(_ f: MonthReview.Facts) -> some View {
         ProgTile(name: "How you felt", id: "month-felt") {
             if f.feelAnswered == 0 {
                 ProgNote(text: "No morning answers this month")
             } else {
                 HStack(spacing: 12) {
-                    ForEach(f.feelings, id: \.feel) { c in
+                    ForEach(f.feelings.filter { $0.feel != .unwell || $0.count > 0 }, id: \.feel) { c in
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(c.feel.word).font(.subheadline).foregroundStyle(Theme.text)
                             Text("\(c.count)").font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(Theme.text)

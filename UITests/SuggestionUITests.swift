@@ -56,11 +56,14 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["suggestion-changed"].waitForExistence(timeout: 2), "Undo left the Changed line")
     }
 
-    /* The quiet Stop sign button on Today opens the page with its fixed heading; opening it pauses, "Opened by mistake" takes it back. */
+    /* 2.35: Unwell, the first of the six faces at the top of Today, opens the plate (no pill at the foot any more);
+       Stop sign opens the page with its fixed heading; opening it pauses, "Opened by mistake" takes it back. */
     func testStopSignPageOpens() {
         let app = launch(suggest: nil)
-        let pill = app.buttons["not-well"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 15), "no Not well? pill on Today")
+        let pill = app.buttons["feel-0"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 15), "no Unwell face in How do you feel?")
+        XCTAssertTrue(app.buttons["feel-5"].exists, "six faces: Great is the last")
+        XCTAssertFalse(app.buttons["not-well"].exists, "Today has one place for it: no Not well? pill")
         pill.tap()
         let stop = app.buttons["stop-sign"]
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "no Stop sign on the plate")
@@ -71,7 +74,7 @@ final class SuggestionUITests: XCTestCase {
         app.buttons["stop-mistake"].tap()
         XCTAssertFalse(app.staticTexts["stop-title"].waitForExistence(timeout: 2))
         XCTAssertFalse(app.buttons["stop-sign"].exists)
-        app.buttons["not-well"].tap()
+        app.buttons["feel-0"].tap()
         XCTAssertTrue(app.buttons["ill-button"].waitForExistence(timeout: 5), "\u{201C}I\u{2019}m ill\u{201D} has its own row on the plate")
     }
 }

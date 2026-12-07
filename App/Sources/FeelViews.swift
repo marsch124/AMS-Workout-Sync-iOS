@@ -4,7 +4,8 @@ import WorkoutCore
 /*
  * The two questions, each answered with one tap.
  *
- *   "How do you feel?"   — Today, once a morning, five faces with a word each.
+ *   "How do you feel?"   — Today, once a morning, six faces with a word each,
+ *                          each in its own colour; Unwell also opens Stop sign and I'm ill.
  *   "How hard was it?"   — after Done, the numbers 1 to 10.
  *
  * Neither leads to advice. The first is kept on the phone; the second goes
@@ -41,6 +42,13 @@ private struct FaceLines: Shape {
         var path = Path()
         path.addEllipse(in: CGRect(x: rect.minX + 2.8 * s, y: rect.minY + 2.8 * s, width: 18.4 * s, height: 18.4 * s))
         switch feel {
+        case .unwell:
+            // A wavy mouth: queasy rather than sad.
+            path.move(to: p(7.8, 15.8))
+            path.addQuadCurve(to: p(9.9, 15.8), control: p(8.85, 14.3))
+            path.addQuadCurve(to: p(12, 15.8), control: p(10.95, 17.3))
+            path.addQuadCurve(to: p(14.1, 15.8), control: p(13.05, 14.3))
+            path.addQuadCurve(to: p(16.2, 15.8), control: p(15.15, 17.3))
         case .bad:
             path.move(to: p(7.9, 16.6))
             path.addCurve(to: p(12, 14), control1: p(8.8, 14.9), control2: p(10.2, 14))
@@ -87,12 +95,18 @@ private struct FaceEyes: Shape {
  * The morning question. A tap on a face saves it at once; the card then stays
  * for "Anything to add?" — a few words that travel with the answer. Save keeps
  * them, Skip leaves any earlier comment as it was.
+ *
+ * Six faces since 2.35, each in its own colour (Theme.feel). Unwell is an
+ * answer like the others; the page that holds the card also opens the
+ * "Not well?" plate on it, so there is one place for both (his ask, 7 Dec 2026).
  */
 struct FeelCard: View {
     /* Today's answer while he is changing it; nil the first time. */
     var current: Feel?
     /* The comment already given today, put in the field. */
     var note: String = ""
+    /* Unwell is offered only where the plan lives in the app: Stop sign and I'm ill need it. */
+    var showsUnwell = true
     let pick: (Feel) -> Void
     var saveNote: (String) -> Void = { _ in }
     var skip: () -> Void = {}
@@ -105,19 +119,26 @@ struct FeelCard: View {
             Text("How do you feel?")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 .accessibilityIdentifier("feel-question")
-            HStack(spacing: 6) {
-                ForEach(Feel.allCases) { f in
-                    Button { pick(f) } label: {
+            HStack(spacing: showsUnwell ? 5 : 6) {
+                // An Unwell answer that came from another device stays in view even where it cannot be given.
+                ForEach(showsUnwell || current == .unwell ? Feel.allCases : Feel.moods) { f in
+                    let hue = Theme.feel(f)
+                    Button {
+                        // Unwell opens a page: the keyboard, if up, goes down first.
+                        if f == .unwell { focused = false }
+                        pick(f)
+                    } label: {
                         VStack(spacing: 2) {
-                            FaceMark(feel: f).foregroundStyle(Theme.text)
+                            FaceMark(feel: f).foregroundStyle(hue)
                             Text(f.word).font(.caption.weight(.semibold)).foregroundStyle(Theme.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 7).padding(.bottom, 5)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(current == f ? Theme.today.opacity(0.14) : Theme.surface))
+                            .fill(current == f ? hue.opacity(0.16) : Theme.surface))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(current == f ? Theme.today : Theme.border, lineWidth: 1.5))
+                            .strokeBorder(current == f ? hue : Theme.border, lineWidth: 1.5))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -163,10 +184,11 @@ struct FeelCard: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .onAppear {
             text = note
-            if current != nil { focused = true }
+            if current != nil, current != .unwell { focused = true }
         }
         .onChange(of: current) { old, new in
-            if old == nil, new != nil { focused = true }
+            // Unwell opens a page of its own: no keyboard under it.
+            if old == nil, new != nil, new != .unwell { focused = true }
         }
     }
 }
