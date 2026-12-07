@@ -263,3 +263,4 @@ Same switches as before unless noted; `AMSWS_HOME=app`, `AMSWS_TODAY=2026-09-16`
 - **tod-90-pad** — iPad 13-inch: `AMSWS_SIDE=today AMSWS_FAKE_GARMIN=1` (2.35 build)
 - **log-05-niggles** — `AMSWS_TAB=progress AMSWS_NIGGLES_CARD=1` (2.35 build, iPhone 17e; its last line now reads “… is under Unwell on Today.”)
 - **tst-06-niggles** — a copy of log-05-niggles (2.35 build)
+- **set-06-foot** — `AMSWS_TAB=settings AMSWS_TODAY_OFFSET=3400` (2.35 build, iPhone 17e; was taken by hand before)
