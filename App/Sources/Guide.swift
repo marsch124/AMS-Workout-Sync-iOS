@@ -1,4 +1,5 @@
 import SwiftUI
+import WorkoutCore
 
 /*
  * "How this works" and "What's new" — the same two screens every AMS app
