@@ -4119,6 +4119,12 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.31 (111)". How this works: Logging the details (Shoes row), Shoes and bikes, A shoe's or bike's own page and Progress each have new lines; no new numbered mark (pictures may be retaken). Signs in this app: no new line (the grey niggle line is only words).
 - **Current state, in short.** Everything else is as in 2.30 (110).
 
+## New in 2.37 (117) — course line in How this works (8 Dec 2026)
+
+- **The first line of How this works** is "Course: learn it with a practice screen" (`guide-course`, in the Today green, no arrow because it opens outside the app, as the Settings row "The course" does). It opens the course in the browser: https://claude.ai/artifact/8rLownadXakfs4pMQhpstf (`CourseLink.url`).
+- **Words in the app.** What's new has "2.37 (117)". No new mark or colour meaning, so Signs in this app is unchanged. No new test (it is a link).
+- **Current state, in short.** Everything else is as in 2.36 (116).
+
 ## New in 2.36 (116) — How do you feel? becomes one slim row (7 Dec 2026)
 
 - **The card stays, smaller.** *Before:* once today was answered, the card "How do you feel?" went away; only small grey words such as "Feeling bad" stayed on the line under the heading, and a press on those words brought the faces back (nothing on the screen said so; since 2.35 (115) it was also the only way on Today to Unwell). *Now:* the card stays at the top of Today all day, on iPhone, iPad and Mac.

@@ -19,6 +19,14 @@ struct GuideView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
+                // 2.37: the first line opens the course in the browser (no arrow: the course opens outside the app, as in Settings).
+                Button { UIApplication.shared.open(CourseLink.url) } label: {
+                    Text("Course: learn it with a practice screen")
+                        .font(.body.weight(.semibold)).foregroundStyle(Theme.today)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("guide-course")
                 Text("Every part of the app in one picture and a few lines. A number on a picture belongs to the line with the same number.")
                     .font(.subheadline).foregroundStyle(Theme.secondary)
                 ForEach(Self.sections) { section in
@@ -51,6 +59,10 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.37 (117)", date: "8 December 2026", headline: "How this works starts with a line that opens the course", items: [
+            "How this works · Course line: New. Before: How this works began with the sentence about pictures and numbers. Now: its very first line is \"Course: learn it with a practice screen\". Tap it and this app's course opens in your browser: a practice screen where you try every part without touching your own data.",
+            "Unchanged: Settings › The course row, your plan, Body, Garmin, Claude and iCloud. Nothing else changed, and your data is as it was.",
+        ]),
         Release(version: "2.36 (116)", date: "7 December 2026", headline: "How do you feel? shrinks to one slim row of six small faces after you answer", items: [
             "Today · A slim row: New. Before: once you had answered, the card How do you feel? went away and only small grey words such as Feeling bad were left under the heading. Now: the card stays all day, on iPhone, iPad and Mac, as one slim row: the words How do you feel? and, on the same row, the six faces small and without their words.",
             "Today · Before you answer. In the morning the card is full size, with six big faces and their words, as before.",
