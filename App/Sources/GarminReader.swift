@@ -175,6 +175,9 @@ final class GarminReader: ObservableObject {
         readingHistory = false
     }
 
+    /* 2.38: Body Battery on waking, per day, for the Coach. */
+    var bodyBatteryDays: [String: Double] { file.bodyBatteryDays }
+
     private func save() {
         if let data = try? JSONEncoder().encode(file) { try? data.write(to: Self.fileURL, options: .atomic) }
     }

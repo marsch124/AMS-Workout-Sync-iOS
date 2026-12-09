@@ -65,6 +65,13 @@ final class ClaudeClient: ObservableObject {
     @Published private(set) var refused: ClaudeTrouble?
 
     private let session: URLSession
+    /* 2.38: the Coach thinks longer than a pick; its own session waits up to ClaudeCoach.requestTimeout. */
+    private let longSession: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = ClaudeCoach.requestTimeout
+        c.timeoutIntervalForResource = ClaudeCoach.requestTimeout
+        return URLSession(configuration: c)
+    }()
 
     private static var folder: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -182,12 +189,13 @@ final class ClaudeClient: ObservableObject {
      * state, the same 20-second single try. `read` is the answer check; what it
      * refuses is paid for and logged, and nothing is shown.
      */
-    func run<T>(kind: String, label: String, detail: String = "", body: Data, fake: T, read: (Data) -> T?) async -> ClaudeRun<T> {
+    func run<T>(kind: String, label: String, detail: String = "", body: Data, fake: T, timeout: TimeInterval = ClaudePick.requestTimeout,
+                read: (Data) -> T?) async -> ClaudeRun<T> {
         #if DEBUG
         if ClaudeKey.isFake { return .answer(fake) }
         #endif
         guard isOn, let key = ClaudeKey.read(), meter.canSpend() else { return .none }
-        guard let (status, data) = await post(body, key: key) else {
+        guard let (status, data) = await post(body, key: key, timeout: timeout) else {
             note("No answer from Anthropic (timed out or offline)", menu: [], kind: kind, detail: detail)
             return .none
         }
@@ -235,16 +243,17 @@ final class ClaudeClient: ObservableObject {
     }
 
     /* One try, no retry, at most 20 seconds: a late answer must not change the card under his finger. nil: nothing came back. */
-    private func post(_ body: Data, key: String) async -> (Int, Data)? {
+    private func post(_ body: Data, key: String, timeout: TimeInterval = ClaudePick.requestTimeout) async -> (Int, Data)? {
         var request = URLRequest(url: URL(string: ClaudePick.endpoint)!)
         request.httpMethod = "POST"
         request.httpBody = body
-        request.timeoutInterval = ClaudePick.requestTimeout
+        request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue(ClaudePick.version, forHTTPHeaderField: "anthropic-version")
         request.setValue(ClaudePick.beta, forHTTPHeaderField: "anthropic-beta")
-        guard let (data, response) = try? await session.data(for: request),
+        let use = timeout > ClaudePick.requestTimeout ? longSession : session
+        guard let (data, response) = try? await use.data(for: request),
               let http = response as? HTTPURLResponse else { return nil }
         return (http.statusCode, data)
     }

@@ -225,7 +225,7 @@ public enum ClaudePick {
 
 /* The month's ledger: what has been spent this calendar month. */
 public struct ClaudeMeter: Codable, Equatable, Sendable {
-    public static let defaultCap = 5.00
+    public static let defaultCap = 12.00
 
     public var month: String
     public var inputTokens: Int

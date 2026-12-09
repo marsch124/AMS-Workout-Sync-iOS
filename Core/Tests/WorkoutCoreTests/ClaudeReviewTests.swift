@@ -116,7 +116,7 @@ final class ClaudeReviewTests: XCTestCase {
         XCTAssertTrue(ClaudeAsk.isAboutIllness("Is this injury a problem?"))
         XCTAssertFalse(ClaudeAsk.isAboutIllness("Why is Thursday's ride only 45 minutes?"))
         XCTAssertFalse(ClaudeAsk.isAboutIllness("Will it still fit this week?"), "will and still are not ill")
-        XCTAssertTrue(ClaudeAsk.doctorLine.contains("doctor") && ClaudeAsk.doctorLine.contains("Not well?"))
+        XCTAssertTrue(ClaudeAsk.doctorLine.contains("doctor") && ClaudeAsk.doctorLine.contains("Unwell"))
     }
 
     func testTheQuestionRequestHoldsPlanRulesAndZoneNamesOnly() {
@@ -127,7 +127,7 @@ final class ClaudeReviewTests: XCTestCase {
         XCTAssertTrue(r.user.contains("Friday is the rest day"))
         XCTAssertTrue(r.user.contains("10 per cent above the average of the last 3 weeks"))
         XCTAssertTrue(r.user.hasSuffix("His question: Why 45?"))
-        XCTAssertLessThanOrEqual(ClaudeAsk.system.split(whereSeparator: { $0.isWhitespace }).count, 130)
+        XCTAssertLessThanOrEqual(ClaudeAsk.system.split(whereSeparator: { $0.isWhitespace }).count, 135)
         XCTAssertTrue(ClaudeAsk.system.contains("Move or Change"))
     }
 

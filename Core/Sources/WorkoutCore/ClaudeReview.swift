@@ -71,7 +71,7 @@ public enum ClaudeReview {
 
     /* What the card says before the first use, word for word. */
     public static let sentWords = "This week\u{2019}s training numbers and your answers to the two questions \u{2014} no names, no notes."
-    public static let costWords = "It counts toward the 5 US dollars a month."
+    public static let costWords = "It counts toward the 12 US dollars a month."
     public static let didNotPass = "Claude\u{2019}s answer did not pass the app\u{2019}s check \u{2014} nothing shown."
     public static let nothingCame = "No answer came back. Nothing was changed."
 

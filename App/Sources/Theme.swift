@@ -41,6 +41,13 @@ enum Theme {
     static let settings = Color.dynamic(light: 0x5A6B7B, dark: 0x94A3B8)
     /* Body's own colour, raspberry: its heading, its head card and its tab. No sport and no other page uses it. */
     static let body = Color.dynamic(light: 0xC21E6E, dark: 0xF472B6)
+    /* 2.38: the Coach's own colour, indigo. */
+    static let coach = Color.dynamic(light: 0x4338CA, dark: 0x8B93F8)
+    static let coachGround = Color.dynamic(light: 0xF2F2FC, dark: 0x111127)
+    /* Filled shapes with white words (head, his bubbles, Send): deep enough by night too. */
+    static let coachFill = Color.dynamic(light: 0x4338CA, dark: 0x4F46E5)
+    /* The Coach's answer bubbles and the field. */
+    static let coachSurface = Color.dynamic(light: 0xFFFFFF, dark: 0x1F2042)
     /* The head card's fill (white words stand on it by day and by night). */
     static let bodyFill = Color.dynamic(light: 0xC21E6E, dark: 0xB81868)
     /* A tile, and the page behind: lightly tinted with Body's colour. */

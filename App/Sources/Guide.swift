@@ -60,6 +60,19 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.38 (118)", date: "10 December 2026", headline: "A new Coach tab: a chat with Claude about your training", items: [
+            "Coach · New tab: New. Before: Claude could pick a suggestion, write your week and answer one question about the plan, but you could not talk with it. Now: a seventh tab, Coach, in indigo, between Body and Progress. On iPad and Mac it is a Coach page in the side list. It is a chat: type, or dictate with the keyboard microphone, and Claude answers. You can go back and forth. It remembers the conversation, so \"and Saturday?\" works.",
+            "Coach · What Claude sees: New. Before each answer the app sends the conversation so far (the last 30 messages); the plan for this week and the next two (day, sport, minutes, effort, done or missed); the last 6 weeks of done sessions (sport, minutes, how hard it felt and your notes on it); the last 14 days of How do you feel? answers and niggles; the Garmin morning numbers of the last 14 days (sleep hours, overnight HRV, resting pulse, Body Battery, stress); and the phase, the zone names and the rule book in words.",
+            "Coach · What is not sent: New. Your name, photographs, session titles, test results and weight.",
+            "Coach · Tips and analysis only: New. In 2.38 the Coach never changes your plan. When a change would help, it says what it would do and points you to Move or Change on a session, or to the suggestion card. Changes with an Apply button come in 2.39.",
+            "Coach · Illness and pain: Unchanged. A question about being ill or about pain is still answered by the app itself with the fixed line about seeing a doctor, and nothing is sent.",
+            "Coach · The chat stays on this device: New. New chat, top right, clears it. On an empty chat three starter questions show; tap one to ask it.",
+            "Coach · Needs Claude: New. The Coach needs your key in Settings › Claude and the Claude switch on. Without them the page shows one line and a button, Open Settings › Claude.",
+            "Claude · Monthly limit: Before: 5 US dollars a month for everything Claude does in the app. Now: 12 US dollars. The Coach page shows This month: x of 12 US dollars. One chat answer costs about 1 to 3 US cents.",
+            "Claude · Model and cost: New. The Coach uses Claude Opus 5.5. The app's background part is cached, so follow-up questions cost less.",
+            "Settings › Claude · What is sent: New. The words about what is sent have a paragraph for the Coach.",
+            "How this works has a new part, Coach, and the Claude part says 12 US dollars. Unchanged: your plan, Body, Garmin, iCloud and the suggestion card.",
+        ]),
         Release(version: "2.37 (117)", date: "8 December 2026", headline: "How this works starts with a line that opens the course", items: [
             "How this works · Course line: New. Before: How this works began with the sentence about pictures and numbers. Now: its very first line is \"Course: learn it with a practice screen\". Tap it and this app's course opens in your browser: a practice screen where you try every part without touching your own data.",
             "Unchanged: Settings › The course row, your plan, Body, Garmin, Claude and iCloud. Nothing else changed, and your data is as it was.",

@@ -84,6 +84,7 @@ struct RootView: View {
             PlanTab(path: $planPath).tag("plan")
             GlancePage().tag("glance")
             BodyView().tag("body")
+            CoachView().tag("coach")
             ProgressView().tag("progress")
             SettingsView(path: $settingsPath).tag("settings")
         }
@@ -242,6 +243,7 @@ struct RootView: View {
         case "plan": return Theme.plan
         case "body": return Theme.body
         case "glance": return Theme.season
+        case "coach": return Theme.coach
         case "progress": return Theme.progress
         case "settings": return Theme.settings
         default: return Theme.today
@@ -267,6 +269,8 @@ struct BottomBar: View {
         ("glance", "Glance", "icon-mobility", Theme.season),
         // Body sits in the middle with a mark of its own, the heart with a pulse line (his yes to the picture, 25 Nov 2026).
         ("body", "Body", "icon-body", Theme.body),
+        // 2.38: the Coach, a chat with Claude.
+        ("coach", "Coach", "icon-walk", Theme.coach),
         ("progress", "Progress", "icon-run", Theme.progress), ("settings", "Settings", "icon-strength", Theme.settings)
     ]
 

@@ -3,7 +3,7 @@ import WorkoutCore
 
 /* The side list's rows, in order (his pick, 25 Nov 2026: one Plan page holds the week, the month and the year). */
 enum SideRow: String, CaseIterable {
-    case today, plan, sessions, glance, body, progress, settings
+    case today, plan, sessions, glance, body, coach, progress, settings
 
     var title: String {
         switch self {
@@ -12,6 +12,7 @@ enum SideRow: String, CaseIterable {
         case .sessions: return "Sessions"
         case .glance: return "At a glance"
         case .body: return "Body"
+        case .coach: return "Coach"
         case .progress: return "Progress"
         case .settings: return "Settings"
         }
@@ -25,6 +26,7 @@ enum SideRow: String, CaseIterable {
         case .sessions: return Theme.plan
         case .glance: return Theme.season
         case .body: return Theme.body
+        case .coach: return Theme.coach
         case .progress: return Theme.progress
         case .settings: return Theme.settings
         }
@@ -142,6 +144,9 @@ struct WideRoot: View {
             GlancePage()
         case .body:
             BodyView()
+        case .coach:
+            CoachView()
+                .readableWidth(760)
         case .progress:
             ProgressView()
         case .settings:
@@ -157,7 +162,7 @@ struct WideRoot: View {
         case .plan: planPath = NavigationPath()
         case .sessions: sessionsPath = NavigationPath()
         case .settings: settingsPath = NavigationPath()
-        case .glance, .body, .progress: break
+        case .glance, .body, .coach, .progress: break
         }
     }
 }

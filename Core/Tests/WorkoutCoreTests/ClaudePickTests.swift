@@ -170,17 +170,17 @@ final class ClaudePickTests: XCTestCase {
         let now = date(2030, 1, 20)
         var m = ClaudeMeter.fresh(now: now, calendar: cal)
         XCTAssertTrue(m.canSpend(now: now, calendar: cal))
-        m.dollars = 4.99
+        m.dollars = 11.99
         XCTAssertTrue(m.canSpend(now: now, calendar: cal))
         m.add(usage: ClaudeUsage(input: 1_000_000, output: 0), now: now, calendar: cal)   // 4.00 more
         XCTAssertEqual(m.answers, 1)
         XCTAssertEqual(m.inputTokens, 1_000_000)
         XCTAssertFalse(m.canSpend(now: now, calendar: cal))
-        XCTAssertTrue(m.canSpend(cap: 20, now: now, calendar: cal))
+        XCTAssertTrue(m.canSpend(cap: 30, now: now, calendar: cal))
     }
 
     func testTheMeterStartsAgainInANewMonth() {
-        var m = ClaudeMeter(month: "2030-01", inputTokens: 5, outputTokens: 5, dollars: 5.2, answers: 9)
+        var m = ClaudeMeter(month: "2030-01", inputTokens: 5, outputTokens: 5, dollars: 12.2, answers: 9)
         let feb = date(2030, 2, 1)
         XCTAssertFalse(m.canSpend(now: date(2030, 1, 31), calendar: cal))
         XCTAssertTrue(m.canSpend(now: feb, calendar: cal))

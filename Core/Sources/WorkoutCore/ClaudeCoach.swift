@@ -1,0 +1,248 @@
+import Foundation
+
+/*
+ * 2.38 Coach: a back-and-forth chat with Claude about his training.
+ *
+ * The pure part. The app gathers a "background" (plan, done sessions with his
+ * notes, morning answers, Garmin morning numbers) as plain text; it goes in
+ * the system prompt with a cache mark, so follow-up questions the same day
+ * reuse it cheaply. The conversation (last `keptTurns` messages) follows.
+ * The Coach explains and advises; it never changes the plan (2.39 adds that).
+ * Illness and pain never leave the phone: the app answers with ClaudeAsk.doctorLine.
+ */
+
+public struct CoachMessage: Codable, Equatable, Identifiable, Sendable {
+    public enum Role: String, Codable, Sendable { case you, coach }
+    public var id: UUID
+    public let role: Role
+    public let text: String
+    public let at: Date
+    /* The app's own fixed answer: nothing was sent. */
+    public var local: Bool
+
+    public init(id: UUID = UUID(), role: Role, text: String, at: Date = Date(), local: Bool = false) {
+        self.id = id; self.role = role; self.text = text; self.at = at; self.local = local
+    }
+}
+
+/* One morning: how he felt, his note, and Garmin's numbers. Any part may be missing. */
+public struct CoachMorning: Equatable, Sendable {
+    public var day: String
+    public var feel: String?
+    public var note: String?
+    public var sleepHours: Double?
+    public var hrv: Double?
+    public var resting: Double?
+    public var bodyBattery: Double?
+    public var stress: Double?
+
+    public init(day: String, feel: String? = nil, note: String? = nil, sleepHours: Double? = nil, hrv: Double? = nil,
+                resting: Double? = nil, bodyBattery: Double? = nil, stress: Double? = nil) {
+        self.day = day; self.feel = feel; self.note = note; self.sleepHours = sleepHours; self.hrv = hrv
+        self.resting = resting; self.bodyBattery = bodyBattery; self.stress = stress
+    }
+
+    public var isEmpty: Bool {
+        feel == nil && (note ?? "").isEmpty && sleepHours == nil && hrv == nil && resting == nil && bodyBattery == nil && stress == nil
+    }
+
+    /* "Tue 2026-12-08: felt Tired (legs heavy); sleep 6.4 h, HRV 48, resting 52, Body Battery 61, stress 30" */
+    public var line: String {
+        var parts: [String] = []
+        if let feel { parts.append("felt " + feel + ((note ?? "").isEmpty ? "" : " (\(ClaudeWords.oneLine(note!).prefix(160)))")) }
+        else if let note, !note.isEmpty { parts.append("note: " + ClaudeWords.oneLine(note).prefix(160)) }
+        var nums: [String] = []
+        if let v = sleepHours { nums.append(String(format: "sleep %.1f h", v)) }
+        if let v = hrv { nums.append("HRV \(Int(v.rounded()))") }
+        if let v = resting { nums.append("resting pulse \(Int(v.rounded()))") }
+        if let v = bodyBattery { nums.append("Body Battery \(Int(v.rounded()))") }
+        if let v = stress { nums.append("stress \(Int(v.rounded()))") }
+        if !nums.isEmpty { parts.append(nums.joined(separator: ", ")) }
+        return day + ": " + (parts.isEmpty ? "nothing recorded" : parts.joined(separator: "; "))
+    }
+}
+
+/* One done session or extra, as the Coach sees it. */
+public struct CoachDone: Equatable, Sendable {
+    public var day: String
+    public var sport: String
+    public var minutes: Int?
+    public var plannedMinutes: Int?
+    public var km: Double?
+    public var effort: String?
+    public var notes: String?
+
+    public init(day: String, sport: String, minutes: Int? = nil, plannedMinutes: Int? = nil, km: Double? = nil,
+                effort: String? = nil, notes: String? = nil) {
+        self.day = day; self.sport = sport; self.minutes = minutes; self.plannedMinutes = plannedMinutes
+        self.km = km; self.effort = effort; self.notes = notes
+    }
+
+    public var line: String {
+        var s = day + ": " + sport
+        if let m = minutes { s += " \(m) min" }
+        if let p = plannedMinutes, p > 0, p != minutes { s += " (planned \(p))" }
+        if let k = km, k > 0 { s += String(format: ", %.1f km", k) }
+        if let e = effort, !e.isEmpty { s += ", effort \(e)" }
+        if let n = notes, !n.isEmpty { s += ", his note: " + ClaudeWords.oneLine(n).prefix(240) }
+        return s
+    }
+}
+
+public struct CoachBackground: Equatable, Sendable {
+    public var plan: ClaudeAskPlan
+    public var done: [CoachDone]
+    public var mornings: [CoachMorning]
+    public init(plan: ClaudeAskPlan, done: [CoachDone], mornings: [CoachMorning]) {
+        self.plan = plan; self.done = done; self.mornings = mornings
+    }
+}
+
+public enum ClaudeCoach {
+    public static let maxTokens = 2000
+    public static let keptTurns = 30
+    public static let longestQuestion = 600
+    public static let longestAnswer = 3000
+    public static let doneDays = 42
+    public static let morningDays = 14
+    public static let requestTimeout: TimeInterval = 75
+
+    public static let starters = ["How did my last two weeks go?",
+                                  "Am I recovering well enough for this week\u{2019}s plan?",
+                                  "What should I focus on in Saturday\u{2019}s long session?"]
+
+    public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. Never your name, photographs, session titles, tests or weight."
+    public static let neverChanges = "The Coach advises only. To change a session, use Move or Change, or the suggestion card on Today."
+    public static let nothingCame = "No answer came back. Try again in a minute."
+    public static let didNotPass = "The answer could not be shown. Try asking again."
+
+    public static let system = """
+    You are the personal triathlon coach of ONE athlete, inside his training app. Speak plain British English, warm and direct, like a good coach talking to him: short paragraphs, at most 180 words unless he asks for more, no headings, no tables, at most one short list.
+    You get his plan, his done sessions with his own notes, his morning answers and his Garmin morning numbers below. Use them: point to the actual days and figures. Say what you see, what it likely means, and one or two concrete things to do. If the data is thin or missing, say so plainly; never invent numbers.
+    You never change the plan yourself. If a change would help, say exactly what you would change (day, session, minutes) and tell him to use Move or Change on that session, or the suggestion card on Today. Respect the rule book below when you suggest a change.
+    No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Unwell at the top of Today. Never promise or guess race times.
+    """
+
+    // MARK: the gate
+
+    /* The question as it is sent: control marks gone, not too long; nil when nothing is left. */
+    public static func cleanQuestion(_ raw: String) -> String? {
+        let scalars = raw.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) || $0 == "\n" }
+        let text = String(String.UnicodeScalarView(scalars)).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return String(text.prefix(longestQuestion))
+    }
+
+    // MARK: what is sent
+
+    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings()) -> String {
+        var lines: [String] = []
+        lines.append("Today is \(b.plan.today).")
+        if !b.plan.phase.isEmpty { lines.append("The phase: \(b.plan.phase).") }
+        lines.append("")
+        lines.append("The app's rule book, in words:")
+        lines.append(ClaudeAsk.rulesInWords(settings))
+        lines.append("")
+        lines.append("His zones (names): " + (b.plan.zoneNames.isEmpty ? "none entered" : b.plan.zoneNames.joined(separator: ", ")) + ".")
+        lines.append("")
+        lines.append("The plan, this week and the next two (minutes; done or missed where it is):")
+        for d in b.plan.days { lines.append(d.day + ": " + d.sessions) }
+        lines.append("")
+        lines.append("Done in the last \(doneDays) days, oldest first:")
+        if b.done.isEmpty { lines.append("nothing recorded") }
+        for d in b.done { lines.append(d.line) }
+        lines.append("")
+        lines.append("Mornings of the last \(morningDays) days, oldest first (Garmin numbers where the watch had them):")
+        let mornings = b.mornings.filter { !$0.isEmpty }
+        if mornings.isEmpty { lines.append("nothing recorded") }
+        for m in mornings { lines.append(m.line) }
+        return lines.joined(separator: "\n")
+    }
+
+    /* The last `keptTurns` messages that may be sent: his and Claude's, never the app's own local lines; starts with his. */
+    public static func turns(_ chat: [CoachMessage]) -> [CoachMessage] {
+        var sendable = chat.filter { !$0.local }
+        // Drop a local question's pair: a "you" whose answer was local is filtered with the answer only, so remove
+        // any "you" not followed by a coach reply except the last one (the question being asked now).
+        var cleaned: [CoachMessage] = []
+        for (i, m) in sendable.enumerated() {
+            if m.role == .you, i + 1 < sendable.count, sendable[i + 1].role == .you { continue }
+            if let last = cleaned.last, last.role == m.role { continue }
+            cleaned.append(m)
+        }
+        sendable = Array(cleaned.suffix(keptTurns))
+        while let first = sendable.first, first.role != .you { sendable.removeFirst() }
+        return sendable
+    }
+
+    public static func body(chat: [CoachMessage], background: String) -> Data {
+        let messages: [[String: Any]] = turns(chat).map {
+            ["role": $0.role == .you ? "user" : "assistant", "content": $0.text]
+        }
+        let root: [String: Any] = [
+            "model": ClaudePick.model,
+            "max_tokens": maxTokens,
+            "fallbacks": "default",
+            "output_config": ["effort": "medium"],
+            "system": [
+                ["type": "text", "text": system],
+                ["type": "text", "text": background, "cache_control": ["type": "ephemeral"]],
+            ],
+            "messages": messages,
+        ]
+        return (try? JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])) ?? Data()
+    }
+
+    // MARK: what comes back
+
+    /* The answer's text, or nil: a finished turn, some words, not overlong. */
+    public static func read(_ data: Data) -> String? {
+        guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let stop = root["stop_reason"] as? String, stop == "end_turn" || stop == "stop_sequence" || stop == "max_tokens",
+              let blocks = root["content"] as? [[String: Any]] else { return nil }
+        let text = blocks.filter { ($0["type"] as? String) == "text" }.compactMap { $0["text"] as? String }
+            .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return String(text.prefix(longestAnswer))
+    }
+
+    // MARK: gathering
+
+    /* Done sessions and extras of the last `doneDays` days before and including today, oldest first. */
+    public static func done(_ rows: [DoneTable.Row], today: String) -> [CoachDone] {
+        let from = PlanView.addDays(today, -doneDays)
+        return rows.filter { $0.dayKey > from && $0.dayKey <= today }
+            .sorted { $0.dayKey < $1.dayKey }
+            .map { r in
+                CoachDone(day: r.dayKey, sport: r.sport,
+                          minutes: r.minutes.map { Int($0.rounded()) },
+                          plannedMinutes: r.plannedMin.map { Int($0.rounded()) },
+                          km: r.km, effort: r.effort.isEmpty ? nil : r.effort,
+                          notes: r.notes.isEmpty ? nil : r.notes)
+            }
+    }
+
+    /* The last `morningDays` mornings, oldest first, from his answers, notes and the Garmin history. */
+    public static func mornings(today: String, feel: FeelLog, notes: [String: String], history: BodyHistory,
+                                battery: [String: Double]) -> [CoachMorning] {
+        (0..<morningDays).reversed().map { back in
+            let day = PlanView.addDays(today, -back)
+            return CoachMorning(day: day, feel: feel.answer(on: day)?.word, note: notes[day],
+                                sleepHours: history.sleep[day], hrv: history.hrv[day], resting: history.resting[day],
+                                bodyBattery: battery[day], stress: history.stress[day])
+        }
+    }
+
+    /* DEBUG pictures and the fake switch: invented, never his. */
+    public static let inventedChat: [CoachMessage] = [
+        CoachMessage(role: .you, text: "How did my last two weeks go?"),
+        CoachMessage(role: .coach, text: "Solid. You did 9 of 10 sessions, and the long ride on Saturday was your longest yet at 2 h 30. Your mornings dipped on Tuesday and Wednesday: shorter sleep and a lower Body Battery, and you wrote \u{201C}legs heavy\u{201D} after Wednesday\u{2019}s run.\n\nTwo things for this week: keep Thursday\u{2019}s ride truly easy, and get to bed half an hour earlier before Saturday. If the legs still feel heavy on Friday, shorten Saturday by 20 minutes with Change on that session."),
+        CoachMessage(role: .you, text: "And the swim on Monday?"),
+        CoachMessage(role: .coach, text: "Keep it. It is short and easy, and swimming helps the legs recover. Focus on long, relaxed strokes rather than pace."),
+    ]
+}
+
+extension Array where Element == CoachMessage {
+    /* The newest 60 messages are kept on the device. */
+    public func adding(_ m: CoachMessage) -> [CoachMessage] { Array((self + [m]).suffix(60)) }
+}

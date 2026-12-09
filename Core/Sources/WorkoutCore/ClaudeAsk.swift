@@ -55,7 +55,7 @@ public enum ClaudeAsk {
                                   "Can I move Saturday\u{2019}s long run to Sunday?"]
 
     public static let sentWords = "Your question, this week and the next two weeks of the plan (day, sport, minutes, effort), the phase, the rule book\u{2019}s limits in words, and the names of your zones \u{2014} no figures, no names, no notes."
-    public static let costWords = "It counts toward the 5 US dollars a month."
+    public static let costWords = "It counts toward the 12 US dollars a month."
     public static let didNotPass = "Claude\u{2019}s answer did not pass the app\u{2019}s check \u{2014} nothing shown."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let noChange = "Claude explains only. To change something, use Move or Change on a session, or the suggestion card on Today."

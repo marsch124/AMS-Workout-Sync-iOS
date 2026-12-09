@@ -34,7 +34,7 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
         case .noCredit:
             return "Your Anthropic account has no credit left. Until you add credit at Anthropic, the rule book chooses alone."
         case .capReached:
-            return "This month\u{2019}s 5 US dollars are used. Claude chooses again next month. Until then the rule book chooses alone."
+            return "This month\u{2019}s 12 US dollars are used. Claude chooses again next month. Until then the rule book chooses alone."
         }
     }
 
@@ -43,7 +43,7 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
         switch self {
         case .keyRefused: return "Claude could not choose: Anthropic no longer accepts your key. Settings \u{2192} Claude."
         case .noCredit: return "Claude could not choose: your Anthropic account has no credit left. Settings \u{2192} Claude."
-        case .capReached: return "Claude could not choose: this month\u{2019}s 5 US dollars are used."
+        case .capReached: return "Claude could not choose: this month\u{2019}s 12 US dollars are used."
         }
     }
 
@@ -52,7 +52,7 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
         switch self {
         case .keyRefused: return "Claude is resting: Anthropic no longer accepts your key. Settings \u{2192} Claude."
         case .noCredit: return "Claude is resting: your Anthropic account has no credit left. Settings \u{2192} Claude."
-        case .capReached: return "Claude is resting: this month\u{2019}s 5 US dollars are used."
+        case .capReached: return "Claude is resting: this month\u{2019}s 12 US dollars are used."
         }
     }
 
@@ -61,7 +61,7 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
         switch self {
         case .keyRefused: return "key no longer accepted"
         case .noCredit: return "no credit left at Anthropic"
-        case .capReached: return "this month\u{2019}s 5 US dollars are used"
+        case .capReached: return "this month\u{2019}s 12 US dollars are used"
         }
     }
 
@@ -70,7 +70,7 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
         switch self {
         case .keyRefused: return "Anthropic did not accept the key"
         case .noCredit: return "Anthropic says the account has no credit left"
-        case .capReached: return "This month\u{2019}s 5 US dollars are used"
+        case .capReached: return "This month\u{2019}s 12 US dollars are used"
         }
     }
 

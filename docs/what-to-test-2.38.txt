@@ -1,0 +1,10 @@
+Coach: a chat with Claude about your training.
+
+1. Open the new Coach tab (between Body and Progress). On iPad or Mac, Coach is in the side list.
+2. Empty chat: three starter questions show. Tap one and read the answer.
+3. Ask a follow-up such as "and Saturday?". It should know what you meant.
+4. Ask it to change a session. It should say what it would do and point to Move or Change; it must not change the plan.
+5. Ask about being ill or a pain. You should get the fixed line about a doctor, at once.
+6. The page shows "This month: x of 12 US dollars".
+7. New chat, top right, clears the chat.
+8. Turn the Claude switch off in Settings > Claude: Coach shows one line and a button, Open Settings > Claude.
