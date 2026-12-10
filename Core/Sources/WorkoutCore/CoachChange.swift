@@ -31,11 +31,23 @@ public struct CoachCard: Codable, Equatable, Sendable {
     public var changeIDs: [String]
     /* The sessions as they stood when the card was made: Apply refuses when they moved since. */
     public var snapshot: [RBSession]
+    /* 2.41: the plan week's minutes before → after, when the card changes minutes. */
+    public var weekLine: String?
 
     public init(headline: String, moves: [Move], rows: [CoachRow], broken: String?, snapshot: [RBSession],
                 state: State = .open, changeIDs: [String] = [], why: String? = nil) {
         self.why = why; self.headline = headline; self.moves = moves; self.rows = rows; self.broken = broken
         self.snapshot = snapshot; self.state = state; self.changeIDs = changeIDs
+    }
+
+    /* 2.41: how he answered this card, in words for the Coach; nil while still open. */
+    public var answerWords: String? {
+        switch state {
+        case .open: return nil
+        case .applied: return "applied and kept"
+        case .cancelled: return "cancelled"
+        case .undone: return "applied, then undone"
+        }
     }
 
     public var canApply: Bool { state == .open && broken == nil }
@@ -218,8 +230,41 @@ public enum CoachChange {
         if rows.isEmpty {
             rows = moves.flatMap(\.sessionIDs).map { id in CoachRow(key: id, before: describe(input.sessions.first { $0.id == id }), after: "—") }
         }
-        return CoachCard(headline: headline, moves: moves, rows: rows,
-                         broken: broken.map { notAllowedPrefix + $0 }, snapshot: touched, why: why)
+        var c = CoachCard(headline: headline, moves: moves, rows: rows,
+                          broken: broken.map { notAllowedPrefix + $0 }, snapshot: touched, why: why)
+        c.weekLine = weekLine(moves, input: input)
+        return c
+    }
+
+    /* 2.41: "Week: 417 → 417 min" for each plan week whose sessions change minutes; nil when no minutes change. */
+    public static func weekLine(_ moves: [Move], input: RuleBookInput) -> String? {
+        guard let after = try? RuleBook.apply(moves, to: input.sessions, input: input) else { return nil }
+        func counted(_ s: RBSession) -> Int { s.counts ? s.plannedMin : 0 }
+        let old = Dictionary(input.sessions.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var weeks = Set<Int>()
+        for a in after {
+            guard let b = old[a.id] else { weeks.insert(input.week(of: a.day)); continue }
+            if counted(a) != counted(b) || input.week(of: a.day) != input.week(of: b.day) { weeks.insert(input.week(of: a.day)); weeks.insert(input.week(of: b.day)) }
+        }
+        guard !weeks.isEmpty else { return nil }
+        let parts = weeks.sorted().map { w -> String in
+            let before = input.sessions.filter { input.week(of: $0.day) == w }.map(counted).reduce(0, +)
+            let now = after.filter { input.week(of: $0.day) == w }.map(counted).reduce(0, +)
+            return (weeks.count == 1 ? "Week" : "Week \(w)") + ": \(before) \u{2192} \(now) min"
+        }
+        return parts.joined(separator: " \u{00B7} ")
+    }
+
+    /* 2.41: his answers to the Coach's past cards, oldest first, so it learns what he accepts. */
+    public static let choicesKept = 12
+    public static func pastChoices(_ chat: [CoachMessage]) -> String? {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_GB"); f.dateFormat = "d MMM"
+        let lines = chat.compactMap { m -> String? in
+            guard let c = m.card, let a = c.answerWords else { return nil }
+            return "- " + f.string(from: m.at) + ", \"" + c.headline + "\": " + a
+        }.suffix(choicesKept)
+        guard !lines.isEmpty else { return nil }
+        return "His answers to your past change cards, oldest first. Learn from them: suggest more like the ones he kept, fewer like the ones he cancelled or undid, and never repeat a change he turned down unless his numbers changed:\n" + lines.joined(separator: "\n")
     }
 
     /* Apply only when the sessions stand as they did and nothing is broken now. */

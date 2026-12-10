@@ -129,7 +129,8 @@ final class CoachModel: ObservableObject {
                                             history: GarminReader.shared.history, battery: GarminReader.shared.bodyBatteryDays)
         let input = SuggestionKeeper.shared.input(.morning)
         let background = ClaudeCoach.backgroundText(CoachBackground(plan: plan, done: done, mornings: mornings),
-                                                    changeable: input.map(CoachChange.sessionsText))
+                                                    changeable: input.map(CoachChange.sessionsText),
+                                                    choices: CoachChange.pastChoices(chat))
         let body = ClaudeCoach.body(chat: chat, background: background)
         let result = await ClaudeClient.shared.run(kind: "coach", label: "Answered in the Coach", body: body,
                                                    fake: ClaudeCoach.inventedChat[1].text,
@@ -372,6 +373,10 @@ struct CoachCardView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("coach-card-row")
+            }
+            if let w = card.weekLine {
+                Text(w).font(.caption.weight(.medium)).foregroundStyle(Theme.coach)
+                    .accessibilityIdentifier("coach-card-week")
             }
             if let b = card.broken {
                 Text(b).font(.footnote.weight(.medium)).foregroundStyle(Theme.coachWarning)

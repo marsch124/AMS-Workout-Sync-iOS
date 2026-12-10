@@ -139,7 +139,7 @@ public enum ClaudeCoach {
 
     // MARK: what is sent
 
-    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings(), changeable: String? = nil) -> String {
+    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings(), changeable: String? = nil, choices: String? = nil) -> String {
         var lines: [String] = []
         lines.append("Today is \(b.plan.today).")
         if !b.plan.phase.isEmpty { lines.append("The phase: \(b.plan.phase).") }
@@ -152,6 +152,7 @@ public enum ClaudeCoach {
         lines.append("The plan, this week and the next two (minutes; done or missed where it is):")
         for d in b.plan.days { lines.append(d.day + ": " + d.sessions) }
         if let changeable { lines.append(""); lines.append(changeable) }
+        if let choices { lines.append(""); lines.append(choices) }
         lines.append("")
         lines.append("Done in the last \(doneDays) days, oldest first:")
         if b.done.isEmpty { lines.append("nothing recorded") }

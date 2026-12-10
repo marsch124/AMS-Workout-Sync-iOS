@@ -87,6 +87,7 @@
 		4FEC94AC696B1C83143E08E5 /* BodyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D11D67C4D17E33FF48EC18 /* BodyUITests.swift */; };
 		512C5C21325104A20900F914 /* guide-table-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9264FFC724258AA3A8C3B8B5 /* guide-table-night.jpg */; };
 		5145E4A7CB68652785A74A44 /* guide-planmaker-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 00468025DB04BFE3076B63B1 /* guide-planmaker-day.jpg */; };
+		519C6F7F4244A1B9A17A8930 /* SyncedKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A63AF1C0F79F0390A8C0891 /* SyncedKey.swift */; };
 		54AE55B92F2529F788232282 /* TestHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A500418BE406E5EED0261B44 /* TestHistory.swift */; };
 		5595DB09C84B98D017502CEE /* ICloudNight227UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9015B22D2F7FB208AE29CED1 /* ICloudNight227UITests.swift */; };
 		55E9F36584ED124CC05ACE94 /* guide-stop-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A8F962DA71B97BA14D2E2CF6 /* guide-stop-night.jpg */; };
@@ -272,6 +273,7 @@
 		08CF0A3A8F1A6CC4EFF1DB10 /* StopSignView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopSignView.swift; sourceTree = "<group>"; };
 		0920CCAABA5E0D13CB673908 /* guide-session-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-session-night.jpg"; sourceTree = "<group>"; };
 		0A14825F875D7AF6B7EE715C /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		0A63AF1C0F79F0390A8C0891 /* SyncedKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncedKey.swift; sourceTree = "<group>"; };
 		0AF5556F94335C0EF4AA3EF2 /* KeysUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysUITests.swift; sourceTree = "<group>"; };
 		0C2CB3C689413A3D9CB97FA7 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		0C9C31B2E7FB0FEB19700B65 /* guide-progress-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-progress-day.jpg"; sourceTree = "<group>"; };
@@ -800,6 +802,7 @@
 				DC4ACA1DEDBF250EB3A08FBD /* SuggestionCard.swift */,
 				BF26FBCCEB1477B7A9B00260 /* Suggestions.swift */,
 				90E7C3F09C67D051238AC768 /* SuggestionsSettingsView.swift */,
+				0A63AF1C0F79F0390A8C0891 /* SyncedKey.swift */,
 				4D0CBE37000D5FCA89C190E2 /* SyncStatus.swift */,
 				3467383EBFE6908BAAB805F7 /* TestEntryView.swift */,
 				A500418BE406E5EED0261B44 /* TestHistory.swift */,
@@ -1114,6 +1117,7 @@
 				717A0F0465D68AD24581020E /* Suggestions.swift in Sources */,
 				24C73D27839B03C65C5F9E82 /* SuggestionsSettingsView.swift in Sources */,
 				A724A259915B71F128F57123 /* SyncStatus.swift in Sources */,
+				519C6F7F4244A1B9A17A8930 /* SyncedKey.swift in Sources */,
 				2637CE330B0A7644AD7FF6FE /* TestEntryView.swift in Sources */,
 				54AE55B92F2529F788232282 /* TestHistory.swift in Sources */,
 				626D40FACA01AA7EC4D55970 /* Theme.swift in Sources */,
@@ -1234,7 +1238,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 120;
+				CURRENT_PROJECT_VERSION = 121;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1248,7 +1252,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.40;
+				MARKETING_VERSION = 2.41;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1294,7 +1298,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 120;
+				CURRENT_PROJECT_VERSION = 121;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1314,7 +1318,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.40;
+				MARKETING_VERSION = 2.41;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

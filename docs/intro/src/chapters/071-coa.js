@@ -1,4 +1,4 @@
-/* Chapter 7b — Coach (2.38, 2.39 and 2.40). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
+/* Chapter 7b — Coach (2.38 to 2.41). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
    that it may show. Words are the app's own (CoachView, ClaudeCoach starters / sentWords / neverChanges, the guide parts "The Coach"
    and "A change from the Coach"). All answers and figures are invented. */
 const COA_STARTERS = ['How did my last two weeks go?', 'Am I recovering well enough for this week’s plan?', 'What should I focus on in Saturday’s long session?', 'Make this week lighter'];
@@ -84,6 +84,15 @@ CHAPTER({
     { kind: 'look', head: 'The Why line', set: { coa_card: 'card' }, target: 'coa.why',
       text: 'Under the headline a small grey line starting <b>Why:</b> names the numbers or notes that led to the change. If Claude gives no reason, there is no line.',
       hint: 'After the arrow the zone shows when the session is not easy, for example Thu 17 Dec · Run · 45 min · Z3–Z4.' },
+    { kind: 'look', head: 'The week line', set: { coa_card: 'card' }, target: 'coa.card',
+      text: 'When a card changes minutes, one small indigo line under the rows shows the plan week’s total before and after, for example <b>Week: 417 → 417 min</b>. A card that touches two weeks shows both, for example <b>Week 12: 417 → 400 min · Week 13: 380 → 397 min</b>.',
+      hint: 'It is plain words, so you need not add up the week yourself. A card that changes no minutes shows no line. The figures here are invented.' },
+    { kind: 'look', head: 'The Coach learns from your choices', set: { coa_card: 'card' }, target: 'coa.card',
+      text: 'The Coach sees your last 12 answers to its cards: applied and kept, cancelled, or applied and then undone. It then suggests more like the ones you kept and fewer like the ones you cancelled or undid.',
+      hint: 'Nothing new shows on the screen. Only the kind of change and your answer are used, never session titles, notes or your name.' },
+    { kind: 'check', head: 'Your keys on all your devices', text: 'You typed your Claude key on the Mac. How does it reach your iPhone?',
+      answers: ['You paste it again on the iPhone', 'Through iCloud Keychain, so you type it once', 'It never does'], right: 1,
+      ok: 'Right. The Claude key and the Garmin key reach your other devices through iCloud Keychain (Settings › your name › iCloud › Passwords and Keychain, switched on). A key saved before 2.41 moves over by itself the first time the app opens on that device, so open the app once on the Mac where you typed it.' },
     { kind: 'try', head: 'Press Apply', set: { coa_card: 'card' }, text: 'Press <b>Apply</b> on the card.', target: 'coa.apply',
       until: S => S.coa_card === 'applied', ok: 'The plan changes now: Thursday’s ride is 45m and Saturday’s run 1h 15m. The card says Applied.',
       robot: [['act', 'coa.apply']] },

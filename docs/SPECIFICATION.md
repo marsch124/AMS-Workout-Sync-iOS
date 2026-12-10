@@ -4246,3 +4246,13 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.40 (120)". How this works: the Coach part (fourth starter) and "A change from the Coach" (Why line, longer, harder, new session, week minutes; the old "never longer or harder" line is gone). Signs in this app: the Not allowed line also covers a week over its minutes; one new line for the grey Why line.
 - **Course.** The Coach chapter (`071-coa.js`) teaches the fourth starter, the Why line and the week-minutes refusal.
 - **Current state, in short.** Everything else is as in 2.39 (119).
+
+## New in 2.41 (121) — week line on Coach cards, learning from choices, keys through iCloud Keychain (10 Dec 2026)
+
+- **Week line.** A Coach card that changes minutes shows one small indigo line under the rows with the plan week's total minutes before and after, for example "Week: 417 → 417 min". A card that touches two weeks shows "Week 12: 417 → 400 min · Week 13: 380 → 397 min". A card that changes no minutes shows no line. Accessibility id `coach-card-week`. Figures here are invented.
+- **Learning from choices.** The Coach is given his last 12 answers to its change cards: applied and kept, cancelled, and applied then undone. The instructions tell it to suggest more like the ones he kept and fewer like the ones he cancelled or undid. Nothing new on screen. Sent: the kind of change and the answer only; never session titles, notes or his name.
+- **Keys through iCloud Keychain.** Before: the Claude (Anthropic) key and the Garmin key were each kept on the device where they were typed, so a key typed on the Mac never showed on the iPhone. Now: both are saved so that iCloud Keychain carries them to his other devices; he types a key once. Needs iCloud Keychain switched on (Settings › your name › iCloud › Passwords and Keychain). Without it a key stays on its own device as before.
+- **Move of an older key.** A key saved before 2.41 moves over by itself the first time the app opens on that device, so the app must be opened once on the device where the key was typed. Remove the key removes it everywhere it is synced.
+- **Words in the app.** What's new has "2.41 (121)". How this works: "A change from the Coach" (week line), "Coach" (learns from your choices), "Garmin" and "Claude" (Type the key once: it reaches your other devices through iCloud Keychain; the old "stays on this device" lines go). Signs in this app: no change, the week line is plain grey words.
+- **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
+- **Current state, in short.** Everything else is as in 2.40 (120).

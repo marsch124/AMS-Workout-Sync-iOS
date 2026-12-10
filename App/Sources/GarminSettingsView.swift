@@ -35,7 +35,7 @@ struct GarminSettingsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 if reader.keySaved { connected } else { notConnected }
                 GymFolderSection(today: store.today)
-                Text("The key stays on this device only. The numbers are shown, they never change your plan.")
+                Text("The key reaches your other devices through iCloud Keychain. The numbers are shown, they never change your plan.")
                     .font(.caption).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 2)

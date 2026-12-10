@@ -45,7 +45,7 @@ struct ClaudeSettingsView: View {
                 ClaudeAskEntry()
                 SectionHeading(text: "Export for Claude")
                 exportRow
-                Text("Your key stays on this device only.")
+                Text("Your key reaches your other devices through iCloud Keychain.")
                     .font(.caption).foregroundStyle(Theme.secondary)
                     .padding(.horizontal, 2)
             }

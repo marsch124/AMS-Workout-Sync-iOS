@@ -253,23 +253,24 @@ enum GuideContent {
         ]),
         GuideSection(id: "garmin", title: "Garmin", picture: "garmin",
                      marks: [GuideMark(1, 132, 30), GuideMark(2, 136, 70), GuideMark(3, 20, 94), GuideMark(4, 140, 94), GuideMark(5, 155, 161), GuideMark(6, 292, 233)], lines: [
-            .n(1, "Connected: a Garmin key is saved on this device; the dots are not the key."),
+            .n(1, "Connected: a Garmin key is saved; the dots are not the key."),
             .n(2, "Last read: when the numbers were last fetched."),
             .n(3, "Read again now asks Garmin at once."),
             .n(4, "Remove the key takes the Garmin numbers away from this device."),
             .n(5, "Gym sessions: your Workout Companion workouts, as on your Garmin Board."),
             .n(6, "Change picks the folder those workouts come from."),
-            .plain("The key stays on this device, so an iPad or a Mac needs it pasted too; the app only reads from Garmin."),
+            .plain("Type the key once: it reaches your other devices through iCloud Keychain; the app only reads from Garmin."),
         ]),
         GuideSection(id: "claude", title: "Claude", picture: "claude",
                      marks: [GuideMark(1, 124, 30), GuideMark(2, 140, 95), GuideMark(3, 288, 152), GuideMark(4, 328, 205)], lines: [
-            .n(1, "Key saved: your own Anthropic key is kept on this device; the dots are not the key."),
+            .n(1, "Key saved: your own Anthropic key is saved; the dots are not the key."),
             .n(2, "Remove the key takes it away and switches Claude off."),
             .n(3, "Let Claude choose among the suggestions is off until you turn it on."),
             .n(4, "This month: what Claude has cost by the app's own count; it stops at 12 US dollars."),
             .plain("Claude only picks among the rule book's choices and words the reason; you still tap."),
             .plain("Only days, minutes and your question go, straight to Anthropic: no name, notes, photographs or health numbers."),
             .plain("The same key writes your week on Sunday evening and answers questions about your plan."),
+            .plain("Type the key once: it reaches your other devices through iCloud Keychain.")
         ]),
         GuideSection(id: "coach", title: "Coach", picture: "coach", lines: [
             .plain("Coach is a chat with Claude about your training, between Body and Progress."),
@@ -281,6 +282,7 @@ enum GuideContent {
             .plain("Questions about illness or pain get the app's own line about seeing a doctor, and nothing is sent."),
             .plain("New chat, top right, clears the chat; it stays on this device."),
             .plain("It needs your key and the Claude switch in Settings › Claude; one answer costs about 1 to 3 US cents, with 12 US dollars a month in all."),
+            .plain("It learns from your choices: it sees your last 12 answers to its cards and suggests more like the ones you kept.")
         ]),
         GuideSection(id: "coachcard", title: "A change from the Coach", picture: "coachcard",
                      marks: [GuideMark(1, 372, 548), GuideMark(2, 372, 595)], lines: [
@@ -296,6 +298,7 @@ enum GuideContent {
             .plain("It never touches a past day, or a session you logged or marked missed."),
             .plain("If a session was changed again, Undo says so and changes nothing; if your plan changed before you tapped Apply, ask the Coach again."),
             .plain("Applied changes are ordinary: they show on Today, Sessions, At a glance, the calendar and in Settings › Plan changes, as Coach and the headline."),
+            .plain("Under the rows a small indigo line shows the week's total before and after, such as Week: 417 → 400 min.")
         ]),
         GuideSection(id: "icloud", title: "The same plan on all your devices", picture: "icloud",
                      marks: [GuideMark(1, 302, 30), GuideMark(2, 30, 103), GuideMark(3, 340, 188), GuideMark(4, 148, 229), GuideMark(5, 238, 400)], lines: [
