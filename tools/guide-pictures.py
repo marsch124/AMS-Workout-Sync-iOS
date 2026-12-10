@@ -52,6 +52,9 @@ PHONE = {
     "safety":    "AMSWS_SAFETY=1",
     "planmaker": "AMSWS_PLANMAKER=draft",
     "reminders": "AMSWS_REMINDERS_PAGE=1",
+    "coach":     "AMSWS_TAB=coach AMSWS_COACH=chat AMSWS_FAKE_CLAUDE=1",
+    "coachcard": "AMSWS_TAB=coach AMSWS_COACH=card AMSWS_FAKE_CLAUDE=1",
+    "coachapplied": "AMSWS_TAB=coach AMSWS_COACH=applied AMSWS_FAKE_CLAUDE=1",
     "glancephone": "AMSWS_TAB=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
 }
 PAD = {
@@ -109,6 +112,7 @@ CUTS = {
     "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760),
     "garmin": (0, 95, 390, 430), "claude": (0, 560, 390, 780), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
+    "coach": (0, 50, 390, 780), "coachcard": (0, 50, 390, 780), "coachapplied": (0, 50, 390, 780),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
     "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070),
 }

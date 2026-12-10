@@ -34,6 +34,71 @@ final class CoachModel: ObservableObject {
         if let data = try? JSONEncoder().encode(chat) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 
+    // MARK: 2.39 change cards
+
+    /* Only the newest applied card offers Undo: one Undo. */
+    var undoable: UUID? { chat.last(where: { $0.card?.state == .applied })?.id }
+
+    private func setCard(_ id: UUID, _ change: (inout CoachCard) -> Void) {
+        guard let i = chat.firstIndex(where: { $0.id == id }), var c = chat[i].card else { return }
+        change(&c)
+        chat[i].card = c
+        keep()
+    }
+
+    func cancel(_ id: UUID) { setCard(id) { $0.state = .cancelled } }
+
+    func apply(_ id: UUID, store: Store) {
+        guard let card = chat.first(where: { $0.id == id })?.card, card.canApply else { return }
+        guard let input = SuggestionKeeper.shared.input(.morning), CoachChange.stillFits(card, input: input) else {
+            message = CoachChange.changedSince
+            return
+        }
+        // The card first (state + ids), as a suggestion logs first: the Undo handle is never lost.
+        guard let ids = store.applySuggestion(card.moves, input: input, why: CoachChange.why(card.headline), first: { ids in
+            self.setCard(id) { $0.state = .applied; $0.changeIDs = ids }
+            return true
+        }),
+              !ids.isEmpty else {
+            setCard(id) { $0.state = .open; $0.changeIDs = [] }
+            message = store.lastProblem ?? CoachChange.changedSince
+            return
+        }
+        message = nil
+    }
+
+    func undo(_ id: UUID, store: Store) {
+        guard id == undoable, let card = chat.first(where: { $0.id == id })?.card, let book = store.book else { return }
+        let live = SuggestionApply.liveIDs(card.changeIDs, in: book)
+        if live.isEmpty {
+            message = SuggestionKeeper.goneWords
+        } else {
+            guard live.count == card.changeIDs.count, live.allSatisfy({ book.canUndo($0) }), store.undoSuggestion(live) else {
+                message = SuggestionKeeper.changedAgainWords
+                return
+            }
+        }
+        if !live.isEmpty { message = nil }
+        setCard(id) { $0.state = .undone }
+    }
+
+    #if DEBUG
+    /* AMSWS_COACH=card / applied: an invented card on the first open session of the next days (pictures only). */
+    func debugCard(store: Store) {
+        let mode = ProcessInfo.processInfo.environment["AMSWS_COACH"]
+        guard ClaudeKey.isFake, mode == "card" || mode == "applied", !chat.contains(where: { $0.card != nil }),
+              let input = SuggestionKeeper.shared.input(.morning),
+              let s = input.sessions.first(where: { $0.day > input.today && $0.counts && $0.status == .open && $0.plannedMin >= 40
+                  && CoachChange.problem([.shorten(session: $0.id, minutes: RuleBook.percent($0.plannedMin, 70))], input: input) == nil }) else { return }
+        let card = CoachChange.card(headline: "A third off one session this week",
+                                    moves: [.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 70))], input: input)
+        chat = ClaudeCoach.inventedChat + [
+            CoachMessage(role: .you, text: "My legs are heavy. Can you make this week a bit lighter?"),
+            CoachMessage(role: .coach, text: "Yes. Your sleep has been short three nights running, so I would trim one session by about a third and keep the rest as it is. Here is the change:", card: card)]
+        if mode == "applied", let id = chat.last?.id { apply(id, store: store) }
+    }
+    #endif
+
     func newChat() {
         chat = []; message = nil
         UserDefaults.standard.removeObject(forKey: Self.key)
@@ -61,14 +126,21 @@ final class CoachModel: ObservableObject {
         let done = store.view.map { ClaudeCoach.done(DoneTable.rows($0), today: today) } ?? []
         let mornings = ClaudeCoach.mornings(today: today, feel: Diary.shared.feel, notes: Diary.shared.notes,
                                             history: GarminReader.shared.history, battery: GarminReader.shared.bodyBatteryDays)
-        let background = ClaudeCoach.backgroundText(CoachBackground(plan: plan, done: done, mornings: mornings))
+        let input = SuggestionKeeper.shared.input(.morning)
+        let background = ClaudeCoach.backgroundText(CoachBackground(plan: plan, done: done, mornings: mornings),
+                                                    changeable: input.map(CoachChange.sessionsText))
         let body = ClaudeCoach.body(chat: chat, background: background)
         let result = await ClaudeClient.shared.run(kind: "coach", label: "Answered in the Coach", body: body,
                                                    fake: ClaudeCoach.inventedChat[1].text,
                                                    timeout: ClaudeCoach.requestTimeout, read: ClaudeCoach.read)
         switch result {
         case .answer(let answer):
-            chat = chat.adding(CoachMessage(role: .coach, text: answer))
+            let (words, block) = CoachChange.split(answer)
+            var card: CoachCard?
+            if let block, let parsed = CoachChange.parse(block), let now = SuggestionKeeper.shared.input(.morning) {
+                card = CoachChange.card(headline: parsed.headline, moves: parsed.moves, input: now)
+            }
+            chat = chat.adding(CoachMessage(role: .coach, text: words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words, card: card))
             keep()
         case .notPassed:
             message = ClaudeCoach.didNotPass
@@ -99,7 +171,13 @@ struct CoachView: View {
                             } else if model.chat.isEmpty {
                                 starters
                             }
-                            ForEach(model.chat) { bubble($0) }
+                            ForEach(model.chat) { m in
+                                bubble(m)
+                                if let c = m.card { CoachCardView(card: c, undoable: model.undoable == m.id,
+                                                                  cancel: { model.cancel(m.id) },
+                                                                  apply: { model.apply(m.id, store: store) },
+                                                                  undo: { model.undo(m.id, store: store) }) }
+                            }
                             if model.busy {
                                 HStack(spacing: 8) {
                                     SwiftUI.ProgressView().tint(Theme.coach)
@@ -119,7 +197,12 @@ struct CoachView: View {
                     .scrollDismissesKeyboard(.interactively)
                     .onChange(of: model.chat.count) { _, _ in withAnimation { reader.scrollTo("end", anchor: .bottom) } }
                     .onChange(of: model.busy) { _, _ in withAnimation { reader.scrollTo("end", anchor: .bottom) } }
-                    .onAppear { reader.scrollTo("end", anchor: .bottom) }
+                    .onAppear {
+                        #if DEBUG
+                        model.debugCard(store: store)
+                        #endif
+                        reader.scrollTo("end", anchor: .bottom)
+                    }
                 }
                 if on { inputBar }
             }
@@ -252,5 +335,82 @@ struct CoachView: View {
         }
         .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 6)
         .background(Theme.coachGround)
+    }
+}
+
+/* 2.39: a change the Coach proposes — before → after per session, Cancel and Apply, then one Undo. */
+struct CoachCardView: View {
+    let card: CoachCard
+    let undoable: Bool
+    let cancel: () -> Void
+    let apply: () -> Void
+    let undo: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "calendar.badge.clock").foregroundStyle(Theme.coach)
+                Text("Change to your plan").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.coach)
+            }
+            Text(card.headline).font(.footnote.weight(.medium)).foregroundStyle(Theme.text)
+            ForEach(Array(card.rows.enumerated()), id: \.offset) { _, r in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(r.before).font(.footnote).foregroundStyle(Theme.secondary)
+                        .strikethrough(card.state == .applied, color: Theme.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\u{2192}").font(.footnote.weight(.bold)).foregroundStyle(Theme.coach)
+                        Text(r.after).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("coach-card-row")
+            }
+            if let b = card.broken {
+                Text(b).font(.footnote.weight(.medium)).foregroundStyle(Theme.coachWarning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("coach-card-broken")
+            }
+            footer
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.coachSurface))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.coach.opacity(0.35), lineWidth: 1))
+        .padding(.trailing, 24)
+        .accessibilityIdentifier("coach-card")
+    }
+
+    @ViewBuilder private var footer: some View {
+        switch card.state {
+        case .open:
+            HStack(spacing: 10) {
+                Button(action: cancel) { Text(card.broken == nil ? "Cancel" : "Close").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered).tint(Theme.coach)
+                    .accessibilityIdentifier("coach-card-cancel")
+                if card.broken == nil {
+                    Button(action: apply) { Text("Apply").fontWeight(.semibold).frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent).tint(Theme.coachFill)
+                        .accessibilityIdentifier("coach-card-apply")
+                }
+            }
+        case .applied:
+            HStack {
+                Label("Applied to your plan", systemImage: "checkmark.circle.fill")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                    .accessibilityIdentifier("coach-card-applied")
+                Spacer()
+                if undoable {
+                    Button("Undo", action: undo).buttonStyle(.bordered).tint(Theme.coach)
+                        .accessibilityIdentifier("coach-card-undo")
+                }
+            }
+        case .cancelled:
+            Text("Cancelled \u{2014} your plan is untouched.").font(.footnote).foregroundStyle(Theme.secondary)
+                .accessibilityIdentifier("coach-card-cancelled")
+        case .undone:
+            Text("Undone \u{2014} your plan is as it was.").font(.footnote).foregroundStyle(Theme.secondary)
+                .accessibilityIdentifier("coach-card-undone")
+        }
     }
 }

@@ -26,7 +26,7 @@ CHAPTER({
       <b class="cla-title">Claude</b>
       <div class="k-card k-muted k-small"><p class="cla-line">It picks among the choices the rule book offers and words the reason. It changes nothing; you still tap.</p>
         <p class="cla-line">Nothing else is sent: not your name, notes, session titles, photographs, tests, zones, weight, or the Health and Garmin morning numbers.</p>
-        <p class="cla-line">It costs about a dollar a month, never more than 5 US dollars a month. The app stops asking when the month reaches it.</p></div>
+        <p class="cla-line">It costs about a dollar a month, never more than 12 US dollars a month. The app stops asking when the month reaches it.</p></div>
       ${S.cla_key ? `<div class="k-card"><b class="k-oktext">Key saved</b><span class="k-muted k-small">••••••••••••</span></div>
         <div><button class="k-btn k-danger" data-act="cla.remove" data-t="cla.remove"><span>Remove the key</span></button></div>`
       : `${K.input('cla_typed', S, { ph: 'Type your Anthropic key', t: 'cla.key' })}
@@ -34,7 +34,7 @@ CHAPTER({
         <div class="k-line">${K.btn('Cancel', 'cla.cancel')}${K.btn('Save', 'cla.save', { main: true, t: 'cla.save' })}</div>`}
       <div class="k-card">${K.switch(S.cla_on, 'Let Claude choose among the suggestions', 'cla.on', { t: 'cla.on', off: !S.cla_key })}
         ${S.cla_key ? '' : '<span class="k-muted k-small">Needs a key first.</span>'}</div>
-      <b class="k-small" data-t="cla.month">${S.cla_key ? 'This month: 0.12 US dollars of 5.00 · 6 answers' : 'This month: 0.00 US dollars of 5.00 · 0 answers'}</b>
+      <b class="k-small" data-t="cla.month">${S.cla_key ? 'This month: 0.12 US dollars of 12.00 · 6 answers' : 'This month: 0.00 US dollars of 12.00 · 0 answers'}</b>
       <span class="k-cap">What Claude answered</span>
       ${S.cla_key ? `<div class="k-card"><b class="k-small">16 Sep, 07:12 · Chose: Mon swim: no pool while away ${CLA_ARROW()} easy run 35 min</b>
         <span class="k-small">Why: you are away until 19 Sep without a pool; an easy run keeps the day aerobic.</span><span class="k-muted k-small">0.02 US dollars</span></div>`
@@ -126,7 +126,7 @@ CHAPTER({
       ok: 'The page says Key saved with a row of dots. The real app first asks Anthropic with one tiny test message that holds nothing of yours, and keeps a key only if it is accepted.',
       robot: [['in', 'cla_typed', 'practice-key'], ['act', 'cla.save']] },
     { kind: 'try', head: 'Switch Claude on', text: 'Press the switch <b>Let Claude choose among the suggestions</b>.', set: { cla_key: true }, target: 'cla.on',
-      until: S => S.cla_on, ok: 'Claude is on. Under the switch the page counts the month: This month: 0.12 US dollars of 5.00 · 6 answers (invented). It stops asking at 5.00.',
+      until: S => S.cla_on, ok: 'Claude is on. Under the switch the page counts the month: This month: 0.12 US dollars of 12.00 · 6 answers (invented). It stops asking at 12.00.',
       robot: [['act', 'cla.on']] },
     { kind: 'look', head: 'The key, the cost and the log', shot: 'cla-01-page-key',
       text: 'With a key saved: <b>Key saved</b> in green, <b>Remove the key</b>, the switch, the month line and the list <b>What Claude answered</b>. It shows the last 30 answers: the time, what Claude chose, the reason and the cost. Never your key and never your plan.',
@@ -142,7 +142,7 @@ CHAPTER({
       until: S => S.cla_touch, ok: 'The other choices show. From now on a late answer from Claude is thrown away, so the words never change under your finger.',
       robot: [['act', 'cla.other']] },
     { kind: 'look', head: 'When Claude cannot choose', shot: 'cla-04-cannot-choose',
-      text: 'If Anthropic refuses, the card still works and says so in one grey line under the reason: <b>Claude could not choose: Anthropic no longer accepts your key. Settings \u2192 Claude.</b> The same goes for no credit left and for the month’s 5 US dollars used. Settings › Claude says it too, and the row reads <b>On, but not choosing</b>.',
+      text: 'If Anthropic refuses, the card still works and says so in one grey line under the reason: <b>Claude could not choose: Anthropic no longer accepts your key. Settings \u2192 Claude.</b> The same goes for no credit left and for the month’s 12 US dollars used. Settings › Claude says it too, and the row reads <b>On, but not choosing</b>.',
       hint: 'It clears by itself at the next answer that works, or when you type a new key.' },
     { kind: 'try', head: 'Ask Claude for your week', text: 'On Sunday evening and Monday, Today shows a green card. Press <b>Write my week</b>.',
       set: { screen: 'cla.week', part: 'today', cla_key: true, cla_on: true }, target: 'cla.write', until: S => S.cla_week === 'written',

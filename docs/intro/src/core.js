@@ -12,9 +12,9 @@ const kr = n => num(n) + ' kr';
 
 /* The app's parts, with the app's names. The iPhone has six tabs along the bottom; the iPad and the Mac have a side list with
    one more page, "Plan". Each part has its own colour, as in the app. */
-const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['glance', 'At a glance', 'mobility'], ['body', 'Body', 'body'],
+const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['glance', 'At a glance', 'mobility'], ['body', 'Body', 'body'], ['coach', 'Coach', 'talk'],
   ['progress', 'Progress', 'run'], ['settings', 'Settings', 'strength']];
-const PHONE_TABS = ['today', 'sessions', 'glance', 'body', 'progress', 'settings'];   // since 2.25 the iPhone has six tabs, in the app's order
+const PHONE_TABS = ['today', 'sessions', 'glance', 'body', 'coach', 'progress', 'settings'];   // since 2.38 (Coach) the iPhone has seven tabs, in the app's order
 const PHONE_LABEL = { glance: 'Glance' };   // the tab is called Glance; the side list row is called At a glance
 const partName = id => (PARTS.find(p => p[0] === id) || [0, id])[1];
 /* A length the way the app writes it: 35m, 1h 05m. */

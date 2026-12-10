@@ -363,7 +363,7 @@ extension RuleBook {
         for c in book.changes where !c.undone { newest[c.key] = c }
         var out = Set<String>()
         for w in book.sessions where w.discipline.id == "rest" {
-            if w.title == SuggestionApply.restTitle || newest[w.key]?.why.hasPrefix("Suggestion:") == true { out.insert(w.key) }
+            if w.title == SuggestionApply.restTitle || (newest[w.key].map { $0.why.hasPrefix("Suggestion:") || $0.why.hasPrefix("Coach:") } ?? false) { out.insert(w.key) }
         }
         return out
     }
@@ -397,7 +397,7 @@ extension RuleBook {
      * Spec 1.1: the cap moves only when he accepts a plan edit.
      */
     public static func addedOnPurpose(_ book: PlanBook) -> [Workout] {
-        book.changes.filter { $0.kind == "add" && !$0.undone && !$0.why.hasPrefix("Suggestion:") }.compactMap { add in
+        book.changes.filter { $0.kind == "add" && !$0.undone && !$0.why.hasPrefix("Suggestion:") && !$0.why.hasPrefix("Coach:") }.compactMap { add in
             guard book.session(add.key) != nil else { return nil }
             let later = book.changes.first { $0.key == add.key && $0.kind != "add" && $0.undo != nil }
             return later?.undo ?? book.session(add.key)

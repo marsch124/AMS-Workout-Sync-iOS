@@ -48,6 +48,8 @@ enum Theme {
     static let coachFill = Color.dynamic(light: 0x4338CA, dark: 0x4F46E5)
     /* The Coach's answer bubbles and the field. */
     static let coachSurface = Color.dynamic(light: 0xFFFFFF, dark: 0x1F2042)
+    /* 2.39: the "Not allowed:" line on a Coach card (the orange of Bad, one meaning: a rule says no). */
+    static let coachWarning = Color.dynamic(light: 0xC2570A, dark: 0xFF9A3D)
     /* The head card's fill (white words stand on it by day and by night). */
     static let bodyFill = Color.dynamic(light: 0xC21E6E, dark: 0xB81868)
     /* A tile, and the page behind: lightly tinted with Body's colour. */

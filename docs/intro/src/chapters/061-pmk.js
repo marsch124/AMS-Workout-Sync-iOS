@@ -119,7 +119,7 @@ CHAPTER({
           <span class="k-line">${btn('Use these changes', 'pmk.use', { main: true, t: 'pmk.use' })}${btn('Keep the draft as it is', 'pmk.keep', { out: true, t: 'pmk.keep' })}</span>` : ''}
         ${S.pmk_ask === 2 ? `<span class="k-muted k-small" data-t="pmk.taken">Taken: Base: 10 % more time each week.</span>` : ''}
         ${S.pmk_ask === 3 ? `<span class="k-muted k-small" data-t="pmk.kept">Nothing in the draft changed.</span>` : ''}
-        ${S.pmk_ask === 0 ? `<span class="k-muted k-small">The draft’s weeks, hours and week shape — no names, no notes. It counts toward the 5 US dollars a month. Claude may only pick from the changes the rules allow.</span>${btn('Ask Claude to look it over', 'pmk.askc', { out: true, t: 'pmk.askc' })}` : ''}`)}
+        ${S.pmk_ask === 0 ? `<span class="k-muted k-small">The draft’s weeks, hours and week shape — no names, no notes. It counts toward the 12 US dollars a month. Claude may only pick from the changes the rules allow.</span>${btn('Ask Claude to look it over', 'pmk.askc', { out: true, t: 'pmk.askc' })}` : ''}`)}
       <div class="pmk-weeks"><span class="pmk-cap pmk-rustink">THE WEEKS</span><span class="k-muted k-small">Tap a week to see its sessions.</span>
         ${WEEKS.map(w => `<button class="pmk-wrow" data-act="pmk.weekrow" data-arg="${w[0]}" data-t="pmk.wk:${w[0]}"><span class="k-line"><b>Week ${w[0]} · ${w[1]}</b><b class="pmk-fig">${w[2]}</b><span class="k-muted">›</span></span>
           <span class="k-small"><b>${w[3]}</b>${w[4] ? ' · <span class="k-muted">' + w[4] + '</span>' : ''}</span><span class="pmk-wbar"><i style="width:${w[6]}%"></i></span><span class="k-muted k-small">${w[5]}</span></button>`).join('')}

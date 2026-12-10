@@ -4215,3 +4215,20 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Unchanged.** The note, Open, the 100 km reminder and the Shoes and bikes pages.
 - **Words in the app.** What's new has "2.32 (112)". How this works: Today (pill), Today further down (Add to PARAGON) and Shoes and bikes (new pairs) have new lines; no new numbered mark. Signs in this app: one new line under Today for the slate pill.
 - **Current state, in short.** Everything else is as in 2.31 (111).
+
+## New in 2.39 (119) — the Coach suggests plan changes with an Apply button (10 Dec 2026)
+
+### The change card (2.39)
+
+- **When.** When the Coach (2.38) suggests a change to the plan, the chat shows a card titled "Change to your plan" (`CoachChange` in Core, shown by `CoachView`). One row per session: before → after: day, session sport, minutes, "easy" if made easier, "Rest" if dropped. Buttons: Cancel and Apply (Apply is the full-colour indigo main button).
+- **Nothing changes until Apply.** Cancel: the card shows "Cancelled — your plan is untouched." in grey. Apply: all changes made at once; the card shows a green tick and "Applied to your plan" and one Undo button.
+- **Undo.** Puts all of that card's changes back in one go. Refused, with nothing undone, if a session was changed again since: "This session was changed again since, so nothing was undone."
+- **Stale plan.** If the plan changed between the answer and the tap, Apply is refused: "Your plan has changed since; ask the Coach again."
+- **The move menu.** The card can use only the rule book's moves: M1 drop to "Rest (your choice)"; M2 swap with the next easy session; M3 shorten; M4 make easier (zones 1 to 2, optionally a row or an easy spin); M5 move to another day in the same week, never a Friday; M6 bring an easy week forward; M7 an extra rest day.
+- **Never.** A change never makes a session longer or harder, never touches a past day, and never touches a logged or missed session.
+- **Hard limits.** The rule book's hard limits are checked, all but L11 (the calm limit: cards a day and a week, one open card, none in race week, a taken change left alone a week) and L12 (the per-trigger menu), because the person asked himself. If any limit fails the card shows one plain orange line starting "Not allowed:" with the reason, and only a button "Close" (the Cancel); no Apply.
+- **Applied changes are ordinary plan changes.** They show on Today, Sessions, Glance and the calendar, and in Settings › Plan changes with the why-line "Coach: <headline>".
+- **What is sent.** Claude now also gets the keys of the sessions of the next 14 days: key, day, sport, minutes, zone; never titles, so it can name them. Everything else sent is as in 2.38.
+- **Words.** `ClaudeCoach.neverChanges` changed: it no longer says the Coach only advises; it says it suggests changes and the person applies them with Apply. The 2.38 line "Changes with an Apply button come in 2.39" is now true; 2.38's "never changes the plan" describes 2.38 only.
+- **Words in the app.** What's new has "2.39 (119)". How this works: new part "coachcard" (pictures `guide-coachcard-day.jpg` / `-night.jpg`, to be taken; marks 1 rows before → after, 2 rule line, 3 Cancel / Apply, 4 Undo after Apply; mark places are first guesses to be moved on the real picture); the Coach part's "tips only" line is replaced. Signs in this app: three new lines (arrow →, the green tick on an applied card, the orange "Not allowed:" line); the green tick line now also names the Coach card, so one tick still means "done". The arrow differs from the small sort arrow beside table headings.
+- **Current state, in short.** Everything else is as in 2.38 (118).

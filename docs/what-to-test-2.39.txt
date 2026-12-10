@@ -1,0 +1,14 @@
+Coach: changes to your plan with an Apply button.
+
+1. Open the Coach tab and ask it to make a session easier or shorter, for example "make Thursday's run easier".
+2. A card, Change to your plan, shows one row per session: before, an arrow, after. Nothing in the plan has changed yet. Check Today or Sessions.
+3. Tap Cancel. The card says Cancelled, your plan is untouched, in grey. Ask again for a new card.
+4. Tap Apply. The card shows a green tick and Applied to your plan, with one Undo button.
+5. Look at Today, Sessions, Glance and the calendar: the session is changed. In Settings > Plan changes the reason reads Coach and the headline.
+6. Tap Undo. The session is as before. Apply again, change that session by hand with Move or Change, then tap Undo: it says "This session was changed again since, so nothing was undone."
+7. Ask for something not allowed, such as moving a session to a Friday or a past day, or making a session longer. You should see one orange line starting Not allowed: with the reason, and only a Close button.
+8. Ask for a change, then change the plan by hand before tapping Apply. Apply should say "Your plan has changed since; ask the Coach again."
+9. Ask "what is on Saturday?". The Coach should name the right session.
+10. Ask about being ill or a pain: still the fixed line about a doctor.
+11. How this works > A change from the Coach: the picture is new; check the lines read right.
+12. Settings > What's new: 2.39 (119) is at the top.

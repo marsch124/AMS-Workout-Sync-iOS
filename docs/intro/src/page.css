@@ -9,7 +9,7 @@
   --win: #F6F8F8; --win-side: #E9EFEF; --win-sel: #DCE6E6; --win-fg: #16302F; --win-muted: #5C7373; --win-line: #DCE6E6; --card: #FFFFFF; --card-2: #EEF3F3;
   --desk-a: #CFE3DC; --desk-b: #E6EDF5; --phone-edge: #1C1C1E;
   --s-ok: #00875A; --s-ok-text: #00754E; --s-needs: #E8862E; --s-needs-text: #A9540F; --s-needs-soft: #FCEEDD; --s-fail: #C81E1E; --s-fail-text: #C81E1E;
-  --i-today: #00875A; --i-plan: #1266C8; --i-sessions: #1266C8; --i-body: #C21E6E; --i-progress: #7C3AED; --i-settings: #5A6B7B; --i-season: #B45309;
+  --i-today: #00875A; --i-plan: #1266C8; --i-sessions: #1266C8; --i-body: #C21E6E; --i-progress: #7C3AED; --i-settings: #5A6B7B; --i-season: #B45309; --i-coach: #4F46E5;
   --body-tile: #F7DFEA; --body-ground: #FBF1F6; --today-col: #DDEFE6; --tomorrow: #E8F1FB; --extra: #DE9B26; --race: #EF4444;
   --sp-swim: #4F87F8; --sp-bike: #FFD60A; --sp-run: #85CE6C; --sp-strength: #FF8C1A; --sp-rowing: #0D9488; --sp-mobility: #8650FE; --sp-race: #EF4444; --sp-rest: #64748B; --sp-other: #22D3EE;
   --ink-swim: #2B4A88; --ink-bike: #8C7506; --ink-run: #49713B; --ink-strength: #8C4D0E; --ink-rowing: #075149; --ink-mobility: #4A2C8C; --ink-race: #832525; --ink-rest: #374050; --ink-other: #137486;
@@ -24,7 +24,7 @@
   --win: #0A1F1F; --win-side: #0F2828; --win-sel: #21403F; --win-fg: #FFFFFF; --win-muted: #A0B8B8; --win-line: #2A5555; --card: #1A3535; --card-2: #21403F;
   --desk-a: #0C2420; --desk-b: #14202C; --phone-edge: #4A4A50;
   --s-ok: #00C97B; --s-ok-text: #33D69A; --s-needs: #F0943F; --s-needs-text: #F5AE66; --s-needs-soft: #3A2A18; --s-fail: #FF6B6B; --s-fail-text: #FF8782;
-  --i-today: #00C97B; --i-plan: #3B9EFF; --i-sessions: #3B9EFF; --i-body: #F472B6; --i-progress: #C084FC; --i-settings: #94A3B8; --i-season: #F59E0B;
+  --i-today: #00C97B; --i-plan: #3B9EFF; --i-sessions: #3B9EFF; --i-body: #F472B6; --i-progress: #C084FC; --i-settings: #94A3B8; --i-season: #F59E0B; --i-coach: #818CF8;
   --body-tile: #3A1C2E; --body-ground: #1A0F16; --today-col: #0F3A30; --tomorrow: #122B3D; --extra: #F0B855; --race: #EF4444;
   --sp-swim: #4F87F8; --sp-bike: #FFD60A; --sp-run: #85CE6C; --sp-strength: #FF8C1A; --sp-rowing: #0D9488; --sp-mobility: #8650FE; --sp-race: #EF4444; --sp-rest: #64748B; --sp-other: #22D3EE;
   --ink-swim: #4F87F8; --ink-bike: #FFD60A; --ink-run: #85CE6C; --ink-strength: #FF8C1A; --ink-rowing: #2CC4B6; --ink-mobility: #A47CFE; --ink-race: #FF6B6B; --ink-rest: #A3B1C2; --ink-other: #22D3EE;
@@ -36,7 +36,7 @@
   --win: #0A1F1F; --win-side: #0F2828; --win-sel: #21403F; --win-fg: #FFFFFF; --win-muted: #A0B8B8; --win-line: #2A5555; --card: #1A3535; --card-2: #21403F;
   --desk-a: #0C2420; --desk-b: #14202C; --phone-edge: #4A4A50;
   --s-ok: #00C97B; --s-ok-text: #33D69A; --s-needs: #F0943F; --s-needs-text: #F5AE66; --s-needs-soft: #3A2A18; --s-fail: #FF6B6B; --s-fail-text: #FF8782;
-  --i-today: #00C97B; --i-plan: #3B9EFF; --i-sessions: #3B9EFF; --i-body: #F472B6; --i-progress: #C084FC; --i-settings: #94A3B8; --i-season: #F59E0B;
+  --i-today: #00C97B; --i-plan: #3B9EFF; --i-sessions: #3B9EFF; --i-body: #F472B6; --i-progress: #C084FC; --i-settings: #94A3B8; --i-season: #F59E0B; --i-coach: #818CF8;
   --body-tile: #3A1C2E; --body-ground: #1A0F16; --today-col: #0F3A30; --tomorrow: #122B3D; --extra: #F0B855; --race: #EF4444;
   --sp-swim: #4F87F8; --sp-bike: #FFD60A; --sp-run: #85CE6C; --sp-strength: #FF8C1A; --sp-rowing: #0D9488; --sp-mobility: #8650FE; --sp-race: #EF4444; --sp-rest: #64748B; --sp-other: #22D3EE;
   --ink-swim: #4F87F8; --ink-bike: #FFD60A; --ink-run: #85CE6C; --ink-strength: #FF8C1A; --ink-rowing: #2CC4B6; --ink-mobility: #A47CFE; --ink-race: #FF6B6B; --ink-rest: #A3B1C2; --ink-other: #22D3EE;

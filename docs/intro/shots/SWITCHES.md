@@ -265,3 +265,8 @@ Same switches as before unless noted; `AMSWS_HOME=app`, `AMSWS_TODAY=2026-09-16`
 - **tst-06-niggles** — a copy of log-05-niggles (2.35 build)
 - **set-06-foot** — `AMSWS_TAB=settings AMSWS_TODAY_OFFSET=3400` (2.35 build, iPhone 17e; was taken by hand before)
 - **tod-02-session-weather** — `AMSWS_TAB=today AMSWS_FAKE_WEATHER=1 AMSWS_FAKE_DONE=1 AMSWS_FEEL=4` (2.36 build, iPhone 17e: shows the slim faces row)
+
+## Coach (2.38 and 2.39) — to be taken by someone else, invented plan, `AMSWS_FAKE_CLAUDE=1`
+- **coa-01-chat** — `AMSWS_TAB=coach AMSWS_COACH=chat AMSWS_FAKE_CLAUDE=1`
+- **coa-02-card** — `AMSWS_TAB=coach AMSWS_COACH=card AMSWS_FAKE_CLAUDE=1` (a change card with Cancel and Apply)
+- **coa-03-applied** — `AMSWS_TAB=coach AMSWS_COACH=applied AMSWS_FAKE_CLAUDE=1` (the applied card with Undo)

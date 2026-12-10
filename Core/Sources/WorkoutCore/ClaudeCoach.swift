@@ -19,9 +19,11 @@ public struct CoachMessage: Codable, Equatable, Identifiable, Sendable {
     public let at: Date
     /* The app's own fixed answer: nothing was sent. */
     public var local: Bool
+    /* 2.39: a change to the plan the Coach proposed with this answer. */
+    public var card: CoachCard?
 
-    public init(id: UUID = UUID(), role: Role, text: String, at: Date = Date(), local: Bool = false) {
-        self.id = id; self.role = role; self.text = text; self.at = at; self.local = local
+    public init(id: UUID = UUID(), role: Role, text: String, at: Date = Date(), local: Bool = false, card: CoachCard? = nil) {
+        self.id = id; self.role = role; self.text = text; self.at = at; self.local = local; self.card = card
     }
 }
 
@@ -102,7 +104,7 @@ public enum ClaudeCoach {
     public static let maxTokens = 2000
     public static let keptTurns = 30
     public static let longestQuestion = 600
-    public static let longestAnswer = 3000
+    public static let longestAnswer = 5000
     public static let doneDays = 42
     public static let morningDays = 14
     public static let requestTimeout: TimeInterval = 75
@@ -112,14 +114,15 @@ public enum ClaudeCoach {
                                   "What should I focus on in Saturday\u{2019}s long session?"]
 
     public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. Never your name, photographs, session titles, tests or weight."
-    public static let neverChanges = "The Coach advises only. To change a session, use Move or Change, or the suggestion card on Today."
+    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Apply, and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."
 
     public static let system = """
     You are the personal triathlon coach of ONE athlete, inside his training app. Speak plain British English, warm and direct, like a good coach talking to him: short paragraphs, at most 180 words unless he asks for more, no headings, no tables, at most one short list.
     You get his plan, his done sessions with his own notes, his morning answers and his Garmin morning numbers below. Use them: point to the actual days and figures. Say what you see, what it likely means, and one or two concrete things to do. If the data is thin or missing, say so plainly; never invent numbers.
-    You never change the plan yourself. If a change would help, say exactly what you would change (day, session, minutes) and tell him to use Move or Change on that session, or the suggestion card on Today. Respect the rule book below when you suggest a change.
+    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Apply. Respect the rule book below; a card that breaks it is shown to him as not allowed.
+    \(CoachChange.instructions)
     No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Unwell at the top of Today. Never promise or guess race times.
     """
 
@@ -135,7 +138,7 @@ public enum ClaudeCoach {
 
     // MARK: what is sent
 
-    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings()) -> String {
+    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings(), changeable: String? = nil) -> String {
         var lines: [String] = []
         lines.append("Today is \(b.plan.today).")
         if !b.plan.phase.isEmpty { lines.append("The phase: \(b.plan.phase).") }
@@ -147,6 +150,7 @@ public enum ClaudeCoach {
         lines.append("")
         lines.append("The plan, this week and the next two (minutes; done or missed where it is):")
         for d in b.plan.days { lines.append(d.day + ": " + d.sessions) }
+        if let changeable { lines.append(""); lines.append(changeable) }
         lines.append("")
         lines.append("Done in the last \(doneDays) days, oldest first:")
         if b.done.isEmpty { lines.append("nothing recorded") }
