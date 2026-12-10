@@ -18,6 +18,20 @@ enum SideRow: String, CaseIterable {
         }
     }
 
+    /* The same drawn mark as the iPhone's tab (Plan has no tab there: its own plan mark). */
+    var icon: String {
+        switch self {
+        case .today: return "icon-swim"
+        case .plan: return "icon-plan"
+        case .sessions: return "icon-bike"
+        case .glance: return "icon-mobility"
+        case .body: return "icon-body"
+        case .coach: return "icon-walk"
+        case .progress: return "icon-run"
+        case .settings: return "icon-strength"
+        }
+    }
+
     /* Each word in its part's colour. */
     var colour: Color {
         switch self {
@@ -212,7 +226,12 @@ struct SideList: View {
         return Button {
             if on { again(row) } else { selection = row }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 10) {
+                Glyph(name: row.icon, size: 26)
+                    .foregroundStyle(row.colour)
+                    .frame(width: 32, height: 32)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(row.colour.opacity(on ? 0.18 : 0.10)))
+                    .accessibilityHidden(true)
                 Text(row.title)
                     .font(.headline)
                     .foregroundStyle(row.colour)
@@ -226,8 +245,8 @@ struct SideList: View {
                         .accessibilityHidden(true)
                 }
             }
-                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
-                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                .padding(.horizontal, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(on ? Theme.surface : Color.clear)
