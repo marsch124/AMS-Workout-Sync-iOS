@@ -26,3 +26,30 @@ final class CoachChange239Tests: XCTestCase {
         XCTAssertNil(CoachChange.split("Hi <plan-change>{\"head").block)
     }
 }
+
+final class CoachChange240Tests: XCTestCase {
+    func testLongerHarderAddAndWhyWithinTheRules() throws {
+        let f = Fixture.standard()
+        let today = Fixture.day(1, 0)
+        let input = f.input(today)
+        let easyRun = f.id(1, "Steady easy run with pickups")
+        let json = "{\"headline\":\"More run\",\"why\":\"HRV 58, slept 8 h\",\"moves\":[{\"move\":\"longer\",\"session\":\"\(easyRun)\",\"minutes\":45}]}"
+        let p = try XCTUnwrap(CoachChange.parse(json))
+        XCTAssertEqual(p.why, "HRV 58, slept 8 h")
+        XCTAssertEqual(CoachChange.card(headline: p.headline, moves: p.moves, input: input, why: p.why).why, "HRV 58, slept 8 h")
+        // Over the week's planned minutes is refused; the same minutes taken from another session that week passes.
+        XCTAssertNotNil(CoachChange.problem(p.moves, input: input))
+        let ride = f.id(1, "Long ride, even pace")
+        XCTAssertNil(CoachChange.problem(p.moves + [.shorten(session: ride, minutes: 85)], input: input))
+        XCTAssertNotNil(CoachChange.problem([.lengthen(session: easyRun, minutes: 30)], input: input))
+        // A new session on Friday breaks the rest day.
+        XCTAssertNotNil(CoachChange.problem([.addSession(sport: .run, day: Fixture.day(1, 4), minutes: 30, intensity: "Z2")], input: input))
+        XCTAssertNil(CoachChange.parse("{\"moves\":[{\"move\":\"harder\",\"session\":\"x\",\"zone\":\"fast\"}]}"))
+        // A new session that passes becomes a fresh edit, not a copy.
+        let add: [Move] = [.addSession(sport: .swim, day: Fixture.day(1, 3), minutes: 30, intensity: "Z2")]
+        if CoachChange.problem(add, input: input) == nil {
+            let edits = try SuggestionApply.edits(for: add, input: input)
+            guard case .fresh = edits.last else { return XCTFail("not fresh") }
+        }
+    }
+}

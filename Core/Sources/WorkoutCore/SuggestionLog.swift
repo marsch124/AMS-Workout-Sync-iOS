@@ -349,11 +349,14 @@ public enum SuggestionEdit: Equatable, Sendable {
     case drop(key: String)
     /* A copy of a session on another day (an easy week brought forward). */
     case add(copyOf: String, day: String)
+    /* 2.40: a new session the Coach adds (no copy). */
+    case fresh(day: String, sport: RBSport, minutes: Int, intensity: String, title: String)
 
     public var key: String {
         switch self {
         case .change(let k, _, _, _, _, _, _), .drop(let k): return k
         case .add(let k, _): return k
+        case .fresh: return ""
         }
     }
 }
@@ -379,6 +382,10 @@ public enum SuggestionApply {
         }
         let known = Set(input.sessions.map(\.id))
         for a in after where !known.contains(a.id) {
+            if a.id.hasPrefix(RuleBook.coachNewPrefix) {
+                out.append(.fresh(day: a.day, sport: a.sport, minutes: a.plannedMin, intensity: a.intensity, title: a.title))
+                continue
+            }
             let source = String(a.id.split(separator: "@").first ?? Substring(a.id))
             out.append(.add(copyOf: source, day: a.day))
         }
@@ -480,6 +487,8 @@ public enum SuggestionApply {
             if let star { d.isKey = star }
         case .add(_, let day):
             d.dayKey = day
+        case .fresh(let day, let sport, let minutes, let intensity, let title):
+            return SessionDraft(dayKey: day, sport: sport.rawValue, title: title, minutes: Double(minutes), intensity: intensity)
         }
         return d
     }
@@ -502,6 +511,11 @@ public enum SuggestionApply {
         var copy = book
         var ids: [String] = []
         for edit in edits {
+            if case .fresh = edit {
+                _ = try copy.add(draft(for: edit, from: SessionDraft(dayKey: "", sport: "")), why: why, now: now)
+                if let id = copy.changes.last?.id { ids.append(id) }
+                continue
+            }
             guard let base = copy.draft(of: edit.key) else { throw BookError.noSession(edit.key) }
             let d = draft(for: edit, from: base)
             switch edit {

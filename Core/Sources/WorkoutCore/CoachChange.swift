@@ -21,6 +21,8 @@ public struct CoachRow: Codable, Equatable, Sendable {
 public struct CoachCard: Codable, Equatable, Sendable {
     public enum State: String, Codable, Sendable { case open, applied, cancelled, undone }
     public var headline: String
+    /* 2.40: one short line — which of his numbers or notes led to it. */
+    public var why: String?
     public var moves: [Move]
     public var rows: [CoachRow]
     /* One plain line when a rule is broken: then no Apply. */
@@ -31,8 +33,8 @@ public struct CoachCard: Codable, Equatable, Sendable {
     public var snapshot: [RBSession]
 
     public init(headline: String, moves: [Move], rows: [CoachRow], broken: String?, snapshot: [RBSession],
-                state: State = .open, changeIDs: [String] = []) {
-        self.headline = headline; self.moves = moves; self.rows = rows; self.broken = broken
+                state: State = .open, changeIDs: [String] = [], why: String? = nil) {
+        self.why = why; self.headline = headline; self.moves = moves; self.rows = rows; self.broken = broken
         self.snapshot = snapshot; self.state = state; self.changeIDs = changeIDs
     }
 
@@ -53,8 +55,8 @@ public enum CoachChange {
     CHANGE CARDS: When he asks for a change, or a change would clearly help, you may end your answer with ONE block, exactly:
     <plan-change>{"headline":"Thu bike 60 → 40 min","moves":[ … ]}</plan-change>
     The app shows it as a card with Cancel and Apply; nothing changes until he taps Apply. Use only these moves, naming sessions by their key from the list "Sessions you may change":
-    {"move":"drop","session":KEY} = rest instead · {"move":"shorten","session":KEY,"minutes":N} (fewer minutes only) · {"move":"easier","session":KEY} (optional "instead":"row" or "spin") · {"move":"moveDay","session":KEY,"day":"yyyy-mm-dd"} (same plan week, never a Friday) · {"move":"swap","session":KEY,"easy":KEY2} (exchange days with a later easy session) · {"move":"restDay","day":"yyyy-mm-dd"} · {"move":"easyWeek","from":"yyyy-mm-dd","week":N}.
-    Never make a session longer or harder, never touch a past, done or missed session. The headline is at most 60 characters. In your words, say what the card does in one sentence; never show the block's text otherwise. Only one block per answer, and none when no change is needed.
+    {"move":"drop","session":KEY} = rest instead · {"move":"shorten","session":KEY,"minutes":N} (fewer minutes only) · {"move":"easier","session":KEY} (optional "instead":"row" or "spin") · {"move":"moveDay","session":KEY,"day":"yyyy-mm-dd"} (same plan week, never a Friday) · {"move":"swap","session":KEY,"easy":KEY2} (exchange days with a later easy session) · {"move":"restDay","day":"yyyy-mm-dd"} · {"move":"easyWeek","from":"yyyy-mm-dd","week":N} · {"move":"longer","session":KEY,"minutes":N} (more minutes) · {"move":"harder","session":KEY,"zone":"Z3–Z4"} (a zone like Z2, Z3–Z4, or "RPE 7" for strength) · {"move":"add","sport":"swim|bike|run|strength","day":"yyyy-mm-dd","minutes":N,"zone":"Z2"}.
+    Add "why": one short line (at most 120 characters) naming the numbers or notes that led to it, e.g. "Sleep under 6 h three nights, HRV 41 (usual 52)". Make sessions longer, harder or add one only when his numbers and notes say he is fresh; the rule book (Friday rest, no two hard days in a row, key sessions) still applies, and the week may never go over its planned minutes: to add minutes, take the same from another session that week on the same card. Never touch a past, done or missed session. The headline is at most 60 characters. In your words, say what the card does in one sentence; never show the block's text otherwise. Only one block per answer, and none when no change is needed.
     """
 
     /* The changeable sessions as Claude sees them: key, day, sport, minutes, zone; never titles. */
@@ -85,7 +87,7 @@ public enum CoachChange {
     }
 
     /* The block as moves and a headline; nil when it cannot be read or holds a move off the menu. */
-    public static func parse(_ json: String) -> (headline: String, moves: [Move])? {
+    public static func parse(_ json: String) -> (headline: String, moves: [Move], why: String?)? {
         guard let data = json.data(using: .utf8),
               let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let list = root["moves"] as? [[String: Any]], !list.isEmpty, list.count <= 7 else { return nil }
@@ -113,14 +115,32 @@ public enum CoachChange {
             case "easyWeek":
                 guard let d = m["from"] as? String, parseDayKey(d) != nil, let w = (m["week"] as? NSNumber)?.intValue else { return nil }
                 moves.append(.bringEasyWeekForward(from: d, easyWeek: w))
+            case "longer":
+                guard let s, let n = (m["minutes"] as? NSNumber)?.intValue, n > 0, n <= 600 else { return nil }
+                moves.append(.lengthen(session: s, minutes: n))
+            case "harder":
+                guard let s, let z = m["zone"] as? String, validZone(z) else { return nil }
+                moves.append(.setIntensity(session: s, intensity: z))
+            case "add":
+                guard let sp = (m["sport"] as? String).flatMap(RBSport.init(rawValue:)), [.swim, .bike, .run, .strength].contains(sp),
+                      let d = m["day"] as? String, parseDayKey(d) != nil,
+                      let n = (m["minutes"] as? NSNumber)?.intValue, n >= 10, n <= 600,
+                      let z = m["zone"] as? String, validZone(z) else { return nil }
+                moves.append(.addSession(sport: sp, day: d, minutes: n, intensity: z))
             default: return nil
             }
         }
         let head = ClaudeWords.oneLine((root["headline"] as? String) ?? "").prefix(60)
-        return (head.isEmpty ? "A change to your plan" : String(head), moves)
+        let why = ClaudeWords.oneLine((root["why"] as? String) ?? "").prefix(140)
+        return (head.isEmpty ? "A change to your plan" : String(head), moves, why.isEmpty ? nil : String(why))
     }
 
     // MARK: judging
+
+    /* "Z2", "Z3–Z4", "RPE 7": something the rule book can read. */
+    static func validZone(_ z: String) -> Bool {
+        let r = RuleBook.zones(z); return r.top != nil || r.rpeTop != nil
+    }
 
     /* "Thu 17 Dec · Bike · 40 min · easy" or "Rest (your choice)". */
     public static func describe(_ s: RBSession?) -> String {
@@ -128,6 +148,7 @@ public enum CoachChange {
         if s.dropped { return dayName(s.day) + " " + shortDay(s.day) + " · " + SuggestionApply.restTitle }
         var out = dayName(s.day) + " " + shortDay(s.day) + " · " + sportWord(s.sport) + " · \(s.plannedMin) min"
         if s.intensity == RuleBook.easyIntensity || s.intensity == RuleBook.easyStrength { out += " · easy" }
+        else if !s.intensity.isEmpty, s.intensity != "—" { out += " · " + s.intensity }
         return out
     }
 
@@ -152,9 +173,6 @@ public enum CoachChange {
             return "a done or missed session cannot be changed."
         }
         let old = Dictionary(input.sessions.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        func top(_ x: RBSession) -> Int {
-            x.sport == .strength ? (RuleBook.zones(x.intensity).rpeTop ?? 0) : (RuleBook.zones(x.intensity).top ?? 0)
-        }
         for a in after {
             guard let b = old[a.id] else {
                 if a.day < input.today { return "nothing before today can change." }
@@ -163,13 +181,22 @@ public enum CoachChange {
             if a == b { continue }
             if b.day < input.today || a.day < input.today { return "nothing before today can change." }
             if b.status == .done || b.status == .missed { return "a done or missed session cannot be changed." }
-            if !a.dropped, a.plannedMin > b.plannedMin { return "the Coach may only make a session shorter, never longer." }
-            if !a.dropped, top(a) > top(b) { return "the Coach may only make a session easier, never harder." }
+        }
+        // A new session only inside a plan week that has a minute limit, and never in an easy, race or wrap-up week.
+        for case .addSession(_, let day, _, _) in moves {
+            let w = input.week(of: day)
+            guard input.weekCaps[w] != nil, let week = input.weeks.first(where: { $0.number == w }) else {
+                return "a new session must be inside your plan."
+            }
+            if week.isTaper || [.easy, .race, .wrapup, .peak2].contains(week.tag) { return "no new session in an easy, taper or race week." }
         }
         for case .shorten(let id, let n) in moves where (old[id]?.plannedMin ?? 0) <= n {
-            return "the Coach may only make a session shorter, never longer."
+            return "shorter must mean fewer minutes than planned."
         }
-        let failures = RuleBook.limitFailures(moves, trigger: .t1, input: input).filter { $0.limit != .l11 && $0.limit != .l12 }
+        for case .lengthen(let id, let n) in moves where (old[id]?.plannedMin ?? Int.max) >= n {
+            return "longer must mean more minutes than planned."
+        }
+        let failures = RuleBook.limitFailures(moves, trigger: .t1, input: input).filter { $0.limit != .l11 && $0.limit != .l12 && $0.limit != .l7 }
         if let f = failures.first { return f.reason.prefix(1).lowercased() + f.reason.dropFirst() }
         guard let edits = try? SuggestionApply.edits(for: moves, input: input), !edits.isEmpty else {
             return "it would not change anything."
@@ -178,7 +205,7 @@ public enum CoachChange {
     }
 
     /* The card for a block, judged on the plan as it is now. */
-    public static func card(headline: String, moves: [Move], input: RuleBookInput) -> CoachCard {
+    public static func card(headline: String, moves: [Move], input: RuleBookInput, why: String? = nil) -> CoachCard {
         let broken = problem(moves, input: input)
         let touched = SuggestionApply.touched(moves, input: input) ?? []
         var rows: [CoachRow] = []
@@ -192,7 +219,7 @@ public enum CoachChange {
             rows = moves.flatMap(\.sessionIDs).map { id in CoachRow(key: id, before: describe(input.sessions.first { $0.id == id }), after: "—") }
         }
         return CoachCard(headline: headline, moves: moves, rows: rows,
-                         broken: broken.map { notAllowedPrefix + $0 }, snapshot: touched)
+                         broken: broken.map { notAllowedPrefix + $0 }, snapshot: touched, why: why)
     }
 
     /* Apply only when the sessions stand as they did and nothing is broken now. */

@@ -111,7 +111,8 @@ public enum ClaudeCoach {
 
     public static let starters = ["How did my last two weeks go?",
                                   "Am I recovering well enough for this week\u{2019}s plan?",
-                                  "What should I focus on in Saturday\u{2019}s long session?"]
+                                  "What should I focus on in Saturday\u{2019}s long session?",
+                                  "Make this week lighter"]
 
     public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. Never your name, photographs, session titles, tests or weight."
     public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Apply, and one Undo puts it back."

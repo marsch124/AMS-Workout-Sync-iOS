@@ -60,6 +60,17 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.40 (120)", date: "10 December 2026", headline: "The Coach says why, and may make a session longer, harder or new", items: [
+            "Coach · Why line: New. Before: a change card showed the headline and the rows, and you had to guess the reason. Now: under the headline there is one short grey line starting Why:, naming the numbers or notes that led to it, for example Why: Sleep under 6 h three nights running, Body Battery 38 this morning. If Claude gives no reason, there is no line.",
+            "Coach · New starter question: New. Before: three starter questions on an empty chat. Now: four. The new one is Make this week lighter.",
+            "Coach · Longer: New. Before: a Coach card could only make a session shorter or easier. Now it may also make a session longer, when your numbers and notes say you are fresh.",
+            "Coach · Harder: New. The card may raise a session to a zone such as Z3–Z4, or for strength to an effort such as RPE 7.",
+            "Coach · A new session: New. The card may add a swim, bike, run or strength session on a day of your plan. It is called, for example, Run (from the Coach). Applying it adds it to the plan; Undo takes it out again.",
+            "Coach · Never more minutes in a week: New. Your choice: the week's total minutes may never go over what the plan gave that week. To add minutes, the Coach must take the same from another session of that week, on the same card. A card that goes over shows: Not allowed: that week would go over its planned time (… of … min).",
+            "Coach · The after-line shows the zone: Changed. Before: the line after the arrow showed the day, sport, minutes and easy. Now it also shows the zone when the session is not easy, for example Thu 17 Dec · Run · 45 min · Z3–Z4.",
+            "Coach · Rules that still hold: Unchanged. Friday stays a rest day, no two hard days in a row, key sessions stay, and nothing in the past or already logged or marked missed is touched. The rule book's own rule of nothing longer, nothing harder and no new session still holds for the suggestion card on Today; only Coach cards are exempt. Cancel, Apply, Undo and the Plan changed meanwhile line work as in 2.39.",
+            "How this works: Changed. The parts Coach and A change from the Coach no longer say a change is never longer or harder; they show the Why line, the fourth starter and the new session. Signs in this app: the grey Why line has a line, and the Not allowed line now also covers a week over its minutes. Unchanged: Body, Garmin, iCloud and the 12 US dollar monthly limit.",
+        ]),
         Release(version: "2.39 (119)", date: "10 December 2026", headline: "The Coach can suggest a change to your plan, and you decide with Apply", items: [
             "Coach · Change card: New. Before: the Coach only advised and pointed you to Move or Change. Now: when it suggests a change to your plan, the chat shows a card, Change to your plan, with one row for each session: before, an arrow, after (day, sport, minutes, easy if made easier, Rest if the session is dropped). Below are two buttons, Cancel and Apply; Apply is the full indigo button.",
             "Coach · Nothing changes until Apply: New. Cancel leaves the plan as it is and the card says Cancelled, your plan is untouched, in grey. Apply makes all the changes at once; the card then shows a green tick and Applied to your plan.",

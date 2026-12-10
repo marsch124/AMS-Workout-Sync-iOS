@@ -1,24 +1,26 @@
-/* Chapter 7b — Coach (2.38 and 2.39). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
+/* Chapter 7b — Coach (2.38, 2.39 and 2.40). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
    that it may show. Words are the app's own (CoachView, ClaudeCoach starters / sentWords / neverChanges, the guide parts "The Coach"
    and "A change from the Coach"). All answers and figures are invented. */
-const COA_STARTERS = ['How did my last two weeks go?', 'Am I recovering well enough for this week’s plan?', 'What should I focus on in Saturday’s long session?'];
+const COA_STARTERS = ['How did my last two weeks go?', 'Am I recovering well enough for this week’s plan?', 'What should I focus on in Saturday’s long session?', 'Make this week lighter'];
 const COA_ILL = /\b(ill|sick|fever|pain|hurt|injur|ache|chest|knee)/i;
 const COA_DOCTOR = 'That is a question for a doctor. The app’s Stop sign page is under Unwell, the first face at the top of Today.';
 const COA_ANSWER = 'Most of the planned minutes were done and the mornings were steady. A lighter Thursday would keep Saturday’s long run safe.';
 const COA_ROWS = [['Thu', 'Easy ride', '1h 00m', '45m'], ['Sat', 'Long run', '1h 30m', '1h 15m']];
+const COA_WHY = 'Why: Sleep under 6 h three nights running, Body Battery 38 this morning';
 const coaMonth = S => `This month: ${(0.12 + 0.02 * S.coa_msgs.filter(m => m.who === 'bot' && !m.local).length).toFixed(2)} US dollars of 12.00 · ${S.coa_msgs.filter(m => m.who === 'bot' && !m.local).length} answers`;
 const coaCard = S => {
+  const why = `<span class="k-muted k-small" data-t="coa.why">${esc(COA_WHY)}</span>`;
   const rows = COA_ROWS.map(r => `<div class="coa-row"><b>${r[0]} · ${r[1]}</b><span class="coa-arrow">${esc(r[2])} ${icon('right')} ${esc(r[3])}</span></div>`).join('');
   if (S.coa_card === 'broken') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>
       <div class="coa-row"><b>Fri · Easy run</b><span class="coa-arrow">Fri ${icon('right')} Sat</span></div>
       <span class="coa-off" data-t="coa.rule">Not allowed: Friday is your rest day.</span><div class="coa-bar">${K.btn('Close', 'coa.cancel', { t: 'coa.close' })}</div></div>`;
-  if (S.coa_card === 'applied') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${rows}
+  if (S.coa_card === 'applied') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${why}${rows}
       <div class="coa-ok">${K.done()}<span>Applied</span></div><div class="coa-bar">${K.btn('Undo', 'coa.undo', { t: 'coa.undo' })}</div></div>`;
-  if (S.coa_card === 'undone') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${rows}
+  if (S.coa_card === 'undone') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${why}${rows}
       <span class="k-muted k-small">Put back. Your plan is as it was.</span></div>`;
-  if (S.coa_card === 'cancelled') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${rows}
+  if (S.coa_card === 'cancelled') return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${why}${rows}
       <span class="k-muted k-small">Cancelled. Nothing changed.</span></div>`;
-  return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${rows}
+  return `<div class="coa-card" data-t="coa.card"><h4>Change to your plan</h4>${why}${rows}
     <div class="coa-bar">${K.btn('Cancel', 'coa.cancel', { t: 'coa.cancel' })}${K.btn('Apply', 'coa.apply', { main: true, t: 'coa.apply' })}</div></div>`;
 };
 CHAPTER({
@@ -59,7 +61,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'A chat about your training', shot: 'coa-01-chat',
-      text: 'The <b>Coach</b> tab is a chat with Claude. At the top an indigo card says <b>YOUR COACH</b>. Below it stand three starter questions, and at the foot the field <b>Ask your coach…</b> with <b>Send</b>.',
+      text: 'The <b>Coach</b> tab is a chat with Claude. At the top an indigo card says <b>YOUR COACH</b>. Below it stand four starter questions, and at the foot the field <b>Ask your coach…</b> with <b>Send</b>.',
       hint: 'It needs your key and the Claude switch in Settings › Claude. Without them the tab says so and offers a button that opens Settings › Claude.', real: 'the Coach tab' },
     { kind: 'look', head: 'What the Coach sees, and what not', set: { coa_msgs: [] }, target: 'coa.sent',
       text: 'With each question it sees your plan (this week and the next two), your done sessions of the last 6 weeks with your notes, your morning answers and your Garmin morning numbers of the last 14 days. Never your name, photographs, session titles, tests or weight.',
@@ -78,7 +80,10 @@ CHAPTER({
       hint: 'Since 2.38 the limit for everything Claude does in the app is 12 US dollars a month; before it was 5.' },
     { kind: 'look', head: 'A change to your plan', shot: 'coa-02-card',
       text: 'When a change would help, the Coach shows a card in the chat: <b>Change to your plan</b>. One row for each session: the day and session, then the minutes before, an arrow and the minutes after. Under them stand <b>Cancel</b> and <b>Apply</b>.',
-      hint: 'Nothing changes until you press Apply. The card may only use the rule book’s changes: drop a session to rest, shorten, make easier, move to another day, swap with the next easy session, bring an easy week forward, or an extra rest day.' },
+      hint: 'Nothing changes until you press Apply. A card may shorten, lengthen, make easier or harder, move, swap, drop to rest, bring an easy week forward, add a rest day, or add a new session such as Run (from the Coach).' },
+    { kind: 'look', head: 'The Why line', set: { coa_card: 'card' }, target: 'coa.why',
+      text: 'Under the headline a small grey line starting <b>Why:</b> names the numbers or notes that led to the change. If Claude gives no reason, there is no line.',
+      hint: 'After the arrow the zone shows when the session is not easy, for example Thu 17 Dec · Run · 45 min · Z3–Z4.' },
     { kind: 'try', head: 'Press Apply', set: { coa_card: 'card' }, text: 'Press <b>Apply</b> on the card.', target: 'coa.apply',
       until: S => S.coa_card === 'applied', ok: 'The plan changes now: Thursday’s ride is 45m and Saturday’s run 1h 15m. The card says Applied.',
       robot: [['act', 'coa.apply']] },
@@ -89,8 +94,8 @@ CHAPTER({
       until: S => S.coa_card === 'undone', ok: 'All the card’s changes are put back at once. If you changed one of those sessions again in the meantime, Undo says so and changes nothing.',
       robot: [['act', 'coa.undo']] },
     { kind: 'look', head: 'When a rule says no', set: { coa_card: 'broken' }, target: 'coa.rule',
-      text: 'If a change breaks a rule, for example a run on Friday, your rest day, the card says so in one plain orange line. <b>Apply</b> is not offered; you can only close the card.',
-      hint: 'A change can only make a session shorter, easier, later in the same week or a rest. It never touches a past day or a session you logged or marked missed.' },
+      text: 'If a change breaks a rule, for example a run on Friday, your rest day, or more minutes than the week was planned, the card says so in one plain orange line. <b>Apply</b> is not offered; you can only close the card.',
+      hint: 'A week over its planned time says: Not allowed: that week would go over its planned time (… of … min). To add minutes the card must take the same from another session that week. It never touches a past day or a session you logged or marked missed.' },
     { kind: 'check', head: 'When does your plan change?', text: 'The Coach shows a card, Change to your plan. When does your plan change?',
       answers: ['As soon as the card appears', 'Only when you press Apply, and Undo puts it back', 'When you press Cancel'], right: 1,
       ok: 'Right. Cancel leaves the plan as it is; Apply makes the changes; Undo puts them back, unless the session was changed again since.' },

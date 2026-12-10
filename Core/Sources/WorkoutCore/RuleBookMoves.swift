@@ -27,6 +27,13 @@ public enum Move: Codable, Equatable, Sendable {
     case bringEasyWeekForward(from: String, easyWeek: Int)
     /* M7 · M1 on every session of one day. */
     case extraRestDay(day: String)
+    /* 2.40, the Coach only (his yes 10 Dec): more minutes, a harder zone, a new session — the rule book's limits still judge. */
+    /* M8 · planned minutes → `minutes` (more). */
+    case lengthen(session: String, minutes: Int)
+    /* M9 · zone (or RPE for strength) → `intensity`. */
+    case setIntensity(session: String, intensity: String)
+    /* M10 · a new session on a day. */
+    case addSession(sport: RBSport, day: String, minutes: Int, intensity: String)
 
     public var code: String {
         switch self {
@@ -37,15 +44,19 @@ public enum Move: Codable, Equatable, Sendable {
         case .moveToDay: return "M5"
         case .bringEasyWeekForward: return "M6"
         case .extraRestDay: return "M7"
+        case .lengthen: return "M8"
+        case .setIntensity: return "M9"
+        case .addSession: return "M10"
         }
     }
 
     /* The sessions a move names directly (M6 and M7 resolve theirs on the plan). */
     public var sessionIDs: [String] {
         switch self {
-        case .drop(let s), .shorten(let s, _), .makeEasier(let s, _), .moveToDay(let s, _): return [s]
+        case .drop(let s), .shorten(let s, _), .makeEasier(let s, _), .moveToDay(let s, _),
+             .lengthen(let s, _), .setIntensity(let s, _): return [s]
         case .swapWithNextEasy(let s, let e): return [s, e]
-        case .bringEasyWeekForward, .extraRestDay: return []
+        case .bringEasyWeekForward, .extraRestDay, .addSession: return []
         }
     }
 
@@ -64,6 +75,10 @@ extension RuleBook {
     public static let easyIntensity = "Z1–Z2"
     public static let easyStrength = "RPE 4–5, fewer sets"
     public static let easyPrefix = "Easy version: "
+    public static let coachNewPrefix = "coach-new-"
+    public static func coachNewTitle(_ sport: RBSport) -> String {
+        (sport == .other ? "Session" : sport.rawValue.prefix(1).uppercased() + sport.rawValue.dropFirst()) + " (from the Coach)"
+    }
 
     /* N % of the plan, rounded to the nearest 5. */
     public static func percent(_ minutes: Int, _ n: Int) -> Int { roundTo5(Double(minutes) * Double(n) / 100) }
@@ -123,6 +138,22 @@ extension RuleBook {
                 for i in out.indices where out[i].day == day && !out[i].isRest && !settled(i) { drop(i) }
             case .bringEasyWeekForward(let from, let easyWeek):
                 out = try bringForward(out, from: from, easyWeek: easyWeek, input: input)
+            case .lengthen(let id, let minutes):
+                let i = try index(id)
+                guard !settled(i), !out[i].dropped else { throw RuleBookMoveError.notAllowed("\(id) is logged or missed") }
+                out[i].plannedMin = minutes
+                out[i].status = .changed
+            case .setIntensity(let id, let intensity):
+                let i = try index(id)
+                guard !settled(i), !out[i].dropped else { throw RuleBookMoveError.notAllowed("\(id) is logged or missed") }
+                out[i].intensity = intensity
+                if out[i].title.hasPrefix(easyPrefix) { out[i].title.removeFirst(easyPrefix.count) }
+                out[i].status = .changed
+            case .addSession(let sport, let day, let minutes, let intensity):
+                let n = out.filter { $0.id.hasPrefix(Self.coachNewPrefix) }.count
+                out.append(RBSession(id: Self.coachNewPrefix + "\(n)", day: day, sport: sport, title: Self.coachNewTitle(sport),
+                                     plannedMin: minutes, intensity: intensity, row: Int.max - 10 + n,
+                                     originalWeek: input.week(of: day), slot: .other, addedByMove: true))
             }
         }
         return out

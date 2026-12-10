@@ -1,0 +1,15 @@
+Coach: a Why line, a fourth question, and longer, harder or new sessions.
+
+1. Open the Coach tab on an empty chat. Four starter questions show; the new one is "Make this week lighter". Tap it.
+2. The Coach answers with a card, Change to your plan. Under the headline there may be a small grey line starting "Why:" with the numbers or notes behind it. If Claude gave no reason, there is no line.
+3. Check the rows: before, an arrow, after. Nothing in the plan has changed yet.
+4. Ask "I feel fresh, make Thursday's run longer". A longer session should show, with its new minutes, and other minutes taken from another session that week on the same card.
+5. Ask "make Saturday's ride harder". The after-line should show a zone such as Z3–Z4. Easy sessions still say easy.
+6. Ask "add a short run on Wednesday". The card shows a new session, for example "Run (from the Coach)", with a dash before it.
+7. Ask for more minutes without taking any from another session. You should see one orange line: "Not allowed: that week would go over its planned time (… of … min)." and only a Close button.
+8. Ask for a change on a Friday, a second hard day in a row, or a past day. Each is still Not allowed, with the reason.
+9. Tap Apply on a good card. The card shows a green tick and Applied to your plan. Check Today, Sessions, Glance and the calendar.
+10. Tap Undo. The plan is as before, and a new session is gone again.
+11. Ask a question about pain: still the fixed line about a doctor.
+12. Open How this works > Coach and > A change from the Coach. Check they no longer say "never longer or harder".
+13. Settings > What's new: 2.40 (120) is at the top.

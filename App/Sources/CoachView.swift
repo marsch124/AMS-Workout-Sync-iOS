@@ -91,7 +91,8 @@ final class CoachModel: ObservableObject {
               let s = input.sessions.first(where: { $0.day > input.today && $0.counts && $0.status == .open && $0.plannedMin >= 40
                   && CoachChange.problem([.shorten(session: $0.id, minutes: RuleBook.percent($0.plannedMin, 70))], input: input) == nil }) else { return }
         let card = CoachChange.card(headline: "A third off one session this week",
-                                    moves: [.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 70))], input: input)
+                                    moves: [.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 70))], input: input,
+                                    why: "Sleep under 6 h three nights running, Body Battery 38 this morning")
         chat = ClaudeCoach.inventedChat + [
             CoachMessage(role: .you, text: "My legs are heavy. Can you make this week a bit lighter?"),
             CoachMessage(role: .coach, text: "Yes. Your sleep has been short three nights running, so I would trim one session by about a third and keep the rest as it is. Here is the change:", card: card)]
@@ -138,7 +139,7 @@ final class CoachModel: ObservableObject {
             let (words, block) = CoachChange.split(answer)
             var card: CoachCard?
             if let block, let parsed = CoachChange.parse(block), let now = SuggestionKeeper.shared.input(.morning) {
-                card = CoachChange.card(headline: parsed.headline, moves: parsed.moves, input: now)
+                card = CoachChange.card(headline: parsed.headline, moves: parsed.moves, input: now, why: parsed.why)
             }
             chat = chat.adding(CoachMessage(role: .coach, text: words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words, card: card))
             keep()
@@ -353,6 +354,12 @@ struct CoachCardView: View {
                 Text("Change to your plan").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.coach)
             }
             Text(card.headline).font(.footnote.weight(.medium)).foregroundStyle(Theme.text)
+            if let why = card.why {
+                (Text("Why: ").fontWeight(.semibold) + Text(why))
+                    .font(.caption).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("coach-card-why")
+            }
             ForEach(Array(card.rows.enumerated()), id: \.offset) { _, r in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(r.before).font(.footnote).foregroundStyle(Theme.secondary)
