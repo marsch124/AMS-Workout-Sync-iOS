@@ -33,6 +33,7 @@ enum GuideContent {
             .n(2, "Week so far shows each sport's time done of the time planned: full colour is done, pale is still to do."),
             .plain("Unwell, the first face at the top of Today, big or small, opens Stop sign and I'm ill."),
             .plain("Some days bring more cards here: next week on a Sunday, your week with Claude, the way back after an illness."),
+            .plain("On Your week with Claude, Open in Coach leads to the Sunday check-in; at the limit it says no check-in this week."),
             .plain("A slate note under today's session: shoes or a bike in use have passed the limit you set."),
             .plain("On that note, Add to PARAGON puts a task about it in the Inbox of PARAGON."),
             .plain("Tomorrow's sessions stand on a pale blue ground."),
@@ -66,6 +67,7 @@ enum GuideContent {
             .n(5, "Log details opens the form for time, distance, pulse and notes."),
             .n(6, "Missed marks it missed; Move puts it on another day, +1 day on tomorrow."),
             .plain("Send, at the top, shares the session."),
+            .plain("Ask the Coach opens the Coach with ready questions about this session; it shows while Claude is on."),
         ]),
         GuideSection(id: "logform", title: "Logging the details", picture: "logform",
                      marks: [GuideMark(1, 282, 173), GuideMark(2, 92, 221), GuideMark(3, 92, 347), GuideMark(4, 245, 607), GuideMark(5, 20, 690)], lines: [
@@ -270,7 +272,8 @@ enum GuideContent {
             .plain("Claude only picks among the rule book's choices and words the reason; you still tap."),
             .plain("Only days, minutes and your question go, straight to Anthropic: no name, notes, photographs or health numbers."),
             .plain("The same key writes your week on Sunday evening and answers questions about your plan."),
-            .plain("Type the key once: it reaches your other devices through iCloud Keychain.")
+            .plain("Type the key once: it reaches your other devices through iCloud Keychain."),
+            .plain("The switch Sunday check-in is on by default, the same on all devices; it costs a little of the 12 US dollars.")
         ]),
         GuideSection(id: "coach", title: "Coach", picture: "coach", lines: [
             .plain("Coach is a chat with Claude about your training, between Body and Progress."),
@@ -280,7 +283,11 @@ enum GuideContent {
             .plain("On an empty chat four starter questions show, such as Make this week lighter; tap one to ask it."),
             .plain("When a change would help, it shows a card, Change to your plan; nothing changes until you tap Apply."),
             .plain("Questions about illness or pain get the app's own line about seeing a doctor, and nothing is sent."),
-            .plain("New chat, top right, clears the chat; it stays on this device."),
+            .plain("The same chat shows on your iPhone, iPad and Mac through iCloud."),
+            .plain("New chat, top right, clears the chat on every device; nothing is deleted, older messages are only hidden."),
+            .plain("Each Sunday evening it writes one message, Sunday check-in: your week and what next week should focus on, with at most one change card."),
+            .plain("A small indigo dot on Coach means a check-in you have not read yet; reading it on one device clears the dot on all."),
+            .plain("Ask the Coach on a session's page opens the Coach with ready questions about that one session; Clear puts the strip away."),
             .plain("It needs your key and the Claude switch in Settings › Claude; one answer costs about 1 to 3 US cents, with 12 US dollars a month in all."),
             .plain("It learns from your choices: it sees your last 12 answers to its cards and suggests more like the ones you kept.")
         ]),
@@ -298,7 +305,9 @@ enum GuideContent {
             .plain("It never touches a past day, or a session you logged or marked missed."),
             .plain("If a session was changed again, Undo says so and changes nothing; if your plan changed before you tapped Apply, ask the Coach again."),
             .plain("Applied changes are ordinary: they show on Today, Sessions, At a glance, the calendar and in Settings › Plan changes, as Coach and the headline."),
-            .plain("Under the rows a small indigo line shows the week's total before and after, such as Week: 417 → 400 min.")
+            .plain("Under the rows a small indigo line shows the week's total before and after, such as Week: 417 → 400 min."),
+            .plain("Undo works on any device once the changed plan has reached it; a card applied elsewhere says Applied on your Mac."),
+            .plain("A Sunday check-in card changes next week only, and only makes it lighter if you are unwell or sore.")
         ]),
         GuideSection(id: "icloud", title: "The same plan on all your devices", picture: "icloud",
                      marks: [GuideMark(1, 302, 30), GuideMark(2, 30, 103), GuideMark(3, 340, 188), GuideMark(4, 148, 229), GuideMark(5, 238, 400)], lines: [
@@ -398,6 +407,7 @@ enum GuideContent {
             .plain("Bar under the four counts: solid blue done, striped missed, light blue still to come."),
             .plain("Arrow between two parts of a Coach card row: before, then after; it never means sorting."),
             .plain("Orange line starting Not allowed: on a Coach card, the rule book refuses the change, or the week would go over its planned minutes; the reason follows, and there is no Apply."),
+            .plain("Small indigo dot on Coach: a Sunday check-in you have not read yet."),
             .plain("Small grey line starting Why: on a Coach card, the numbers or notes behind the change; it is only a reason, never a button."),
             .plain("Small arrow beside a table heading: the table is sorted by that column, up or down."),
             .plain("Light row pinned at the bottom of the table: totals and averages of the rows you see, not of all sessions."),

@@ -19,6 +19,7 @@ import WorkoutCore
  * Files in `<iCloud folder>/Sync/`:
  *   plan.json                the plan (every device with the plan in the app)
  *   diary.json               morning and how-hard answers (every device)
+ *   coach.json               the Coach chat (every device; 2.42, CoachDoc)
  *   health-from-iphone.json  Apple Health numbers (the iPhone only)
  *   pause.json               Stop sign and "I'm ill" (every device; 2.3, PauseShare)
  *   shelf.json               small things that follow him (every device; round 28, ShelfDoc)
@@ -476,6 +477,14 @@ final class PlanCloud: ObservableObject {
             if why.isEmpty { settled = false } else { problem = problem ?? why }
         }
 
+        // 2b. The Coach chat (2.42): every device writes; then this week's Sunday check-in, once for all of them.
+        let coachRead = await coach(root.appendingPathComponent(CoachDoc.fileName))
+        if let why = coachRead {
+            if why.isEmpty { settled = false } else { problem = problem ?? why }
+        } else {
+            Task { await CoachModel.shared.checkinIfDue(store: store) }
+        }
+
         // 3. Health: the iPhone writes, the others read.
         await healthShare(root.appendingPathComponent("health-from-iphone.json"))
 
@@ -649,6 +658,37 @@ final class PlanCloud: ObservableObject {
         let join = DiaryDoc.join(local: Diary.shared.doc, cloud: cloud, cloudFileThere: there)
         if join.newerApp { return "Update Triathlon on this device" }
         if join.changesLocal { Diary.shared.takeFromCloud(join.doc) }
+        if join.changesCloud {
+            let doc = join.doc
+            let written = await Task.detached(priority: .utility) { () -> Date? in
+                guard let data = try? doc.encoded() else { return nil }
+                return CloudFiles.write(data, to: url, resolving: merged)
+            }.value
+            if written == nil { return "" }
+        }
+        return nil
+    }
+
+    // MARK: the Coach chat (2.42)
+
+    /* Like the diary. Nil when done; "" when it must wait; words for a problem. */
+    private func coach(_ url: URL) async -> String? {
+        let read = await Task.detached(priority: .utility) { CloudFiles.read(url) }.value
+        var cloud: [CoachDoc] = []
+        var there = false
+        var merged: [Data] = []
+        switch read {
+        case .waiting: return ""
+        case .absent: break
+        case .found(let data, let conflicts, _):
+            if let doc = try? CoachDoc.decoded(data) { cloud.append(doc); there = true } else { store.parkFromICloud(data, name: CoachDoc.fileName) }
+            for bytes in conflicts {
+                if let doc = try? CoachDoc.decoded(bytes) { cloud.append(doc); merged.append(bytes) }
+            }
+        }
+        let join = CoachDoc.join(local: CoachModel.shared.doc, cloud: cloud, cloudFileThere: there)
+        if join.newerApp { return "Update Triathlon on this device" }
+        if join.changesLocal { CoachModel.shared.takeFromCloud(join.doc) }
         if join.changesCloud {
             let doc = join.doc
             let written = await Task.detached(priority: .utility) { () -> Date? in

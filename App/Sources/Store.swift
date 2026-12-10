@@ -243,6 +243,7 @@ final class Store: ObservableObject {
         // iCloud is looked for once the plan here is open; never before, never instead.
         Diary.shared.onChange = { [weak self] in self?.cloud.localChanged() }
         ShelfStore.shared.onChange = { [weak self] in self?.cloud.localChanged() }
+        CoachModel.shared.onChange = { [weak self] in self?.cloud.localChanged() }
         Task { @MainActor [weak self] in self?.cloud.start() }
     }
 

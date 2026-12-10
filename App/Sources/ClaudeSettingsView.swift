@@ -26,6 +26,7 @@ struct ClaudeSettingsEntry: View {
 struct ClaudeSettingsView: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var client = ClaudeClient.shared
+    @ObservedObject private var coach = CoachModel.shared
     @Environment(\.dismiss) private var dismiss
     @State private var typed = ""
     @State private var problem: String?
@@ -39,6 +40,7 @@ struct ClaudeSettingsView: View {
                 explanation
                 if client.keySaved { keySaved } else { keyField }
                 switchRow
+                checkinRow
                 month
                 answered
                 ClaudeReviewList()
@@ -146,6 +148,22 @@ struct ClaudeSettingsView: View {
                 if !client.keySaved {
                     Text("Needs a key first.").font(.footnote).foregroundStyle(Theme.secondary)
                 }
+            }
+        }
+    }
+
+    /* 2.42: the Sunday check-in, on by default; the same setting on every device. */
+    private var checkinRow: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Sunday check-in", isOn: Binding(get: { !coach.doc.checkinOff }, set: { coach.setCheckin(on: $0) }))
+                    .font(.body.weight(.semibold))
+                    .tint(Theme.coach)
+                    .disabled(!client.keySaved)
+                    .accessibilityIdentifier("claude-checkin")
+                Text("Each Sunday evening the Coach writes one message: your week, what next week should focus on, and at most one change for next week. Same on all your devices.")
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

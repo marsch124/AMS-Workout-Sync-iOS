@@ -33,6 +33,8 @@ public struct CoachCard: Codable, Equatable, Sendable {
     public var snapshot: [RBSession]
     /* 2.41: the plan week's minutes before → after, when the card changes minutes. */
     public var weekLine: String?
+    /* 2.42: the device it was applied on ("iPhone", "Mac", "iPad"), so another device can say so. */
+    public var appliedOn: String?
 
     public init(headline: String, moves: [Move], rows: [CoachRow], broken: String?, snapshot: [RBSession],
                 state: State = .open, changeIDs: [String] = [], why: String? = nil) {
@@ -51,6 +53,31 @@ public struct CoachCard: Codable, Equatable, Sendable {
     }
 
     public var canApply: Bool { state == .open && broken == nil }
+
+    /*
+     * 2.42: may this device offer Undo? Apply's changes live in the plan's own
+     * list of changes, which travels with the plan, so Undo works on every
+     * device — once the plan has arrived there. Never a dead button.
+     */
+    public enum UndoReadiness: Equatable, Sendable {
+        /* Every change is in this device's plan and may be undone. */
+        case ready
+        /* The plan with these changes has not reached this device yet. */
+        case notArrived
+        /* Undone already, on another device or under Plan changes. */
+        case undoneElsewhere
+        /* Something changed the same sessions since: Undo would undo more than this card. */
+        case changedAgain
+    }
+
+    public func undoReadiness(in book: PlanBook) -> UndoReadiness {
+        guard !changeIDs.isEmpty else { return .notArrived }
+        let known = changeIDs.compactMap { id in book.changes.first { $0.id == id } }
+        if known.count < changeIDs.count { return .notArrived }
+        if known.allSatisfy(\.undone) { return .undoneElsewhere }
+        if known.contains(where: \.undone) || !changeIDs.allSatisfy({ book.canUndo($0) }) { return .changedAgain }
+        return .ready
+    }
 }
 
 public enum CoachChange {

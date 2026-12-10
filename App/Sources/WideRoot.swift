@@ -99,6 +99,8 @@ struct WideRoot: View {
         .sheet(item: $newSessionOn) { day in
             SessionEditView(key: nil, draft: SessionDraft(dayKey: day.id, sport: "run")).environmentObject(store)
         }
+        // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
+        .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in selection = .coach }
         .systemLinks { target in
             switch target {
             case .today:
@@ -184,6 +186,7 @@ struct WideRoot: View {
 struct SideList: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var command = CommandKey.shared
+    @ObservedObject private var coach = CoachModel.shared
     @Binding var selection: SideRow
     var again: (SideRow) -> Void = { _ in }
     var openKeys: () -> Void = {}
@@ -231,6 +234,9 @@ struct SideList: View {
                     .foregroundStyle(row.colour)
                     .frame(width: 32, height: 32)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(row.colour.opacity(on ? 0.18 : 0.10)))
+                    .overlay(alignment: .topTrailing) {
+                        if row == .coach, coach.doc.unreadCheckin != nil { CheckinDot().offset(x: 3, y: -3) }
+                    }
                     .accessibilityHidden(true)
                 Text(row.title)
                     .font(.headline)
@@ -260,6 +266,7 @@ struct SideList: View {
         .accessibilityValue(command.held ? (SideKeyHint.label(row: index) ?? "") : "")
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("side-" + row.rawValue)
+        .accessibilityValue(row == .coach && coach.doc.unreadCheckin != nil ? "New Sunday check-in" : "")
     }
 
     /* The sync dot is always with its words: the dot alone never carries the meaning. */

@@ -4256,3 +4256,43 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.41 (121)". How this works: "A change from the Coach" (week line), "Coach" (learns from your choices), "Garmin" and "Claude" (Type the key once: it reaches your other devices through iCloud Keychain; the old "stays on this device" lines go). Signs in this app: no change, the week line is plain grey words.
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
+
+## New in 2.42 (122) — the Coach chat on every device, the Sunday check-in, Ask the Coach from a session (10 Dec 2026)
+
+### A. The Coach chat on every device
+- **File.** `coach.json`, beside `diary.json` in the iCloud Sync folder. `format` 1. Fields: `format`, `messages`, `clearedBefore`, `seenCheckins`, `checkinOff`, `checkinOffAt`. A message that cannot be read is passed over, never the whole file.
+- **Older apps.** 2.41 and before never read `coach.json` and keep their own chat on the device.
+- **Newer file.** A file with a `format` above 1 is never written over. The app says "Update Triathlon on this device." and keeps its own chat on that device meanwhile.
+- **Merge rules** (`CoachDoc`, same result whichever way round): messages are joined by message id (union). The same id on two sides: the copy whose card is further along wins (open < cancelled < applied < undone: a card only moves forward, so a late Cancel from a device that had not seen the Apply never hides a change the plan has); the same state → the later mark (`changedAt`, else `at`), then the longer text. Every time is kept in whole milliseconds, so a copy read back equals the one written (no rewrite at every meeting). Sorted by time, the newest 60 kept. `clearedBefore`: the later date. `seenCheckins`: union. `checkinOff`: the newer setting (`checkinOffAt`). A file of a newer format is never written over ("Update Triathlon on this device").
+- **First start of 2.42 on a device.** The chat that device kept alone (2.38 to 2.41) joins the shared chat once. The old copy stays on the device as a backup and is not read again.
+- **New chat.** Sets `clearedBefore` to now. Nothing is deleted; every message before that moment is hidden on every device, so none returns from another device. The Coach still learns from his last 12 card answers after New chat (they are read from the messages, hidden or not).
+- **Card state on every device.** Applied, cancelled and undone are written into the card with `changedAt`, and the step further along wins (see Merge rules). A card applied on another device says "Applied on your Mac" (or iPhone, iPad); on its own device "Applied to your plan".
+- **Undo readiness** (`ready`, `notArrived`, `undoneElsewhere`, `changedAgain`). `ready`: Undo shows. `notArrived`: the changed plan has not reached this device yet; the card says "Undo shows here once the changed plan has reached this iPhone." (or Mac, iPad). `undoneElsewhere`: it was undone under Plan changes; "Already undone under Plan changes." `changedAgain`: the same sessions changed again since; "Changed again since — undo it under Plan changes."
+- **Waiting line.** "The Coach is thinking…" shows only on the device that asked. While a check-in is written: "The Coach is writing your Sunday check-in…" on that device.
+
+### B. The Sunday check-in
+- **Window.** The same as "Your week with Claude": Sunday 17:00 until Monday night.
+- **Message.** One message per week, kind `checkin`, headed "SUNDAY CHECK-IN" with the Coach mark: what went well, what to watch, what next week should focus on, in at most 120 words, and at most one change card.
+- **Id.** From the week: `C4EC1000-0000-4000-8000-0000yyyymmdd` (the week's Monday as digits). Two devices that both write it before they meet produce the same id, so the join keeps one.
+- **Who writes when.** The iPhone from Sunday 17:00. An iPad or Mac waits until Monday 06:00 and normally just shows the iPhone's message. Never after Monday. A device without iCloud has nobody to wait for and may write at once.
+- **Tries.** 3 per week per device when no answer came (network, a hiccup).
+- **Skip reasons** (`Skip`): switch off, Claude off (both say nothing); no plan on this device yet ("No Sunday check-in this week: the plan is not on this device yet."); monthly limit reached ("No Sunday check-in this week: this month's Claude limit is reached.") shown on Today's week card.
+- **Next week only.** The card may name only sessions from next Monday to the Sunday after. Otherwise the card is marked "Not allowed: the Sunday check-in only changes next week."
+- **Lighter only.** If he answered Unwell this morning, or his notes of the last three days hold pain or illness words (the same words as the doctor line), the card may only drop, shorten, make easier or add a rest day; longer, harder and new sessions are refused ("while you are unwell or sore, the check-in only makes next week lighter."). Claude is told to say that pain or illness is a question for a doctor, and the doctor line is added.
+- **Race or taper week.** If next week is a taper, race or wrap-up week, words only, no card.
+- **Stand-in question.** The chat is sent on with the stand-in "Sunday check-in, please: look back at my week and tell me what next week should focus on." in his place, so later answers know the check-in.
+- **Dot.** A small filled dot in the Coach colour (indigo) on the Coach tab (iPhone) or the Coach row (iPad, Mac) while a check-in is unread (`unreadCheckin`). Opening the Coach adds the id to `seenCheckins`, which clears the dot on all devices. VoiceOver: "New Sunday check-in".
+- **Today.** "Your week with Claude" has a button "Open in Coach", or "Open your Sunday check-in in Coach" once written, with the dot while unread.
+- **Settings › Claude.** Switch "Sunday check-in", on by default, the same on all devices (`checkinOff`). Disabled without a key. Each check-in costs like any Coach answer and counts toward the 12 US dollars a month.
+
+### C. Ask the Coach from a session
+- **Button.** "Ask the Coach" on each session page, indigo, with the Coach's walking mark, while Claude is on. It opens the Coach (tab on iPhone, side row on iPad and Mac).
+- **Strip.** "About Run · Tue 8 Dec" with "Clear". Clear puts the strip away.
+- **Chips by state** (`CoachAsk`). Open: "How should I do this one?", "Make it lighter", "Move it to another day". Done: "How did this go?". Missed or past: "Should I make this one up?" with the line "Words only: this session can no longer be changed."
+- **What Claude is told.** Before his words: "[He is asking about session KEY (Tue 2026-12-08, run, 50 min planned, zone Z2; done: Duration 45:10, Effort 6 / 10).]" on its own line, then his words. The key, day, sport, planned minutes and zone; for a done session up to six logged figures; "missed" or "in the past, not logged" for those. Never the title or his notes. For a session that cannot change: "Words only: this session can no longer be changed, so give no change card."
+- **In the chat.** His question shows "About Run · Tue 8 Dec" above it.
+
+### D. Words, tests, course
+- **Words in the app.** What's new has "2.42 (122)". How this works: Coach, A change from the Coach, A session's page, Today further down, Claude; Signs in this app has one new line: "Small indigo dot on Coach: a Sunday check-in you have not read yet."
+- **Course.** The Coach chapter (`071-coa.js`) teaches the chat on every device, the Sunday check-in with its dot, Open in Coach and the switch, and Ask the Coach.
+- **Current state, in short.** Everything else is as in 2.41 (121).

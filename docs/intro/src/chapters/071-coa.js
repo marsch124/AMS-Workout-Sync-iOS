@@ -1,4 +1,4 @@
-/* Chapter 7b — Coach (2.38 to 2.41). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
+/* Chapter 7b — Coach (2.38 to 2.42). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
    that it may show. Words are the app's own (CoachView, ClaudeCoach starters / sentWords / neverChanges, the guide parts "The Coach"
    and "A change from the Coach"). All answers and figures are invented. */
 const COA_STARTERS = ['How did my last two weeks go?', 'Am I recovering well enough for this week’s plan?', 'What should I focus on in Saturday’s long session?', 'Make this week lighter'];
@@ -90,6 +90,21 @@ CHAPTER({
     { kind: 'look', head: 'The Coach learns from your choices', set: { coa_card: 'card' }, target: 'coa.card',
       text: 'The Coach sees your last 12 answers to its cards: applied and kept, cancelled, or applied and then undone. It then suggests more like the ones you kept and fewer like the ones you cancelled or undid.',
       hint: 'Nothing new shows on the screen. Only the kind of change and your answer are used, never session titles, notes or your name.' },
+    { kind: 'look', head: 'The same chat on every device', set: { coa_msgs: [{ who: 'you', text: COA_STARTERS[0] }, { who: 'bot', text: COA_ANSWER }] }, target: 'coa.new',
+      text: 'Since 2.42 the Coach chat shows on your iPhone, iPad and Mac through iCloud. Ask on one, read the answer on another. The first time 2.42 opens on a device, its old chat joins the shared one.',
+      hint: 'The old copy stays on that device as a backup. A card you apply, cancel or undo on one device shows the same on the others; the newest action wins.' },
+    { kind: 'look', head: 'New chat clears every device', set: { coa_msgs: [{ who: 'you', text: COA_STARTERS[0] }, { who: 'bot', text: COA_ANSWER }] }, target: 'coa.new',
+      text: '<b>New chat</b> now clears the chat on every device. Nothing is deleted: older messages are only hidden, so they never come back from another device. The Coach still learns from your past card answers.',
+      hint: 'Undo on a card works on any device once the changed plan has reached it. Until then the card says: Undo shows here once the changed plan has reached this iPhone.' },
+    { kind: 'look', head: 'The Sunday check-in', set: { coa_msgs: [{ who: 'bot', text: 'SUNDAY CHECK-IN: ' + COA_ANSWER }] },
+      text: 'Each week, from Sunday 17:00, the Coach writes one message into the chat, headed <b>SUNDAY CHECK-IN</b>: what went well, what to watch, and what next week should focus on. At most one change card, for next week only.',
+      hint: 'The iPhone writes it; an iPad or Mac waits until Monday 06:00 and normally just shows it. If you are Unwell or sore, the card can only make next week lighter. In a race or taper week there is no card.' },
+    { kind: 'look', head: 'The dot, and Open in Coach', set: { coa_msgs: [{ who: 'bot', text: 'SUNDAY CHECK-IN: ' + COA_ANSWER }] },
+      text: 'A small indigo dot on the Coach tab (the Coach row on iPad and Mac) means a check-in you have not read. Opening the Coach clears it on all devices. Today’s <b>Your week with Claude</b> card has <b>Open in Coach</b>.',
+      hint: 'Settings › Claude has a switch, <b>Sunday check-in</b>, on by default and the same on all devices. At the monthly limit Today says: No Sunday check-in this week: this month’s Claude limit is reached.' },
+    { kind: 'look', head: 'Ask the Coach from a session', set: { coa_msgs: [] },
+      text: 'Each session’s page has <b>Ask the Coach</b>, while Claude is on. It opens the Coach with a strip, for example <b>About Run · Tue 8 Dec</b>, and ready questions such as <b>How should I do this one?</b>, <b>Make it lighter</b> and <b>Move it to another day</b>.',
+      hint: 'A done session offers How did this go?. A missed or past one offers Should I make this one up?, words only. Clear puts the strip away. Claude is told the day, sport, minutes and zone, never the title.' },
     { kind: 'check', head: 'Your keys on all your devices', text: 'You typed your Claude key on the Mac. How does it reach your iPhone?',
       answers: ['You paste it again on the iPhone', 'Through iCloud Keychain, so you type it once', 'It never does'], right: 1,
       ok: 'Right. The Claude key and the Garmin key reach your other devices through iCloud Keychain (Settings › your name › iCloud › Passwords and Keychain, switched on). A key saved before 2.41 moves over by itself the first time the app opens on that device, so open the app once on the Mac where you typed it.' },

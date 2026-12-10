@@ -3,35 +3,123 @@ import WorkoutCore
 
 /*
  * 2.38 Coach: a chat with Claude about his training, on its own tab.
- * The chat stays on this device (UserDefaults, newest 60). It never changes
- * the plan; illness and pain are answered here with the doctor line, nothing sent.
+ * 2.42: the chat is shared by all his devices (CoachDoc in iCloud, coach.json
+ * beside diary.json); this device keeps its own copy in coach.json under
+ * Application Support. It never changes the plan without Apply; illness and
+ * pain in his question are answered here with the doctor line, nothing sent.
  */
 @MainActor
 final class CoachModel: ObservableObject {
     /* One for the whole app: leaving the tab mid-answer and coming back finds the same chat and the same busy state. */
     static let shared = CoachModel()
+    /* Where 2.38–2.41 kept the chat on this device only: taken over once by 2.42, then left as a backup. */
     static let key = "coach-chat"
-    @Published var chat: [CoachMessage]
+    static let takenOverKey = "coach-taken-over-242"
+    static let triesKey = "coach-checkin-tries"
+
+    @Published private(set) var doc: CoachDoc
     @Published var text = ""
+    /* Waiting for Claude: this device only. */
     @Published private(set) var busy = false
+    @Published private(set) var writingCheckin = false
     @Published var message: String?
+    /* 2.42: the session he came from with "Ask the Coach"; its chips show above the field. */
+    @Published var focus: CoachFocus?
+    /* 2.42: counts up when something asks for the Coach to open (a session page, Today's week card). */
+    @Published private(set) var openRequest = 0
+    /* 2.42: why there is no Sunday check-in this week, for Today's week card. */
+    @Published private(set) var checkinSkip: CoachCheckin.Skip?
+
+    /* A change here: iCloud is met a moment later. */
+    var onChange: (() -> Void)?
+    /* Pictures show invented chats and never keep them. */
+    private var inMemory = false
+
+    var chat: [CoachMessage] { doc.visible }
+
+    private static var fileURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent(CoachDoc.fileName)
+    }
 
     init() {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["AMSWS_RESET"] != nil { UserDefaults.standard.removeObject(forKey: Self.key) }
-        if ClaudeKey.isFake, ProcessInfo.processInfo.environment["AMSWS_COACH"] == "chat" {
-            chat = ClaudeCoach.inventedChat
+        let env = ProcessInfo.processInfo.environment
+        if env["AMSWS_RESET"] != nil {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+            UserDefaults.standard.removeObject(forKey: Self.takenOverKey)
+            UserDefaults.standard.removeObject(forKey: Self.triesKey)
+            try? FileManager.default.removeItem(at: Self.fileURL)
+        }
+        if ClaudeKey.isFake, env["AMSWS_COACH"] == "chat" || env["AMSWS_COACH"] == "checkin" {
+            doc = CoachDoc(messages: ClaudeCoach.inventedChat)
+            if env["AMSWS_COACH"] == "checkin" {
+                // Unread from the start, so the dot shows on the tab; the card joins it when the Coach opens.
+                let week = ClaudeReview.week(today: env["AMSWS_TODAY"] ?? PlanView.todayKey())
+                doc.put(CoachCheckin.message(week: week, text: CoachCheckin.inventedText, card: nil))
+            }
+            inMemory = true
             return
         }
         #endif
-        if let data = UserDefaults.standard.data(forKey: Self.key),
-           let saved = try? JSONDecoder().decode([CoachMessage].self, from: data) { chat = saved } else { chat = [] }
+        var loaded = (try? Data(contentsOf: Self.fileURL)).flatMap { try? CoachDoc.decoded($0) } ?? CoachDoc()
+        // 2.42's first start here: the chat this device kept alone joins the shared one. The old copy stays as a backup.
+        if !UserDefaults.standard.bool(forKey: Self.takenOverKey) {
+            if let data = UserDefaults.standard.data(forKey: Self.key),
+               let old = try? JSONDecoder().decode([CoachMessage].self, from: data), !old.isEmpty {
+                loaded = CoachDoc.takingOver(old, into: loaded)
+            }
+            doc = loaded
+            if Self.write(loaded) { UserDefaults.standard.set(true, forKey: Self.takenOverKey) }
+            return
+        }
+        doc = loaded
+    }
+
+    @discardableResult
+    private static func write(_ doc: CoachDoc) -> Bool {
+        guard let data = try? doc.encoded() else { return false }
+        return (try? data.write(to: fileURL, options: .atomic)) != nil
     }
 
     var canSend: Bool { !busy && ClaudeCoach.cleanQuestion(text) != nil }
 
     private func keep() {
-        if let data = try? JSONEncoder().encode(chat) { UserDefaults.standard.set(data, forKey: Self.key) }
+        if !inMemory { Self.write(doc) }
+        onChange?()
+    }
+
+    private func put(_ m: CoachMessage) {
+        doc.put(m)
+        keep()
+    }
+
+    /* The chat joined with the other devices', put in place here (iCloud is not met again for it). */
+    func takeFromCloud(_ joined: CoachDoc) {
+        guard !inMemory else { return }
+        doc = joined
+        Self.write(doc)
+    }
+
+    // MARK: opening
+
+    /* 2.42: open the Coach tab (side row on iPad and Mac), with a session's chips when it comes from one. */
+    func open(focus: CoachFocus? = nil) {
+        self.focus = focus
+        openRequest += 1
+    }
+
+    /* The Coach is on screen: the dot goes, on every device. */
+    func seen() {
+        guard let w = doc.unreadCheckin else { return }
+        doc.markSeen(w)
+        keep()
+    }
+
+    func setCheckin(on: Bool) {
+        doc.setCheckin(on: on)
+        keep()
     }
 
     // MARK: 2.39 change cards
@@ -40,10 +128,12 @@ final class CoachModel: ObservableObject {
     var undoable: UUID? { chat.last(where: { $0.card?.state == .applied })?.id }
 
     private func setCard(_ id: UUID, _ change: (inout CoachCard) -> Void) {
-        guard let i = chat.firstIndex(where: { $0.id == id }), var c = chat[i].card else { return }
+        guard var m = doc.messages.first(where: { $0.id == id }), var c = m.card else { return }
         change(&c)
-        chat[i].card = c
-        keep()
+        m.card = c
+        // A mark that never goes backwards, so this state wins over the copy on another device.
+        m.changedAt = max(Date(), m.mark.addingTimeInterval(0.001))
+        put(m)
     }
 
     func cancel(_ id: UUID) { setCard(id) { $0.state = .cancelled } }
@@ -56,70 +146,84 @@ final class CoachModel: ObservableObject {
         }
         // The card first (state + ids), as a suggestion logs first: the Undo handle is never lost.
         guard let ids = store.applySuggestion(card.moves, input: input, why: CoachChange.why(card.headline), first: { ids in
-            self.setCard(id) { $0.state = .applied; $0.changeIDs = ids }
+            self.setCard(id) { $0.state = .applied; $0.changeIDs = ids; $0.appliedOn = Device.word }
             return true
         }),
               !ids.isEmpty else {
-            setCard(id) { $0.state = .open; $0.changeIDs = [] }
+            setCard(id) { $0.state = .open; $0.changeIDs = []; $0.appliedOn = nil }
             message = store.lastProblem ?? CoachChange.changedSince
             return
         }
         message = nil
     }
 
+    /* 2.42: Undo is offered only when it can work on this device. */
+    func undoReadiness(_ card: CoachCard, store: Store) -> CoachCard.UndoReadiness? {
+        guard card.state == .applied else { return nil }
+        guard let book = store.book else { return .notArrived }
+        return card.undoReadiness(in: book)
+    }
+
     func undo(_ id: UUID, store: Store) {
         guard id == undoable, let card = chat.first(where: { $0.id == id })?.card, let book = store.book else { return }
-        let live = SuggestionApply.liveIDs(card.changeIDs, in: book)
-        if live.isEmpty {
-            message = SuggestionKeeper.goneWords
-        } else {
-            guard live.count == card.changeIDs.count, live.allSatisfy({ book.canUndo($0) }), store.undoSuggestion(live) else {
-                message = SuggestionKeeper.changedAgainWords
-                return
-            }
+        guard card.undoReadiness(in: book) == .ready, store.undoSuggestion(card.changeIDs) else {
+            message = SuggestionKeeper.changedAgainWords
+            return
         }
-        if !live.isEmpty { message = nil }
+        message = nil
         setCard(id) { $0.state = .undone }
     }
 
     #if DEBUG
-    /* AMSWS_COACH=card / applied: an invented card on the first open session of the next days (pictures only). */
+    private var debugFocusShown = false
+
+    /* AMSWS_COACH=card / applied / checkin: an invented card on the first open session of the next days (pictures only). */
     func debugCard(store: Store) {
-        let mode = ProcessInfo.processInfo.environment["AMSWS_COACH"]
-        guard ClaudeKey.isFake, mode == "card" || mode == "applied", !chat.contains(where: { $0.card != nil }),
-              let input = SuggestionKeeper.shared.input(.morning),
-              let s = input.sessions.first(where: { $0.day > input.today && $0.counts && $0.status == .open && $0.plannedMin >= 40
+        let env = ProcessInfo.processInfo.environment
+        let mode = env["AMSWS_COACH"]
+        if ClaudeKey.isFake, let raw = env["AMSWS_COACH_FOCUS"], !debugFocusShown {
+            debugFocusShown = true
+            let state = CoachFocus.State(rawValue: raw) ?? .open
+            focus = CoachFocus(key: "debug", label: CoachAsk.label(sport: "Run", day: store.today), about: "", state: state)
+        }
+        guard ClaudeKey.isFake, mode == "card" || mode == "applied" || mode == "checkin", !doc.messages.contains(where: { $0.card != nil }),
+              let input = SuggestionKeeper.shared.input(.morning) else { return }
+        if mode == "checkin" {
+            let week = ClaudeReview.week(today: store.today)
+            let next = CoachCheckin.nextMonday(week: week)
+            var card: CoachCard?
+            if let s = input.sessions.first(where: { $0.day >= next && $0.counts && $0.status == .open && $0.plannedMin >= 40 }) {
+                let moves: [Move] = [.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 75))]
+                card = CoachCheckin.card(headline: "A calmer start to next week", moves: moves, input: input,
+                                         why: "Body Battery under 50 on two mornings", nextMonday: next, lighter: false)
+            }
+            doc.put(CoachCheckin.message(week: week, text: CoachCheckin.inventedText, card: card))
+            return
+        }
+        guard let s = input.sessions.first(where: { $0.day > input.today && $0.counts && $0.status == .open && $0.plannedMin >= 40
                   && CoachChange.problem([.shorten(session: $0.id, minutes: RuleBook.percent($0.plannedMin, 70))], input: input) == nil }) else { return }
         let card = CoachChange.card(headline: "A third off one session this week",
                                     moves: [.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 70))], input: input,
                                     why: "Sleep under 6 h three nights running, Body Battery 38 this morning")
-        chat = ClaudeCoach.inventedChat + [
-            CoachMessage(role: .you, text: "My legs are heavy. Can you make this week a bit lighter?"),
-            CoachMessage(role: .coach, text: "Yes. Your sleep has been short three nights running, so I would trim one session by about a third and keep the rest as it is. Here is the change:", card: card)]
+        doc = CoachDoc(messages: ClaudeCoach.inventedChat)
+        doc.put(CoachMessage(role: .you, text: "My legs are heavy. Can you make this week a bit lighter?"))
+        doc.put(CoachMessage(role: .coach, text: "Yes. Your sleep has been short three nights running, so I would trim one session by about a third and keep the rest as it is. Here is the change:", at: Date().addingTimeInterval(1), card: card))
         if mode == "applied", let id = chat.last?.id { apply(id, store: store) }
     }
     #endif
 
+    /* "New chat": hidden on every device; nothing is deleted, so it never comes back from another device. */
     func newChat() {
-        chat = []; message = nil
-        UserDefaults.standard.removeObject(forKey: Self.key)
+        doc.clear()
+        message = nil
+        focus = nil
+        keep()
     }
 
-    func send(store: Store) async {
-        guard !busy, let question = ClaudeCoach.cleanQuestion(text) else { return }
-        message = nil
-        text = ""
-        // Illness and pain never leave the phone.
-        if ClaudeAsk.isAboutIllness(question) {
-            chat = chat.adding(CoachMessage(role: .you, text: question, local: true))
-            chat = chat.adding(CoachMessage(role: .coach, text: ClaudeAsk.doctorLine, local: true))
-            keep()
-            return
-        }
-        chat = chat.adding(CoachMessage(role: .you, text: question))
-        keep()
-        busy = true
-        defer { busy = false }
+    // MARK: asking
+
+    /* What Claude is given besides the chat: plan, done sessions, mornings, the sessions it may change, his past card answers. */
+    private func background(store: Store) async -> String {
         let today = store.today
         await GarminReader.shared.readHistoryIfDue(.weeks4, today: today)
         let plan = store.book.map { ClaudeAsk.plan(book: $0, today: today) }
@@ -128,9 +232,33 @@ final class CoachModel: ObservableObject {
         let mornings = ClaudeCoach.mornings(today: today, feel: Diary.shared.feel, notes: Diary.shared.notes,
                                             history: GarminReader.shared.history, battery: GarminReader.shared.bodyBatteryDays)
         let input = SuggestionKeeper.shared.input(.morning)
-        let background = ClaudeCoach.backgroundText(CoachBackground(plan: plan, done: done, mornings: mornings),
-                                                    changeable: input.map(CoachChange.sessionsText),
-                                                    choices: CoachChange.pastChoices(chat))
+        return ClaudeCoach.backgroundText(CoachBackground(plan: plan, done: done, mornings: mornings),
+                                          changeable: input.map(CoachChange.sessionsText),
+                                          choices: CoachChange.pastChoices(doc.messages))
+    }
+
+    /* 2.42: one of a session's chips. */
+    func ask(_ chip: String, store: Store) async {
+        text = chip
+        await send(store: store)
+    }
+
+    func send(store: Store) async {
+        guard !busy, let question = ClaudeCoach.cleanQuestion(text) else { return }
+        message = nil
+        text = ""
+        let about = focus
+        focus = nil
+        // Illness and pain never leave the phone.
+        if ClaudeAsk.isAboutIllness(question) {
+            put(CoachMessage(role: .you, text: question, local: true, aboutLabel: about?.label))
+            put(CoachMessage(role: .coach, text: ClaudeAsk.doctorLine, at: Date().addingTimeInterval(0.001), local: true))
+            return
+        }
+        put(CoachMessage(role: .you, text: question, about: about?.about, aboutLabel: about?.label))
+        busy = true
+        defer { busy = false }
+        let background = await background(store: store)
         let body = ClaudeCoach.body(chat: chat, background: background)
         let result = await ClaudeClient.shared.run(kind: "coach", label: "Answered in the Coach", body: body,
                                                    fake: ClaudeCoach.inventedChat[1].text,
@@ -139,16 +267,75 @@ final class CoachModel: ObservableObject {
         case .answer(let answer):
             let (words, block) = CoachChange.split(answer)
             var card: CoachCard?
-            if let block, let parsed = CoachChange.parse(block), let now = SuggestionKeeper.shared.input(.morning) {
+            // A session in the past, done or missed: words only (the card check would refuse it anyway).
+            if about.map({ $0.state == .open }) ?? true,
+               let block, let parsed = CoachChange.parse(block), let now = SuggestionKeeper.shared.input(.morning) {
                 card = CoachChange.card(headline: parsed.headline, moves: parsed.moves, input: now, why: parsed.why)
             }
-            chat = chat.adding(CoachMessage(role: .coach, text: words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words, card: card))
-            keep()
+            put(CoachMessage(role: .coach, text: words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words, card: card))
         case .notPassed:
             message = ClaudeCoach.didNotPass
         case .none:
             message = ClaudeClient.shared.trouble?.restLine ?? ClaudeCoach.nothingCame
         }
+    }
+
+    // MARK: 2.42 Sunday check-in
+
+    /*
+     * Called after this device has met iCloud (so it knows whether another
+     * device wrote this week's check-in already), or at the front when iCloud
+     * is off. Writes at most one check-in per week; a few tries when no answer came.
+     */
+    func checkinIfDue(store: Store, now: Date = Date()) async {
+        guard !inMemory, !busy, !writingCheckin, CoachCheckin.due(now: now, isPhone: Device.isPhone) else { return }
+        let week = ClaudeReview.week(today: store.today)
+        guard doc.checkin(week: week) == nil else { checkinSkip = nil; return }
+        let client = ClaudeClient.shared
+        if let skip = CoachCheckin.skip(switchOn: !doc.checkinOff, claudeOn: client.isOn,
+                                        capReached: client.trouble == .capReached, hasPlan: store.book != nil) {
+            checkinSkip = skip
+            return
+        }
+        guard let input = SuggestionKeeper.shared.input(.evening) else { checkinSkip = .noPlan; return }
+        checkinSkip = nil
+        var tries = UserDefaults.standard.dictionary(forKey: Self.triesKey) as? [String: Int] ?? [:]
+        guard tries[week, default: 0] < CoachCheckin.triesPerWeek else { return }
+        tries = tries.filter { $0.key >= PlanView.addDays(week, -21) }
+        tries[week, default: 0] += 1
+        UserDefaults.standard.set(tries, forKey: Self.triesKey)
+
+        let next = CoachCheckin.nextMonday(week: week)
+        let allowed = CoachCheckin.cardAllowed(input: input, nextMonday: next)
+        let today = store.today
+        var notes = (0..<3).compactMap { Diary.shared.notes[PlanView.addDays(today, -$0)] }
+        if let v = store.view {
+            notes += DoneTable.rows(v).filter { $0.dayKey > PlanView.addDays(today, -3) && $0.dayKey <= today }.map(\.notes)
+        }
+        let lighter = CoachCheckin.lighterOnly(unwellToday: Diary.shared.feel.answer(on: today) == .unwell, recentNotes: notes)
+        let question = CoachCheckin.question(nextMonday: next, cardAllowed: allowed, lighter: lighter)
+
+        writingCheckin = true
+        defer { writingCheckin = false }
+        let background = await background(store: store)
+        let body = ClaudeCoach.body(chat: chat + [CoachMessage(role: .you, text: question)], background: background)
+        let result = await client.run(kind: "checkin", label: "Wrote the Sunday check-in", body: body,
+                                      fake: CoachCheckin.inventedText, timeout: ClaudeCoach.requestTimeout, read: ClaudeCoach.read)
+        guard case .answer(let answer) = result else {
+            if client.trouble == .capReached { checkinSkip = .capReached }
+            return
+        }
+        let (words, block) = CoachChange.split(answer)
+        var card: CoachCard?
+        if allowed, let block, let parsed = CoachChange.parse(block), let fresh = SuggestionKeeper.shared.input(.morning) {
+            card = CoachCheckin.card(headline: parsed.headline, moves: parsed.moves, input: fresh, why: parsed.why,
+                                     nextMonday: next, lighter: lighter)
+        }
+        var text = words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words
+        if lighter, !text.contains(ClaudeAsk.doctorLine) { text += "\n\n" + ClaudeAsk.doctorLine }
+        // Another device's may have arrived while this one was writing: the first one stays.
+        guard doc.checkin(week: week) == nil else { return }
+        put(CoachCheckin.message(week: week, text: text, card: card))
     }
 }
 
@@ -176,9 +363,17 @@ struct CoachView: View {
                             ForEach(model.chat) { m in
                                 bubble(m)
                                 if let c = m.card { CoachCardView(card: c, undoable: model.undoable == m.id,
+                                                                  readiness: model.undoReadiness(c, store: store),
                                                                   cancel: { model.cancel(m.id) },
                                                                   apply: { model.apply(m.id, store: store) },
                                                                   undo: { model.undo(m.id, store: store) }) }
+                            }
+                            if model.writingCheckin {
+                                HStack(spacing: 8) {
+                                    SwiftUI.ProgressView().tint(Theme.coach)
+                                    Text("The Coach is writing your Sunday check-in\u{2026}").font(.footnote).foregroundStyle(Theme.secondary)
+                                }
+                                .accessibilityIdentifier("coach-checkin-busy")
                             }
                             if model.busy {
                                 HStack(spacing: 8) {
@@ -197,16 +392,33 @@ struct CoachView: View {
                         .padding(.horizontal, 16).padding(.bottom, 12)
                     }
                     .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: model.chat.count) { _, _ in withAnimation { reader.scrollTo("end", anchor: .bottom) } }
+                    .onChange(of: model.chat) { _, _ in withAnimation { reader.scrollTo("end", anchor: .bottom) } }
                     .onChange(of: model.busy) { _, _ in withAnimation { reader.scrollTo("end", anchor: .bottom) } }
                     .onAppear {
                         #if DEBUG
                         model.debugCard(store: store)
                         #endif
                         reader.scrollTo("end", anchor: .bottom)
+                        model.seen()
+                        // Meet iCloud now, so a card answered on another device shows its state before he taps it here.
+                        store.cloud.start()
                     }
+                    #if DEBUG
+                    // Pictures: the plan may not be ready at first sight; try the invented card again for a few seconds.
+                    .task {
+                        for _ in 0..<20 {
+                            try? await Task.sleep(nanoseconds: 300_000_000)
+                            model.debugCard(store: store)
+                        }
+                    }
+                    #endif
+                    .onChange(of: model.doc.unreadCheckin) { _, new in if new != nil { model.seen() } }
+                    .onChange(of: model.focus) { _, new in if new != nil { withAnimation { reader.scrollTo("end", anchor: .bottom) } } }
                 }
-                if on { inputBar }
+                if on {
+                    if let f = model.focus { focusStrip(f) }
+                    inputBar
+                }
             }
             .background(Theme.coachGround.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
@@ -294,6 +506,17 @@ struct CoachView: View {
         return HStack {
             if mine { Spacer(minLength: 40) }
             VStack(alignment: .leading, spacing: 4) {
+                if m.isCheckin {
+                    HStack(spacing: 5) {
+                        Glyph(name: "icon-walk", size: 14).foregroundStyle(Theme.coach)
+                        Text(CoachCheckin.title.uppercased()).font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.coach)
+                    }
+                    .accessibilityIdentifier("coach-checkin-head")
+                }
+                if mine, let label = m.aboutLabel {
+                    Text("About " + label).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                        .accessibilityIdentifier("coach-you-about")
+                }
                 Text(m.text).font(.subheadline)
                     .foregroundStyle(mine ? .white : Theme.text)
                     .textSelection(.enabled)
@@ -306,7 +529,49 @@ struct CoachView: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(mine ? Theme.coachFill : Theme.coachSurface))
             if !mine { Spacer(minLength: 24) }
         }
-        .accessibilityIdentifier(mine ? "coach-you" : "coach-answer")
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(mine ? "coach-you" : (m.isCheckin ? "coach-checkin" : "coach-answer"))
+    }
+
+    /* 2.42: the session he came from, with its ready questions; × puts the chat back to plain questions. */
+    private func focusStrip(_ f: CoachFocus) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Glyph(name: "icon-walk", size: 14).foregroundStyle(Theme.coach)
+                Text("About " + f.label).font(.footnote.weight(.semibold)).foregroundStyle(Theme.coach)
+                    .accessibilityIdentifier("coach-focus-label")
+                Spacer()
+                Button { model.focus = nil } label: {
+                    Text("Clear").font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered).tint(Theme.coach).controlSize(.small)
+                .accessibilityIdentifier("coach-focus-clear")
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(Array(f.chips.enumerated()), id: \.offset) { i, chip in
+                        Button {
+                            Task { await model.ask(chip, store: store) }
+                        } label: {
+                            Text(chip).font(.subheadline).foregroundStyle(.white)
+                                .padding(.horizontal, 12).padding(.vertical, 7)
+                                .background(Capsule().fill(Theme.coachFill))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(model.busy)
+                        .accessibilityIdentifier("coach-chip-\(i + 1)")
+                    }
+                }
+            }
+            if f.state != .open {
+                Text("Words only: this session can no longer be changed.").font(.caption).foregroundStyle(Theme.secondary)
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.coachSurface)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coach-focus")
     }
 
     private var inputBar: some View {
@@ -344,6 +609,8 @@ struct CoachView: View {
 struct CoachCardView: View {
     let card: CoachCard
     let undoable: Bool
+    /* 2.42: whether Undo can work on this device (the plan with the change may not have arrived yet). */
+    var readiness: CoachCard.UndoReadiness? = .ready
     let cancel: () -> Void
     let apply: () -> Void
     let undo: () -> Void
@@ -393,6 +660,22 @@ struct CoachCardView: View {
         .accessibilityIdentifier("coach-card")
     }
 
+    /* "Applied to your plan", or "Applied on your Mac" when another device did it. */
+    private var appliedWords: String {
+        guard let on = card.appliedOn, on != Device.word else { return "Applied to your plan" }
+        return "Applied on your " + on
+    }
+
+    /* Why there is no Undo here, in one line; nil when there is one. */
+    private var waitLine: String? {
+        switch readiness {
+        case .notArrived?: return "Undo shows here once the changed plan has reached this \(Device.word)."
+        case .undoneElsewhere?: return "Already undone under Plan changes."
+        case .changedAgain?: return "Changed again since \u{2014} undo it under Plan changes."
+        default: return nil
+        }
+    }
+
     @ViewBuilder private var footer: some View {
         switch card.state {
         case .open:
@@ -407,14 +690,21 @@ struct CoachCardView: View {
                 }
             }
         case .applied:
-            HStack {
-                Label("Applied to your plan", systemImage: "checkmark.circle.fill")
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-                    .accessibilityIdentifier("coach-card-applied")
-                Spacer()
-                if undoable {
-                    Button("Undo", action: undo).buttonStyle(.bordered).tint(Theme.coach)
-                        .accessibilityIdentifier("coach-card-undo")
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Label(appliedWords, systemImage: "checkmark.circle.fill")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                        .accessibilityIdentifier("coach-card-applied")
+                    Spacer()
+                    if undoable, readiness == .ready {
+                        Button("Undo", action: undo).buttonStyle(.bordered).tint(Theme.coach)
+                            .accessibilityIdentifier("coach-card-undo")
+                    }
+                }
+                if undoable, let line = waitLine {
+                    Text(line).font(.caption).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("coach-card-undo-wait")
                 }
             }
         case .cancelled:

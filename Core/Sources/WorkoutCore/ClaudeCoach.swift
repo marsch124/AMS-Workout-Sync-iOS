@@ -21,9 +21,31 @@ public struct CoachMessage: Codable, Equatable, Identifiable, Sendable {
     public var local: Bool
     /* 2.39: a change to the plan the Coach proposed with this answer. */
     public var card: CoachCard?
+    /* 2.42: when the card's state last changed (Apply, Cancel, Undo): between devices the newest wins. */
+    public var changedAt: Date?
+    /* 2.42: "checkin" for the Sunday check-in (with `week`, its Monday); nil for an ordinary message. */
+    public var kind: String?
+    public var week: String?
+    /* 2.42: a question asked from a session's page: which session, in words for Claude (key, day, sport, minutes; never its title). */
+    public var about: String?
+    /* 2.42: what he sees above his question when it was asked from a session ("Run · Tue 8 Dec"). */
+    public var aboutLabel: String?
 
-    public init(id: UUID = UUID(), role: Role, text: String, at: Date = Date(), local: Bool = false, card: CoachCard? = nil) {
+    public init(id: UUID = UUID(), role: Role, text: String, at: Date = Date(), local: Bool = false, card: CoachCard? = nil,
+                kind: String? = nil, week: String? = nil, about: String? = nil, aboutLabel: String? = nil) {
         self.id = id; self.role = role; self.text = text; self.at = at; self.local = local; self.card = card
+        self.kind = kind; self.week = week; self.about = about; self.aboutLabel = aboutLabel
+    }
+
+    public var isCheckin: Bool { kind == CoachCheckin.kind }
+
+    /* The moment that decides which copy wins when two devices hold the same message. */
+    public var mark: Date { changedAt ?? at }
+
+    /* What Claude reads for this message: a session question carries which session it is about. */
+    public var sentText: String {
+        guard role == .you, let about, !about.isEmpty else { return text }
+        return "[" + about + "]\n" + text
     }
 }
 
@@ -167,7 +189,15 @@ public enum ClaudeCoach {
 
     /* The last `keptTurns` messages that may be sent: his and Claude's, never the app's own local lines; starts with his. */
     public static func turns(_ chat: [CoachMessage]) -> [CoachMessage] {
-        var sendable = chat.filter { !$0.local }
+        // 2.42: a Sunday check-in has no question of his before it: the app's own request stands in, so Claude knows what it wrote.
+        var expanded: [CoachMessage] = []
+        for m in chat {
+            if m.isCheckin, m.role == .coach {
+                expanded.append(CoachMessage(id: m.id, role: .you, text: CoachCheckin.standIn, at: m.at))
+            }
+            expanded.append(m)
+        }
+        var sendable = expanded.filter { !$0.local }
         // Drop a local question's pair: a "you" whose answer was local is filtered with the answer only, so remove
         // any "you" not followed by a coach reply except the last one (the question being asked now).
         var cleaned: [CoachMessage] = []
@@ -183,7 +213,7 @@ public enum ClaudeCoach {
 
     public static func body(chat: [CoachMessage], background: String) -> Data {
         let messages: [[String: Any]] = turns(chat).map {
-            ["role": $0.role == .you ? "user" : "assistant", "content": $0.text]
+            ["role": $0.role == .you ? "user" : "assistant", "content": $0.sentText]
         }
         let root: [String: Any] = [
             "model": ClaudePick.model,
@@ -240,7 +270,15 @@ public enum ClaudeCoach {
     }
 
     /* DEBUG pictures and the fake switch: invented, never his. */
-    public static let inventedChat: [CoachMessage] = [
+    public static var inventedChat: [CoachMessage] {
+        // A minute apart, so they keep their order once sorted by time.
+        let start = Date().addingTimeInterval(-600)
+        return inventedLines.enumerated().map { i, m in
+            CoachMessage(id: m.id, role: m.role, text: m.text, at: start.addingTimeInterval(Double(i) * 60))
+        }
+    }
+
+    static let inventedLines: [CoachMessage] = [
         CoachMessage(role: .you, text: "How did my last two weeks go?"),
         CoachMessage(role: .coach, text: "Solid. You did 9 of 10 sessions, and the long ride on Saturday was your longest yet at 2 h 30. Your mornings dipped on Tuesday and Wednesday: shorter sleep and a lower Body Battery, and you wrote \u{201C}legs heavy\u{201D} after Wednesday\u{2019}s run.\n\nTwo things for this week: keep Thursday\u{2019}s ride truly easy, and get to bed half an hour earlier before Saturday. If the legs still feel heavy on Friday, shorten Saturday by 20 minutes with Change on that session."),
         CoachMessage(role: .you, text: "And the swim on Monday?"),

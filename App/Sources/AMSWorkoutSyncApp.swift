@@ -27,6 +27,9 @@ struct AMSWorkoutSyncApp: App {
                         // appeared only after a visit to Settings forced a
                         // second read).
                         Task { await HealthImport.shared.readMorning() }
+                        // 2.42: without iCloud there is no other device to wait for: the Sunday check-in may be written now.
+                        // Only once iCloud is known to be off: at launch it is still being looked for.
+                        if store.cloud.planState == .off { Task { await CoachModel.shared.checkinIfDue(store: store) } }
                         // The hikes and gym sessions outside the plan, for Load.
                         Task { await Diary.shared.readHealth(today: store.today) }
                         Neighbours.shared.cameToFront(today: store.today)
@@ -104,6 +107,8 @@ struct RootView: View {
         }
         .tint(tint)
         .overlay { debugScreens }
+        // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
+        .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in tab = "coach" }
         // amsworkoutsync://today, from Workouts or Magic Morning: the first screen.
         .onOpenURL { url in
             if let key = ReminderCentre.shared.sessionKey(from: url) {
@@ -255,6 +260,7 @@ struct RootView: View {
 struct BottomBar: View {
     @Binding var tab: String
     let tint: Color
+    @ObservedObject private var coach = CoachModel.shared
     /* Told when the tab already open is pressed again. */
     var again: (String) -> Void = { _ in }
 
@@ -293,6 +299,10 @@ struct BottomBar: View {
                     let chosen = tab == item.id
                     VStack(spacing: 3) {
                         Glyph(name: item.icon, size: 24).foregroundStyle(item.colour)
+                            .overlay(alignment: .topTrailing) {
+                                // 2.42: a Sunday check-in he has not read yet. The dot means only that.
+                                if item.id == "coach", coach.doc.unreadCheckin != nil { CheckinDot().offset(x: 5, y: -3) }
+                            }
                         Text(item.label).font(.caption2.weight(.semibold))
                             .foregroundStyle(chosen ? item.colour : Theme.secondary)
                     }
@@ -301,10 +311,22 @@ struct BottomBar: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("tab-" + item.id)
+                .accessibilityValue(item.id == "coach" && coach.doc.unreadCheckin != nil ? "New Sunday check-in" : "")
             }
         }
         .padding(.top, 6)
         .background(.bar)
         .overlay(alignment: .top) { Rectangle().fill(Theme.border).frame(height: 0.5) }
+    }
+}
+
+/* 2.42: the Coach's new Sunday check-in, not read yet: a small filled dot in the Coach colour on its tab or side row. */
+struct CheckinDot: View {
+    var body: some View {
+        Circle().fill(Theme.coachFill)
+            .frame(width: 9, height: 9)
+            .overlay(Circle().stroke(Theme.bg, lineWidth: 1.5))
+            .accessibilityLabel("New Sunday check-in")
+            .accessibilityIdentifier("coach-dot")
     }
 }

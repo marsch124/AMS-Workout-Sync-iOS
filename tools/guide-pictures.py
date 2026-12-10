@@ -52,7 +52,7 @@ PHONE = {
     "safety":    "AMSWS_SAFETY=1",
     "planmaker": "AMSWS_PLANMAKER=draft",
     "reminders": "AMSWS_REMINDERS_PAGE=1",
-    "coach":     "AMSWS_TAB=coach AMSWS_COACH=chat AMSWS_FAKE_CLAUDE=1",
+    "coach":     "AMSWS_TAB=coach AMSWS_COACH=checkin AMSWS_COACH_FOCUS=open AMSWS_FAKE_CLAUDE=1 AMSWS_TODAY=2026-09-13",
     "coachcard": "AMSWS_TAB=coach AMSWS_COACH=card AMSWS_FAKE_CLAUDE=1",
     "coachapplied": "AMSWS_TAB=coach AMSWS_COACH=applied AMSWS_FAKE_CLAUDE=1",
     "glancephone": "AMSWS_TAB=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",

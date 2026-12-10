@@ -213,6 +213,7 @@ struct SessionView: View {
                         HowHardCard { store.setEffort(w, $0) }
                     }
                     HurtsAsk(workout: w)
+                    AskCoachButton(workout: w, mapping: mapping)
 
                     if w.missed {
                         Text("Marked missed").font(.headline).foregroundStyle(Theme.danger)
@@ -453,5 +454,40 @@ private struct GarminCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+    }
+}
+
+/*
+ * 2.42: "Ask the Coach" on a session's page. Opens the Coach (tab on the
+ * iPhone, side row on iPad and Mac) with ready questions for this session.
+ * Shown only while Claude is on: never a button that leads nowhere.
+ */
+struct AskCoachButton: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var client = ClaudeClient.shared
+    let workout: Workout
+    let mapping: Mapping
+
+    var body: some View {
+        if workout.discipline.id != "rest", client.isOn || ClaudeKey.isFake {
+            Button {
+                CoachModel.shared.open(focus: Self.focus(workout, mapping, today: store.today))
+            } label: {
+                HStack(spacing: 6) {
+                    Glyph(name: "icon-walk", size: 16)
+                    Text("Ask the Coach")
+                }
+            }
+            .settingsButton(tint: Theme.coach)
+            .accessibilityIdentifier("session-ask-coach")
+        }
+    }
+
+    static func focus(_ w: Workout, _ mapping: Mapping, today: String) -> CoachFocus {
+        let state = CoachAsk.state(day: w.dayKey, today: today, done: w.state == .done, missed: w.missed)
+        let minutes = Plan.plannedSeconds(w, mapping).map { Int(($0 / 60).rounded()) }
+        let about = CoachAsk.about(key: w.key, day: w.dayKey, sport: w.discipline.label, plannedMinutes: minutes,
+                                   zone: w.planned.intensity, state: state, figures: SessionView.figures(w, mapping))
+        return CoachFocus(key: w.key, label: CoachAsk.label(sport: w.discipline.label, day: w.dayKey), about: about, state: state)
     }
 }

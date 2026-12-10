@@ -97,6 +97,7 @@ struct ClaudeReviewCard: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var client = ClaudeClient.shared
     @ObservedObject private var keeper = ClaudeReviewKeeper.shared
+    @ObservedObject private var coach = CoachModel.shared
 
     var body: some View {
         let week = ClaudeReview.week(today: store.today)
@@ -160,6 +161,7 @@ struct ClaudeReviewCard: View {
                             .accessibilityIdentifier("claude-review-message")
                     }
                 }
+                checkinRow(week: week)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
@@ -168,6 +170,30 @@ struct ClaudeReviewCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("claude-review-card")
+    }
+}
+
+extension ClaudeReviewCard {
+    /* 2.42: the Sunday check-in lives in the Coach; this row leads there, or says why there is none this week. */
+    @ViewBuilder
+    fileprivate func checkinRow(week: String) -> some View {
+        let written = coach.doc.checkin(week: week) != nil
+        if let line = coach.checkinSkip?.words, !written {
+            Text(line).font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("claude-review-checkin-skip")
+        }
+        if written || !coach.doc.checkinOff {
+            Button { coach.open() } label: {
+                HStack(spacing: 6) {
+                    Glyph(name: "icon-walk", size: 16)
+                    Text(written ? "Open your Sunday check-in in Coach" : "Open in Coach")
+                    if coach.doc.unreadCheckin == week { CheckinDot() }
+                }
+            }
+            .settingsButton(tint: Theme.coach)
+            .accessibilityIdentifier("claude-review-open-coach")
+        }
     }
 }
 

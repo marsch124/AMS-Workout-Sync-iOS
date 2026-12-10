@@ -1,0 +1,25 @@
+Coach: the same chat on every device, a Sunday check-in, and Ask the Coach.
+
+On the iPhone
+1. Open the Coach tab and ask "How did my last two weeks go?". Wait for the answer.
+2. Open the app on the Mac, go to Coach in the side list. The same chat should be there. Give it a minute if it is not.
+3. On the iPhone ask "Make this week lighter". When a card comes, press Apply. On the Mac the same card should say "Applied on your iPhone".
+4. On the Mac press Undo. If it says "Undo shows here once the changed plan has reached this Mac", wait a little and look again. Then Undo should work.
+5. Press New chat on the Mac. The chat should empty on the iPhone too. Older messages do not come back.
+
+Ask the Coach
+6. Open a session still to do and press Ask the Coach. The Coach opens with a strip "About Run · Tue 8 Dec" and three questions: How should I do this one?, Make it lighter, Move it to another day. Press one.
+7. Check your question shows "About Run · Tue 8 Dec" above it in the chat.
+8. Press Clear on the strip. It goes away.
+9. Open a done session: Ask the Coach offers How did this go?. Open a missed or past one: Should I make this one up?, with the line "Words only: this session can no longer be changed."
+
+Sunday check-in
+10. Settings > Claude: the switch Sunday check-in is on. Turn it off and on again; check the Mac shows the same.
+11. On a Sunday after 17:00 (or Monday on the Mac after 06:00) open the app. The Coach should have one message, SUNDAY CHECK-IN, with at most one change card for next week.
+12. A small indigo dot sits on the Coach tab until you open it. Open the Coach on the iPhone: the dot goes on the Mac too.
+13. Today > Your week with Claude has a button Open in Coach (or Open your Sunday check-in in Coach). Press it.
+14. Answer Unwell this morning, then see the next check-in card: it may only make next week lighter, and the doctor line shows.
+
+Words
+15. Settings > How this works > Coach and Signs in this app: check the new lines and the indigo dot.
+16. Settings > What's new: 2.42 (122) is at the top.
