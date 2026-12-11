@@ -5,7 +5,7 @@ import WorkoutCore
  * Next week, tuned (round 30, his pick 2): on Sunday (once Sunday's sessions
  * are logged, or from 17:00) and on Monday until he answers, a card on Today
  * beside the Sunday card. Up to three changes, one line each, the reason
- * line, and two equal buttons: Take it · Keep my plan. One Undo for the card.
+ * line, and two buttons: Take it (filled, 2.43) · Keep my plan (outlined). One Undo for the card.
  * When nothing needs changing: one calm line, "Next week stays as planned".
  *
  * The rules are Core's (NextWeekTune); built-in Claude, when on, only picks
@@ -312,7 +312,7 @@ struct NextWeekTunedView: View {
                 }
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                 layout {
-                    TuneEqualButton(title: RuleBookWords.takeIt, id: "tuned-take", tint: Theme.plan) { tuner.take(card, store: store) }
+                    TuneEqualButton(title: RuleBookWords.takeIt, id: "tuned-take", tint: Theme.plan, filled: true) { tuner.take(card, store: store) }
                     TuneEqualButton(title: RuleBookWords.keepMyPlan, id: "tuned-keep", tint: Theme.plan) { tuner.keep(card, store: store) }
                 }
                 .padding(.top, 2)
@@ -367,15 +367,18 @@ struct TuneEqualButton: View {
     let title: String
     let id: String
     let tint: Color
+    /* 2.43: "Take it" filled, as on Today's suggestion card. */
+    var filled = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tint)
+                .foregroundStyle(filled ? Color.white : tint)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(filled ? tint : Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(tint, lineWidth: 1.5))
                 .contentShape(Rectangle())
         }

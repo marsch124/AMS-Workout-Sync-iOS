@@ -1,0 +1,16 @@
+The way back after an illness, readable at night; Take it in solid blue.
+
+The way back (needs an illness on; Today shows the card)
+1. Open Today at night (dark mode). The card has a thin green rim you can see.
+2. Read the first line: "After an illness you come back in N steps ... You are on step X of N."
+3. Read the bold line under it: it says what today means (no training while resting; later a lighter-days card; then train as planned).
+4. Check the steps: numbered 1 to N in a straight list, no staircase. Done = green circle with tick, now = filled green row, to come = number in a green ring (not pale).
+5. While resting: the dates on the right read "now, since <date>" and the small line "Felt well again? ..." shows. Set Symptom-free since under I'm ill: the next steps get dates and the small line goes.
+6. Check the same by day (light mode): the number on the filled row is white.
+
+Take it
+7. When a suggestion card shows: Take it is solid blue with white words; Keep my plan is outlined.
+
+Words
+8. Settings > How this works > Today, Suggestions and Signs in this app: new lines.
+9. Settings > What's new: 2.43 (123) is at the top.

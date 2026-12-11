@@ -3,9 +3,9 @@ import WorkoutCore
 
 /*
  * The suggestion on Today, directly under the morning question, in the
- * plain voice: one change line, one reason line, and two equal buttons —
- * "Take it" and "Keep my plan" weigh exactly the same, both outlined in the
- * plan's blue (blue means changing the plan, everywhere), neither filled.
+ * plain voice: one change line, one reason line, and two buttons of the same
+ * size in the plan's blue (blue means changing the plan, everywhere): "Take it"
+ * filled, "Keep my plan" outlined (2.43, his pick; before both were outlined).
  * "Other choice" shows at most two more that also passed every limit.
  *
  * After "Take it" the card's place says "Changed — Undo" until the day ends.
@@ -72,7 +72,7 @@ struct SuggestionCardView: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
                 if !entry.isReview {
-                    EqualButton(title: RuleBookWords.takeIt, id: "suggestion-take") { keeper.take(0) }
+                    EqualButton(title: RuleBookWords.takeIt, id: "suggestion-take", filled: true) { keeper.take(0) }
                 }
                 EqualButton(title: RuleBookWords.keepMyPlan, id: "suggestion-keep") { keeper.keepPlan() }
             }
@@ -127,19 +127,21 @@ struct SuggestionCardView: View {
     }
 }
 
-/* One of the two equal answers: same size, same outline, neither filled. */
+/* The two answers: same size. 2.43, his pick: "Take it" is filled (the one that changes the plan), "Keep my plan" outlined. */
 private struct EqualButton: View {
     let title: String
     let id: String
+    var filled = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.plan)
+                .foregroundStyle(filled ? Color.white : Theme.plan)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(filled ? Theme.plan : Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.plan, lineWidth: 1.5))
                 .contentShape(Rectangle())
         }

@@ -39,6 +39,38 @@ public enum ReturnLadder {
         }
     }
 
+    /* 2.43, his "I don't understand what it is saying": each step in everyday words, what to DO. */
+    public static func plain(_ s: RBLadder) -> String {
+        switch s {
+        case .rest: return "No training. Rest until you have felt completely well for 2 full days (48 hours)."
+        case .easyDays: return "Train, but only easy: no hard parts, nothing long."
+        case .cold: return "Easy and shorter sessions while the cold lasts."
+        case .week1: return "About half your planned time. Everything easy, no hard sessions."
+        case .week2: return "About three quarters of your planned time. One harder session mid-week."
+        case .back: return "Your normal plan again."
+        default: return ""
+        }
+    }
+
+    /* The line above the steps: what this card is, and where he is. */
+    public static func intro(_ stairs: [Stair]) -> String {
+        guard let now = stairs.first(where: { $0.state == .current }) else { return "" }
+        return "After an illness you come back in \(stairs.count) steps, so you don't fall ill again. You are on step \(now.number) of \(stairs.count)."
+    }
+
+    /* 2.43, his "I don't understand how today's plan is influenced by me saying I am sick": what it means for today.
+     * True to the rule book: rest changes nothing in the plan (section5 offers no card); the other steps offer
+     * one card that lightens the coming days, applied only by his tap. */
+    public static func todayLine(_ s: RBLadder) -> String {
+        switch s {
+        case .rest: return "Today: no training, also not the sessions shown on this page. The app leaves your plan as it is while you rest."
+        case .easyDays, .cold, .week1, .week2:
+            return "Today: the app offers a card that makes the coming days lighter. Your plan changes only when you tap Take it on that card."
+        case .back: return "Today: train as your plan says."
+        default: return ""
+        }
+    }
+
     static let shown: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]
 
     /* The stairs of the return that is running; empty when none is (no illness, a pause, or out for three weeks or more). */
@@ -74,7 +106,7 @@ public enum ReturnLadder {
             let length = RuleBook.daysBetween(r.from, r.to) + 1
             return Stair(number: i + 1, step: r.step, state: state, from: from, to: to,
                          days: (!to.isEmpty || state == .ahead) ? length : nil,
-                         title: title(r.step), words: RuleBookWords.ladderText(r.step))
+                         title: title(r.step), words: plain(r.step))
         }
     }
 }
