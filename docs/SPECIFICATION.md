@@ -4258,6 +4258,17 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.44.1 (125) — I feel well again shows at once; Today row mark; guide part (13 Dec 2026)
+
+His report: "I pressed I feel well again, but I couldn't see any change" — the tap stored `symptomFreeSince`, but the rest step lasts until 2 full symptom-free days, so the card stayed identical.
+
+* **Core:** `ReturnLadder.Status` gains `wellSince` and `backOn` (the next stair's `from`, only when `wellSince` is set — unknown dates are filled with a pretend "today" inside `stairs`, never shown). `status(_:illSince:today:wellSince:)`. `ReturnLadder.wellWords(_:today:)`: "You feel well since today|yesterday|Sat 12 Dec. Easy training starts again tomorrow|Wed 16 Dec." (or "Rest 2 full days more before the next step." when the next day is not known). Test `WellAgain2441Tests` (ill 1 Nov, well 7 Nov → Tue 10 Nov).
+* **App:** resting card shows the green tick line `ill-well-line` instead of the "next step starts…" line once `wellSince` is set; the button reads "Change since when" (pale coral, illInk) instead of "I feel well again" (full coral); same dialog.
+* **iPad/Mac:** `IllnessTabMark` beside "Today" in the side list (`WideRoot.rowButton`).
+* **Guide:** new part `ill` "When you are ill" (picture guide-ill-day/night, marks 1 card, 2 button, 3 step bars, 4 on hold); the three illness lines moved there from "Today, further down".
+* **The way back rows:** `ReturnLadderCard.icon(_:)` — rest/paused → icon-rest, easyDays → icon-walk, cold → icon-breathing, week1 → icon-run, week2 → icon-progress, back/outLong → icon-plan; 18 pt before the title, Theme.today (onGreen on the current row); number circle unchanged.
+* DEBUG: `AMSWS_LADDER=well` (ill 6 days ago, well since today).
+
 ## New in 2.44 (124) — illness status on Today (13 Dec 2026)
 
 His asks: "how could I see in the main app that I'm getting back from an illness?" and "if I'm sick, I don't need the rest of the screen that much". His yes to the picture of two Today screens.
@@ -4266,7 +4277,7 @@ His asks: "how could I see in the main app that I'm getting back from an illness
 * **App:** `IllnessStatusView.swift`. `IllnessNow.status(keeper)` uses the same rule as The way back on Today (ladder line shown, or step back). `IllnessStatusArea` at the top of Today under the header: coral card (`ill-status-card`, Theme.ill / illInk / illSurface, rest mark "icon-rest", "No training today.", "I feel well again" `ill-well-again` → confirmation dialog Today / Yesterday / 2 days ago, never before the ill day → `keeper.symptomFree(since:)`; step bar + "Show the steps back" `ill-steps-toggle`) or green band (`ill-status-band`, tap = Show steps). Open → `ReturnLadderCard(onToday: true)` under it; its old place under the sessions is gone, as is its "Felt well again?" hint.
 * **While resting:** WeekCard, today's session cards (folded under "Planned today, on hold · N sessions", `ill-on-hold`, Show/Hide), Behind you, Week so far and Tomorrow are hidden; one line "The week and tomorrow are hidden while you rest." The morning question, suggestion area, Extra workout and the rest stay.
 * **Steps 2-4:** `EasyOnlyTag` (`easy-only-tag`) on today's session cards when easyOnly; line `ill-lighter-line` above This week when lighter.
-* **Tab:** `IllnessTabMark` on the Today tab (`ill-tab-mark`): coral "Rest" or green "k/n". Not yet on the iPad/Mac side row.
+* **Tab:** `IllnessTabMark` on the Today tab (`ill-tab-mark`): coral "Rest" or green "k/n". On the iPad/Mac side row since 2.44.1.
 * **LadderLine** (grey) hidden while a return runs; still shown for a pause.
 * DEBUG: `AMSWS_LADDER=rest` (still ill, day 7) or any other value (step 2).
 

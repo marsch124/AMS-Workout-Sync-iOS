@@ -28,6 +28,8 @@ PIXELS_PER_POINT = 2
 # name: the picture switches for that part (on top of the invented plan, its day and AMSWS_HOME=app).
 PHONE = {
     "today":     "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4",
+    "wayback":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=2 AMSWS_LADDER_OPEN=1",
+    "ill":       "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4 AMSWS_LADDER=rest",
     "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_TODAY_OFFSET=380",
     "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card",
     "stop":      "AMSWS_STOP=1",
@@ -107,7 +109,7 @@ def make_season(fixture, path):
 
 # name: the cut-out in points of the whole screen (left, top, right, bottom); None = the whole screen.
 CUTS = {
-    "today": (0, 50, 390, 642), "todaydown": (0, 222, 390, 462), "suggest": (0, 50, 390, 470), "stop": (0, 50, 390, 440),
+    "today": (0, 50, 390, 642), "ill": (0, 50, 390, 510), "todaydown": (0, 222, 390, 462), "suggest": (0, 50, 390, 470), "stop": (0, 50, 390, 440),
     "session": (0, 50, 390, 540), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 700), "watch": (0, 50, 390, 735),
     "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760),

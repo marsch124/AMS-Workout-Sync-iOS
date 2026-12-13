@@ -25,7 +25,11 @@ struct TodayView: View {
     @State private var notWell: NotWellPill.Page?
     /* 2.44: the illness status at the top; The way back opens under it. */
     @ObservedObject private var keeper = SuggestionKeeper.shared
+    #if DEBUG
+    @State private var wayBackOpen = ProcessInfo.processInfo.environment["AMSWS_LADDER_OPEN"] != nil
+    #else
     @State private var wayBackOpen = false
+    #endif
     @State private var heldOpen = false
 
     /* DEBUG only: AMSWS_FEEL_NOTE=1 opens the card in its comment step (see Diary). */

@@ -20,20 +20,22 @@ enum IllnessNow {
     static func status(_ keeper: SuggestionKeeper) -> (ReturnLadder.Status, [ReturnLadder.Stair])? {
         #if DEBUG
         if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"] {
-            // Invented: "rest" = ill six days ago, still ill; otherwise step 2 (ill nine days ago, well three days ago).
+            // Invented: "rest" = ill six days ago, still ill; "well" = the same, well since today; otherwise step 2 (ill nine days ago, well three days ago).
             let today = keeper.today
             let h = flag == "rest"
                 ? RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck)
+                : flag == "well"
+                ? RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck, symptomFreeSince: today)
                 : RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck,
                                symptomFreeSince: PlanView.addDays(today, -3))
             let stairs = ReturnLadder.stairs(health: h, settings: RuleBookSettings(), today: today)
-            return ReturnLadder.status(stairs, illSince: h.illSince, today: today).map { ($0, stairs) }
+            return ReturnLadder.status(stairs, illSince: h.illSince, today: today, wellSince: h.symptomFreeSince).map { ($0, stairs) }
         }
         #endif
         guard keeper.readable else { return nil }
         guard keeper.ladderStatus != nil || keeper.ladder.step == .back else { return nil }
         let stairs = ReturnLadder.stairs(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
-        return ReturnLadder.status(stairs, illSince: keeper.keep.health.illSince, today: keeper.today).map { ($0, stairs) }
+        return ReturnLadder.status(stairs, illSince: keeper.keep.health.illSince, today: keeper.today, wellSince: keeper.keep.health.symptomFreeSince).map { ($0, stairs) }
     }
 }
 
@@ -76,13 +78,25 @@ struct IllnessStatusArea: View {
                 Spacer(minLength: 0)
             }
             Text("No training today.").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-            Text("The next step starts once you have felt well for 2 full days. Your planned sessions wait below.")
-                .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
-                .fixedSize(horizontal: false, vertical: true)
+            if let well = ReturnLadder.wellWords(s, today: keeper.today) {
+                /* 2.44.1: his tap shows at once — a green tick line with since when and the day back. */
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.today)
+                    Text(well).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("ill-well-line")
+            } else {
+                Text("The next step starts once you have felt well for 2 full days. Your planned sessions wait below.")
+                    .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Button { askingSince = true } label: {
-                Text("I feel well again").font(.headline).foregroundStyle(.white)
+                Text(s.wellSince == nil ? "I feel well again" : "Change since when")
+                    .font(.headline).foregroundStyle(s.wellSince == nil ? .white : Theme.illInk)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ill))
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(s.wellSince == nil ? Theme.ill : Theme.ill.opacity(0.14)))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("ill-well-again")

@@ -50,3 +50,5 @@
 .sug-slim .sug-faces { flex: 1; min-width: 0 }
 .sug-slim .sug-face { padding: 3px 0; border-radius: 8px }
 .sug-slim .sug-face svg { width: 16px; height: 16px }
+
+.sug-btns .sug-eq:first-child { background: var(--i-plan); color: #fff }

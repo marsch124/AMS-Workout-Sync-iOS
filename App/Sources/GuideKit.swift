@@ -40,7 +40,7 @@ struct GuideSection: Identifiable {
     /// Each part's heading in the colour of the part of the app it is about.
     var hue: Color {
         switch id {
-        case "intro", "neighbours", "today", "todaydown", "suggest", "stop": return Theme.today
+        case "intro", "neighbours", "today", "todaydown", "suggest", "stop", "ill": return Theme.today
         case "moreways": return Theme.plan
         case "signs": return Theme.progress
         case "session", "logform", "done", "sessions", "extra", "week", "month", "year": return Theme.plan

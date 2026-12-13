@@ -11,10 +11,10 @@ const sugSession = S => S.sug_state === 'taken' && S.sug_took === 0
       <b class="sug-title">Easy run + 4x20 s strides</b><span class="k-line">${K.chip(S.sug_state === 'taken' && S.sug_took === 1 ? '25m' : '35m')}${K.chip('Z2')}</span></span></span></div>`;
 
 const sugStairs = `<div class="sug-boxed" data-t="sug.stairs"><span class="k-cap" style="color:var(--i-today)">THE WAY BACK</span><div class="sug-stairs">
-    ${[['Rest', 'Rest until 48 hours completely symptom-free. Your guide asks you to respect this strictly.', true],
-      ['Two easy days', 'Two extra easy days, as your guide says after fever or chest symptoms.'], ['Week 1 back', 'Week 1 back: about half, all easy, no key sessions.'],
-      ['Week 2 back', 'Week 2 back: about three quarters, one quality session mid-week.'], ['Back on your plan', 'Back on your plan.']]
-      .map(([t, w, now], i) => `<div class="sug-stair ${now ? 'sug-now' : ''}" style="margin-left:${i * 8}px"><div><b>${t}</b><span>${w}</span></div></div>`).join('')}</div></div>`;
+    ${[['Rest', 'No training. Rest until you have felt completely well for 2 full days (48 hours).', true],
+      ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Week 1 back', 'About half your planned time. Everything easy, no hard sessions.'],
+      ['Week 2 back', 'About three quarters of your planned time. One harder session mid-week.'], ['Back on your plan', 'Your normal plan again.']]
+      .map(([t, w, now], i) => `<div class="sug-stair ${now ? 'sug-now' : ''}" ><div><b>${t}</b><span>${w}</span></div></div>`).join('')}</div></div>`;
 
 CHAPTER({
   id: 'sug',
@@ -68,7 +68,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Done', 'sheet.close', { main: true, t: 'sug.stopdone' })}</div>`,
     'sug.ill': S => `<h3>I’m ill</h3>
       <div class="sug-boxed">
-        ${S.sug_ill ? `<span data-t="sug.step">Rest until 48 hours completely symptom-free. Your guide asks you to respect this strictly.</span>
+        ${S.sug_ill ? `<span data-t="sug.step">No training. Rest until you have felt completely well for 2 full days (48 hours).</span>
           <span class="k-line"><span class="k-small">Symptom-free since</span><span class="k-chip">today</span>${K.btn('Save', 'sug.note')}</span>
           <button class="sug-quiet" data-act="sug.illmistake" data-t="sug.illmistake">I tapped this by mistake</button>`
         : `<b class="k-small">Fever, or chest / body aches?</b>
@@ -106,8 +106,8 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'A second opinion, never an order', shot: 'sug-01-card',
-      text: 'Now and then a white card appears on Today, under the morning question. It comes from a fixed rule book written from your own training guide: never a coach, never medical advice. A bold line says the change, a grey line starting <b>Why:</b> says the reason, and two buttons with the same blue outline answer it: <b>Take it</b> and <b>Keep my plan</b>.',
-      hint: 'Neither button is filled: saying no weighs as much as saying yes. If you have saved a key and switched Claude on, Claude may choose among the rule book’s options; it never makes up a new one. Only the iPhone makes cards.' },
+      text: 'Now and then a white card appears on Today, under the morning question. It comes from a fixed rule book written from your own training guide: never a coach, never medical advice. A bold line says the change, a grey line starting <b>Why:</b> says the reason, and two buttons answer it: a solid blue <b>Take it</b> and an outlined <b>Keep my plan</b>.',
+      hint: 'Take it is solid because it is the button that changes your plan. Keep my plan costs nothing. If you have saved a key and switched Claude on, Claude may choose among the rule book’s options; it never makes up a new one. Only the iPhone makes cards.' },
     { kind: 'look', head: 'Other choice shows more ways', shot: 'sug-02-other',
       text: 'The blue words <b>Other choice</b>, under the two buttons, open up to two more rows in grey, each with its own blue <b>Take it</b>. Here they are “Wed run: 35 → 25 min, easy” and “Wed run swaps with Sat bike”. Each passed the same checks as the first line.',
       hint: 'The tiny grey words at the foot, Training suggestion — not medical advice., are on every card.' },
@@ -145,8 +145,8 @@ CHAPTER({
       robot: [['act', 'sug.notwell'], ['act', 'sug.illrow'], ['act', 'sug.ill', 'fever']], real: 'Today › How do you feel? › Unwell › I’m ill',
       hint: 'No card comes while you are resting. Without fever, a cold above the neck means easy only and shorter until it has gone.' },
     { kind: 'look', head: 'The way back, on Today', shot: 'sug-05-ladder',
-      text: 'While you are coming back, <b>THE WAY BACK</b> stands on Today under your session. The step you are on is filled green, a step behind carries the white tick in the green circle, and a step ahead is pale. It only shows what the rule book does; it changes nothing.',
-      hint: 'It stays for the week after you are back on your plan.' },
+      text: 'While you are coming back, <b>THE WAY BACK</b> stands on Today under your session. The step you are on is filled green, a step behind carries the white tick in the green circle, and a step ahead has its number in a green ring. It only shows what the rule book does; it changes nothing.',
+      hint: 'Since 2.44 it sits under the coral card or the green band, which have their own chapter, Being ill, on Today.' },
     { kind: 'look', head: 'Something hurts?', shot: 'sug-06-hurts',
       text: 'After you log a session of today or yesterday, its page asks <b>Something hurts?</b> once, under <b>How hard was it?</b>: Calf, Achilles, Knee, Other, Nothing hurts. Calf, Achilles or Knee can bring a card for the next easy run: a row, an easy spin, or rest.',
       hint: 'It is not under Unwell: it sits on the session’s page. The app never says what is wrong.' },

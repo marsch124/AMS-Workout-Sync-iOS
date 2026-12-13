@@ -82,15 +82,30 @@ public enum ReturnLadder {
         public let easyOnly: Bool
         /* Steps 2-4: the week is lighter than the plan. */
         public let lighter: Bool
+        /* 2.44.1: resting, but he has said since when he feels well ("" day keys otherwise nil). */
+        public var wellSince: String? = nil
+        /* 2.44.1: the day training starts again (the next step's first day), once known. */
+        public var backOn: String? = nil
     }
 
-    public static func status(_ stairs: [Stair], illSince: String?, today: String) -> Status? {
+    /* 2.44.1: the resting card's words once he said he feels well: since when, and the day training starts again. */
+    public static func wellWords(_ s: Status, today: String) -> String? {
+        guard let well = s.wellSince else { return nil }
+        let since = well == today ? "today" : (RuleBook.daysBetween(well, today) == 1 ? "yesterday" : "\(CoachChange.dayName(well)) \(CoachChange.shortDay(well))")
+        guard let back = s.backOn else { return "You feel well since \(since). Rest 2 full days more before the next step." }
+        let on = RuleBook.daysBetween(today, back) == 1 ? "tomorrow" : "\(CoachChange.dayName(back)) \(CoachChange.shortDay(back))"
+        return "You feel well since \(since). Easy training starts again \(on)."
+    }
+
+    public static func status(_ stairs: [Stair], illSince: String?, today: String, wellSince: String? = nil) -> Status? {
         guard let now = stairs.first(where: { $0.state == .current }) else { return nil }
         let n = stairs.count
         if now.step == .rest {
             let day = illSince.map { RuleBook.daysBetween($0, today) + 1 } ?? 1
+            let next = stairs.first(where: { $0.number == now.number + 1 })?.from
             return Status(resting: true, number: now.number, count: n, title: "Resting after illness",
-                          line: "Day \(day) \u{00B7} step \(now.number) of \(n)", easyOnly: false, lighter: false)
+                          line: "Day \(day) \u{00B7} step \(now.number) of \(n)", easyOnly: false, lighter: false,
+                          wellSince: wellSince, backOn: wellSince != nil && next?.isEmpty == false ? next : nil)
         }
         var line = now.title
         if !now.from.isEmpty, let len = now.days, len > 1 {

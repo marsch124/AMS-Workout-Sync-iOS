@@ -67,6 +67,18 @@ struct ReturnLadderCard: View {
         return ""
     }
 
+    /* 2.44.1: one hand-drawn icon per step — rest, walk, breathe, run, climbing curve, plan. */
+    static func icon(_ step: RBLadder) -> String {
+        switch step {
+        case .rest, .paused, .none: return "icon-rest"
+        case .easyDays: return "icon-walk"
+        case .cold: return "icon-breathing"
+        case .week1: return "icon-run"
+        case .week2: return "icon-progress"
+        case .back, .outLong: return "icon-plan"
+        }
+    }
+
     /* 2.43: numbered steps, no staircase shift. Now = filled green, done = tick, still to come = green ring. */
     private func row(_ s: ReturnLadder.Stair) -> some View {
         let isNow = s.state == .current
@@ -90,7 +102,10 @@ struct ReturnLadderCard: View {
             }
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .center, spacing: 6) {
+                    /* 2.44.1 (his idea): a small picture of each step beside its number. */
+                    Glyph(name: Self.icon(s.step), size: 18).foregroundStyle(isNow ? onGreen : Theme.today)
+                        .accessibilityHidden(true)
                     Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(ink)
                     Spacer(minLength: 4)
                     Text(when(s)).font(.caption.weight(isNow ? .bold : .regular)).foregroundStyle(sub)

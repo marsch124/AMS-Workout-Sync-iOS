@@ -454,6 +454,51 @@ button.tod-card { cursor: pointer }
 .sug-slim .sug-face { padding: 3px 0; border-radius: 8px }
 .sug-slim .sug-face svg { width: 16px; height: 16px }
 
+.sug-btns .sug-eq:first-child { background: var(--i-plan); color: #fff }
+
+/* ===== 021-ill.css ===== */
+/* Every class starts with ill-. Coral = resting after illness; green = the way back (the Today colour). */
+:root { --ill-c: #e0654f }
+.ill-card { border: 1.5px solid var(--ill-c); background: color-mix(in srgb, var(--ill-c) 14%, var(--card)); border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px }
+.ill-card h2 { margin: 0; font-size: 14px }
+.ill-sub { font-size: 11.5px; font-weight: 650; color: var(--ill-c) }
+.ill-words { font-size: 11.5px }
+.ill-main { border: 0; background: var(--ill-c); color: #fff; border-radius: 10px; min-height: 36px; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer }
+.ill-bars { display: flex; gap: 4px; padding-bottom: 4px }
+.ill-bars i { flex: 1; height: 7px; border-radius: 4px; border: 1px solid var(--i-today) }
+.ill-bars i.ill-f { background: var(--i-today) }
+.ill-bars i.ill-fc { background: var(--ill-c); border-color: var(--ill-c) }
+.ill-bars i.ill-d { opacity: .55 }
+.ill-link { border: 0; background: none; font: inherit; font-size: 11.5px; font-weight: 650; color: var(--ill-c); padding: 0; text-align: left; cursor: pointer; display: block; width: 100% }
+.ill-band { border: 1.5px solid var(--i-today); background: color-mix(in srgb, var(--i-today) 16%, transparent); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer }
+.ill-band .ill-top { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+.ill-band b { font-size: 12.5px; display: block }
+.ill-band span.ill-line { font-size: 11px; font-weight: 650; color: var(--i-today) }
+.ill-band .ill-show { font-size: 10.5px; font-weight: 650; color: var(--i-today) }
+.ill-hold { display: flex; justify-content: space-between; align-items: center; gap: 6px; border: 1px dashed var(--win-muted); border-radius: 14px; padding: 9px 12px; font: inherit; color: inherit; width: 100%; background: none; cursor: pointer; font-size: 12px; text-align: left }
+.ill-hold b { color: var(--win-muted) }
+.ill-hold span { color: var(--i-today); font-weight: 650; font-size: 11px }
+.ill-hidden { font-size: 11px; color: var(--win-muted); text-align: center }
+.ill-lighter { font-size: 11px; font-weight: 650; color: var(--i-today) }
+.ill-tag { display: inline-block; background: color-mix(in srgb, var(--i-today) 16%, transparent); color: var(--i-today); border-radius: 12px; font-size: 10px; font-weight: 700; padding: 1px 7px; align-self: flex-start }
+.ill-way { background: var(--card); border: 1px solid color-mix(in srgb, var(--i-today) 55%, transparent); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px }
+.ill-way .ill-cap { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--i-today) }
+.ill-way p { margin: 0; font-size: 11.5px }
+.ill-st { display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 5px 8px; background: color-mix(in srgb, var(--i-today) 13%, transparent) }
+.ill-st i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; font-weight: 700; border: 1.5px solid var(--i-today); color: var(--i-today) }
+.ill-st i svg { width: 11px; height: 11px }
+.ill-st b { font-size: 11.5px; display: block }
+.ill-st span { font-size: 10.5px; color: var(--win-muted); display: block }
+.ill-st.ill-dn { background: color-mix(in srgb, var(--i-today) 20%, transparent) }
+.ill-st.ill-dn i { background: var(--i-today); color: #fff }
+.ill-st.ill-now { background: var(--i-today) }
+.ill-st.ill-now i { background: var(--win); border-color: var(--win) }
+.ill-st.ill-now b, .ill-st.ill-now span { color: #fff }
+.ill-marks { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 12px; padding: 12px; font-size: 12px }
+.ill-mk { display: inline-block; color: #fff; border-radius: 10px; font-size: 9.5px; font-weight: 700; padding: 1px 5px; vertical-align: middle; margin-left: 4px }
+.ill-mk.ill-r { background: var(--ill-c) }
+.ill-mk.ill-g { background: var(--i-today) }
+
 /* ===== 025-nxt.css ===== */
 /* Chapter 2b — Coaching cards on Today (2.18). Indigo = next week tuned, fuchsia = zones from your sessions, gold = run power zones,
    green = a new block. The colour only tells the cards apart. Every class starts with nxt-. */
@@ -1757,10 +1802,10 @@ const sugSession = S => S.sug_state === 'taken' && S.sug_took === 0
       <b class="sug-title">Easy run + 4x20 s strides</b><span class="k-line">${K.chip(S.sug_state === 'taken' && S.sug_took === 1 ? '25m' : '35m')}${K.chip('Z2')}</span></span></span></div>`;
 
 const sugStairs = `<div class="sug-boxed" data-t="sug.stairs"><span class="k-cap" style="color:var(--i-today)">THE WAY BACK</span><div class="sug-stairs">
-    ${[['Rest', 'Rest until 48 hours completely symptom-free. Your guide asks you to respect this strictly.', true],
-      ['Two easy days', 'Two extra easy days, as your guide says after fever or chest symptoms.'], ['Week 1 back', 'Week 1 back: about half, all easy, no key sessions.'],
-      ['Week 2 back', 'Week 2 back: about three quarters, one quality session mid-week.'], ['Back on your plan', 'Back on your plan.']]
-      .map(([t, w, now], i) => `<div class="sug-stair ${now ? 'sug-now' : ''}" style="margin-left:${i * 8}px"><div><b>${t}</b><span>${w}</span></div></div>`).join('')}</div></div>`;
+    ${[['Rest', 'No training. Rest until you have felt completely well for 2 full days (48 hours).', true],
+      ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Week 1 back', 'About half your planned time. Everything easy, no hard sessions.'],
+      ['Week 2 back', 'About three quarters of your planned time. One harder session mid-week.'], ['Back on your plan', 'Your normal plan again.']]
+      .map(([t, w, now], i) => `<div class="sug-stair ${now ? 'sug-now' : ''}" ><div><b>${t}</b><span>${w}</span></div></div>`).join('')}</div></div>`;
 
 CHAPTER({
   id: 'sug',
@@ -1814,7 +1859,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Done', 'sheet.close', { main: true, t: 'sug.stopdone' })}</div>`,
     'sug.ill': S => `<h3>I’m ill</h3>
       <div class="sug-boxed">
-        ${S.sug_ill ? `<span data-t="sug.step">Rest until 48 hours completely symptom-free. Your guide asks you to respect this strictly.</span>
+        ${S.sug_ill ? `<span data-t="sug.step">No training. Rest until you have felt completely well for 2 full days (48 hours).</span>
           <span class="k-line"><span class="k-small">Symptom-free since</span><span class="k-chip">today</span>${K.btn('Save', 'sug.note')}</span>
           <button class="sug-quiet" data-act="sug.illmistake" data-t="sug.illmistake">I tapped this by mistake</button>`
         : `<b class="k-small">Fever, or chest / body aches?</b>
@@ -1852,8 +1897,8 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'A second opinion, never an order', shot: 'sug-01-card',
-      text: 'Now and then a white card appears on Today, under the morning question. It comes from a fixed rule book written from your own training guide: never a coach, never medical advice. A bold line says the change, a grey line starting <b>Why:</b> says the reason, and two buttons with the same blue outline answer it: <b>Take it</b> and <b>Keep my plan</b>.',
-      hint: 'Neither button is filled: saying no weighs as much as saying yes. If you have saved a key and switched Claude on, Claude may choose among the rule book’s options; it never makes up a new one. Only the iPhone makes cards.' },
+      text: 'Now and then a white card appears on Today, under the morning question. It comes from a fixed rule book written from your own training guide: never a coach, never medical advice. A bold line says the change, a grey line starting <b>Why:</b> says the reason, and two buttons answer it: a solid blue <b>Take it</b> and an outlined <b>Keep my plan</b>.',
+      hint: 'Take it is solid because it is the button that changes your plan. Keep my plan costs nothing. If you have saved a key and switched Claude on, Claude may choose among the rule book’s options; it never makes up a new one. Only the iPhone makes cards.' },
     { kind: 'look', head: 'Other choice shows more ways', shot: 'sug-02-other',
       text: 'The blue words <b>Other choice</b>, under the two buttons, open up to two more rows in grey, each with its own blue <b>Take it</b>. Here they are “Wed run: 35 → 25 min, easy” and “Wed run swaps with Sat bike”. Each passed the same checks as the first line.',
       hint: 'The tiny grey words at the foot, Training suggestion — not medical advice., are on every card.' },
@@ -1891,8 +1936,8 @@ CHAPTER({
       robot: [['act', 'sug.notwell'], ['act', 'sug.illrow'], ['act', 'sug.ill', 'fever']], real: 'Today › How do you feel? › Unwell › I’m ill',
       hint: 'No card comes while you are resting. Without fever, a cold above the neck means easy only and shorter until it has gone.' },
     { kind: 'look', head: 'The way back, on Today', shot: 'sug-05-ladder',
-      text: 'While you are coming back, <b>THE WAY BACK</b> stands on Today under your session. The step you are on is filled green, a step behind carries the white tick in the green circle, and a step ahead is pale. It only shows what the rule book does; it changes nothing.',
-      hint: 'It stays for the week after you are back on your plan.' },
+      text: 'While you are coming back, <b>THE WAY BACK</b> stands on Today under your session. The step you are on is filled green, a step behind carries the white tick in the green circle, and a step ahead has its number in a green ring. It only shows what the rule book does; it changes nothing.',
+      hint: 'Since 2.44 it sits under the coral card or the green band, which have their own chapter, Being ill, on Today.' },
     { kind: 'look', head: 'Something hurts?', shot: 'sug-06-hurts',
       text: 'After you log a session of today or yesterday, its page asks <b>Something hurts?</b> once, under <b>How hard was it?</b>: Calf, Achilles, Knee, Other, Nothing hurts. Calf, Achilles or Knee can bring a card for the next easy run: a row, an easy spin, or rest.',
       hint: 'It is not under Unwell: it sits on the session’s page. The app never says what is wrong.' },
@@ -1907,6 +1952,115 @@ CHAPTER({
     { kind: 'check', head: 'You leave a card alone', text: 'A card is open on Today and you do not answer it all day. What happens to your plan?',
       answers: ['The suggestion is made for you at midnight', 'Nothing changes; the card closes at the end of the day of its first session and counts as Keep my plan', 'The card stays open until you answer'], right: 1,
       ok: 'Right. The app suggests, you decide: nothing in your plan changes until you press Take it.' },
+  ],
+});
+
+/* ===== 021-ill.js ===== */
+/* Chapter 2b — Being ill, at the top of Today (2.43, 2.44). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words),
+   TodayView. Pretend screens only: there are no real pictures of this yet. The plan is the invented one (Wednesday 16 September). */
+const ILL_STEPS = [['Rest', 'No training. Rest until you have felt completely well for 2 full days (48 hours).'],
+  ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Week 1 back', 'About half your planned time. Everything easy, no hard sessions.'],
+  ['Week 2 back', 'About three quarters of your planned time. One harder session mid-week.'], ['Back on your plan', 'Your normal plan again.']];
+const illBars = (n, rest) => `<div class="ill-bars">${[1, 2, 3, 4, 5].map(i => `<i class="${i < n ? 'ill-f ill-d' : i === n ? (rest ? 'ill-fc' : 'ill-f') : ''}"></i>`).join('')}</div>`;
+const illWay = (n, rest) => `<div class="ill-way" data-t="ill.way"><span class="ill-cap">THE WAY BACK</span>
+  <p data-t="ill.intro">After an illness you come back in 5 steps, so you don’t fall ill again. You are on step ${n} of 5.</p>
+  <p><b data-t="ill.today">${rest ? 'Today: no training, also not the sessions shown on this page. The app leaves your plan as it is while you rest.'
+    : 'Today: the app offers a card that makes the coming days lighter. Your plan changes only when you tap Take it on that card.'}</b></p>
+  ${ILL_STEPS.map(([t, w], i) => `<div class="ill-st ${i + 1 < n ? 'ill-dn' : i + 1 === n ? 'ill-now' : ''}"><i>${i + 1 < n ? icon('check') : i + 1}</i><div><b>${t}</b><span>${w}</span></div></div>`).join('')}</div>`;
+const illSession = (tag) => `<div class="k-card"><span class="k-line">${K.sport('run')}<span class="k-col"><span class="k-sportword k-sp-run">Run</span>
+  <b>Easy run + 4x20 s strides</b><span class="k-line">${K.chip('35m')}${K.chip('Z2')}${tag ? '<span class="ill-tag" data-t="ill.easy">Easy only</span>' : ''}</span></span></span></div>`;
+
+CHAPTER({
+  id: 'ill',
+  title: 'Being ill, on Today',
+  icon: 'firstaid',
+  needs: 'Nothing, until you are ill. Then two presses: Unwell, I’m ill. Later one more: I feel well again.',
+  gives: 'Today tells you at the top that you are resting, and then which step of the way back you are on. Your plan stays as it is until you press Take it.',
+  start: () => ({ device: 'phone', part: 'today', screen: 'ill.today', sheet: null, ill_mode: 'none', ill_held: false, ill_open: false, ill_since: null }),
+  screens: {
+    'ill.today': S => `
+      <h1 class="k-h1">Today</h1>
+      ${S.ill_mode === 'none' ? `<div class="sug-ask"><b class="k-small">How do you feel?</b><div class="sug-faces">${[['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']].map(([id]) =>
+        `<button class="sug-face sug-f-${id}" ${id === 'unwell' ? 'data-act="ill.notwell" data-t="ill.unwell"' : 'data-act="ill.note"'}>${icon('tod-' + id)}</button>`).join('')}</div></div>` : ''}
+      ${S.ill_mode === 'rest' ? `<div class="ill-card" data-t="ill.card">
+          <h2>Resting after illness</h2><span class="ill-sub">Day 4 · step 1 of 5</span>
+          <b class="ill-words" data-t="ill.notrain">No training today.</b>
+          <span class="ill-words k-muted">The next step starts once you have felt well for 2 full days. Your planned sessions wait below.</span>
+          <button class="ill-main" data-act="ill.well" data-t="ill.well">I feel well again</button>
+          <button class="ill-link" data-act="ill.steps" data-t="ill.steps">${illBars(1, true)}${S.ill_open ? 'Hide the steps back' : 'Show the steps back'}</button></div>` : ''}
+      ${S.ill_mode === 'back' ? `<button class="ill-band" data-act="ill.steps" data-t="ill.band"><span class="ill-top"><span><b>Back from illness · step 2 of 5</b><span class="ill-line">Two easy days · day 1 of 2</span></span>
+          <span class="ill-show" data-t="ill.show">${S.ill_open ? 'Hide steps' : 'Show steps'}</span></span>${illBars(2, false)}</button>` : ''}
+      ${S.ill_open && S.ill_mode !== 'none' ? illWay(S.ill_mode === 'rest' ? 1 : 2, S.ill_mode === 'rest') : ''}
+      ${S.ill_mode === 'rest' ? `<button class="ill-hold" data-act="ill.hold" data-t="ill.hold"><b>Planned today, on hold · 1 session</b><span>${S.ill_held ? 'Hide' : 'Show'}</span></button>
+        ${S.ill_held ? illSession(false) : ''}<span class="ill-hidden" data-t="ill.hidden">The week and tomorrow are hidden while you rest.</span>`
+      : S.ill_mode === 'back' ? `<span class="ill-lighter">A lighter time while you come back from the illness.</span>${illSession(true)}
+        <div class="k-card"><b>This week</b><span class="k-muted">1h 16m of 3h 40m</span>${K.bar(35)}</div>`
+      : `${illSession(false)}<div class="k-card"><b>This week</b><span class="k-muted">1h 16m of 3h 40m</span>${K.bar(35)}</div>`}`,
+    'ill.marks': S => `<h1 class="k-h1">Today</h1>
+      <div class="ill-marks"><span data-t="ill.mrest">Today<span class="ill-mk ill-r">Rest</span></span><span data-t="ill.mback">Today<span class="ill-mk ill-g">2/5</span></span></div>
+      <span class="k-muted k-small">Left: while you rest. Right: step 2 of 5 on the way back. The mark shows on the Today tab, from any page.</span>`,
+  },
+  sheets: {
+    'ill.plate': S => `<h3>Not well?</h3>
+      <button class="sug-row" data-act="ill.note" data-t="ill.stoprow"><b>Stop sign</b><span>Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign and pauses suggestions.</span></button>
+      <button class="sug-row" data-act="ill.im" data-t="ill.im"><b>I’m ill</b><span>A cold, fever or stomach bug. Opens the illness questions and the steps back.</span></button>
+      <div class="k-foot">${K.btn('Done', 'sheet.close', { main: true })}</div>`,
+    'ill.since': S => `<h3>Since when have you felt well?</h3>
+      <div class="sug-sel"><button class="sug-ok" data-act="ill.since" data-arg="0">Today</button><button class="sug-ok" data-act="ill.since" data-arg="1">Yesterday</button><button class="sug-ok" data-act="ill.since" data-arg="2" data-t="ill.two">2 days ago</button></div>
+      <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`,
+  },
+  actions: {
+    'ill.notwell'(arg, S) { S.sheet = 'ill.plate'; },
+    'ill.im'(arg, S) { S.sheet = null; S.ill_mode = 'rest'; },
+    'ill.well'(arg, S) { S.sheet = 'ill.since'; },
+    'ill.since'(arg, S) { S.ill_since = arg; S.sheet = null; if (arg === '2') S.ill_mode = 'back'; else toast('Saved. The next step starts once you have felt well for 2 full days.'); },
+    'ill.hold'(arg, S) { S.ill_held = !S.ill_held; },
+    'ill.steps'(arg, S) { S.ill_open = !S.ill_open; },
+    'ill.note'() { toast('That has its own chapter.'); },
+  },
+  steps: [
+    { kind: 'look', head: 'Saying you are ill', shot: 'tod-01-morning',
+      text: 'Since 2.43 and 2.44 Today shows clearly when you are ill and when you are coming back. It starts at the top: in the white card <b>How do you feel?</b>, the first face on the left is <b>Unwell</b>.',
+      hint: 'This first picture is real. The other steps are text-only, with no real pictures of this yet: there are no real pictures of this yet, so you practise on the pretend iPhone. The questions after I’m ill are in the chapter before.', real: 'Today, top' },
+    { kind: 'try', head: 'Unwell, then I’m ill', target: S => S.sheet === 'ill.plate' ? 'ill.im' : 'ill.unwell',
+      text: 'Press <b>Unwell</b>. On <b>Not well?</b> press <b>I’m ill</b>. A cold or a stomach bug does not need the Stop sign.',
+      until: S => S.ill_mode === 'rest', ok: 'The top of Today changes: the faces give way to a coral card. You are resting.',
+      robot: [['act', 'ill.notwell'], ['act', 'ill.im']], real: 'Today › How do you feel? › Unwell › I’m ill' },
+    { kind: 'look', head: 'The coral card: Resting after illness', set: { ill_mode: 'rest' }, target: 'ill.card',
+      text: 'It says <b>Resting after illness</b>, the day of the illness and <b>step 1 of 5</b>. In bold: <b>No training today.</b> Below sit five small bars, one for each step of the way back.',
+      hint: 'Coral means one thing: you are resting. It is not the red of the Stop sign.' },
+    { kind: 'look', head: 'Today’s sessions wait, the rest is hidden', set: { ill_mode: 'rest' }, target: 'ill.hold',
+      text: 'Today’s sessions are folded into <b>Planned today, on hold</b>. The week, Behind you, Week so far and Tomorrow are hidden, with one line saying so.',
+      hint: 'Nothing is deleted or moved. The plan stays as it is.' },
+    { kind: 'try', head: 'Open the sessions on hold', set: { ill_mode: 'rest' }, target: 'ill.hold',
+      text: 'Press <b>Planned today, on hold</b>.', until: S => S.ill_held, ok: 'The session shows. <b>Hide</b> folds it again.',
+      robot: [['act', 'ill.hold']], real: 'Today › Planned today, on hold › Show' },
+    { kind: 'try', head: 'I feel well again', set: { ill_mode: 'rest' }, target: S => S.sheet === 'ill.since' ? 'ill.two' : 'ill.well',
+      text: 'Press <b>I feel well again</b>. The app asks <b>Since when have you felt well?</b> with Today, Yesterday and 2 days ago. Choose <b>2 days ago</b>.',
+      until: S => S.ill_mode === 'back', ok: 'The next steps get their dates. Step 2 starts once you have felt well for 2 full days, so the coral card gives way to a green band. Had you chosen <b>Today</b>, the coral card would stay, with a green tick line: <b>You feel well since today. Easy training starts again</b> and the day; the button then reads <b>Change since when</b>.',
+      robot: [['act', 'ill.well'], ['act', 'ill.since', '2']], real: 'Today › I feel well again',
+      hint: 'Before 2.44 you went through Unwell, I’m ill and Symptom-free since. Now it is one button.' },
+    { kind: 'look', head: 'The green band: step 2 of 5', set: { ill_mode: 'back' }, target: 'ill.band',
+      text: 'The band says <b>Back from illness · step 2 of 5</b>, then the step and its day, for example <b>Two easy days · day 1 of 2</b>. A line says <b>A lighter time while you come back from the illness.</b>',
+      hint: 'Green means one thing here: you are on the way back.' },
+    { kind: 'try', head: 'Show the steps', set: { ill_mode: 'back' }, target: 'ill.band',
+      text: 'Press the band, or <b>Show steps</b>.', until: S => S.ill_open, ok: 'The card <b>THE WAY BACK</b> opens right under the band. <b>Hide steps</b> closes it.',
+      robot: [['act', 'ill.steps']], real: 'Today › Back from illness › Show steps' },
+    { kind: 'look', head: 'The way back card', set: { ill_mode: 'back', ill_open: true }, target: 'ill.today',
+      text: 'First, one plain line: “After an illness you come back in 5 steps …”. Then a bold line starting <b>Today:</b> that says what this means for today. Then the five steps, numbered 1 to 5. A finished step carries a tick, the step you are on is filled, a step to come has its number in a ring.',
+      hint: 'The green tick still means done. The five steps have their dates on the right.' },
+    { kind: 'look', head: 'Easy only', set: { ill_mode: 'back' }, target: 'ill.easy',
+      text: 'During <b>Two easy days</b>, the cold step and <b>Week 1 back</b>, each of today’s session cards carries a small green <b>Easy only</b> tag. It says how to do the session, not that it changed.',
+      hint: 'In Week 2 back and Back on your plan the tag is gone.' },
+    { kind: 'look', head: 'A mark on the Today tab', set: { screen: 'ill.marks' }, target: 'ill.mrest',
+      text: 'While you rest, the Today tab carries a small coral <b>Rest</b>. On the way back it carries a green mark with the step, for example <b>2/5</b>. You see where you are from any page.',
+      hint: 'Pretend drawing of the mark. The real one sits on the Today tab at the bottom of the iPhone.' },
+    { kind: 'check', head: 'Does saying you are ill change the plan?', text: 'You press I’m ill and leave Today as it is. What happens to your plan?',
+      answers: ['The app lightens the next days by itself', 'Nothing. Only a suggestion you accept with Take it changes it', 'The app deletes today’s sessions'], right: 1,
+      ok: 'Right. While you rest the app leaves the plan as it is. In the later steps it offers one card that makes the coming days lighter, and the plan changes only when you press Take it.' },
+    { kind: 'check', head: 'What does I feel well again do?', text: 'You press I feel well again on the coral card. What follows?',
+      answers: ['It asks since when, and the next steps get their dates', 'It deletes the illness and your plan is normal at once', 'It sends a note to your doctor'], right: 0,
+      ok: 'Right. You choose Today, Yesterday or 2 days ago. The steps then get their dates; Easy only and the green band follow when step 2 starts.' },
   ],
 });
 
@@ -4001,7 +4155,7 @@ CHAPTER({
 });
 
 /* ===== 071-coa.js ===== */
-/* Chapter 7b — Coach (2.38, 2.39 and 2.40). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
+/* Chapter 7b — Coach (2.38 to 2.42). The Coach tab: a chat with Claude about your training, and the card "Change to your plan"
    that it may show. Words are the app's own (CoachView, ClaudeCoach starters / sentWords / neverChanges, the guide parts "The Coach"
    and "A change from the Coach"). All answers and figures are invented. */
 const COA_STARTERS = ['How did my last two weeks go?', 'Am I recovering well enough for this week’s plan?', 'What should I focus on in Saturday’s long session?', 'Make this week lighter'];
@@ -4087,6 +4241,30 @@ CHAPTER({
     { kind: 'look', head: 'The Why line', set: { coa_card: 'card' }, target: 'coa.why',
       text: 'Under the headline a small grey line starting <b>Why:</b> names the numbers or notes that led to the change. If Claude gives no reason, there is no line.',
       hint: 'After the arrow the zone shows when the session is not easy, for example Thu 17 Dec · Run · 45 min · Z3–Z4.' },
+    { kind: 'look', head: 'The week line', set: { coa_card: 'card' }, target: 'coa.card',
+      text: 'When a card changes minutes, one small indigo line under the rows shows the plan week’s total before and after, for example <b>Week: 417 → 417 min</b>. A card that touches two weeks shows both, for example <b>Week 12: 417 → 400 min · Week 13: 380 → 397 min</b>.',
+      hint: 'It is plain words, so you need not add up the week yourself. A card that changes no minutes shows no line. The figures here are invented.' },
+    { kind: 'look', head: 'The Coach learns from your choices', set: { coa_card: 'card' }, target: 'coa.card',
+      text: 'The Coach sees your last 12 answers to its cards: applied and kept, cancelled, or applied and then undone. It then suggests more like the ones you kept and fewer like the ones you cancelled or undid.',
+      hint: 'Nothing new shows on the screen. Only the kind of change and your answer are used, never session titles, notes or your name.' },
+    { kind: 'look', head: 'The same chat on every device', set: { coa_msgs: [{ who: 'you', text: COA_STARTERS[0] }, { who: 'bot', text: COA_ANSWER }] }, target: 'coa.new',
+      text: 'Since 2.42 the Coach chat shows on your iPhone, iPad and Mac through iCloud. Ask on one, read the answer on another. The first time 2.42 opens on a device, its old chat joins the shared one.',
+      hint: 'The old copy stays on that device as a backup. A card you apply, cancel or undo on one device shows the same on the others; the newest action wins.' },
+    { kind: 'look', head: 'New chat clears every device', set: { coa_msgs: [{ who: 'you', text: COA_STARTERS[0] }, { who: 'bot', text: COA_ANSWER }] }, target: 'coa.new',
+      text: '<b>New chat</b> now clears the chat on every device. Nothing is deleted: older messages are only hidden, so they never come back from another device. The Coach still learns from your past card answers.',
+      hint: 'Undo on a card works on any device once the changed plan has reached it. Until then the card says: Undo shows here once the changed plan has reached this iPhone.' },
+    { kind: 'look', head: 'The Sunday check-in', set: { coa_msgs: [{ who: 'bot', text: 'SUNDAY CHECK-IN: ' + COA_ANSWER }] },
+      text: 'Each week, from Sunday 17:00, the Coach writes one message into the chat, headed <b>SUNDAY CHECK-IN</b>: what went well, what to watch, and what next week should focus on. At most one change card, for next week only.',
+      hint: 'The iPhone writes it; an iPad or Mac waits until Monday 06:00 and normally just shows it. If you are Unwell or sore, the card can only make next week lighter. In a race or taper week there is no card.' },
+    { kind: 'look', head: 'The dot, and Open in Coach', set: { coa_msgs: [{ who: 'bot', text: 'SUNDAY CHECK-IN: ' + COA_ANSWER }] },
+      text: 'A small indigo dot on the Coach tab (the Coach row on iPad and Mac) means a check-in you have not read. Opening the Coach clears it on all devices. Today’s <b>Your week with Claude</b> card has <b>Open in Coach</b>.',
+      hint: 'Settings › Claude has a switch, <b>Sunday check-in</b>, on by default and the same on all devices. At the monthly limit Today says: No Sunday check-in this week: this month’s Claude limit is reached.' },
+    { kind: 'look', head: 'Ask the Coach from a session', set: { coa_msgs: [] },
+      text: 'Each session’s page has <b>Ask the Coach</b>, while Claude is on. It opens the Coach with a strip, for example <b>About Run · Tue 8 Dec</b>, and ready questions such as <b>How should I do this one?</b>, <b>Make it lighter</b> and <b>Move it to another day</b>.',
+      hint: 'A done session offers How did this go?. A missed or past one offers Should I make this one up?, words only. Clear puts the strip away. Claude is told the day, sport, minutes and zone, never the title.' },
+    { kind: 'check', head: 'Your keys on all your devices', text: 'You typed your Claude key on the Mac. How does it reach your iPhone?',
+      answers: ['You paste it again on the iPhone', 'Through iCloud Keychain, so you type it once', 'It never does'], right: 1,
+      ok: 'Right. The Claude key and the Garmin key reach your other devices through iCloud Keychain (Settings › your name › iCloud › Passwords and Keychain, switched on). A key saved before 2.41 moves over by itself the first time the app opens on that device, so open the app once on the Mac where you typed it.' },
     { kind: 'try', head: 'Press Apply', set: { coa_card: 'card' }, text: 'Press <b>Apply</b> on the card.', target: 'coa.apply',
       until: S => S.coa_card === 'applied', ok: 'The plan changes now: Thursday’s ride is 45m and Saturday’s run 1h 15m. The card says Applied.',
       robot: [['act', 'coa.apply']] },

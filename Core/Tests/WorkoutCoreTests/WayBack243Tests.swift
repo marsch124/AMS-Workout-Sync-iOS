@@ -34,3 +34,20 @@ final class IllStatus244Tests: XCTestCase {
         XCTAssertNil(ReturnLadder.status([], illSince: nil, today: "2026-11-07"))
     }
 }
+
+/* 2.44.1: "I feel well again" shows at once on the resting card. */
+final class WellAgain2441Tests: XCTestCase {
+    func testWellTodayShowsDayBack() {
+        let ill = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck)
+        let a = ReturnLadder.stairs(health: ill, settings: RuleBookSettings(), today: "2026-11-07")
+        let ra = ReturnLadder.status(a, illSince: ill.illSince, today: "2026-11-07")!
+        XCTAssertNil(ReturnLadder.wellWords(ra, today: "2026-11-07"))
+        let well = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-07")
+        let b = ReturnLadder.stairs(health: well, settings: RuleBookSettings(), today: "2026-11-07")
+        let rb = ReturnLadder.status(b, illSince: well.illSince, today: "2026-11-07", wellSince: well.symptomFreeSince)!
+        XCTAssertTrue(rb.resting)
+        let words = ReturnLadder.wellWords(rb, today: "2026-11-07")!
+        XCTAssertTrue(words.hasPrefix("You feel well since today."), words)
+        XCTAssertEqual(words, "You feel well since today. Easy training starts again Tue 10 Nov.")
+    }
+}

@@ -60,6 +60,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.44.1 (125)", date: "13 December 2026", headline: "I feel well again now shows at once", items: [
+            "Today · I feel well again: Fixed. Before: after you tapped I feel well again and chose since when, the coral card looked exactly the same, so the tap seemed to do nothing (you still rest until you have felt well for 2 full days). Now: a green tick line on the card says You feel well since today. Easy training starts again Wed 16 Dec (for example, when you felt well since Sunday 13 Dec).",
+            "Today · Change since when: New. Before: the big coral button stayed I feel well again. Now: once you have said it, the button turns pale and says Change since when, so you can pick another day.",
+            "Today · The way back, pictures for the steps: New (your idea). Before: each step had only its number 1 to 5. Now: beside the number, each step also carries a small drawn picture: a moon for Rest, a walker for Two easy days, breathing for a cold, a runner for Week 1 back, rising bars for Week 2 back and the plan for Back on your plan.",
+            "iPad and Mac · Today row: New. Before: only the iPhone's Today tab carried the coral Rest or green 2/5 mark. Now: the Today row in the side list carries it too, beside its name.",
+            "How it works · When you are ill: New. A part of its own with a picture of the coral card and four numbered circles: the card, I feel well again, the five step bars and the sessions on hold.",
+            "The course: the illness card, the way back band and the Today tab mark are now taught.",
+        ]),
         Release(version: "2.44 (124)", date: "13 December 2026", headline: "Today shows clearly when you are ill or coming back", items: [
             "Today · Resting after illness: New. Before: one small grey line under How do you feel? said you were resting. Now: a coral card at the top of Today says Resting after illness, the day of the illness and step 1 of 5, and in bold No training today.",
             "Today · I feel well again: New. Before: to say you were well you went through the Unwell face, then I'm ill, then Symptom-free since. Now: the button I feel well again on the coral card asks since when (today, yesterday or 2 days ago) and the next steps get their dates.",
