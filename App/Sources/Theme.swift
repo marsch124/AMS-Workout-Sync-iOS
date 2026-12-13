@@ -50,6 +50,10 @@ enum Theme {
     static let coachSurface = Color.dynamic(light: 0xFFFFFF, dark: 0x1F2042)
     /* 2.39: the "Not allowed:" line on a Coach card (the orange of Bad, one meaning: a rule says no). */
     static let coachWarning = Color.dynamic(light: 0xC2570A, dark: 0xFF9A3D)
+    /* 2.44: resting after illness, coral (one meaning: resting while ill). Ink for words on the pale card. */
+    static let ill = Color.dynamic(light: 0xC4502A, dark: 0xD85A30)
+    static let illInk = Color.dynamic(light: 0x993C1D, dark: 0xF5C4B3)
+    static let illSurface = Color.dynamic(light: 0xFAECE7, dark: 0x4A2A24)
     /* The head card's fill (white words stand on it by day and by night). */
     static let bodyFill = Color.dynamic(light: 0xC21E6E, dark: 0xB81868)
     /* A tile, and the page behind: lightly tinted with Body's colour. */

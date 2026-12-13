@@ -182,7 +182,8 @@ struct LadderLine: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
 
     var body: some View {
-        if let line = keeper.ladderStatus {
+        // 2.44: while a return runs, the status at the top of Today says it; the grey line stays for a pause.
+        if let line = keeper.ladderStatus, IllnessNow.status(keeper) == nil {
             Text(line)
                 .font(.footnote).foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)

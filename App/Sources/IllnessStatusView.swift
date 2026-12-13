@@ -1,0 +1,178 @@
+import SwiftUI
+import WorkoutCore
+
+/*
+ * 2.44, his ask "how could I see in the main app that I'm getting back from an
+ * illness?" and "if I'm sick, I don't need the rest of the screen that much"
+ * (his yes to the picture, 13 Dec 2026).
+ *
+ * At the top of Today, while a return runs:
+ *   resting   = a coral card: Resting after illness, day N, step 1 of 5,
+ *               "No training today.", and the button "I feel well again"
+ *               (asks since when, then sets Symptom-free since).
+ *   any other = a green band: Back from illness, step k of n, the step and its day.
+ * Both carry the five steps as a small bar; a tap opens The way back below.
+ * The Today tab carries the same: a coral "Rest" or a green "2/5".
+ */
+@MainActor
+enum IllnessNow {
+    /* The return that is running, as shown on Today (same rule as The way back card on Today). */
+    static func status(_ keeper: SuggestionKeeper) -> (ReturnLadder.Status, [ReturnLadder.Stair])? {
+        #if DEBUG
+        if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"] {
+            // Invented: "rest" = ill six days ago, still ill; otherwise step 2 (ill nine days ago, well three days ago).
+            let today = keeper.today
+            let h = flag == "rest"
+                ? RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck)
+                : RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck,
+                               symptomFreeSince: PlanView.addDays(today, -3))
+            let stairs = ReturnLadder.stairs(health: h, settings: RuleBookSettings(), today: today)
+            return ReturnLadder.status(stairs, illSince: h.illSince, today: today).map { ($0, stairs) }
+        }
+        #endif
+        guard keeper.readable else { return nil }
+        guard keeper.ladderStatus != nil || keeper.ladder.step == .back else { return nil }
+        let stairs = ReturnLadder.stairs(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
+        return ReturnLadder.status(stairs, illSince: keeper.keep.health.illSince, today: keeper.today).map { ($0, stairs) }
+    }
+}
+
+/* The card or the band, and The way back under it when opened. */
+struct IllnessStatusArea: View {
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @Binding var open: Bool
+    @State private var askingSince = false
+
+    var body: some View {
+        if let (s, stairs) = IllnessNow.status(keeper) {
+            VStack(alignment: .leading, spacing: 10) {
+                if s.resting { restCard(s, stairs) } else { band(s, stairs) }
+                if open { ReturnLadderCard(onToday: true, gap: 0) }
+            }
+        }
+    }
+
+    private func steps(_ stairs: [ReturnLadder.Stair], now: Color, ahead: Color) -> some View {
+        HStack(spacing: 4) {
+            ForEach(stairs) { st in
+                Capsule()
+                    .fill(st.state == .ahead ? Color.clear : now)
+                    .overlay(Capsule().strokeBorder(st.state == .ahead ? ahead : .clear, lineWidth: 1))
+                    .frame(height: 7)
+                    .opacity(st.state == .done ? 0.55 : 1)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func restCard(_ s: ReturnLadder.Status, _ stairs: [ReturnLadder.Stair]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Glyph(name: "icon-rest", size: 26).foregroundStyle(Theme.illInk)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(s.title).font(.headline).foregroundStyle(Theme.text)
+                    Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.illInk)
+                }
+                Spacer(minLength: 0)
+            }
+            Text("No training today.").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+            Text("The next step starts once you have felt well for 2 full days. Your planned sessions wait below.")
+                .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            Button { askingSince = true } label: {
+                Text("I feel well again").font(.headline).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ill))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("ill-well-again")
+            .confirmationDialog("Since when have you felt well?", isPresented: $askingSince, titleVisibility: .visible) {
+                ForEach(sinceChoices(), id: \.day) { c in
+                    Button(c.label) { keeper.symptomFree(since: c.day) }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    steps(stairs, now: Theme.ill, ahead: Theme.today)
+                    HStack {
+                        Text(open ? "Hide the steps back" : "Show the steps back")
+                            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.illInk)
+                        Spacer()
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("ill-steps-toggle")
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.illSurface))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.ill, lineWidth: 1.5))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ill-status-card")
+    }
+
+    private func band(_ s: ReturnLadder.Status, _ stairs: [ReturnLadder.Stair]) -> some View {
+        Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                        Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                    }
+                    Spacer(minLength: 4)
+                    Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.today)
+                }
+                steps(stairs, now: Theme.today, ahead: Theme.today)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.16)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.today, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ill-status-band")
+    }
+
+    private func sinceChoices() -> [(day: String, label: String)] {
+        let today = keeper.today
+        let ill = keeper.keep.health.illSince ?? today
+        return [(today, "Today"), (PlanView.addDays(today, -1), "Yesterday"), (PlanView.addDays(today, -2), "2 days ago")]
+            .filter { $0.0 >= ill }
+            .map { (day: $0.0, label: $0.1) }
+    }
+}
+
+/* The Today tab's mark while a return runs: coral "Rest", or green "2/5". */
+struct IllnessTabMark: View {
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+
+    var body: some View {
+        if let (s, _) = IllnessNow.status(keeper) {
+            Text(s.resting ? "Rest" : "\(s.number)/\(s.count)")
+                .font(.system(size: 9, weight: .bold))
+                .lineLimit(1).fixedSize()
+                .foregroundStyle(.white)
+                .padding(.horizontal, 4).padding(.vertical, 1)
+                .background(Capsule().fill(s.resting ? Theme.ill : Theme.today))
+                .overlay(Capsule().stroke(Theme.bg, lineWidth: 1))
+                .accessibilityIdentifier("ill-tab-mark")
+                .accessibilityLabel(s.resting ? "Resting after illness" : "Back from illness, step \(s.number) of \(s.count)")
+        }
+    }
+}
+
+/* "Easy only" on a session card while the step says so. */
+struct EasyOnlyTag: View {
+    var body: some View {
+        Text("Easy only")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(Theme.today)
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(Capsule().fill(Theme.today.opacity(0.16)))
+            .accessibilityIdentifier("easy-only-tag")
+    }
+}

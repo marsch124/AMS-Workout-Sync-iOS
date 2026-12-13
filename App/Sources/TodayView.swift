@@ -23,6 +23,10 @@ struct TodayView: View {
     @State private var changingFeel = TodayView.feelNoteSwitch
     /* The "Not well?" plate and its pages, opened by the Unwell face (2.35). */
     @State private var notWell: NotWellPill.Page?
+    /* 2.44: the illness status at the top; The way back opens under it. */
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var wayBackOpen = false
+    @State private var heldOpen = false
 
     /* DEBUG only: AMSWS_FEEL_NOTE=1 opens the card in its comment step (see Diary). */
     private static var feelNoteSwitch: Bool {
@@ -73,8 +77,12 @@ struct TodayView: View {
         let behind = view.outstanding(before: today).filter { $0.dayKey >= PlanView.addDays(today, -7) }
         let tomorrow = view.forDay(PlanView.addDays(today, 1))
 
+        let ill = IllnessNow.status(keeper)?.0
+        let resting = ill?.resting == true
+
         VStack(alignment: .leading, spacing: 14) {
             header(view, today)
+            IllnessStatusArea(open: $wayBackOpen)
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
             // The night's numbers on one line. His own answer is not said there any more (2.36):
@@ -117,11 +125,37 @@ struct TodayView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 2)
                     .accessibilityIdentifier("today-no-plan")
-            } else {
+            } else if !resting {
+                if ill?.lighter == true {
+                    Text("A lighter time while you come back from the illness.")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                        .padding(.horizontal, 2).padding(.bottom, -8)
+                        .accessibilityIdentifier("ill-lighter-line")
+                }
                 WeekCard(view: view, today: today)
             }
 
+            // 2.44: while resting, today's sessions wait folded ("on hold"), with the week and tomorrow hidden.
+            if resting, !view.plan.isEmpty, sessions.contains(where: { $0.discipline.id != "rest" }) {
+                let n = sessions.filter { $0.discipline.id != "rest" }.count
+                Button { withAnimation(.easeInOut(duration: 0.15)) { heldOpen.toggle() } } label: {
+                    HStack {
+                        Text("Planned today, on hold \u{00B7} \(n) \(n == 1 ? "session" : "sessions")")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
+                        Spacer()
+                        Text(heldOpen ? "Hide" : "Show").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Theme.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ill-on-hold")
+            }
+
             if view.plan.isEmpty {
+            } else if resting && !heldOpen {
             } else if sessions.isEmpty {
                 RestCard(text: "Nothing planned today")
             } else if sessions.allSatisfy({ $0.discipline.id == "rest" }) {
@@ -136,6 +170,9 @@ struct TodayView: View {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
                                         cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                                .overlay(alignment: .topTrailing) {
+                                    if ill?.easyOnly == true { EasyOnlyTag().padding(10) }
+                                }
                         }
                         .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
                         .buttonStyle(.plain)
@@ -171,11 +208,11 @@ struct TodayView: View {
             // Round 28: the new cards sit under today's session, so today stays near the top.
             SundayCardArea()
             TuningTodayCards()
-            ReturnLadderCard(onToday: true)
+            // 2.44: The way back opens from the status at the top of Today.
             BlockIntroCard()
             ClaudeReviewCard()
             GearLimitCard()
-            if !behind.isEmpty {
+            if !behind.isEmpty, !resting {
                 SectionHeading(text: "Behind you, not recorded")
                 ForEach(behind) { w in
                     let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
@@ -204,11 +241,15 @@ struct TodayView: View {
                 }
                 .padding(.bottom, -6)
             }
-            if !view.plan.isEmpty { WeekSoFarStrip(view: view, today: today) }
+            if !view.plan.isEmpty, !resting { WeekSoFarStrip(view: view, today: today) }
             // Only tomorrow, as he asked: what to think about tonight, not the
             // week — and on its own pale blue ground, so the eye knows at once
             // that everything below the line is no longer today.
-            if !tomorrow.isEmpty {
+            if resting {
+                Text("The week and tomorrow are hidden while you rest.")
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            } else if !tomorrow.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     // TOMORROW on a blue tab (the Extra workout pill moved above WEEK SO FAR in 2.19).
                     HStack(alignment: .center, spacing: 8) {

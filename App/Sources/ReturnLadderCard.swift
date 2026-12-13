@@ -35,12 +35,7 @@ struct ReturnLadderCard: View {
                         .accessibilityIdentifier("return-ladder-today")
                 }
                 ForEach(stairs) { stair in row(stair) }
-                if onToday, stairs.contains(where: { $0.state == .current && $0.step == .rest }) {
-                    Text("Felt well again? Tap the Unwell face above, then I'm ill, and set Symptom-free since. The next steps then get their dates.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
+                // 2.44: "I feel well again" on the status card at the top of Today took the place of the hint here.
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,13 +49,7 @@ struct ReturnLadderCard: View {
 
     private func current() -> [ReturnLadder.Stair] {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["AMSWS_LADDER"] != nil {
-            // Invented: ill nine days ago, symptom-free three days ago, so today is step 2 (the two easy days).
-            let today = keeper.today
-            let h = RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck,
-                                 symptomFreeSince: PlanView.addDays(today, -3))
-            return ReturnLadder.stairs(health: h, settings: RuleBookSettings(), today: today)
-        }
+        if ProcessInfo.processInfo.environment["AMSWS_LADDER"] != nil { return IllnessNow.status(keeper)?.1 ?? [] }
         #endif
         guard keeper.readable else { return [] }
         if onToday {

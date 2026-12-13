@@ -4258,6 +4258,18 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.44 (124) — illness status on Today (13 Dec 2026)
+
+His asks: "how could I see in the main app that I'm getting back from an illness?" and "if I'm sick, I don't need the rest of the screen that much". His yes to the picture of two Today screens.
+
+* **Core:** `ReturnLadder.Status` + `ReturnLadder.status(_:illSince:today:)` — resting (step is rest: title "Resting after illness", line "Day N · step k of n") or back (title "Back from illness · step k of n", line "<step title> · day d of D" when the step has known dates and lasts more than a day); `easyOnly` for easy days, cold and week 1; `lighter` for easy days to week 2. Test `IllStatus244Tests`.
+* **App:** `IllnessStatusView.swift`. `IllnessNow.status(keeper)` uses the same rule as The way back on Today (ladder line shown, or step back). `IllnessStatusArea` at the top of Today under the header: coral card (`ill-status-card`, Theme.ill / illInk / illSurface, rest mark "icon-rest", "No training today.", "I feel well again" `ill-well-again` → confirmation dialog Today / Yesterday / 2 days ago, never before the ill day → `keeper.symptomFree(since:)`; step bar + "Show the steps back" `ill-steps-toggle`) or green band (`ill-status-band`, tap = Show steps). Open → `ReturnLadderCard(onToday: true)` under it; its old place under the sessions is gone, as is its "Felt well again?" hint.
+* **While resting:** WeekCard, today's session cards (folded under "Planned today, on hold · N sessions", `ill-on-hold`, Show/Hide), Behind you, Week so far and Tomorrow are hidden; one line "The week and tomorrow are hidden while you rest." The morning question, suggestion area, Extra workout and the rest stay.
+* **Steps 2-4:** `EasyOnlyTag` (`easy-only-tag`) on today's session cards when easyOnly; line `ill-lighter-line` above This week when lighter.
+* **Tab:** `IllnessTabMark` on the Today tab (`ill-tab-mark`): coral "Rest" or green "k/n". Not yet on the iPad/Mac side row.
+* **LadderLine** (grey) hidden while a return runs; still shown for a pause.
+* DEBUG: `AMSWS_LADDER=rest` (still ill, day 7) or any other value (step 2).
+
 ## New in 2.43 (123) — the way back, readable; Take it solid (11 Dec 2026)
 
 - **The way back card.** Thin green rim; first line in plain words with step X of N; a bold line for what it means for today (rest, later steps, back); numbered straight list with dates on the right; done = green circle with tick, now = filled green row, to come = number in a green ring; plain words per step. While resting: a small "Felt well again?" line. Words in `ReturnLadder.plain`, `.intro`, `.todayLine`; test `WayBack243Tests`. See D.3, the way back (pick 43).

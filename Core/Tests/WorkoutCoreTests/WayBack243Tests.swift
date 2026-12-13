@@ -16,3 +16,21 @@ final class WayBack243Tests: XCTestCase {
         XCTAssertTrue(ReturnLadder.todayLine(now.step).contains("Take it"))
     }
 }
+
+/* 2.44: the status at the top of Today. */
+final class IllStatus244Tests: XCTestCase {
+    func testRestingThenStepTwo() {
+        let still = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck)
+        let a = ReturnLadder.stairs(health: still, settings: RuleBookSettings(), today: "2026-11-07")
+        let ra = ReturnLadder.status(a, illSince: still.illSince, today: "2026-11-07")!
+        XCTAssertTrue(ra.resting)
+        XCTAssertEqual(ra.line, "Day 7 \u{00B7} step 1 of \(a.count)")
+        let well = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        let b = ReturnLadder.stairs(health: well, settings: RuleBookSettings(), today: "2026-11-07")
+        let rb = ReturnLadder.status(b, illSince: well.illSince, today: "2026-11-07")!
+        XCTAssertFalse(rb.resting)
+        XCTAssertTrue(rb.title.hasPrefix("Back from illness \u{00B7} step 2 of"))
+        XCTAssertTrue(rb.easyOnly && rb.lighter)
+        XCTAssertNil(ReturnLadder.status([], illSince: nil, today: "2026-11-07"))
+    }
+}

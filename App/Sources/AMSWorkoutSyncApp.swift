@@ -302,6 +302,8 @@ struct BottomBar: View {
                             .overlay(alignment: .topTrailing) {
                                 // 2.42: a Sunday check-in he has not read yet. The dot means only that.
                                 if item.id == "coach", coach.doc.unreadCheckin != nil { CheckinDot().offset(x: 5, y: -3) }
+                                // 2.44: resting after illness ("Rest") or the step back ("2/5").
+                                if item.id == "today" { IllnessTabMark().offset(x: 14, y: -4) }
                             }
                         Text(item.label).font(.caption2.weight(.semibold))
                             .foregroundStyle(chosen ? item.colour : Theme.secondary)

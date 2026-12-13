@@ -60,6 +60,18 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.44 (124)", date: "13 December 2026", headline: "Today shows clearly when you are ill or coming back", items: [
+            "Today · Resting after illness: New. Before: one small grey line under How do you feel? said you were resting. Now: a coral card at the top of Today says Resting after illness, the day of the illness and step 1 of 5, and in bold No training today.",
+            "Today · I feel well again: New. Before: to say you were well you went through the Unwell face, then I'm ill, then Symptom-free since. Now: the button I feel well again on the coral card asks since when (today, yesterday or 2 days ago) and the next steps get their dates.",
+            "Today · While you rest: Changed. Before: the whole page stayed as usual, with today's sessions, the week, Behind you and Tomorrow. Now: today's sessions wait folded in Planned today, on hold (Show opens them), and the week, Behind you, Week so far and Tomorrow are hidden, with one line saying so.",
+            "Today · Back from illness band: New. Before: nothing at the top said you were coming back. Now: a green band says Back from illness, step 2 of 5, the step and its day (for example Two easy days, day 1 of 2). Show steps opens The way back under it.",
+            "Today · The steps as a bar: New. Five small bars on the coral card and the green band: filled is done or now, a ring is still to come.",
+            "Today · The way back card: Moved. Before: further down the page, under today's sessions. Now: it opens under the coral card or the green band when you tap Show the steps back or Show steps.",
+            "Today · Easy only: New. During Two easy days, a cold and Week 1 back, each of today's session cards carries a small green Easy only tag.",
+            "Today · Lighter time: New. During steps 2 to 4 a green line above This week says A lighter time while you come back from the illness.",
+            "Today tab: New. While you rest the tab carries a coral Rest mark; on the way back a green mark with the step, for example 2/5. You see your status from any page.",
+            "Today · The grey line: Changed. While a return runs, the coral card or the green band says it, so the small grey line is gone then. It stays for a pause after the Stop sign.",
+        ]),
         Release(version: "2.43 (123)", date: "11 December 2026", headline: "The way back after an illness is clear to read, and Take it stands out", items: [
             "Today · Next week, tuned (the Sunday card): Changed the same way. Before: Take it and Keep my plan were two equal outlined buttons. Now: Take it is solid blue there too, so the button that changes your plan looks the same on every card.",
             "Today · The way back card: Changed. Before: the card was hard to see at night (white words on bright green), and its steps were moved to the right like a staircase. Now: a thin green rim runs round the card, and the steps stand in a straight list, numbered 1 to 5.",

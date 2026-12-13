@@ -1,0 +1,10 @@
+Today shows clearly when you are ill or coming back.
+
+iPhone (only when you are ill or on the way back; Unwell face → I'm ill starts it)
+1. While resting: a coral card at the top says Resting after illness, the day, step 1 of 5, No training today.
+2. The Today tab shows a coral Rest mark.
+3. Today's sessions are folded in "Planned today, on hold"; the week and tomorrow are hidden.
+4. Tap I feel well again, pick since when: a green band "Back from illness · step 2 of 5" replaces the card, the tab shows 2/5.
+5. Show steps opens The way back under the band.
+6. Session cards show "Easy only" during the easy steps.
+Mac / iPad: the same card and band on Today (no tab mark in the side list yet).

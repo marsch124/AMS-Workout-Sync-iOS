@@ -71,6 +71,38 @@ public enum ReturnLadder {
         }
     }
 
+    /* 2.44: where he is, said at the top of Today. Resting = the coral card; any other step = the green band. */
+    public struct Status: Equatable {
+        public let resting: Bool
+        public let number: Int
+        public let count: Int
+        public let title: String
+        public let line: String
+        /* The sessions are easy only (two easy days, a cold, week 1): a tag on each session card. */
+        public let easyOnly: Bool
+        /* Steps 2-4: the week is lighter than the plan. */
+        public let lighter: Bool
+    }
+
+    public static func status(_ stairs: [Stair], illSince: String?, today: String) -> Status? {
+        guard let now = stairs.first(where: { $0.state == .current }) else { return nil }
+        let n = stairs.count
+        if now.step == .rest {
+            let day = illSince.map { RuleBook.daysBetween($0, today) + 1 } ?? 1
+            return Status(resting: true, number: now.number, count: n, title: "Resting after illness",
+                          line: "Day \(day) \u{00B7} step \(now.number) of \(n)", easyOnly: false, lighter: false)
+        }
+        var line = now.title
+        if !now.from.isEmpty, let len = now.days, len > 1 {
+            let d = min(len, max(1, RuleBook.daysBetween(now.from, today) + 1))
+            line += " \u{00B7} day \(d) of \(len)"
+        }
+        return Status(resting: false, number: now.number, count: n,
+                      title: "Back from illness \u{00B7} step \(now.number) of \(n)", line: line,
+                      easyOnly: [.easyDays, .cold, .week1].contains(now.step),
+                      lighter: [.easyDays, .cold, .week1, .week2].contains(now.step))
+    }
+
     static let shown: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]
 
     /* The stairs of the return that is running; empty when none is (no illness, a pause, or out for three weeks or more). */
