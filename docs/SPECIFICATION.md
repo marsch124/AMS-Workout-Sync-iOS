@@ -4258,6 +4258,17 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.45 (126) — step picture on the illness card and band; "Back on your plan" note (13 Dec 2026)
+
+His picks of two ideas after 2.44.1.
+
+* **Step picture.** The coral "Resting after illness" card and the green "Back from illness · step k of n" band each carry the current step's hand-drawn picture at the left (`ill-step-icon`). Same pictures as on The way back list (`ReturnLadderCard.icon(_:)`): rest/paused = icon-rest (moon), easyDays = icon-walk, cold = icon-breathing, week1 = icon-run, week2 = icon-progress (rising bars), back/outLong = icon-plan. `ReturnLadder.Status` gains `step` (the current step) to choose it.
+* **Back on your plan note.** Core: `ReturnLadder.finished(health:settings:today:) -> Bool` is true only on the day after the last step, when yesterday's step was one of rest, easyDays, cold, week1, week2 or back; false on every other day. On that one day the green band turns into a small green note (`ill-back-note`): the plan picture (icon-plan), the bold words "Back on your plan" and the line "Your way back after illness is done. Train as your plan says." No button; it goes away by itself the next day (finished is false then). It is a word note, no emoji. The Today tab carries no mark that day (`IllnessTabMark` shows only while resting or on a step).
+* **Identifiers.** `ill-step-icon` (the picture on the card and band), `ill-back-note` (the note).
+* **DEBUG.** `AMSWS_LADDER=done` shows the note.
+* **Words in the app.** What's new has "2.45 (126)". How it works, part "When you are ill": two new lines (step picture; one-day note). Signs in this app: two new lines (step picture on card and band; green Back on your plan note).
+* **Course.** Chapter `021-ill.js` teaches both.
+
 ## New in 2.44.1 (125) — I feel well again shows at once; Today row mark; guide part (13 Dec 2026)
 
 His report: "I pressed I feel well again, but I couldn't see any change" — the tap stored `symptomFreeSince`, but the rest step lasts until 2 full symptom-free days, so the card stayed identical.

@@ -51,3 +51,20 @@ final class WellAgain2441Tests: XCTestCase {
         XCTAssertEqual(words, "You feel well since today. Easy training starts again Tue 10 Nov.")
     }
 }
+
+/* 2.45: the step's picture rides on the status; the day after the last step is "Back on your plan" for that one day. */
+final class BackOnPlan245Tests: XCTestCase {
+    func testStepAndFinishedDay() {
+        let h = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        let set = RuleBookSettings()
+        let s = ReturnLadder.stairs(health: h, settings: set, today: "2026-11-07")
+        XCTAssertEqual(ReturnLadder.status(s, illSince: h.illSince, today: "2026-11-07")?.step, .easyDays)
+        // Find the last day of the climb by walking forward; the day after it is the one note day.
+        var day = "2026-11-07"
+        while ReturnLadder.ladder(h, set, day) != .none { day = PlanView.addDays(day, 1) }
+        XCTAssertTrue(ReturnLadder.finished(health: h, settings: set, today: day))
+        XCTAssertFalse(ReturnLadder.finished(health: h, settings: set, today: PlanView.addDays(day, -1)))
+        XCTAssertFalse(ReturnLadder.finished(health: h, settings: set, today: PlanView.addDays(day, 1)))
+        XCTAssertFalse(ReturnLadder.finished(health: RBHealthTaps(), settings: set, today: day))
+    }
+}

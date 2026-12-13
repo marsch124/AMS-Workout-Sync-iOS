@@ -1,4 +1,4 @@
-/* Chapter 2b — Being ill, at the top of Today (2.43, 2.44). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words),
+/* Chapter 2b — Being ill, at the top of Today (2.43, 2.44, 2.45). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words),
    TodayView. Pretend screens only: there are no real pictures of this yet. The plan is the invented one (Wednesday 16 September). */
 const ILL_STEPS = [['Rest', 'No training. Rest until you have felt completely well for 2 full days (48 hours).'],
   ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Week 1 back', 'About half your planned time. Everything easy, no hard sessions.'],
@@ -91,6 +91,12 @@ CHAPTER({
     { kind: 'look', head: 'The way back card', set: { ill_mode: 'back', ill_open: true }, target: 'ill.today',
       text: 'First, one plain line: “After an illness you come back in 5 steps …”. Then a bold line starting <b>Today:</b> that says what this means for today. Then the five steps, numbered 1 to 5. A finished step carries a tick, the step you are on is filled, a step to come has its number in a ring.',
       hint: 'The green tick still means done. The five steps have their dates on the right.' },
+    { kind: 'look', head: 'A picture for the step', set: { ill_mode: 'back' }, target: 'ill.band',
+      text: 'Since 2.45 the coral card and the green band each carry a small picture of your step at the left: a moon for Rest, a walker for Two easy days, breathing for a cold, a runner for Week 1 back, rising bars for Week 2 back and the plan for Back on your plan.',
+      hint: 'They are the same pictures as on the way back list. You see the step at a glance. Pretend screen: the picture is not drawn here.' },
+    { kind: 'look', head: 'Back on your plan, for one day', set: { ill_mode: 'back' }, target: 'ill.band',
+      text: 'The day after the last step, the green band turns into a small green note: the plan picture, in bold <b>Back on your plan</b>, and <b>Your way back after illness is done. Train as your plan says.</b> It has no button and goes away by itself the next day.',
+      hint: 'It is a note, not a button, and the Today tab carries no mark that day. Pretend screen: the note is not drawn here.' },
     { kind: 'look', head: 'Easy only', set: { ill_mode: 'back' }, target: 'ill.easy',
       text: 'During <b>Two easy days</b>, the cold step and <b>Week 1 back</b>, each of today’s session cards carries a small green <b>Easy only</b> tag. It says how to do the session, not that it changed.',
       hint: 'In Week 2 back and Back on your plan the tag is gone.' },

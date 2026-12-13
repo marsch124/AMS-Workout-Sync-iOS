@@ -1,0 +1,7 @@
+Today now shows the step as a picture, and says when you are back.
+
+iPhone (while ill or on the way back; Unwell face, I'm ill starts it)
+1. The coral Resting card has a small moon at its left.
+2. Tap I feel well again, pick 2 days ago: the green band shows a walker.
+3. The day after the last step: a small green note, Back on your plan, with the plan picture. No button. It is gone the next day.
+Mac / iPad: the same.

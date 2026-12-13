@@ -60,6 +60,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.45 (126)", date: "13 December 2026", headline: "The step shows as a picture, and a note when you are back on your plan", items: [
+            "Today · Picture of the step: New (your pick). Before: the coral Resting after illness card and the green Back from illness band told the step only in words and in the five small bars. Now: each carries the picture of the step you are on at its left, the same pictures as on The way back list: a moon for Rest, a walker for Two easy days, breathing for a cold, a runner for Week 1 back, rising bars for Week 2 back and the plan for Back on your plan. You see the step at a glance.",
+            "Today · Back on your plan: New (your pick). Before: the day after the last step the green band simply disappeared and nothing said the way back was over. Now: on that one day the green band turns into a small green note with the plan picture, the bold words Back on your plan and the line Your way back after illness is done. Train as your plan says.",
+            "Today · The note's life: New. The note has no button and goes away by itself the next day. It is words and a picture, no emoji. The Today tab carries no mark that day.",
+            "How it works · When you are ill: Changed. New lines for the step picture and for the one-day note. Signs in this app has two new lines: the step picture on the card and the band, and the green Back on your plan note.",
+            "The course: the chapter Being ill, on Today teaches the step picture and the one-day note.",
+        ]),
         Release(version: "2.44.1 (125)", date: "13 December 2026", headline: "I feel well again now shows at once", items: [
             "Today · I feel well again: Fixed. Before: after you tapped I feel well again and chose since when, the coral card looked exactly the same, so the tap seemed to do nothing (you still rest until you have felt well for 2 full days). Now: a green tick line on the card says You feel well since today. Easy training starts again Wed 16 Dec (for example, when you felt well since Sunday 13 Dec).",
             "Today · Change since when: New. Before: the big coral button stayed I feel well again. Now: once you have said it, the button turns pale and says Change since when, so you can pick another day.",

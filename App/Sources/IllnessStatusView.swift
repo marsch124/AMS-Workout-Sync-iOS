@@ -19,7 +19,7 @@ enum IllnessNow {
     /* The return that is running, as shown on Today (same rule as The way back card on Today). */
     static func status(_ keeper: SuggestionKeeper) -> (ReturnLadder.Status, [ReturnLadder.Stair])? {
         #if DEBUG
-        if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"] {
+        if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"], flag != "done" {
             // Invented: "rest" = ill six days ago, still ill; "well" = the same, well since today; otherwise step 2 (ill nine days ago, well three days ago).
             let today = keeper.today
             let h = flag == "rest"
@@ -37,6 +37,15 @@ enum IllnessNow {
         let stairs = ReturnLadder.stairs(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
         return ReturnLadder.status(stairs, illSince: keeper.keep.health.illSince, today: keeper.today, wellSince: keeper.keep.health.symptomFreeSince).map { ($0, stairs) }
     }
+
+    /* 2.45: the way back ended yesterday — today alone a small "Back on your plan" note. */
+    static func backToday(_ keeper: SuggestionKeeper) -> Bool {
+        #if DEBUG
+        if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"] { return flag == "done" }
+        #endif
+        guard keeper.readable else { return false }
+        return ReturnLadder.finished(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
+    }
 }
 
 /* The card or the band, and The way back under it when opened. */
@@ -51,7 +60,35 @@ struct IllnessStatusArea: View {
                 if s.resting { restCard(s, stairs) } else { band(s, stairs) }
                 if open { ReturnLadderCard(onToday: true, gap: 0) }
             }
+        } else if IllnessNow.backToday(keeper) {
+            backNote
         }
+    }
+
+    /* 2.45: the step's own picture (the same as on The way back list). */
+    private func stepIcon(_ s: ReturnLadder.Status, ink: Color) -> some View {
+        Glyph(name: ReturnLadderCard.icon(s.step), size: 26).foregroundStyle(ink)
+            .accessibilityIdentifier("ill-step-icon")
+    }
+
+    /* 2.45: one day only, the day after the last step — words, no button. */
+    private var backNote: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Glyph(name: "icon-plan", size: 24).foregroundStyle(Theme.today)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Back on your plan").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                Text("Your way back after illness is done. Train as your plan says.")
+                    .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.16)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.today, lineWidth: 1.5))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ill-back-note")
     }
 
     private func steps(_ stairs: [ReturnLadder.Stair], now: Color, ahead: Color) -> some View {
@@ -70,7 +107,7 @@ struct IllnessStatusArea: View {
     private func restCard(_ s: ReturnLadder.Status, _ stairs: [ReturnLadder.Stair]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Glyph(name: "icon-rest", size: 26).foregroundStyle(Theme.illInk)
+                stepIcon(s, ink: Theme.illInk)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(s.title).font(.headline).foregroundStyle(Theme.text)
                     Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.illInk)
@@ -131,12 +168,14 @@ struct IllnessStatusArea: View {
     private func band(_ s: ReturnLadder.Status, _ stairs: [ReturnLadder.Stair]) -> some View {
         Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .center, spacing: 10) {
+                    stepIcon(s, ink: Theme.today)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                         Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
                     }
-                    Spacer(minLength: 4)
+                    Spacer(minLength: 2)
                     Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.today)
                 }
                 steps(stairs, now: Theme.today, ahead: Theme.today)

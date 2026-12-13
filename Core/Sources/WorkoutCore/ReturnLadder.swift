@@ -86,6 +86,21 @@ public enum ReturnLadder {
         public var wellSince: String? = nil
         /* 2.44.1: the day training starts again (the next step's first day), once known. */
         public var backOn: String? = nil
+        /* 2.45: the step itself, for its picture on the card and the band. */
+        public var step: RBLadder = .none
+    }
+
+    /* 2.45: the way back ended yesterday — today alone the band becomes a "Back on your plan" note. */
+    public static func finished(health: RBHealthTaps, settings: RuleBookSettings, today: String) -> Bool {
+        guard health.illSince != nil else { return false }
+        let yesterday = PlanView.addDays(today, -1)
+        let ended: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]
+        return ladder(health, settings, today) == .none && ended.contains(ladder(health, settings, yesterday))
+    }
+
+    static func ladder(_ h: RBHealthTaps, _ settings: RuleBookSettings, _ day: String) -> RBLadder {
+        RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: day, weekCaps: [:], today: day,
+                                          health: h, settings: settings)).step
     }
 
     /* 2.44.1: the resting card's words once he said he feels well: since when, and the day training starts again. */
@@ -105,7 +120,7 @@ public enum ReturnLadder {
             let next = stairs.first(where: { $0.number == now.number + 1 })?.from
             return Status(resting: true, number: now.number, count: n, title: "Resting after illness",
                           line: "Day \(day) \u{00B7} step \(now.number) of \(n)", easyOnly: false, lighter: false,
-                          wellSince: wellSince, backOn: wellSince != nil && next?.isEmpty == false ? next : nil)
+                          wellSince: wellSince, backOn: wellSince != nil && next?.isEmpty == false ? next : nil, step: now.step)
         }
         var line = now.title
         if !now.from.isEmpty, let len = now.days, len > 1 {
@@ -115,7 +130,7 @@ public enum ReturnLadder {
         return Status(resting: false, number: now.number, count: n,
                       title: "Back from illness \u{00B7} step \(now.number) of \(n)", line: line,
                       easyOnly: [.easyDays, .cold, .week1].contains(now.step),
-                      lighter: [.easyDays, .cold, .week1, .week2].contains(now.step))
+                      lighter: [.easyDays, .cold, .week1, .week2].contains(now.step), step: now.step)
     }
 
     static let shown: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]
