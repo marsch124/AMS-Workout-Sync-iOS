@@ -1,0 +1,6 @@
+Your way back: a row in Progress, and a gentle note.
+
+iPhone (after a way back has ended)
+1. Progress shows a row Your way back; tap it: the same figures, Done closes.
+2. If an easy session was rated 7+, an orange line says On Mon 2 Nov an easy session went hard.
+Mac / iPad: the same; Escape closes the page.

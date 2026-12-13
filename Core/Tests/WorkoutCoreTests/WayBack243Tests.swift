@@ -89,3 +89,24 @@ final class WayBackSummary246Tests: XCTestCase {
         XCTAssertNil(ReturnLadder.summary(health: h, settings: set, sessions: sessions, today: PlanView.addDays(day, 1)))
     }
 }
+
+/* 2.47: the summary stays reachable after its day (Progress) and notes an easy session that went hard. */
+final class WayBackLater247Tests: XCTestCase {
+    func testLastSummaryAndHardNote() {
+        let h = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        let set = RuleBookSettings()
+        var back = "2026-11-05"
+        while ReturnLadder.ladder(h, set, back) != .none { back = PlanView.addDays(back, 1) }
+        let firstEasy = (0..<20).map { PlanView.addDays("2026-11-01", $0) }.first { ReturnLadder.ladder(h, set, $0) == .easyDays }!
+        var hard = RBSession(id: "a", day: firstEasy, sport: .run, title: "Run", plannedMin: 30, intensity: "easy", originalWeek: 1, status: .done)
+        hard.rpe = 8
+        var calm = hard; calm.id = "b"; calm.day = PlanView.addDays(firstEasy, 1); calm.rpe = 4
+        let later = PlanView.addDays(back, 10)
+        let r = ReturnLadder.lastSummary(health: h, settings: set, sessions: [hard, calm], today: later)!
+        XCTAssertEqual(r.backOn, back)
+        XCTAssertEqual(r.hardDays, [firstEasy])
+        XCTAssertTrue(r.hardNote!.contains("effort 7 or more"))
+        XCTAssertNil(ReturnLadder.lastSummary(health: h, settings: set, sessions: [calm], today: "2026-11-07"))
+        XCTAssertNil(ReturnLadder.lastSummary(health: h, settings: set, sessions: [calm], today: later)?.hardNote)
+    }
+}

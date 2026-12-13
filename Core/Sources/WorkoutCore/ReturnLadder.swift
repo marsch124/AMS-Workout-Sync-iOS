@@ -109,10 +109,20 @@ public enum ReturnLadder {
         /* Every session done from the first ill day to the last day of the way back. */
         public let allSessions: Int
         public let wayBackDays: Int
+        /* 2.47: days of sessions on the easy-only steps that he rated effort 7 or more. */
+        public let hardDays: [String]
 
-        public init(illSince: String, backOn: String, daysAway: Int, easySessions: Int, allSessions: Int, wayBackDays: Int) {
+        public init(illSince: String, backOn: String, daysAway: Int, easySessions: Int, allSessions: Int, wayBackDays: Int, hardDays: [String] = []) {
             self.illSince = illSince; self.backOn = backOn; self.daysAway = daysAway
             self.easySessions = easySessions; self.allSessions = allSessions; self.wayBackDays = wayBackDays
+            self.hardDays = hardDays
+        }
+
+        /* 2.47: a gentle note, nil when every easy session stayed easy. */
+        public var hardNote: String? {
+            guard let first = hardDays.first else { return nil }
+            let when = hardDays.count == 1 ? "On \(ReturnLadder.dayWords(first))" : "On \(hardDays.count) days"
+            return "\(when) an easy session went hard (effort 7 or more). Next time, keep it gentle on the easy steps."
         }
     }
 
@@ -124,10 +134,25 @@ public enum ReturnLadder {
         let last = PlanView.addDays(today, -1)
         let done = sessions.filter { $0.status == .done && $0.counts && $0.day >= ill && $0.day <= last }
         let easySteps: Set<RBLadder> = [.easyDays, .cold, .week1]
-        let easy = done.filter { easySteps.contains(ladder(health, settings, $0.day)) }.count
+        let easyDone = done.filter { easySteps.contains(ladder(health, settings, $0.day)) }
+        let hard = Array(Set(easyDone.filter { ($0.rpe ?? 0) >= 7 }.map(\.day))).sorted()
         let total = RuleBook.daysBetween(ill, last) + 1
         let away = done.map(\.day).min().map { RuleBook.daysBetween(ill, $0) } ?? total
-        return Summary(illSince: ill, backOn: today, daysAway: away, easySessions: easy, allSessions: done.count, wayBackDays: total)
+        return Summary(illSince: ill, backOn: today, daysAway: away, easySessions: easyDone.count, allSessions: done.count,
+                       wayBackDays: total, hardDays: hard)
+    }
+
+    /* 2.47: the last finished way back, on any day after it (for Progress). nil while one runs or none ended. */
+    public static func lastSummary(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String) -> Summary? {
+        guard let ill = health.illSince, ill < today else { return nil }
+        var day = PlanView.addDays(ill, 1)
+        while day <= today {
+            if finished(health: health, settings: settings, today: day) {
+                return summary(health: health, settings: settings, sessions: sessions, today: day)
+            }
+            day = PlanView.addDays(day, 1)
+        }
+        return nil
     }
 
     static func ladder(_ h: RBHealthTaps, _ settings: RuleBookSettings, _ day: String) -> RBLadder {

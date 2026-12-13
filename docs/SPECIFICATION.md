@@ -4258,6 +4258,17 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.47 (128) — "Your way back" row in Progress; gentle note when an easy session went hard (13 Dec 2026)
+
+His picks of two ideas after 2.46.
+
+* **Progress row.** After a way back after illness has ended, Progress shows a row "Your way back" (with the end date) that opens the same summary page (`wayback-summary`, Done `wayback-summary-done`; Escape on the Mac). Not shown while the way back is still running or if there was never an illness. The row therefore works after the one day of the note (`ill-back-note`). Identifier of the row: `progress-wayback`.
+* **Gentle note.** On the summary page, if at least one session done on the easy-only steps (two easy days, cold, week 1 back) was rated effort 7 or more, one orange-ish caution line is added: "On Mon 2 Nov an easy session went hard (effort 7 or more). Next time, keep it gentle on the easy steps." For several days: "On N days an easy session went hard (effort 7 or more). Next time, keep it gentle on the easy steps." Caution colour, no red, no icon of alarm. Absent when all such sessions were rated 6 or less or carry no effort. Identifier `wayback-hard-note`.
+* **Counting.** Only sessions with status done on the easy-only steps count, by the effort the athlete gave. Week 2 back and later, rest days and dropped sessions are ignored. One day with several hard sessions counts once.
+* **Words in the app.** What's new has "2.47 (128)". How it works: part Progress gets the row line; part "When you are ill" gets the line for the gentle note; Signs in this app gets the orange line and the row. Invented example values only.
+* **Course.** Chapter `021-ill.js` teaches the Progress row and the note (not published).
+* **Current state, in short.** Everything else is as in 2.46 (127).
+
 ## New in 2.46 (127) — "See how it went" on the Back-on-your-plan note; step picture on the Today tab mark (13 Dec 2026)
 
 His picks of two ideas after 2.45.

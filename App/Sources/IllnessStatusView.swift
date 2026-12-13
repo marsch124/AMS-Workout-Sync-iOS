@@ -54,12 +54,24 @@ enum IllnessNow {
             // Invented: ill 30 days ago, 6 days away, 5 easy sessions, 14 sessions in all.
             let t = keeper.today
             return ReturnLadder.Summary(illSince: PlanView.addDays(t, -30), backOn: t, daysAway: 6,
-                                        easySessions: 5, allSessions: 14, wayBackDays: 30)
+                                        easySessions: 5, allSessions: 14, wayBackDays: 30, hardDays: [PlanView.addDays(t, -20)])
         }
         #endif
         guard keeper.readable else { return nil }
         return ReturnLadder.summary(health: keeper.keep.health, settings: keeper.keep.settings,
                                     sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
+    }
+}
+
+extension IllnessNow {
+    /* 2.47: the last finished way back, any day after it — for the Progress row. */
+    static func lastSummary(_ keeper: SuggestionKeeper) -> ReturnLadder.Summary? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_LADDER"] == "done" { return summary(keeper) }
+        #endif
+        guard keeper.readable else { return nil }
+        return ReturnLadder.lastSummary(health: keeper.keep.health, settings: keeper.keep.settings,
+                                        sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
     }
 }
 
@@ -82,6 +94,17 @@ struct WayBackSummaryPage: View {
                     row("All sessions on the way back", "\(summary.allSessions)")
                 } footer: {
                     Text("Away = from your first ill day until your first session done again. Easy = the two easy days, a cold and week 1.")
+                }
+                if let note = summary.hardNote {
+                    /* 2.47: a gentle note when an easy session went hard. */
+                    Section {
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "exclamationmark.circle").foregroundStyle(Theme.coachWarning)
+                            Text(note).font(.subheadline).foregroundStyle(Theme.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityIdentifier("wayback-hard-note")
+                    }
                 }
             }
             .navigationTitle("Your way back")
@@ -168,7 +191,7 @@ struct IllnessStatusArea: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("ill-back-note")
         .sheet(isPresented: $showingSummary) {
-            if let sum { WayBackSummaryPage(summary: sum).presentationDetents([.height(500), .large]).presentationBackground(Theme.bg) }
+            if let sum { WayBackSummaryPage(summary: sum).presentationDetents([.height(640), .large]).presentationBackground(Theme.bg) }
         }
     }
 

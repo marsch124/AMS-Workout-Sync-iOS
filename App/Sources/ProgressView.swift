@@ -25,6 +25,38 @@ struct ProgressView: View {
     /* 2.20: the navigation at the top — which part is on screen, and whether the tiles have scrolled away. */
     @State private var active: ProgressNav.Part?
     @State private var chipsShown = false
+    /* 2.47: the "Your way back" row, after a way back after illness ended. */
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var showingWayBack: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_LADDER_SUMMARY"] == "1"
+        #else
+        return false
+        #endif
+    }()
+
+    private func wayBackRow(_ sum: ReturnLadder.Summary) -> some View {
+        Button { showingWayBack = true } label: {
+            HStack(spacing: 10) {
+                Glyph(name: "icon-plan", size: 22).foregroundStyle(Theme.today)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Your way back").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                    Text("After illness \u{00B7} back on \(ReturnLadder.dayWords(sum.backOn))")
+                        .font(.footnote).foregroundStyle(Theme.secondary)
+                }
+                Spacer(minLength: 0)
+                Text("See how it went \u{203A}").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.12)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("progress-wayback")
+        .sheet(isPresented: $showingWayBack) {
+            WayBackSummaryPage(summary: sum).presentationDetents([.height(640), .large]).presentationBackground(Theme.bg)
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -37,6 +69,7 @@ struct ProgressView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Progress").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
                         .accessibilityIdentifier("progress-title")
+                    if let back = IllnessNow.lastSummary(keeper) { wayBackRow(back) }
                     if let p = store.progress, let mapping = store.mapping {
                         let nav = navItems(p, mapping)
                         if !nav.isEmpty {
