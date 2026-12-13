@@ -46,6 +46,68 @@ enum IllnessNow {
         guard keeper.readable else { return false }
         return ReturnLadder.finished(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
     }
+
+    /* 2.46: what the way back came to (nil unless today is the note day). */
+    static func summary(_ keeper: SuggestionKeeper) -> ReturnLadder.Summary? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_LADDER"] == "done" {
+            // Invented: ill 30 days ago, 6 days away, 5 easy sessions, 14 sessions in all.
+            let t = keeper.today
+            return ReturnLadder.Summary(illSince: PlanView.addDays(t, -30), backOn: t, daysAway: 6,
+                                        easySessions: 5, allSessions: 14, wayBackDays: 30)
+        }
+        #endif
+        guard keeper.readable else { return nil }
+        return ReturnLadder.summary(health: keeper.keep.health, settings: keeper.keep.settings,
+                                    sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
+    }
+}
+
+/* 2.46: the short page behind the "Back on your plan" note — figures only, each with its name. */
+struct WayBackSummaryPage: View {
+    let summary: ReturnLadder.Summary
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    row("Ill since", ReturnLadder.dayWords(summary.illSince))
+                    row("Back on your plan", ReturnLadder.dayWords(summary.backOn))
+                    row("Way back took", days(summary.wayBackDays))
+                }
+                Section {
+                    row("Days away from training", days(summary.daysAway))
+                    row("Easy sessions trained", "\(summary.easySessions)")
+                    row("All sessions on the way back", "\(summary.allSessions)")
+                } footer: {
+                    Text("Away = from your first ill day until your first session done again. Easy = the two easy days, a cold and week 1.")
+                }
+            }
+            .navigationTitle("Your way back")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("wayback-summary-done")
+                }
+            }
+        }
+        .accessibilityIdentifier("wayback-summary")
+    }
+
+    private func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
+
+    private func row(_ name: String, _ value: String) -> some View {
+        HStack {
+            Text(name).foregroundStyle(Theme.text)
+            Spacer()
+            Text(value).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.today)
+        }
+    }
 }
 
 /* The card or the band, and The way back under it when opened. */
@@ -53,6 +115,14 @@ struct IllnessStatusArea: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @Binding var open: Bool
     @State private var askingSince = false
+    @State private var showingSummary = Self.startOpen
+    private static var startOpen: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_LADDER_SUMMARY"] == "1"
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
         if let (s, stairs) = IllnessNow.status(keeper) {
@@ -73,6 +143,8 @@ struct IllnessStatusArea: View {
 
     /* 2.45: one day only, the day after the last step — words, no button. */
     private var backNote: some View {
+        let sum = IllnessNow.summary(keeper)
+        return Button { showingSummary = sum != nil } label: {
         HStack(alignment: .center, spacing: 10) {
             Glyph(name: "icon-plan", size: 24).foregroundStyle(Theme.today)
             VStack(alignment: .leading, spacing: 1) {
@@ -80,6 +152,10 @@ struct IllnessStatusArea: View {
                 Text("Your way back after illness is done. Train as your plan says.")
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
+                if sum != nil {
+                    /* 2.46: the screen says what a tap does. */
+                    Text("See how it went \u{203A}").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -87,8 +163,13 @@ struct IllnessStatusArea: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.16)))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.today, lineWidth: 1.5))
-        .accessibilityElement(children: .combine)
+        .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         .accessibilityIdentifier("ill-back-note")
+        .sheet(isPresented: $showingSummary) {
+            if let sum { WayBackSummaryPage(summary: sum).presentationDetents([.height(500), .large]).presentationBackground(Theme.bg) }
+        }
     }
 
     private func steps(_ stairs: [ReturnLadder.Stair], now: Color, ahead: Color) -> some View {
@@ -205,11 +286,16 @@ struct IllnessTabMark: View {
 
     var body: some View {
         if let (s, _) = IllnessNow.status(keeper) {
-            Text(s.resting ? "Rest" : "\(s.number)/\(s.count)")
-                .font(.system(size: 9, weight: .bold))
-                .lineLimit(1).fixedSize()
+            /* 2.46: the step's picture in place of "2/5"; resting keeps the word Rest. */
+            Group {
+                if s.resting {
+                    Text("Rest").font(.system(size: 9, weight: .bold)).lineLimit(1).fixedSize()
+                } else {
+                    Glyph(name: ReturnLadderCard.icon(s.step), size: 11)
+                }
+            }
                 .foregroundStyle(.white)
-                .padding(.horizontal, 4).padding(.vertical, 1)
+                .padding(.horizontal, s.resting ? 4 : 3).padding(.vertical, s.resting ? 1 : 2)
                 .background(Capsule().fill(s.resting ? Theme.ill : Theme.today))
                 .overlay(Capsule().stroke(Theme.bg, lineWidth: 1))
                 .accessibilityIdentifier("ill-tab-mark")

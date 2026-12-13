@@ -98,6 +98,38 @@ public enum ReturnLadder {
         return ladder(health, settings, today) == .none && ended.contains(ladder(health, settings, yesterday))
     }
 
+    /* 2.46: what the way back came to, shown from the "Back on your plan" note on its one day. */
+    public struct Summary: Equatable {
+        public let illSince: String
+        public let backOn: String
+        /* From the first ill day until the first session done again (all of it if none was). */
+        public let daysAway: Int
+        /* Sessions done on the easy-only steps: two easy days, a cold, week 1. */
+        public let easySessions: Int
+        /* Every session done from the first ill day to the last day of the way back. */
+        public let allSessions: Int
+        public let wayBackDays: Int
+
+        public init(illSince: String, backOn: String, daysAway: Int, easySessions: Int, allSessions: Int, wayBackDays: Int) {
+            self.illSince = illSince; self.backOn = backOn; self.daysAway = daysAway
+            self.easySessions = easySessions; self.allSessions = allSessions; self.wayBackDays = wayBackDays
+        }
+    }
+
+    /* "Mon 2 Nov" */
+    public static func dayWords(_ day: String) -> String { "\(CoachChange.dayName(day)) \(CoachChange.shortDay(day))" }
+
+    public static func summary(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String) -> Summary? {
+        guard finished(health: health, settings: settings, today: today), let ill = health.illSince else { return nil }
+        let last = PlanView.addDays(today, -1)
+        let done = sessions.filter { $0.status == .done && $0.counts && $0.day >= ill && $0.day <= last }
+        let easySteps: Set<RBLadder> = [.easyDays, .cold, .week1]
+        let easy = done.filter { easySteps.contains(ladder(health, settings, $0.day)) }.count
+        let total = RuleBook.daysBetween(ill, last) + 1
+        let away = done.map(\.day).min().map { RuleBook.daysBetween(ill, $0) } ?? total
+        return Summary(illSince: ill, backOn: today, daysAway: away, easySessions: easy, allSessions: done.count, wayBackDays: total)
+    }
+
     static func ladder(_ h: RBHealthTaps, _ settings: RuleBookSettings, _ day: String) -> RBLadder {
         RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: day, weekCaps: [:], today: day,
                                           health: h, settings: settings)).step

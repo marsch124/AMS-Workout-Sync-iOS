@@ -4258,6 +4258,20 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.46 (127) — "See how it went" on the Back-on-your-plan note; step picture on the Today tab mark (13 Dec 2026)
+
+His picks of two ideas after 2.45.
+
+* **Tappable note.** The green "Back on your plan" note (`ill-back-note`, shown on Today for one day, the day after the last step) is now a button. It shows a small line "See how it went ›" under its text. A tap opens the page "Your way back" (`wayback-summary`) with Done (`wayback-summary-done`); on the Mac Escape is Cancel/Done.
+* **The page.** Only figures, each with its name beside it: Ill since (day and date); Back on your plan (date); Days away from training (days from the first ill day until the first session done again); Easy sessions trained (sessions done on the easy-only steps: two easy days, cold, week 1); Sessions trained on the way back (all sessions done on the way back); Days the way back took.
+* **Core.** `ReturnLadder.Summary` and `ReturnLadder.summary(health:settings:sessions:today:) -> Summary?`; returns nil unless today is the note day (same condition as `finished`). Counts only sessions with status done that count (not rest, not dropped).
+* **Today tab mark.** The small green mark (iPhone tab bar; the Today row on iPad/Mac) used to read "2/5" during the way back; now it shows the current step's white picture on the green: icon-walk (two easy days), icon-breathing (cold), icon-run (week 1), icon-progress (week 2), icon-plan (back). The coral "Rest" word mark while resting is unchanged. The spoken label is unchanged: "Back from illness, step 2 of 5".
+* **DEBUG.** `AMSWS_LADDER=done` shows the note with invented figures; `AMSWS_LADDER_SUMMARY=1` opens the page.
+* **Identifiers.** `ill-back-note` (now a button), `wayback-summary`, `wayback-summary-done`.
+* **Words in the app.** What's new has "2.46 (127)". How it works, part "When you are ill": the tab mark line names the step picture; new lines for See how it went and the page. Signs in this app: the green 2/5 line becomes the step picture; new line "See how it went ›".
+* **Course.** Chapter `021-ill.js` teaches the tappable note, the page and the new mark (not published).
+* **Current state, in short.** Everything else is as in 2.45 (126).
+
 ## New in 2.45 (126) — step picture on the illness card and band; "Back on your plan" note (13 Dec 2026)
 
 His picks of two ideas after 2.44.1.

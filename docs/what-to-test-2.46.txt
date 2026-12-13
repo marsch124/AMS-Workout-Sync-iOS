@@ -1,0 +1,6 @@
+Today: the way back note can be tapped, and the tab mark shows the step picture.
+
+iPhone (Unwell face, I'm ill, then I feel well again, 2 days ago)
+1. The green Today tab mark now shows a walker, not 2/5. Coral Rest is as before.
+2. The day after the last step, the green note Back on your plan has See how it went ›. Tap it: Your way back shows six figures. Done closes.
+Mac / iPad: the same; Escape closes the page.

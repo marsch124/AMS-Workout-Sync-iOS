@@ -68,3 +68,24 @@ final class BackOnPlan245Tests: XCTestCase {
         XCTAssertFalse(ReturnLadder.finished(health: RBHealthTaps(), settings: set, today: day))
     }
 }
+
+/* 2.46: the summary behind the note — days away, easy sessions, all sessions. */
+final class WayBackSummary246Tests: XCTestCase {
+    func testSummaryCounts() {
+        let h = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        let set = RuleBookSettings()
+        var day = "2026-11-05"
+        while ReturnLadder.ladder(h, set, day) != .none { day = PlanView.addDays(day, 1) }
+        func s(_ d: String, _ st: RBStatus = .done) -> RBSession {
+            RBSession(id: d, day: d, sport: .run, title: "Run", plannedMin: 30, intensity: "easy", originalWeek: 1, status: st)
+        }
+        let firstEasy = (0..<20).map { PlanView.addDays("2026-11-01", $0) }.first { ReturnLadder.ladder(h, set, $0) == .easyDays }!
+        let sessions = [s("2026-10-30"), s(firstEasy), s(PlanView.addDays(firstEasy, 1), .missed), s(PlanView.addDays(day, -1)), s(day)]
+        let r = ReturnLadder.summary(health: h, settings: set, sessions: sessions, today: day)!
+        XCTAssertEqual(r.daysAway, RuleBook.daysBetween("2026-11-01", firstEasy))
+        XCTAssertEqual(r.easySessions, 1)
+        XCTAssertEqual(r.allSessions, 2)
+        XCTAssertEqual(r.wayBackDays, RuleBook.daysBetween("2026-11-01", day))
+        XCTAssertNil(ReturnLadder.summary(health: h, settings: set, sessions: sessions, today: PlanView.addDays(day, 1)))
+    }
+}
