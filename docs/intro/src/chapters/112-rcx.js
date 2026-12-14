@@ -15,7 +15,7 @@ const GAIN = {
     ['Run: 6 min ahead of the middle of your age group', 0, '8 min from the fastest quarter'], ['Changeovers: level with the middle of your age group', 0, '2 min from the fastest quarter']],
   '50–54': [['Swim: level with the middle of your age group', 0, '4 min from the fastest quarter'], ['Bike: 7 min behind the middle of your age group — the biggest gain', 70, '20 min from the fastest quarter'],
     ['Run: 8 min ahead of the middle of your age group', 0, '5 min from the fastest quarter'], ['Changeovers: level with the middle of your age group', 0, '2 min from the fastest quarter']] };
-const DAYS7 = [[7, 'SAT 3 JUL', [['d7-bike-check', 'Bike check: tyres, brakes, gears and chain'], ['d7-guide', 'Read the race guide again: start, route and cut-off times']]], [6, 'SUN 4 JUL', [['d6-key-session', 'The last key session, then keep the rest easy']]],
+const DAYS7 = [[7, 'SAT 3 JUL', [['d7-bike-check', 'Bike check: tyres, brakes, gears and chain'], ['d7-guide', 'Read the race guide again: start, route and cut-off times']]], [6, 'SUN 4 JUL', [['d6-key-session', 'The last hard session, then keep the rest easy']]],
   [5, 'MON 5 JUL', [['d5-travel-plan', 'Check where you sleep and how you get there']]], [4, 'TUE 6 JUL', [['d4-easy', 'Easy day, short and loose'], ['d4-kit', 'Lay out your kit and check it against the kit list']]],
   [3, 'WED 7 JUL', [['d3-carbs', 'Carbs up: a little more at each meal'], ['d3-spares', 'Spare tubes, CO2 or pump, and your nutrition bought']]],
   [2, 'THU 8 JUL', [['d2-pack', 'Pack with your kit list'], ['d2-carbs', 'Carbs up again; drink well through the day'], ['d2-travel', 'Travel to the race']]],
@@ -163,6 +163,7 @@ CHAPTER({
       text: 'A card for each day, in its own colour, starts seven days before. Each has things to tick; a tick means done. Today is marked <b>Today</b>. <b>Done</b> at the top closes the page.' },
     { kind: 'look', head: 'Race week', set: { screen: 'rcx.week' }, target: 'rcx.day:7',
       text: 'In the last 7 days before a race, a card says <b>Race week · 5 days to go</b>. It opens a page with a card for each day, each its own colour, with things to tick, then <b>RACE MORNING</b> worked back from the start, and <b>Open your kit list</b>.',
+      hint: 'Ill or on your way back within 10 days of the race? Today then shows a card such as Race day is in 8 days, with when your way back ends. Whether you start is a decision for a doctor, never for this app. The chapter Being ill, on Today shows it.',
       real: 'Today and the race page' },
     { kind: 'try', head: 'Tick a thing, set your start', set: { screen: 'rcx.today' }, text: 'Press the card <b>Race week · 5 days to go</b>. Tick <b>Bike check</b>. Press <b>Change the start time</b>, type <b>07:30</b> and press <b>Save</b>.',
       target: S => S.screen === 'rcx.today' ? 'rcx.wcard' : !S.rcx_ticks.length ? 'rcx.tick:d7-bike-check' : !S.sheet ? 'rcx.startedit' : !S.rcx_startdraft ? 'rcx.sfield' : 'rcx.ssave',

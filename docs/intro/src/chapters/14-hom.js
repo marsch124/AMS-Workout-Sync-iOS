@@ -2,8 +2,14 @@
    (Settings › iCloud, the dot, the page an iPad shows before the plan has arrived), what follows him and what is per device,
    the spreadsheet copies, and Settings › Safety copies. Every word is the app's own (SettingsView, MoveInView, ICloudPage,
    WaitingForPlanView, SyncStatus, SafetyCopiesView). Figures are invented. */
-const HOM_ROWS = [['Plan days', 13], ['Training sessions', 11], ['Rest days', 2], ['Done', 0], ['Missed', 0], ['Still to come', 3], ['Extra workouts', 1], ['Planned minutes', 280], ['Recorded minutes', 0]];
-const HOM_DOT = { off: ['ring', 'iCloud is off'], working: ['needs', 'On its way'], same: ['ok', 'Same on all devices'] };
+const HOM_ROWS = [['Plan days', 13], ['Training sessions', 11], ['Rest days', 2], ['Done', 0], ['Missed', 0], ['Still to come', 3], ['Extra workouts', 1], ['Planned minutes', 280], ['Done minutes', 0]];
+const HOM_DOT = { off: ['ring', 'iCloud is off'], working: ['needs', 'On its way'], same: ['ok', 'Same on all devices'],
+  waiting: ['needs', 'Waiting to send 2 changes to iCloud'], day: ['fail', 'Waiting to send 2 changes to iCloud'], full: ['fail', 'iCloud is full'], offline: ['needs', 'No connection'] };
+const HOM_DETAIL = { same: 'Last met iCloud 07:12.', working: 'Your plan is on its way between your devices.',
+  waiting: 'Waiting since 09:12. They go by themselves when iCloud takes them.',
+  day: 'Waiting since Sun 13 Dec, over a day. Check that this iPhone is signed in to iCloud and has a connection.',
+  full: '2 changes made on this iPhone wait here since 09:12. Free space in iCloud, and they go by themselves.',
+  offline: '2 changes made on this iPhone wait here since 09:12. They go by themselves when the connection is back.' };
 CHAPTER({
   id: 'hom',
   title: 'Where your plan lives',
@@ -50,7 +56,7 @@ CHAPTER({
       ${K.back('Settings', 'hom.back')}
       <b class="hom-title">iCloud</b>
       <div class="k-line" data-t="hom.dot">${K.mark(...HOM_DOT[S.hom_cloud])}</div>
-      <span class="k-muted k-small">${S.hom_cloud === 'same' ? 'Last met iCloud 07:12.' : 'Your plan is on its way between your devices.'}</span>
+      <span class="k-muted k-small" data-t="hom.detail">${esc(HOM_DETAIL[S.hom_cloud])}</span>
       <button class="k-btn k-main k-full" data-act="hom.sync" data-t="hom.sync"><span>Sync now</span></button>
       <span class="k-cap">Your devices</span>
       <div class="k-card"><span class="k-small"><b>iPhone · this one</b> · last seen 07:12 · 2.13 (89)</span><span class="k-small"><b>iPad</b> · last seen 07:10 · 2.12 (88)</span></div>
@@ -76,7 +82,8 @@ CHAPTER({
       <div class="k-card"><b class="k-oktext">Follows you between devices</b><ul class="hom-list k-small">
         <li>The plan, and everything you log and change</li><li>Your morning and how-hard answers</li><li>Favourite sessions, Away, shoes and bikes, the race page</li><li>The notes beside a log</li></ul></div>
       <div class="k-card"><b>Stays on each device</b><ul class="hom-list k-small">
-        <li>Photographs, safety copies, spreadsheet copies</li><li>Reminders and their times, the weather switch</li><li>The Garmin key and the last Garmin answers</li><li>Your weeks with Claude, your last questions, the Claude key and its cost</li></ul></div>
+        <li>Photographs, safety copies, spreadsheet copies</li><li>Reminders and their times, the weather switch</li><li>The last Garmin answers</li><li>Your weeks with Claude and your last questions</li></ul></div>
+      <span class="k-muted k-small">The Garmin and Claude keys reach your other devices through iCloud Keychain. The Claude limit counts all devices together.</span>
       <div class="k-card" data-t="hom.iphone"><b>On the iPhone only</b><ul class="hom-list k-small">
         <li>Dropbox and the copy in Dropbox</li><li>The Training calendar (it shows in Calendar on your iPad and Mac)</li><li>Apple Health (its numbers arrive on the others, from iPhone)</li><li>Go back to Excel</li></ul></div>`,
   },
@@ -117,11 +124,20 @@ CHAPTER({
       ok: 'A green line says the plan is back as it was at the start of that day. The plan as it was is kept aside first. On a plan only one device has, everything logged since the copy is taken out; on a shared plan what you logged stays.',
       robot: [['act', 'hom.put', '2026-09-14'], ['act', 'hom.confirmput']], real: 'Settings › Safety copies' },
     { kind: 'look', head: 'iCloud keeps every device in step', shot: 'hom-01-icloud-page',
-      text: 'Settings › iCloud. The dot always has its words: grey <b>iCloud is off</b>, amber <b>On its way</b>, green <b>Same on all devices</b>, red with the problem in words. Below: your devices, what is shared, and the copy from before iCloud.',
+      text: 'Settings › iCloud. The dot always has its words: grey <b>iCloud is off</b>, amber <b>On its way</b> or <b>Waiting to send</b>, green <b>Same on all devices</b>, red with the problem in words. Below: your devices, what is shared, and the copy from before iCloud.',
       hint: 'In this picture the plan is already in the app and shared. With iCloud signed out the dot is grey and there is no Sync now.', real: 'Settings › iCloud' },
     { kind: 'try', head: 'Meet iCloud now', text: 'The plan is on its way. Press <b>Sync now</b>.', set: { screen: 'hom.icloud', hom_cloud: 'working' }, target: 'hom.sync',
       until: S => S.hom_cloud === 'same', ok: 'The dot turns green: Same on all devices, and Last met iCloud shows the time. The app also meets iCloud by itself when you open it, after each change and every half minute while it is open.',
       robot: [['act', 'hom.sync']], real: 'Settings › iCloud' },
+    { kind: 'look', head: 'Same on all devices, only when true', shot: 'hom-06-icloud-waiting',
+      text: 'The green <b>Same on all devices</b> shows only when every shared file has really gone to iCloud. Until then the dot is amber: <b>Waiting to send 2 changes to iCloud</b>, and under it <b>Waiting since 12:05. They go by themselves when iCloud takes them.</b>',
+      hint: 'Changes from your other devices still on their way read Fetching 1 change from iCloud. Nothing is lost while it waits; the app keeps trying by itself.', real: 'Settings › iCloud' },
+    { kind: 'look', head: 'When only you can set it right', shot: 'hom-07-icloud-full',
+      text: 'The dot turns red at once when <b>iCloud is full</b>: <b>2 changes made on this iPhone wait here since 10:46. Free space in iCloud, and they go by themselves.</b> After a day of waiting for any other reason it turns red too, and says what to check.',
+      hint: 'No connection says: They go by themselves when the connection is back. Settings › Connections shows the same words on its iCloud row.', real: 'Settings › iCloud' },
+    { kind: 'check', head: 'A week without a connection', text: 'Your iPhone has had no connection since Sunday. You changed a session on Monday. What does Settings › iCloud say on Tuesday evening?',
+      answers: ['Same on all devices, in green', 'A red dot: the change has waited over a day, and the line says what to check', 'Nothing at all'], right: 1,
+      ok: 'Right. The change waits on this iPhone, and green is never shown while it waits. After a day the dot turns red and the line says what to check, for example Wi-Fi or mobile data on this iPhone.' },
     { kind: 'look', head: 'Settings on the iPad and the Mac', shot: 'set-94-pad', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'The same Settings in the wide look, the side list on the left. Under <b>Your plan</b> the second row names the plan\u2019s home; in this picture iCloud is off. An iPad or a Mac that has no plan yet shows <b>Not on this iPad yet</b> there: "Your plan arrives from iCloud by itself. Today says what it is waiting for."',
       hint: 'At the foot of the side list the same dot stands with its words.', real: 'Settings › Your plan' },
@@ -131,7 +147,7 @@ CHAPTER({
     { kind: 'look', head: 'The plan has arrived', shot: 'hom-03-waiting-ready', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'The same page with a green dot: <b>Plan from your iPhone</b>, and under it <b>Opening it now.</b> The page then opens as Today by itself. At the foot of the side list the dot with its words stays.' },
     { kind: 'look', head: 'What follows you, what stays', set: { screen: 'hom.table' }, target: 'hom.iphone',
-      text: 'The plan and your answers go through your own iCloud to every device. Notes beside the plan, such as favourites and the race page, follow you too. Photographs, copies, reminders and the Claude key stay on one device. Dropbox, the calendar and Apple Health belong to the iPhone.',
+      text: 'The plan and your answers go through your own iCloud to every device. Notes beside the plan, such as favourites and the race page, follow you too. Photographs, copies and reminders stay on one device; the keys reach the others through iCloud Keychain. Dropbox, the calendar and Apple Health belong to the iPhone.',
       hint: 'iCloud is used only for this app’s own folder; nobody else can see it.' },
     { kind: 'try', head: 'Go back to Excel, and stay', text: 'For three weeks after the move, while Dropbox is connected and no iPad or Mac uses the plan, you can return it to Excel. The red button <b>Go back to Excel</b> asks first. Press it, then press <b>Stay in the app</b>.',
       set: { screen: 'hom.settings', hom_lives: true }, target: S => S.sheet ? 'hom.stay' : 'hom.goback', until: S => S.hom_stay,

@@ -25,14 +25,16 @@ CHAPTER({
         <div class="pro-phases"><i class="pro-p1" style="flex:5"></i><i class="pro-p2" style="flex:5"></i><i class="pro-p3" style="flex:3"></i><i class="pro-p4" style="flex:2"><u></u></i></div>
         <span class="k-muted k-small">You are in <b>Taper</b></span>
         <div class="k-grid3" data-t="pro.figs">
-          <div class="k-col"><b class="pro-n">10</b><span class="k-muted k-small">done so far, of 11 in the plan</span></div>
-          <div class="k-col"><b class="pro-n">6h 17m</b><span class="k-muted k-small">banked of 7h 00m due</span></div>
+          <div class="k-col"><b class="pro-n">9</b><span class="k-muted k-small">done so far, of 11 in the plan</span></div>
+          <div class="k-col"><b class="pro-n">5h 47m</b><span class="k-muted k-small">done of 7h 00m planned so far</span></div>
           <div class="k-col"><b class="pro-n">7h 00m</b><span class="k-muted k-small">the whole build</span></div></div>
+        <span class="k-small k-failtext" data-t="pro.nomark">1 earlier session has no mark, and counts as missed.</span>
       </div>
-      <div class="k-card"><b class="k-h2">So far</b><span class="k-small">Of the 11 sessions due up to yesterday, 10 were done.</span>
-        <div class="k-grid3"><div class="k-col"><b class="pro-n">10</b><span class="k-muted k-small">done</span></div>
+      <div class="k-card" data-t="pro.sofar"><b class="k-h2">So far</b><span class="k-small">Of the 11 sessions planned up to yesterday, 9 were done, and 1 has no mark.</span>
+        <div class="k-grid3"><div class="k-col"><b class="pro-n">9</b><span class="k-muted k-small">done</span></div>
           <div class="k-col"><b class="pro-n">1</b><span class="k-muted k-small">missed</span></div>
-          <div class="k-col"><b class="pro-n">0</b><span class="k-muted k-small">unanswered</span></div></div></div>`,
+          <div class="k-col"><b class="pro-n">1</b><span class="k-muted k-small">not marked</span></div></div>
+        <span class="k-muted k-small">A past session with no mark counts as missed here. If you did it, open it and tap Done. If you did not, there is nothing to do: it is gone.</span></div>`,
     /* The Load card. */
     'pro.load': S => {
       const w = proWeeks(S), tot = x => x.a + x.o, tallest = Math.max(...w.map(tot));
@@ -50,7 +52,7 @@ CHAPTER({
           <span class="k-muted pro-lab">${x.l}</span></div>`).join('')}</div>
         <div class="k-line k-small k-muted" data-t="pro.key"><span class="k-line"><i class="pro-solid pro-sw"></i>In the plan</span>
           <span class="k-line"><i class="pro-dot pro-sw"></i>Outside the plan (hikes, gym)</span></div>
-        <span class="k-muted k-small">Load = minutes × how hard (1–10). A 60-minute run at 5 counts 300. Hikes and gym sessions come from Apple Health. ${unanswered} of 21 had no number from you: counted from the plan's zone, or as 3 (easy).</span>
+        <span class="k-muted k-small">Load = minutes × how hard (1–10). A 60-minute run at 5 counts 300. Hikes and gym sessions come from Apple Health. This is the app’s own count: Body › Training load is Garmin’s figure, counted differently, so the two numbers differ. ${unanswered} of 21 had no number from you: counted from the plan's zone, or as 3 (easy).</span>
         ${S.pro_hw && !S.pro_hard ? `<div class="k-col"><div class="k-line"><span class="k-small">Mon 14 Sep · Hike · 1h 30m</span><span class="k-sp"></span>
           ${S.pro_ask ? '' : K.btn('How hard?', 'pro.ask', { t: 'pro.how' })}</div>
           ${S.pro_ask ? `<div class="pro-effort" data-t="pro.effort">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-act="pro.hard" data-arg="${n}" data-t="pro.hard:${n}">${n}</button>`).join('')}</div>
@@ -109,13 +111,13 @@ CHAPTER({
           <div class="k-col"><b class="pro-n">92%</b><span class="k-muted k-small">of those answered</span></div></div></div>`,
     'pro.sport': S => `
       <h1 class="k-h1">Progress</h1>
-      <div class="k-card" data-t="pro.sportcard"><b class="k-h2">Which sport runs behind</b><span class="k-small">Swim is furthest behind, at 75% of its sessions kept.</span>
+      <div class="k-card" data-t="pro.sportcard"><b class="k-h2">Which sport you do least</b><span class="k-small">Swim is done least: 75% of its sessions.</span>
         ${[['Swim', 'swim', 75, '6/8'], ['Bike', 'bike', 92, '11/12'], ['Run', 'run', 100, '14/14'], ['Strength', 'strength', 88, '7/8']].map(([n, k, pc, c]) =>
           `<div class="k-line"><i class="pro-sw" style="background:var(--sp-${k});border-radius:50%;width:10px;height:10px"></i><span style="width:62px">${n}</span><b style="width:40px">${pc}%</b><span class="k-muted k-small" style="width:40px">${c}</span><span class="pro-slim" style="flex:1"><i style="width:100%;background:var(--card-2)"></i><i style="width:${pc}%;background:var(--sp-${k})"></i></span></div>`).join('')}</div>`,
     'pro.moves': S => `
       <h1 class="k-h1">Progress</h1>
       <div class="k-card" data-t="pro.movescard"><b class="k-h2">Missed, or moved</b><span class="k-small">2 sessions were moved rather than lost, against 1 missed outright.</span>
-        <div class="k-grid3"><div class="k-col"><b class="pro-n">2</b><span class="k-muted k-small">moved and kept</span></div>
+        <div class="k-grid3"><div class="k-col"><b class="pro-n">2</b><span class="k-muted k-small">moved</span></div>
           <div class="k-col"><b class="pro-n">1</b><span class="k-muted k-small">missed</span></div></div>
         <span class="k-muted k-small">Counted from this app's own list of moves since Mon 3 Aug, kept on this device only.</span></div>`,
     /* Month in review */
@@ -160,7 +162,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Colour tiles to jump with', shot: 'pro-06-tiles',
-      text: 'Right under the title stand colour tiles, each one part of Progress with a live figure: here Race 4 days, Fitness Not yet, Load 1h 20m, Routes Map, Kept 8 of 8 and Bests 5. Zones and Month join them when they have something to show. Tap a tile and the page scrolls to that part.',
+      text: 'Right under the title stand colour tiles, each one part of Progress with a live figure: here Race 4 days, Fitness Not yet, Load 1h 20m, Routes Map, Done 8 of 8 and Bests 5. Zones and Month join them when they have something to show. Tap a tile and the page scrolls to that part.',
       hint: 'The grey line says it: Tap a tile to jump to that part. The tiles only show and jump; they change nothing. The iPhone shows two columns of tiles, iPad on its side and the Mac four. The picture is an iPhone.', real: 'Progress, under the title (2.20)' },
     { kind: 'look', head: 'A pinned row of chips', set: { screen: 'pro.top' },
       text: 'Scroll down until the tiles are out of sight: a slim row of the same colours stays at the top. The part on screen is a filled chip, the others are pale. Tap a chip to jump there. Scroll back to the top and the row goes away, because the tiles are there again.',
@@ -171,7 +173,7 @@ CHAPTER({
     { kind: 'try', head: 'Ask what the race is', target: 'pro.race', text: 'Press <b>The race</b>, the button with the flag.', until: S => S.pro_race,
       ok: 'The race’s own words open, and <b>Open your race page ›</b> takes you to the race page. It has its own chapter.', robot: [['act', 'pro.race']] },
     { kind: 'look', head: 'The three figures under the bar', target: 'pro.figs',
-      text: 'Left: sessions done so far, of all in the plan. Middle: time you did, against the time the plan asked for up to now. Right: every planned hour up to the race. A red line appears only when sessions behind you were never recorded. The card So far, lower down, counts done, missed and unanswered.' },
+      text: 'Left: sessions done so far, of all in the plan. Middle: time you did, against the time the plan asked for up to now. Right: every planned hour up to the race. The red line appears only when earlier sessions have no mark: they count as missed. The card So far, lower down, counts done, missed and not marked.' },
     { kind: 'look', head: 'Is it working?', set: { screen: 'pro.trend' }, target: 'pro.trendcard',
       text: 'This card compares the first half of a sport’s logged sessions with the last half (easy ones, effort 5 or less, when there are 8 of them): how far you travel per heartbeat. An arrow up is better, down is a little lower, across is steady. Until 8 sessions of a sport carry a distance, a time and a heart rate, it says there is not enough yet.' },
     { kind: 'look', head: 'Fitness and freshness', set: { screen: 'pro.form' }, target: 'pro.formcard',
@@ -179,7 +181,7 @@ CHAPTER({
       hint: 'The words under the third figure are deep in it, building, holding, fresh or very fresh. It describes; it advises nothing.' },
     { kind: 'look', head: 'The Load card', shot: 'pro-02-load',
       text: 'Load is minutes times how hard, 1 to 10: a 60-minute run at 5 counts 300. Figures: this week so far (467), last week and your usual week. Eight weekly bars, the last <b>now</b>: solid is the plan, dotted is outside it, like a hike. The last line says how many had no number from you.',
-      hint: 'Without a number from you, a session counts by the plan’s zone (Z1 2, Z2 3, Z3 5, Z4 7, Z5 9), and with no zone it counts 3, easy.' },
+      hint: 'This is the app’s own count. Body › Training load is Garmin’s figure, counted differently, so the two numbers differ. Without a number from you, a session counts by the plan’s zone (Z1 2, Z2 3, Z3 5, Z4 7, Z5 9), or 3 with no zone.' },
     { kind: 'try', head: 'Give a hike its number', set: { screen: 'pro.load' }, target: S => S.pro_ask ? 'pro.effort' : 'pro.how',
       text: 'Under the card a Health workout has no number yet. Press <b>How hard?</b>, then press <b>6</b>.', until: S => S.pro_hard === 6,
       ok: 'Your 6 is kept. The hike counts 90 × 6 = 540 in this week’s dotted bar, and the line above says one fewer was guessed.', robot: [['act', 'pro.ask'], ['act', 'pro.hard', '6']] },
@@ -190,11 +192,11 @@ CHAPTER({
     { kind: 'look', head: 'Where the hours went', shot: 'pro-02-load',
       text: 'Lower on the same picture: the hours of the twelve weeks by sport, as one coloured bar and a row each. Beside each name: its share, its time, and the share the plan asked for. A red figure like +5 would mark a sport five points or more away; here the line says the balance is within five points on every sport.' },
     { kind: 'look', head: 'Consistency', set: { screen: 'pro.consist' }, target: 'pro.consistcard',
-      text: 'In a row now is how many sessions in a row you have done, counting back from the last one due. Most in a row is the longest such run. The last figure is the share of the sessions you answered that were done. A missed or unanswered session ends a run.' },
-    { kind: 'look', head: 'Which sport runs behind', set: { screen: 'pro.sport' }, target: 'pro.sportcard',
-      text: 'Each sport with the share of its planned sessions kept, and done over planned beside it. The sentence names the sport furthest behind, only when it has at least 3 planned sessions and is below 100%.' },
+      text: 'In a row now is how many sessions in a row you have done, counting back from the last one due. Most in a row is the longest such run. The last figure is the share of the sessions you marked done or missed that were done. A missed or not marked session ends a run.' },
+    { kind: 'look', head: 'Which sport you do least', set: { screen: 'pro.sport' }, target: 'pro.sportcard',
+      text: 'Each sport with the share of its planned sessions done, and done over planned beside it. A session with no mark counts as not done. The sentence names the sport done least, only when it has at least 3 planned sessions and is below 100%.' },
     { kind: 'look', head: 'Missed, or moved', set: { screen: 'pro.moves' }, target: 'pro.movescard',
-      text: 'Moved and kept counts sessions you moved to another day instead of losing; missed counts the ones lost outright. The app remembers its own moves, on this device only.' },
+      text: '<b>Moved</b> counts past sessions you moved to another day, unless you marked them missed; <b>missed</b> counts the ones you marked missed. The app remembers its own moves, on this device only.' },
     { kind: 'look', head: 'Easy and test weeks: the letters E and T', set: { device: 'pad', part: 'plan', screen: 'pro.season' }, target: 'pro.skey', only: 'iPad and Mac',
       text: 'On the Plan page of an iPad or Mac, the season bars carry a small <b>E</b> over an easy week and a <b>T</b> over a test week. On wide bars the words Easy and Test stand there instead. A test week always shows its letter. The key names only the letters that occur in your plan.', real: 'Plan page, season bars' },
     { kind: 'look', head: 'Month in review', set: { screen: 'pro.month' }, shot: 'pro-04-month-review',
@@ -217,6 +219,9 @@ CHAPTER({
       hint: 'With only one month of sessions there is nothing to compare yet, so the lines show the one month. It uses runs and rides of 20 minutes or more at your zone 2 pulse, the middle value of each month. A month with fewer than 2 such sessions shows a dash.', real: 'Progress, under Time in zones' },
     { kind: 'look', head: 'The page behind it', shot: 'pro-08-fitter-page',
       text: 'A tap opens <b>Fitter at the same pulse</b>: a tile for the run (pace, and power when there is enough) and one for the ride (speed), then the words <b>How it is worked out</b>. It only shows; it changes nothing in your plan.' },
+    { kind: 'check', head: 'A swim with no mark', set: { screen: 'pro.top' }, text: 'Last Tuesday’s swim has no mark: you never pressed Done or Missed. How does Progress count it?',
+      answers: ['As done', 'As missed, and So far shows it under not marked', 'It leaves it out until you answer'], right: 1,
+      ok: 'Right. A past session with no mark counts as missed. If you did swim, open it and tap Done; if not, there is nothing to do: it is gone.' },
     { kind: 'check', head: 'A hike with no number', text: 'Apple Health holds a 90-minute hike that is in neither the plan nor your extras, and you never answered How hard?. What does the Load card do with it?',
       answers: ['Leaves it out', 'Counts it in a dotted bar as 3, which is easy, and says so', 'Asks the plan for a zone'], right: 1,
       ok: 'Right. It counts in the dotted bar with 3 for easy, and the card says how many were counted that way.' },

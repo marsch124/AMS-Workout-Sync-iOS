@@ -18,6 +18,10 @@ function tstTarget(tests) {
   const after = tests.map(tstHas).lastIndexOf(true) + 1, w = tests.slice(after).find(t => !tstHas(t));
   return w ? w.name : 'Test ' + (tests.length + 1);
 }
+/* 2.49: zones from a test older than 12 weeks (84 days), or from before an illness of 14 days or more, get one grey line (ZonesAge). */
+const tstOldTests = () => { const t = tstTests0(); t[0].dates = '08 Jun–10 Jun 2026'; return t; };
+const TST_OLD = 'zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it.';
+const tstOld = S => S.tst_tests[0].dates.startsWith('08 Jun') && !S.tst_saved;
 function tstHeart(l, lthr) { return { 1: '< ' + tstRound(lthr * .81), 2: tstBand(lthr, .81, .89), 3: tstBand(lthr, .90, .95), 4: tstBand(lthr, .96, 1.02), 5: '> ' + tstRound(lthr * 1.02) }[l]; }
 CHAPTER({
   id: 'tst',
@@ -44,6 +48,7 @@ CHAPTER({
       <div class="k-grid3" data-t="tst.inuse">${[['LTHR (bpm)', n.lthr], ['CSS (sec/100 m)', n.css], ['Weight (kg)', n.weight]].filter(x => x[1] != null).map(([l, v]) =>
         `<div class="k-card"><b class="tst-n">${v}</b><span class="k-muted k-small">${l}</span></div>`).join('')}</div>
       <span class="k-muted k-small">From ${esc(label(n.latest))}</span>
+      ${tstOld(S) ? `<span class="k-muted k-small" data-t="tst.oldnote">Your run, bike and swim ${TST_OLD}</span>` : ''}
       <div class="k-card" data-t="tst.table"><span class="k-cap">Heart-rate zones (bpm, from LTHR)</span>
         ${[1, 2, 3, 4, 5].map(z => `<div class="k-line"><span>Z${z} — ${ZN[z]}</span><b class="tst-n">${tstHeart(z, n.lthr)}</b></div>`).join('')}</div>
       <span class="k-muted k-small">Worked out from your latest test result.</span>`;
@@ -118,6 +123,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Cancel', 'sheet.close', { t: 'tst.cancelentry' })}${K.btn('Save', 'tst.save', { main: true, t: 'tst.save' })}</div>`,
     'tst.zonesheet': S => { const n = tstNow(S); return `<h3 style="font-size:24px">Z2</h3>
       <span class="k-muted k-small">For you, from ${esc(n.latest.name + ', ' + n.latest.dates)}</span>
+      ${tstOld(S) ? `<span class="k-muted k-small" data-t="tst.oldsheet">Your run ${TST_OLD}</span>` : ''}
       <div class="k-card" data-t="tst.zrow"><span class="k-cap">Heart-rate zones (bpm, from LTHR)</span><div class="k-line"><span>Z2 — Aerobic</span><b class="tst-n">${tstHeart(2, n.lthr)}</b></div></div>
       <div class="k-foot"><button class="k-btn" data-act="tst.all">All your zones ›</button>${K.btn('Done', 'sheet.close', { main: true, t: 'tst.zdone' })}</div>`; },
     'tst.niggle': S => `<h3>Niggle?</h3>
@@ -187,6 +193,15 @@ CHAPTER({
     { kind: 'try', head: 'Open a zone from a session', set: { screen: 'tst.session', part: 'sessions' }, target: 'tst.pill', real: 'a session’s page',
       text: 'The pill <b>Z2 ›</b> on a session opens what that zone is for you. Press it.', until: S => S.tst_zone,
       ok: 'A sheet shows the Z2 heart rate row from your latest test. A ride would show power too, and a swim its paces. <b>All your zones ›</b> opens the whole page.', robot: [['act', 'tst.zone']] },
+    { kind: 'look', head: 'Zones from an old test', shot: 'tst-07-old-zones', real: 'Settings › Your zones',
+      text: 'When your last test is more than 12 weeks old, a grey line under <b>From Test 1 (baseline)</b> says so, here: “Your run, bike and swim zones are from a test 15 weeks ago. Go by feel on easy days; a new test is worth it.” Sports with the same reason share one line.',
+      hint: 'A test before an illness of 14 days or more gets its own words: “… are from a test before your illness. Go by feel on easy days; a new test is worth it once you are back on your plan.”' },
+    { kind: 'try', head: 'The same note on a session', set: { screen: 'tst.session', part: 'sessions', tst_tests: tstOldTests() }, target: 'tst.pill', real: 'a session’s page › the zone pill',
+      text: 'The zone sheet of a session says it too, for that session’s sport. Press <b>Z2 ›</b>.', until: S => S.tst_zone,
+      ok: 'Under “For you, from Test 1” the grey line reads: Your run zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it.', robot: [['act', 'tst.zone']] },
+    { kind: 'check', head: 'What makes the old-test line go?', set: { tst_tests: tstOldTests() }, text: 'The grey line says your zones are from a test 14 weeks ago. What makes it go away?',
+      answers: ['Pressing Done on today’s session', 'Entering a new test result with that sport’s number', 'Nothing: it stays for the season'], right: 1,
+      ok: 'Right. The line only reads the date of the test behind each sport’s zones. A new test with that number brings fresh zones, and the line goes.' },
     { kind: 'look', head: 'Steady weeks', shot: 'tst-05-steady',
       text: 'Twelve squares, oldest on the left, <b>now</b> under this week. Here the last two are full, so the figure is 2 weeks, and the other ten are outlined. A full purple square is a week with the plan followed: 90 % or more of its due sessions done. An outlined square is a week below that. The big figure counts the weeks in a row.',
       hint: 'A week with nothing due counts as not followed. There is no prize.' },

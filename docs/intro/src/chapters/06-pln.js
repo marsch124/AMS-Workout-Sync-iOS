@@ -72,7 +72,7 @@ const PLN = {
         if (!d.startsWith(m)) return '<i class="pln-n"></i>';
         const ws = S.pln_ses.filter(w => w.day === d && w.sport !== 'rest').sort((a, b) => b.min - a.min);
         return `<i class="${ws.length ? 'pln-f pln-' + PLN.css[ws[0].sport] : ''}${d === PLN.today ? ' pln-t' : ''}"></i>`; }).join('')}</div></button></div>
-      <span class="k-muted" style="font-size:11px">Recorded, still to do, missed, rest day, today. Colour = the day's main sport · Tap a month to open it</span>`;
+      <span class="k-muted" style="font-size:11px">Done, to do, missed, rest day, today. Colour = the day's main sport · Tap a month to open it</span>`;
   },
   numbers: S => {
     const [a, b] = PLN.range(S), l = PLN.inRange(S, a, b), per = {};
@@ -82,7 +82,7 @@ const PLN = {
     return `<div class="pln-nums" data-t="pln.numbers">
       <div class="pln-num"><span class="pln-nt">By sport<small>${esc(PLN.scope(S))}</small></span>${keys.length ? keys.map(k => `<div class="pln-sp pln-${PLN.css[k]}"><span><b>${PLN.sports[k]}</b> ${per[k][1] ? dur(per[k][1]) + ' done of ' + dur(per[k][0]) : dur(per[k][0]) + ' planned'}</span><i><em style="width:${100 * per[k][0] / most}%"></em></i></div>`).join('') : '<span class="k-muted k-small">Nothing planned</span>'}</div>
       <div class="pln-num"><span class="pln-nt">Load<small>last 12 weeks, up to today</small></span><div class="pln-load">${'<i></i>'.repeat(12)}</div><span class="k-small k-muted">This week so far 105</span><span class="k-muted" style="font-size:10.5px">Load = minutes × how hard (1–10)</span></div>
-      <div class="pln-num"><span class="pln-nt">Plan followed<small>${esc(PLN.scope(S))}</small></span>${due.length ? `<span class="k-small"><b>${dn} of ${due.length} sessions due so far</b> <span class="k-muted">${Math.round(100 * dn / due.length)} %</span></span>` : '<span class="k-muted k-small">Nothing due yet</span>'}</div></div>`;
+      <div class="pln-num"><span class="pln-nt">Plan followed<small>${esc(PLN.scope(S))}</small></span>${due.length ? `<span class="k-small"><b>${dn} of ${due.length} sessions planned so far</b> <span class="k-muted">${Math.round(100 * dn / due.length)} %</span></span>` : '<span class="k-muted k-small">Nothing planned yet</span>'}</div></div>`;
   },
 };
 
@@ -168,7 +168,7 @@ CHAPTER({
       until: S => S.pln_year && S.pln_mode === 'month', ok: 'A month in the Year view opens in Month. Week, Month and Year share the choice, so the title and the numbers follow it.',
       robot: [['act', 'pln.mode', 'year'], ['act', 'pln.openmonth', '2026-09']] },
     { kind: 'look', head: 'The Year view', shot: 'pln-03-year',
-      text: 'The title now says <b>Season 2026</b>. Under it a block for each month, here <b>September 2026</b>, with a small calendar of squares. A square has the colour of the day\u2019s main sport, pale while still to do. The green outline is today. The line under the blocks explains the squares. Press a block to open that month.' },
+      text: 'The title now says <b>Season 2026</b>. Under it a block for each month, here <b>September 2026</b>, with a small calendar of squares. A square has the colour of the day\u2019s main sport, pale while to do. The green outline is today. The line under the blocks explains the squares. Press a block to open that month.' },
     { kind: 'look', head: 'A new year in the season', shot: 'pln-09-year-strip', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'When the season crosses a new year, a thin strip sits under the block names: 2026 at the left and, where 1 January falls, a short tick with 2027 in bold. On Year the months stand under a bold blue heading for each year, and January starts a new row. A season inside one year shows neither.',
       hint: 'The strip shows on Week, Month and Year. The picture is the Year view; its title reads Season 2026–27.', real: 'Plan › Year (2.23)' },
@@ -177,7 +177,7 @@ CHAPTER({
       hint: 'On Week the outline is round the chosen week, on Month round the weeks of the month.', real: 'Plan › Year (2.21)' },
     { kind: 'look', head: 'The month as a calendar', shot: 'pln-02-month', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'The Month view has a row for each week, with the week’s hours at its left, and a cell for each day. Today’s cell is green. The days of the neighbouring months are pale. The numbers under it now say <b>September 2026</b>.',
-      hint: 'A session still to do can be dragged to another day in the Month too, exactly as in the Week.' },
+      hint: 'A session that is to do can be dragged to another day in the Month too, exactly as in the Week.' },
     { kind: 'try', head: 'Move to another week', only: 'iPad and Mac', target: S => S.pln_seen.includes('w1') ? 'pln.this' : 'pln.next',
       text: 'In Week, press <b>Next week</b>, then <b>This week</b>. These buttons change nothing in the plan.',
       until: S => S.pln_seen.includes('w1') && S.pln_week === '2026-09-14' && S.pln_seen.includes('w0'), ok: 'Back on the week that holds today. Month has Previous month, This month and Next month in the same place.',
@@ -189,9 +189,9 @@ CHAPTER({
       robot: [['act', 'pln.open', 'p9'], ['key', ' ']] },
     { kind: 'try', head: 'Drag a session to another day', only: 'iPad and Mac', target: S => S.pln_moved ? 'pln.moved' : 'pln.card:p10',
       text: 'Press the card <b>Steady aerobic ride</b> on Saturday, hold, and let go over the column <b>Fri 18</b>. The column you are over gets a blue frame.',
-      hint: 'Only a session still to do can be lifted. A done session, a missed one and a rest day stay. There are no arrow buttons.',
+      hint: 'Only a session that is to do can be lifted. A done session, a missed one and a rest day stay. There are no arrow buttons.',
       until: S => S.pln_ses.find(w => w.id === 'p10').day === '2026-09-18', real: 'Plan, Week and Month',
-      ok: 'A line says "Steady aerobic ride moved to Fri 18 Sep", with <b>Undo</b>. In the real app it stays for eight seconds. The move is listed under Changes to the plan.',
+      ok: 'A line says "Steady aerobic ride moved to Fri 18 Sep", with <b>Undo</b>. In the real app it stays for eight seconds. The move is listed under Changes to the plan, and Today shows <b>Moved Sat bike to Fri</b> with Undo until midnight.',
       robot: [['drag', 'pln_cols', 10, 8]] },
     { kind: 'try', head: 'Undo the move', only: 'iPad and Mac', target: 'pln.undo',
       set: () => { const ses = PLN.ses(); ses.find(w => w.id === 'p10').day = '2026-09-18'; return { pln_ses: ses, pln_moved: { id: 'p10', prev: '2026-09-19', text: 'Steady aerobic ride moved to Fri 18 Sep' } }; },
@@ -201,7 +201,7 @@ CHAPTER({
     { kind: 'try', head: 'The Keys plate', only: 'iPad and Mac', target: 'pln.keys',
       text: 'At the foot of the side list stands the word <b>Keys</b>, and under it a dot with its words. Press <b>Keys</b>. On a keyboard the <b>?</b> key does the same.',
       until: S => S.sheet === 'pln.keys', ok: 'The plate lists every key, with its action beside it. Done closes it, and so does Esc.',
-      hint: 'The dot always comes with words: Same on all devices, On its way, iCloud is off, or the words of a problem.',
+      hint: 'The dot always comes with words: Same on all devices (only once every file has really been sent), On its way, Waiting to send, iCloud is off, or the words of a problem.',
       robot: [['key', '?']] },
     { kind: 'look', head: 'What each key does', set: { device: 'pad', sheet: 'pln.keys' }, target: 'pln.keysplate', only: 'iPad and Mac',
       text: 'The head says the keys are for an iPad with a keyboard and the Mac. Eight rows follow: <b>⌘1 … ⌘7</b> open the seven pages, <b>⌘N</b> a new session, <b>← →</b> the week or month before or after, <b>⌘T</b> today, <b>Space</b> Done as planned, <b>⌘F</b> the search box, <b>Esc</b> closes a page without saving, and <b>?</b> shows the list.' },
@@ -223,9 +223,9 @@ CHAPTER({
       text: 'On the Week view the small blue button <b>Ask about your plan</b> stands under the heading, above the line about dragging. The Claude chapter teaches it.' },
     { kind: 'check', head: 'A dot at the foot of the side list', only: 'iPad and Mac', text: 'The dot at the foot says <b>On its way</b>. What does it tell you?',
       answers: ['The plan is travelling through iCloud and is not yet the same everywhere', 'The plan has a problem and nothing is saved', 'iCloud is switched off'], right: 0,
-      ok: 'Right. The dot always has its words: Same on all devices, On its way, iCloud is off, or the words of a problem.' },
+      ok: 'Right. The dot always has its words. Same on all devices shows only once every file has really been sent; a wait says so, for example Waiting to send 2 changes to iCloud.' },
     { kind: 'check', head: 'Dragging a done session', only: 'iPad and Mac', text: 'You press a session you already did and try to drag it to another day. What happens?',
-      answers: ['Nothing: only a session still to do can be lifted', 'It moves and is marked as not done', 'A question asks whether to move it'], right: 0,
+      answers: ['Nothing: only a session that is to do can be lifted', 'It moves and is marked as not done', 'A question asks whether to move it'], right: 0,
       ok: 'Right. A done session, a missed one and a rest day stay where they are.' },
   ],
 });

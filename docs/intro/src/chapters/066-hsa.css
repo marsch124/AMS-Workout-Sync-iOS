@@ -9,3 +9,7 @@
 .hsa-item b { font-size: 12.5px } .hsa-item small { font-size: 10px; color: var(--win-muted) } .hsa-item svg { width: 18px; height: 18px }
 .hsa-sys { font-size: 10px; color: var(--win-muted); padding: 6px 12px; border-top: 1px solid var(--win-line) }
 .hsa-title { font-size: 17px; line-height: 1.2 }
+/* 2.49: the one-line action with Undo on the session's page. */
+.hsa-act { display: flex; align-items: baseline; gap: 6px; background: var(--card); border-radius: 11px; padding: 7px 11px; font-size: 11.5px }
+.hsa-act > span { flex: 1; min-width: 0 }
+.hsa-undo { border: 0; background: color-mix(in srgb, var(--i-plan) 16%, transparent); color: var(--i-plan); border-radius: 10px; font: inherit; font-size: 11px; font-weight: 650; padding: 2px 10px; cursor: pointer }

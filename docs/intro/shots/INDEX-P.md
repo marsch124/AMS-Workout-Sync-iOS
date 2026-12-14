@@ -1,0 +1,30 @@
+# Pictures taken for 2.49.1 (132), 14 Dec 2026 — iPhone 17e, day look. Every one also has AMSWS_FAKE_WEATHER=1 (no location question).
+
+- wel-01-today, tod-01-morning · Today: How do you feel?, This week "0 % · 1h 20m less than planned", "35m planned today", Next: line, RUN card, weather line · AMSWS_TAB=today
+- tod-03-week-so-far · Today answered Good; This week "1h 15m of 3h 40m", "34 % · 5m less than planned", "35m planned today", + Extra workout · AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4
+- tod-05-lower · Today lower: RUN card, weather, + Extra workout, WEEK SO FAR "Bike 42m of 1h 50m", "Run 0m of 1h 15m", "Swim 33m of 35m" · as tod-03 + AMSWS_TODAY_OFFSET=420
+- tod-07-foot · Today foot: earlier-days rows, + Extra workout, WEEK SO FAR · AMSWS_TAB=today AMSWS_TODAY_OFFSET=1500
+- tod-11-undo · Today: "Marked done: Wed run, 45m · Undo", "Moved Thu swim to Fri · Undo", "Marked missed: Mon swim · to change it, open the session and tap “Log it after all”", "You kept your plan · the card is closed; it is listed in Settings › Suggestions" · AMSWS_TAB=today AMSWS_ACTIONS=1
+- tod-12-since · Today: SINCE YESTERDAY card with Close, six lines, "and 2 more", Next: line · AMSWS_TAB=today AMSWS_SINCE=1
+- tod-13-garmin-old · Today: Garmin numbers line, then "Garmin not read since Saturday. Tap to see why." · AMSWS_TAB=today AMSWS_FAKE_GARMIN=1 AMSWS_GARMIN_OLD=50
+- nxt-08-tuned · Today: NEXT WEEK heading, NEXT WEEK, TUNED "3 changes to next week", Take it / Keep my plan, Next: line, YOUR WEEK WITH CLAUDE · AMSWS_TAB=today AMSWS_PAIR=1 AMSWS_TUNED=card AMSWS_COACH=checkin AMSWS_FAKE_CLAUDE=1 AMSWS_TODAY_OFFSET=600 (the Coach check-in card did not show)
+- nxt-09-jump · Today: "Long sessions at 80 %: Sat run 100 → 80 min, Sun bike 150 → 120 min", Why line, Take it / Keep my plan / Other choice · AMSWS_TAB=today AMSWS_SUGGEST=jump
+- ill-01-long · band "Back from illness · step 3 of 5 / Half and all easy · day 3 of 13", Not well after all, orange "You were away 26 days…" note · AMSWS_TAB=today AMSWS_LADDER=long
+- ill-02-notright · band "step 5 of 7 / Half and all easy · day 1 of 3", "You said today you are not right yet. 3 days of half the minutes…" · AMSWS_LADDER=notright
+- ill-03-relapse · coral "Resting after illness · Day 10 · step 1 of 5", "You said today the illness is back…", I feel well again · AMSWS_LADDER=relapse
+- ill-04-race · "Race day is in 8 days" card · AMSWS_TAB=today AMSWS_ILL_RACE=8
+- sug-01-card · suggestion "Wed run: 35 min → rest", Take it (filled) / Keep my plan, Other choice, Next: line · AMSWS_TAB=today AMSWS_SUGGEST=card
+- sug-03-stop · Stop sign page: "Opening this page changes nothing.", Pause suggestions · AMSWS_STOP=1
+- sug-05-ladder · band "step 2 of 5 / Two easy days · day 1 of 2", Not well after all, run chip "Easy only" · AMSWS_TAB=today AMSWS_LADDER=1
+- sug-08-sore · Today: "Is your knee still sore?" Yes / No · AMSWS_TAB=today AMSWS_HURT_FOLLOW=ask
+- sug-09-noted · crop of a session page: Not done after all, card "Noted: your knee." · AMSWS_HURTS=reply AMSWS_FAKE_DONE=1 (cropped to the card)
+- lst-01-sessions · Sessions: Print, Table, + Session, Upcoming 3 / Done 1 / Missed 8 / All 12, list from Wednesday 16 September · AMSWS_TAB=plan
+- lst-06-done-list · Sessions, Done list · AMSWS_TAB=plan AMSWS_LIST=Done AMSWS_FAKE_DONE=1
+- ses-08-edit · Change session with "Main session ★" switch · AMSWS_PLANNED=run AMSWS_EDIT=1
+- pro-01-top, pro-03-new-cards · Progress top and lower block · AMSWS_TAB=progress AMSWS_FILE=<repo>/UITests/Fixtures/plan-done.xlsx AMSWS_FAKE_DONE=1 (+ AMSWS_SCROLL=round28)
+- tst-07-old-zones · Your zones with "…from a test 15 weeks ago…" · AMSWS_ZONES=1 AMSWS_ZONES_OLD=1
+- set-01-top · Settings top · AMSWS_TAB=settings
+- set-08-connections · Connections: Garmin orange, Claude red, iCloud and Apple Health green, Weather Off, Read all again, THE MARKS · AMSWS_TAB=settings AMSWS_CONNECTIONS_PAGE=1 AMSWS_CONNECTIONS=mixed
+- hom-06-icloud-waiting / hom-07-icloud-full · iCloud page amber "Waiting to send 2 changes to iCloud" / red "iCloud is full" · AMSWS_CLOUD_PAGE=1 AMSWS_TAB=settings AMSWS_FAKE_CLOUD=<new empty folder> AMSWS_CLOUD_UPLOAD=waiting|full (no CLOUD_SEED, or it shows "Two different plans")
+- cla-02-page-nokey · Claude page without key, "Never more than 12 US dollars a month, counted over all your devices together" · AMSWS_CLAUDE_PAGE=1
+- coa-02-card / coa-03-applied · Coach card Keep my plan / Take it; then "Changed your plan" + Undo · AMSWS_TAB=coach AMSWS_FAKE_CLAUDE=1 AMSWS_COACH=card|applied

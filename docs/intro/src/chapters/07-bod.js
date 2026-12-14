@@ -238,7 +238,7 @@ CHAPTER({
       <span class="k-muted k-small">Why: easy aerobic — builds your base without costing much.</span>
       <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span>
       <div class="k-card"><span class="k-cap">Purpose</span><span>Turnover</span></div>
-      <span class="k-muted k-small">Nothing was logged by pressing the bar.</span>`,
+      <span class="k-muted k-small">Nothing was marked done by pressing the bar.</span>`,
     /* The Garmin page, opened right here from "Open Garmin settings". */
     'bod.garmin': S => `
       ${K.back('Body', 'bod.back', { t: 'bod.back' })}
@@ -272,7 +272,7 @@ CHAPTER({
     'bod.load': S => `<div class="bod-sh bod-c-load"><h3>Training load</h3>
       <span class="bod-cap">WEEKLY LOAD · LAST 12 WEEKS</span>
       <div class="bod-wbars">${[62, 100, 90, 82, 78, 96, 80, 70, 62, 100, 48, 92].map((h, i) => `<span><b style="height:${h * .6}px" class="${i === 11 ? 'bod-now' : ''}"></b><em>${i === 11 ? 'now' : 11 - i}</em></span>`).join('')}</div>
-      <span class="k-muted k-small">Each bar is 7 days of load; the numbers count the weeks back from now.</span>
+      <span class="k-muted k-small">Each bar is 7 days of load, as Garmin counts it; the numbers count the weeks back from now. Progress › Load is the app’s own count (minutes × how hard), so the two numbers differ.</span>
       <b>Productive · ratio 1.14</b>
       <span class="k-muted k-small">The ratio sets the last 7 days against your usual week of the past 4 weeks. Around 0.8 to 1.3 is a steady week.</span>
       <span class="k-muted k-small">This week is close to your usual.</span>
@@ -316,10 +316,10 @@ CHAPTER({
       hint: 'A white bar over the curve is a workout, with its name and its cost: Run −17 and Strength −6 make “2 workouts took 23”. The scale along the foot is the hour, 00 to 24.' },
     { kind: 'try', head: 'Press a workout on the curve', target: 'bod.wk:0',
       text: 'Your plan has a run on this day. Press the white bar <b>Run −17</b>, or anywhere in the column under its words.',
-      until: S => S.screen === 'bod.session', ok: 'The run’s own page opens, as from Today. The arrow at the top leads back to Body. Nothing was logged.',
+      until: S => S.screen === 'bod.session', ok: 'The run’s own page opens, as from Today. The arrow at the top leads back to Body. Nothing was marked done.',
       robot: [['act', 'bod.wk', '0']], real: 'Body › a workout on the curve' },
     { kind: 'look', head: 'The run’s page, opened from Body', shot: 'bod-06-workout',
-      text: 'This is what opens after a press on the run: the plan’s own session page, with a round arrow at the top left that leads back to Body. The Body tab stays lit below. Nothing is logged by the press.',
+      text: 'This is what opens after a press on the run: the plan’s own session page, with a round arrow at the top left that leads back to Body. The Body tab stays lit below. The press marks nothing done.',
       hint: 'The page looks as it does from Today; only the way back belongs to Body.' },
     { kind: 'try', head: 'A workout your plan does not have', target: 'bod.wk:1',
       text: 'The strength workout from the watch has no session in the plan and no extra. Press <b>Strength −6</b>.',
@@ -327,7 +327,7 @@ CHAPTER({
       robot: [['act', 'bod.wk', '1']] },
     { kind: 'look', head: 'The plate, and what opens first', shot: 'bod-07-workout-b',
       text: 'A press opens the first page that fits: a session of that sport planned that day, then an extra of that kind, then a looser match (a walk or hike may be the run), and last this plate. Only the same day counts, and a rest day never matches.',
-      hint: 'Pressing only opens a page. It logs nothing and changes no plan. “no cost from Garmin” stands where Garmin gave no Body Battery cost.' },
+      hint: 'Pressing only opens a page. It marks nothing done and changes no plan. “no cost from Garmin” stands where Garmin gave no Body Battery cost.' },
     { kind: 'look', head: 'Six tiles', shot: 'bod-02-tiles',
       text: 'Under the range switch stand six tiles: Sleep, HRV, Resting pulse, Stress, Steps and Intensity minutes. Each has its own colour, on a pale ground of it: Sleep indigo, HRV teal, Resting pulse fuchsia, Stress amber, Steps lime, Intensity minutes blue. The figure keeps the text colour; then one grey line and seven slim bars. A small dash means no reading that day, never a zero.',
       hint: 'The grey box marked “normal” behind HRV and Resting pulse is your own normal. The bold green letter under the last bar is today. The week card above shows the last 7 days of Body Battery.' },
@@ -350,10 +350,11 @@ CHAPTER({
       hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; VO2 max shows only when a workout holds it. The Gym sessions card shows the session’s time (like 1h 04m) as its figure.', real: 'Body, under the tiles' },
     { kind: 'try', head: 'Open the training load', set: { screen: 'bod.train' }, target: 'bod.load',
       text: 'Press the <b>Training load</b> card.',
-      until: S => S.sheet === 'bod.load', ok: 'A page rises with twelve weekly bars. The last, in full colour, is this week so far. It only shows; it gives no advice.',
+      until: S => S.sheet === 'bod.load', ok: 'A page rises with twelve weekly bars. The last, in full colour, is this week so far. It only shows; it gives no advice. A line under the bars says this is Garmin’s count, not the one on Progress › Load.',
       robot: [['act', 'bod.load']], real: 'Body › Training load' },
     { kind: 'look', head: 'Twelve weeks of load', shot: 'bod-13-load-sheet',
-      text: 'The page <b>Training load</b> has twelve slim bars, one for each week; the numbers count the weeks back, and <b>now</b> is this week. Under them: <b>Productive · ratio 1.14</b> and three calm sentences. Around 0.8 to 1.3 is a steady week. <b>Done</b> closes it.' },
+      text: 'The page <b>Training load</b> has twelve slim bars, one for each week; the numbers count the weeks back, and <b>now</b> is this week. Under them: <b>Productive · ratio 1.14</b> and three calm sentences. Around 0.8 to 1.3 is a steady week. <b>Done</b> closes it.',
+      hint: 'Since 2.49 a grey line under the bars says the load is as Garmin counts it, and that Progress › Load is the app’s own count (minutes × how hard), so the two numbers differ. This picture is older and does not show it yet.' },
     { kind: 'try', head: 'Look at an older gym session', set: { screen: 'bod.train' }, target: 'bod.grow:1',
       text: 'In the <b>Gym sessions</b> card, press the row <b>Fri 11 Sep</b>.',
       until: S => S.bod_gym === 1, ok: 'The card now shows that session: its time, place and machines. The row is shaded. <b>Back to the latest</b> brings the newest one back.',
@@ -407,6 +408,6 @@ CHAPTER({
       text: 'The same page in the wide look: <b>Body</b> lit in the side list, the curve across the top, the seven days under it, and the six tiles three in a row. Everything presses as on the iPhone.' },
     { kind: 'check', head: 'What opens for a workout?', text: 'You press a workout on the curve. Your plan has no session of that sport that day, and you added no extra for it. What opens?',
       answers: ['Its session page', 'A small plate with Started, Lasted and Body Battery', 'Nothing: the bar only shows'], right: 1,
-      ok: 'Right: the workout’s own facts from Garmin, and nothing is logged.' },
+      ok: 'Right: the workout’s own facts from Garmin, and nothing is marked done.' },
   ],
 });

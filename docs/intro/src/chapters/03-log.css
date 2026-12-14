@@ -15,3 +15,5 @@
 .log-ex { border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; width: 100% }
 .log-box .k-btn { white-space: normal; text-align: center; max-width: 100% }
 .log-three .k-in { width: 100%; box-sizing: border-box }
+.log-act { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 10px; padding: 6px 8px; min-width: 0 }
+.log-act .k-small { flex: 1; min-width: 0 }

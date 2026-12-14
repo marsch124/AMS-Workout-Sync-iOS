@@ -65,7 +65,7 @@ CHAPTER({
         ${K.input('gar_key', S, { ph: 'Paste your Garmin key', t: 'gar.key' })}
         ${S.gar_problem ? `<span class="k-failtext k-small">${esc(S.gar_problem)}</span>` : ''}
         <div class="k-line">${K.btn('Cancel', 'gar.back')}${K.btn('Save', 'gar.save', { main: true, t: 'gar.save' })}</div>`}
-      <span class="k-muted k-small">The key stays on this device only. The numbers are shown, they never change your plan.</span>`,
+      <span class="k-muted k-small">The key reaches your other devices through iCloud Keychain. The numbers are shown, they never change your plan.</span>`,
     /* The top of Today, as it is with a key saved. */
     'gar.today': S => `
       <h1 class="k-h1">Today</h1>
@@ -88,15 +88,31 @@ CHAPTER({
       <span class="k-muted k-small gar-pad">Answered in Magic Morning — change it there.</span>
       <span class="k-cap">On Progress, in the Load card</span>
       <div class="k-card"><span class="k-muted k-small" data-t="gar.stretch">Stretching: 4 of the last 7 mornings</span></div>`,
-    /* A strength session with a note from Workouts. */
+    /* Today with Garmin not read for over a day: the grey line that opens Connections. */
+    'gar.old': S => `
+      <h1 class="k-h1">Today</h1>
+      <button class="gar-linebtn" data-act="gar.line" data-t="gar.line">${garLine()}
+        <span class="k-line k-small k-muted"><i class="gar-dot gar-dotold"></i>Garmin · older numbers from Sat 12 Sep</span></button>
+      <button class="gar-quiet gar-oldline" data-act="gar.conn" data-t="gar.oldline">Garmin not read since Saturday. Tap to see why.</button>
+      <div class="k-card"><span class="k-line">${K.sport('run')}<span class="k-col"><span class="k-sportword k-sp-run">Run</span><b>Easy run + 4x20 s strides</b>
+        <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span></span></span></div>`,
+    /* The Connections page, as far as Garmin goes; it slides up with Done. */
+    'gar.conn': S => `
+      <div class="k-top"><span class="k-sp"></span><b class="gar-title">Connections</b><span class="k-sp"></span>${K.btn('Done', 'gar.conndone', { t: 'gar.conndone' })}</div>
+      <span class="k-muted k-small">Everything the app reads from outside, and when it last did.</span>
+      <div class="k-card" data-t="gar.connrow"><b class="k-small">Garmin</b>
+        <span class="k-line k-small k-muted"><span class="gar-note">${icon('alert')}</span><span>Last read Sat 12 Sep</span></span>
+        <span class="k-muted k-small">Garmin did not answer. The app tries again by itself.</span></div>
+      <span class="k-muted k-small">The other sources follow below; the Settings chapter shows the whole page.</span>`,
+    /* A strength session with a note from Workout Companion that has no minutes, so it could not tick by itself. */
     'gar.strength': S => `
       ${K.back('Today', 'gar.note', { t: 'gar.back2' })}
       <span class="k-line">${K.sport('strength', { size: 40 })}<span class="k-col"><span class="k-sportword k-sp-strength">Strength</span><span class="k-muted">Wednesday 16 September</span></span></span>
       <b class="gar-sestitle">Strength A</b>
       ${S.gar_logged
-        ? `<span class="k-line">${K.done()}<span class="k-muted k-small" data-t="gar.logged">Logged from Workouts</span></span>`
-        : `<span class="k-line"><span class="k-muted k-small">Done in Workouts at 07:40 · 35 min</span>${K.btn('Log it', 'gar.logit', { main: true, t: 'gar.logit' })}</span>`}
-      <button class="gar-quiet" data-act="gar.note">Open Workouts</button>`,
+        ? `<span class="k-line">${K.done()}<span class="k-muted k-small" data-t="gar.logged">Ticked from Workout Companion</span></span>`
+        : `<span class="k-line"><span class="k-muted k-small">Done in Workout Companion at 07:40</span>${K.btn('Log it', 'gar.logit', { main: true, t: 'gar.logit' })}</span>`}
+      <button class="gar-quiet" data-act="gar.note">Open Workout Companion</button>`,
   },
   sheets: {
     'gar.remove': S => `<h3>Remove the key?</h3>
@@ -135,11 +151,13 @@ CHAPTER({
     'gar.kind'(arg, S) { S.gar_allday = arg === 'all'; },
     'gar.fill'() { toast('The log form has its own chapter.'); },
     'gar.logit'(arg, S) { S.gar_logged = true; },
+    'gar.conn'(arg, S) { S.screen = 'gar.conn'; },
+    'gar.conndone'(arg, S) { S.screen = 'gar.old'; },
   },
   steps: [
     { kind: 'look', head: 'Where the numbers come from', shot: 'gar-01-page-saved',
       text: 'Today’s Garmin line and the Body page get their numbers from your Garmin watch, through one personal key. Once the key is saved, Settings › Garmin says Connected, shows the key only as dots, and says when it was last read. Read again now asks Garmin at once. The numbers are only shown: they never change your plan.',
-      hint: 'The key stays on the device where you pasted it. An iPad or a Mac that should show the numbers needs its own key. The app only asks Garmin for numbers; nothing of your plan, notes or answers is sent to it.', real: 'Settings › Garmin' },
+      hint: 'Paste the key once: it reaches your iPad and Mac through iCloud Keychain. The app only asks Garmin for numbers; nothing of your plan, notes or answers is sent to it.', real: 'Settings › Garmin' },
     { kind: 'look', head: 'Gym sessions: choose a folder once', shot: 'gar-07-gym-choose',
       text: 'With a key saved, the Garmin page has a second part, <b>Gym sessions</b>: “From the Workout Companion app, as on your Garmin Board.” and “Where: iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training › AMS Workout Companion app to Garmin”. Press <b>Choose the folder</b> once and pick that last folder. Body’s Gym sessions card then fills.',
       hint: 'The app only reads the folder and writes nothing in it. The choice stays on this device: the iPad and the Mac each choose their own. The Gym sessions card on Body offers the same choice.', real: 'Settings › Garmin › Gym sessions' },
@@ -167,6 +185,11 @@ CHAPTER({
     { kind: 'look', head: 'The Garmin line on Today', shot: 'gar-03-today-numbers',
       text: 'With a key, a line sits under the heading: HRV, Sleep, Resting and Body Battery. HRV and Resting carry a bracket, how far they sit from your own normal: green the good way, red the other, grey when it is as usual. The dot under it is green for “this morning” and grey for older numbers.',
       hint: 'Sleep and Body Battery carry no bracket. Where Garmin has a number that Apple Health also has, only Garmin’s shows, so one thing is never two numbers side by side.', real: 'Today' },
+    { kind: 'try', head: 'Garmin not read for a day', set: { part: 'today', screen: 'gar.old' }, target: S => S.screen === 'gar.conn' ? 'gar.conndone' : 'gar.oldline',
+      text: 'When Garmin is on but was not read for over a day, a grey line under the numbers says so: <b>Garmin not read since Saturday. Tap to see why.</b> Press it.',
+      until: S => S.screen === 'gar.conn', ok: 'Connections opens with Garmin’s row: when it was last read and why not. Here it is a hiccup that passes, so there is nothing to do. Done closes it.',
+      hint: 'Older than a week, the line names the date instead of the day. Without the line, the numbers are from this morning.',
+      robot: [['act', 'gar.conn']], real: 'Today' },
     { kind: 'try', head: 'Open the plate', set: { part: 'today', screen: 'gar.today' }, target: 'gar.line',
       text: 'Press the Garmin line.',
       until: S => S.sheet === 'gar.plate', ok: 'The plate lists five numbers, each with your normal and how many days it stands on, and when your watch last sent its numbers to Garmin. Done closes it.',
@@ -188,15 +211,15 @@ CHAPTER({
       hint: 'If iOS does not let the app write to your calendar, the row says Not allowed and offers Open Settings. Only the iPhone writes it; on the iPad and the Mac it appears in Calendar through iCloud, and Settings says Kept by your iPhone.',
       robot: [['act', 'gar.calon']], real: 'Settings › Calendar' },
     { kind: 'look', head: 'Two neighbour apps', set: { part: 'today', screen: 'gar.feel' }, target: 'gar.feel',
-      text: 'Your neighbour apps can leave notes for this one on your iPhone: Workouts (AMS Workout Companion) and Magic Morning (AMS Magic Morning Routine). A morning answer given there shows on Today as Feeling good — from Magic Morning, and is changed there. Their stretching is counted in the Load card.',
+      text: 'Your neighbour apps can leave notes for this one on your iPhone: Workout Companion (AMS Workout Companion) and Magic Morning (AMS Magic Morning Routine). A morning answer given there shows on Today as Feeling good — from Magic Morning, and is changed there. Their stretching is counted in the Load card.',
       hint: 'Until the matching versions of those apps are installed, none of this shows. The notes stay on this iPhone. A note never writes to your plan by itself.' },
-    { kind: 'try', head: 'Log a strength session done in Workouts', only: 'iPhone', set: { part: 'today', screen: 'gar.strength' }, target: 'gar.logit',
-      text: 'Press <b>Log it</b>.',
-      until: S => S.gar_logged, ok: 'The session is logged with the minutes Workouts noted, and says Logged from Workouts. Nothing is logged without your press.',
-      hint: 'A note is used once. The small grey Open Workouts shows on a strength session only when Workouts is installed.',
+    { kind: 'try', head: 'A strength note without minutes', only: 'iPhone', set: { part: 'today', screen: 'gar.strength' }, target: 'gar.logit',
+      text: 'A finished strength workout in Workout Companion ticks a planned strength session by itself. When it cannot, as with a note without minutes, the session shows the note’s line and a small green <b>Log it</b>. Press <b>Log it</b>.',
+      until: S => S.gar_logged, ok: 'The session is done and says Ticked from Workout Companion.',
+      hint: 'A note is used once. The small grey Open Workout Companion shows on a strength session only when that app is installed.',
       robot: [['act', 'gar.logit']] },
-    { kind: 'check', head: 'Workouts noted a strength session', text: 'Workouts has noted today’s strength session, and you do nothing in this app. What happens to your plan?',
-      answers: ['The session is logged as done by itself', 'Nothing changes until you press Log it', 'The session is marked missed'], right: 1,
-      ok: 'Right. The only things that come in from the neighbours are the morning answer, the stretching count and a session you log with Log it.' },
+    { kind: 'check', head: 'A strength workout in Workout Companion', text: 'You finish 35 minutes of strength in Workout Companion. Today has a strength session to do. What happens in this app?',
+      answers: ['Nothing until you open the session', 'It is done by itself and says Ticked from Workout Companion', 'It is marked missed'], right: 1,
+      ok: 'Right. A tick only marks done. If it was wrong, Not done after all on the session’s page takes it back, and it is not ticked again.' },
   ],
 });

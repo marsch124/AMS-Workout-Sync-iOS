@@ -19,3 +19,10 @@
 .coa-ok .k-done { width: 18px; height: 18px }
 .coa-bar { display: flex; gap: 6px; align-items: flex-end }
 .coa-bar .k-btn { flex: 1 }
+.coa-hl { font-size: 12px; font-weight: 600 }
+.coa-struck { text-decoration: line-through }
+.coa-week { font-size: 11px; font-weight: 600; color: var(--pc) }
+.coa-ok .k-btn { flex: 0 0 auto }
+.coa-nw { display: flex; flex-direction: column; gap: 6px }
+.coa-nwcard { border: 1px solid var(--pc); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; background: var(--card); font-size: 11.5px }
+.coa-nwcard .k-cap { color: var(--pc) }

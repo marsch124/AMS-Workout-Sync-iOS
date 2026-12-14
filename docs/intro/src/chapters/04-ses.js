@@ -78,7 +78,7 @@ CHAPTER({
       <div class="k-field"><label for="in-ses_ed_min">Length (minutes)</label>${K.input('ses_ed_min', S, { num: true, w: 90, t: 'ses.edmin' })}</div>
       <div class="k-field"><label>Zone or effort</label><span>${esc(S.ses_zone)}</span></div>
       <div class="k-field"><label>Purpose</label><span>${esc(S.ses_purpose)}</span></div>
-      ${K.switch(false, 'Key session', 'ses.note')}
+      ${K.switch(false, 'Main session', 'ses.note', { t: 'ses.main' }).replace('<span>Main session</span>', '<span>Main session ' + icon('star') + '</span>')}
       ${K.btn('Take out of the plan', 'ses.note', { danger: true })}
       ${S.ses_ed_tried && !S.ses_ed_title.trim() ? '<span class="ses-bad">Write a few words for the session first.</span>' : ''}
       ${S.ses_ed_tried && S.ses_ed_title.trim() && isNaN(Number(S.ses_ed_min.replace(',', '.'))) ? '<span class="ses-bad">The length must be a number of minutes.</span>' : ''}
@@ -95,7 +95,7 @@ CHAPTER({
       <div class="k-field">${K.select('ses_to', S, DAYS.map((d, i) => [String(i), d]), { t: 'ses.to' })}</div>
       ${K.btn('Move the session', 'ses.moveit', { main: true, t: 'ses.moveit' })}
       <span class="k-muted k-small">${Number(S.ses_to) === S.ses_day ? 'Pick a different day first.' : '+1 moves it straight to tomorrow. Only the date is rewritten either way: the session keeps its place in every weekly total, because your sheet counts by week number and sport, never by date.'}</span>
-      <span class="k-cap">Or swap it with</span><span class="k-muted k-small">Exchanges the two days — for when you did one session in the other’s place. Only sessions still to do are offered.</span>
+      <span class="k-cap">Or swap it with</span><span class="k-muted k-small">Exchanges the two days — for when you did one session in the other’s place. Only sessions that are to do are offered.</span>
       <button class="ses-pick" data-act="ses.swapask" data-arg="Strength" data-t="ses.swap"><b>Lower body and core</b><span class="k-muted k-small">Fri 11 Sep · in 1 day</span></button>
       ${S.ses_swap ? `<div class="k-band k-needs"><span>Swim → Fri 11 Sep, Strength → Thu 10 Sep</span></div>${K.btn('Swap these two', 'ses.swapdo', { main: true, t: 'ses.swapdo' })}` : ''}
       <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`,
@@ -146,8 +146,8 @@ CHAPTER({
       text: 'The zone pill ends in a small arrow. Press <b>Z1-Z2 ›</b>.', until: S => S.sheet === 'ses.zone',
       ok: 'A plate opens with the zone as your own figures, from the zones table in your plan, and <b>All your zones ›</b>. Done closes it.', robot: [['act', 'ses.zone']] },
     { kind: 'look', head: 'The Change page', shot: 'ses-08-edit',
-      text: '<b>Change</b> opens <b>Change session</b> with Cancel and a green Save: Day, Sport, What you do, Length (minutes), Zone or effort and Purpose, the switch <b>Key session</b>, and at the foot a red <b>Take out of the plan</b>.',
-      hint: 'Whatever you change is written to the plan and listed in Settings › Changes to the plan, where Undo brings it back.', real: 'Change' },
+      text: '<b>Change</b> opens <b>Change session</b> with Cancel and a green Save: Day, Sport, What you do, Length (minutes), Zone or effort and Purpose, the switch <b>Main session</b> with its star, here off, and under it a red <b>Take out of the plan</b>.',
+      hint: 'The star marks a main session of your plan, such as the long ride or long run; a main session can still be an easy one. A hard session is something else: intervals and the like.', real: 'Change' },
     { kind: 'try', head: 'Change the session', target: S => S.sheet !== 'ses.edit' ? 'ses.change' : !S.ses_ed_min || S.ses_ed_min === '30' ? 'ses.edmin' : 'ses.edsave',
       text: 'Press <b>Change</b>. Make the length 40 and press <b>Save</b>.', real: 'Change',
       until: S => S.ses_min === '40' && S.sheet === null, ok: 'Saved: the session reads 40m. What you changed is written to the plan and listed in Settings › Changes to the plan, where Undo brings it back.',
@@ -179,11 +179,11 @@ CHAPTER({
       until: S => S.ses_added === 7, ok: 'Seven sessions are added in one go. One Undo under Changes to the plan takes them all back, except any you have logged since.',
       robot: [['act', 'ses.repeat'], ['act', 'ses.repadd']] },
     { kind: 'look', head: 'The Move page', shot: 'ses-07-move',
-      text: '<b>Move</b> opens a page with the session card, <b>MOVE IT TO</b> with a small <b>+1 day</b>, a date and <b>Move the session</b>, and below <b>OR SWAP IT WITH</b>: sessions still to do, nearest first.',
+      text: '<b>Move</b> opens a page with the session card, <b>MOVE IT TO</b> with a small <b>+1 day</b>, a date and <b>Move the session</b>, and below <b>OR SWAP IT WITH</b>: sessions that are to do, nearest first.',
       hint: 'Until you pick a different day, a grey line says so.', real: 'Move' },
     { kind: 'try', head: 'Move it to tomorrow', target: S => S.sheet !== 'ses.move' ? 'ses.movebtn' : 'ses.plus1',
       text: 'Press <b>Move</b>, then <b>+1 day</b>. Only the date is rewritten.', real: 'Move',
-      until: S => S.ses_day === 4, ok: 'The session is on Friday 11 September and keeps its place in the week’s totals. <b>Or swap it with</b> exchanges two days.',
+      until: S => S.ses_day === 4, ok: 'The session is on Friday 11 September and keeps its place in the week’s totals. Until midnight one line says <b>Moved Thu swim to Fri</b> with <b>Undo</b>. <b>Or swap it with</b> exchanges two days.',
       robot: [['act', 'ses.move'], ['act', 'ses.plus1']] },
     { kind: 'try', head: 'No gym today', set: { screen: 'ses.strength' }, target: S => S.sheet !== 'ses.nogym' ? 'ses.nogym' : 'ses.nogymdone',
       text: 'On a strength session press <b>No-gym version</b>, read the circuit, and press <b>Done</b>.', real: 'Strength › No-gym version',
@@ -201,7 +201,7 @@ CHAPTER({
       hint: 'This card needs no Garmin key: it uses the plan.' },
     { kind: 'try', head: 'Send it to somebody', set: { screen: 'ses.done' }, target: S => S.sheet !== 'ses.send' ? 'ses.send' : 'ses.sendwhat',
       text: 'Press <b>Send</b>. Choose <b>Send what you did</b>.', real: 'Send, top right',
-      until: S => S.ses_sent === 'what you did', ok: 'The share sheet opens with a short text and any photos. On a session still to do you get only <b>Send the whole session</b>.',
+      until: S => S.ses_sent === 'what you did', ok: 'The share sheet opens with a short text and any photos. On a session that is to do you get only <b>Send the whole session</b>.',
       robot: [['act', 'ses.send'], ['act', 'ses.sendit', 'what you did']] },
     { kind: 'check', head: 'What does Move write?', text: 'You move a session from Thursday to Friday. What does the app write to your plan?',
       answers: ['The whole session again, on the new day', 'Only the new date', 'Nothing; it is just a reminder'], right: 1,

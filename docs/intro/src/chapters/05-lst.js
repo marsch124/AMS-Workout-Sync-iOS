@@ -24,7 +24,9 @@ const LST = {
   },
   groupOf: w => w.st === 'done' ? 'Done' : w.st === 'missed' ? 'Missed' : 'To come',
   /* The four lists */
-  list: (S, r) => S.lst_ses.filter(w => r === 'all' ? true : r === 'upcoming' ? w.st === 'todo' : w.st === r),
+  /* 2.48.1: Upcoming starts today; a session before today with no mark stands under Missed. */
+  list: (S, r) => S.lst_ses.filter(w => r === 'all' ? true : r === 'upcoming' ? w.st === 'todo' && w.day >= LST.today
+    : r === 'missed' ? w.st === 'missed' || (w.st === 'todo' && w.day < LST.today) : w.st === r),
   count: (S, r) => LST.list(S, r === 'all' ? 'all' : r).length,
   card: (w, showDay) => `<div class="k-card lst-card ${w.st === 'done' ? 'lst-done' : w.st === 'missed' ? 'lst-miss' : ''}">
       ${K.sport(w.sport)}<span class="lst-words"><span class="k-sportword k-sp-${w.sport}">${esc(LST.sports[w.sport])}</span>
@@ -67,7 +69,7 @@ CHAPTER({
       { id: 's4', day: '2026-09-13', sport: 'run', title: 'Easy run + strides', min: 35, zone: 'Z2', st: 'done', notes: '' },
       { id: 's5', day: '2026-09-13', sport: 'strength', title: 'Squat, hinge, press, row', min: 30, zone: 'RPE 7', st: 'missed', notes: '' },
       { id: 's6', day: '2026-09-14', sport: 'swim', title: 'Technique: 8x50 drills + 6x100 easy', min: 35, zone: 'Z1-Z2', st: 'done', notes: '' },
-      { id: 's7', day: '2026-09-15', sport: 'bike', title: 'Easy spin, cadence 90+', min: 45, zone: 'Z1', st: 'done', notes: '' },
+      { id: 's7', day: '2026-09-15', sport: 'bike', title: 'Easy spin, cadence 90+', min: 45, zone: 'Z1', st: 'todo', notes: '' },
       { id: 's8', day: '2026-09-16', sport: 'run', title: 'Easy run + 4x20 s strides', min: 35, zone: 'Z2', st: 'todo', notes: '' },
       { id: 's9', day: '2026-09-19', sport: 'bike', title: 'Steady aerobic ride', min: 65, zone: 'Z2', st: 'todo', notes: '' },
       { id: 's10', day: '2026-09-20', sport: 'run', title: 'Easy run, flat route', min: 40, zone: 'Z2', st: 'todo', notes: '' }],
@@ -91,7 +93,7 @@ CHAPTER({
       const r = S.lst_range, rows = LST.list(S, r), newest = r === 'done' || r === 'missed';
       const days = [...new Set(rows.map(w => w.day))].sort(); if (newest) days.reverse();
       const n = k => LST.count(S, k), done = n('done'), missed = n('missed'), todo = n('upcoming'), total = Math.max(1, done + missed + todo);
-      const empty = { upcoming: 'Nothing left in the plan.', done: 'Nothing recorded yet.', missed: 'Nothing marked missed.', all: 'The plan is empty.' }[r];
+      const empty = { upcoming: 'Nothing left in the plan.', done: 'Nothing done yet.', missed: 'Nothing missed.', all: 'The plan is empty.' }[r];
       return head + `<div class="lst-filters">${[['upcoming', 'Upcoming'], ['done', 'Done'], ['missed', 'Missed'], ['all', 'All']].map(([id, t]) =>
         `<button class="lst-filt${r === id ? ' k-on' : ''}" data-act="lst.range" data-arg="${id}" data-t="lst.range:${id}"><span>${t}</span><b>${id === 'all' ? done + missed + todo : n(id)}</b></button>`).join('')}</div>
         <div class="lst-bar" data-t="lst.bar">${done ? `<i class="lst-b-done" style="width:${100 * done / total}%"></i>` : ''}${missed ? `<i class="lst-b-missed" style="width:${100 * missed / total}%"></i>` : ''}${todo ? `<i class="lst-b-todo" style="width:${100 * todo / total}%"></i>` : ''}</div>`
@@ -123,7 +125,7 @@ CHAPTER({
         <div class="k-field"><label for="in-lst_min">Length (minutes)</label>${K.input('lst_min', S, { ph: '40', num: true, w: 70, t: 'lst.min' })}</div>
         <div class="k-field"><label for="in-lst_zone">Zone or effort</label>${K.input('lst_zone', S, { ph: 'Like Z2 or Z4–Z5', t: 'lst.zone' })}</div>
         <div class="k-field"><label for="in-lst_purpose">Purpose</label>${K.input('lst_purpose', S, { ph: 'What it is for', t: 'lst.purpose' })}</div>
-        ${K.switch(S.lst_key, 'Key session', 'lst.keyflip')}
+        ${K.switch(S.lst_key, 'Main session', 'lst.keyflip').replace('<span>Main session</span>', '<span>Main session ' + icon('star') + '</span>')}
         <span class="k-small"><b>Repeat</b> <span class="k-muted">Does not repeat · Every week until…</span></span>
         <div class="lst-sticky">${S.lst_problem ? `<div class="lst-line-bad" data-t="lst.problem">${esc(S.lst_problem)}</div>` : ''}
         <div class="k-foot">${K.btn('Save', 'lst.save', { main: true, t: 'lst.save' })}</div></div>`;
@@ -172,7 +174,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Every session, one list', shot: 'lst-01-sessions', real: 'the Sessions tab; on the iPad and the Mac the Sessions row',
-      text: 'The real Sessions tab. Under the heading stand two small word buttons, <b>Print</b> and <b>+ Session</b>, a box <b>Search sessions</b>, and four lists with their numbers: <b>Upcoming</b> (chosen, 11), <b>Done</b>, <b>Missed</b> and <b>All</b>. Under them the plan is listed a day at a time, from <b>Wednesday 9 September</b>.',
+      text: 'The real Sessions tab. Under the heading: <b>Print</b>, <b>Table</b>, <b>+ Session</b>, a box <b>Search sessions</b>, and four lists with their numbers: <b>Upcoming 3</b> (chosen), <b>Done 1</b>, <b>Missed 8</b>, <b>All 12</b>. Upcoming starts today, Wednesday 16 September. The 8 under Missed are earlier sessions nobody marked.',
       hint: 'The season, the month and the year are not here. They are on the Plan page, which only the iPad and the Mac have.' },
     { kind: 'look', head: 'Three small buttons under the heading', target: 'lst.buttons',
       text: '<b>Print</b> puts a week or a month on paper. <b>+ Session</b> adds a session of your own. <b>Ask about your plan</b> shows only when Claude is switched on, and has its own chapter.',
@@ -180,11 +182,17 @@ CHAPTER({
     { kind: 'try', head: 'Open the other lists', text: 'Press <b>Done</b>, then <b>Missed</b>. The number under each word is the length of its list.',
       target: S => ['done', 'missed'].filter(r => !S.lst_seen.includes(r)).map(r => 'lst.range:' + r)[0] || 'lst.range:upcoming',
       until: S => S.lst_seen.includes('done') && S.lst_seen.includes('missed'),
-      ok: 'Done reads backwards from now, newest day first. Missed does too. Upcoming and All read forwards.',
+      ok: 'Done reads backwards from now, newest day first. Missed does too. Upcoming starts today and reads forwards; All does too, from the plan’s first day.',
       robot: [['act', 'lst.range', 'done'], ['act', 'lst.range', 'missed']] },
     { kind: 'look', head: 'The marks on a row', shot: 'lst-06-done-list',
       text: 'This is the <b>Done</b> list. A session you did has a green frame and the white tick in a green circle. The dotted frame with a paler tick is an extra you added yourself, here a dog walk. A session marked missed has the red word <b>Missed</b> and a red frame. The small pen on a row opens what you logged, to change it.',
-      hint: 'The bar under the four lists says it too: solid is done, hatched is missed, light is still to come. Rest days are counted nowhere.' },
+      hint: 'The bar under the four lists says it too: solid is done, hatched is missed, light is to do. Rest days are counted nowhere.' },
+    { kind: 'look', head: 'Missed: gone for ever', set: { lst_range: 'missed' }, target: 'lst.row:s7',
+      text: '<b>Missed</b> holds the sessions you marked missed, with the red word, and every session before today with no mark, like this Tuesday spin. Newest first. A missed session is gone for ever: nothing moves it to a later day.',
+      hint: 'If you did one after all, open it and tap Done; Missed and the other numbers follow.', real: 'Sessions › Missed' },
+    { kind: 'check', head: 'Tuesday’s spin, never marked', set: { lst_range: 'upcoming' }, text: 'Today is Wednesday. You never marked Tuesday’s spin. Where is it, and what happens to it?',
+      answers: ['At the top of Upcoming, waiting to be done', 'Under Missed; it is gone, unless you open it and tap Done because you did it', 'It is moved to the next free day'], right: 1,
+      ok: 'Right. Upcoming starts today. A past session with no mark counts as missed and stays in the past.' },
     { kind: 'try', head: 'Find a session by a word', text: 'Press the box <b>Search sessions</b> and type <b>calf</b>.',
       target: 'lst.search', until: S => LST.fold(S.lst_query).trim() === 'calf',
       ok: 'The four lists are gone and the answer is in groups: To come, Done, Missed. The grey line under a row says where the word was found: "Notes: …".',

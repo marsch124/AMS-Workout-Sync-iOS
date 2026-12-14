@@ -52,3 +52,14 @@
 .sug-slim .sug-face svg { width: 16px; height: 16px }
 
 .sug-btns .sug-eq:first-child { background: var(--i-plan); color: #fff }
+/* 2.49: the Next: line, the paused line with Open, the still-sore question and the replies. */
+.sug-next { font-size: 10.5px; color: var(--win-muted) }
+.sug-paused { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: var(--card); border-radius: 12px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer }
+.sug-paused .k-col { flex: 1; min-width: 0; gap: 2px }
+.sug-paused b { font-size: 11.5px }
+.sug-paused .k-col span { font-size: 10.5px; color: var(--win-muted) }
+.sug-openbtn { flex: none; border: 1px solid var(--i-today); color: var(--i-today); border-radius: 12px; font-size: 10.5px; font-weight: 650; padding: 2px 9px }
+.sug-reply { display: flex; flex-direction: column; gap: 2px; background: var(--card); border-radius: 12px; padding: 9px 12px; font-size: 11.5px }
+.sug-reply span { color: var(--win-muted) }
+.sug-btns.sug-yn .sug-eq:first-child { background: none; color: var(--i-today); border-color: var(--i-today) }
+.sug-btns.sug-yn .sug-eq { color: var(--i-today); border-color: var(--i-today) }

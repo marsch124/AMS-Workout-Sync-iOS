@@ -1,122 +1,165 @@
-/* Chapter 2b — Being ill, at the top of Today (2.43, 2.44, 2.45, 2.46, 2.47, 2.48). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words),
-   TodayView. Pretend screens only: there are no real pictures of this yet. The plan is the invented one (Wednesday 16 September). */
+/* Chapter 2b — Being ill, at the top of Today (2.43 to 2.49.1). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words,
+   Not well after all, the long-away note, the race card), RuleBookHealth (days away), Train249 (Easy = …), TodayView.
+   The plan is the invented one (Wednesday 16 September): ill since Sun 13 Sep on the coral card; on the green band ill since Mon 7 Sep,
+   well since Sun 13 Sep, so 11 days away: Half and all easy and Three quarters 7 days each, the way back ends Thu 1 Oct. */
 const ILL_STEPS = [['Rest', 'No training. Rest until you have felt completely well for 2 full days (48 hours).'],
-  ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Week 1 back', 'About half your planned time. Everything easy, no hard sessions.'],
-  ['Week 2 back', 'About three quarters of your planned time. One harder session mid-week.'], ['Back on your plan', 'Your normal plan again.']];
+  ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Half and all easy', 'About half your planned time. Everything easy, no hard sessions.'],
+  ['Three quarters', 'About three quarters of your planned time. One hard session mid-week.'], ['Back on your plan', 'Your normal plan again.']];
 const illBars = (n, rest) => `<div class="ill-bars">${[1, 2, 3, 4, 5].map(i => `<i class="${i < n ? 'ill-f ill-d' : i === n ? (rest ? 'ill-fc' : 'ill-f') : ''}"></i>`).join('')}</div>`;
 const illWay = (n, rest) => `<div class="ill-way" data-t="ill.way"><span class="ill-cap">THE WAY BACK</span>
   <p data-t="ill.intro">After an illness you come back in 5 steps, so you don’t fall ill again. You are on step ${n} of 5.</p>
   <p><b data-t="ill.today">${rest ? 'Today: no training, also not the sessions shown on this page. The app leaves your plan as it is while you rest.'
     : 'Today: the app offers a card that makes the coming days lighter. Your plan changes only when you tap Take it on that card.'}</b></p>
   ${ILL_STEPS.map(([t, w], i) => `<div class="ill-st ${i + 1 < n ? 'ill-dn' : i + 1 === n ? 'ill-now' : ''}"><i>${i + 1 < n ? icon('check') : i + 1}</i><div><b>${t}</b><span>${w}</span></div></div>`).join('')}</div>`;
-const illSession = (tag) => `<div class="k-card"><span class="k-line">${K.sport('run')}<span class="k-col"><span class="k-sportword k-sp-run">Run</span>
-  <b>Easy run + 4x20 s strides</b><span class="k-line">${K.chip('35m')}${K.chip('Z2')}${tag ? '<span class="ill-tag" data-t="ill.easy">Easy only</span>' : ''}</span></span></span></div>`;
+const illSession = (tag) => `<button class="k-card ill-ses" data-act="ill.open" data-t="ill.ses"><span class="k-line">${K.sport('run')}<span class="k-col"><span class="k-sportword k-sp-run">Run</span>
+  <b>Easy run + 4x20 s strides</b><span class="k-line">${K.chip('35m')}${K.chip('Z2')}${tag ? '<span class="ill-tag" data-t="ill.easy">Easy only</span>' : ''}</span></span></span></button>`;
+const ILL_WELL = { 0: 'You feel well since today. Easy training starts again Sat 19 Sep.', 1: 'You feel well since yesterday. Easy training starts again Fri 18 Sep.',
+  2: 'You feel well since Mon 14 Sep. Easy training starts again tomorrow.' };
+const ILL_NR = 'You said today you are not right yet. Easy days go on until Fri 18 Sep. Then: Half and all easy.';
+const ILL_BACK = 'You said today the illness is back. You are resting again. When it has gone, tap I feel well again. The 2 full days of rest start then.';
+const ILL_TOOK = 'Taken back. You are resting. Tap I feel well again when you do.';
 
 CHAPTER({
   id: 'ill',
   title: 'Being ill, on Today',
   icon: 'firstaid',
-  needs: 'Nothing, until you are ill. Then two presses: Unwell, I’m ill. Later one more: I feel well again.',
-  gives: 'Today tells you at the top that you are resting, and then which step of the way back you are on. Your plan stays as it is until you press Take it.',
-  start: () => ({ device: 'phone', part: 'today', screen: 'ill.today', sheet: null, ill_mode: 'none', ill_held: false, ill_open: false, ill_since: null }),
+  needs: 'Nothing, until you are ill. Then two presses: Unwell, I’m ill. Later one more: I feel well again, and Not well after all if it was too soon.',
+  gives: 'Today tells you that you are resting, then which step of the way back you are on and how long it lasts. Your plan stays as it is until you press Take it.',
+  start: () => ({ device: 'phone', part: 'today', screen: 'ill.today', sheet: null, ill_mode: 'none', ill_held: false, ill_open: false,
+    ill_well: null, ill_took: false, ill_back: false, ill_nr: false, ill_race: false }),
   screens: {
     'ill.today': S => `
       <h1 class="k-h1">Today</h1>
       ${S.ill_mode === 'none' ? `<div class="sug-ask"><b class="k-small">How do you feel?</b><div class="sug-faces">${[['unwell', 'Unwell'], ['bad', 'Bad'], ['tired', 'Tired'], ['ok', 'OK'], ['good', 'Good'], ['great', 'Great']].map(([id]) =>
         `<button class="sug-face sug-f-${id}" ${id === 'unwell' ? 'data-act="ill.notwell" data-t="ill.unwell"' : 'data-act="ill.note"'}>${icon('tod-' + id)}</button>`).join('')}</div></div>` : ''}
       ${S.ill_mode === 'rest' ? `<div class="ill-card" data-t="ill.card">
-          <h2>Resting after illness</h2><span class="ill-sub">Day 4 · step 1 of 5</span>
+          <h2>Resting after illness</h2><span class="ill-sub">Day ${S.ill_back ? 10 : 4} · step 1 of 5</span>
           <b class="ill-words" data-t="ill.notrain">No training today.</b>
-          <span class="ill-words k-muted">The next step starts once you have felt well for 2 full days. Your planned sessions wait below.</span>
-          <button class="ill-main" data-act="ill.well" data-t="ill.well">I feel well again</button>
+          ${S.ill_well !== null ? `<span class="ill-wl" data-t="ill.wellline">${K.done()}<b>${ILL_WELL[S.ill_well]}</b></span>`
+            : '<span class="ill-words k-muted">The next step starts once you have felt well for 2 full days. Your planned sessions are skipped while you rest. They are gone for good.</span>'}
+          ${S.ill_took ? `<b class="ill-words" data-t="ill.nwline">${ILL_TOOK}</b>` : ''}
+          ${S.ill_back ? `<b class="ill-words" data-t="ill.nwline">${ILL_BACK}</b>` : ''}
+          <div class="ill-two">${S.ill_well !== null ? '<button class="ill-soft" data-act="ill.well" data-t="ill.well">Change since when</button><button class="ill-soft" data-act="ill.nw" data-t="ill.nw">Not well after all</button>'
+            : '<button class="ill-main" data-act="ill.well" data-t="ill.well">I feel well again</button>'}</div>
           <button class="ill-link" data-act="ill.steps" data-t="ill.steps">${illBars(1, true)}${S.ill_open ? 'Hide the steps back' : 'Show the steps back'}</button></div>` : ''}
-      ${S.ill_mode === 'back' ? `<button class="ill-band" data-act="ill.steps" data-t="ill.band"><span class="ill-top"><span><b>Back from illness · step 2 of 5</b><span class="ill-line">Two easy days · day 1 of 2</span></span>
-          <span class="ill-show" data-t="ill.show">${S.ill_open ? 'Hide steps' : 'Show steps'}</span></span>${illBars(2, false)}</button>` : ''}
+      ${S.ill_mode === 'back' ? `<button class="ill-band" data-act="ill.steps" data-t="ill.band"><span class="ill-top"><span><b>Back from illness · step 2 of 5</b><span class="ill-line">Two easy days · day 1 of ${S.ill_nr ? 3 : 2}</span></span>
+          <span class="ill-show" data-t="ill.show">${S.ill_open ? 'Hide steps' : 'Show steps'}</span></span>${illBars(2, false)}</button>
+        <button class="ill-small" data-act="ill.nw" data-t="ill.nw">Not well after all</button>
+        ${S.ill_nr ? `<b class="ill-words" data-t="ill.nwline">${ILL_NR}</b>` : ''}
+        ${S.ill_race ? `<div class="ill-race" data-t="ill.race"><b>Race day is in 8 days</b><span>Your way back ends on Thu 1 Oct, 7 days after race day.</span>
+          <span>On race day the steps still say: easy only.</span><span>Whether you start is a decision for a doctor, never for this app.</span><i>Training app, not medical advice.</i></div>` : ''}` : ''}
       ${S.ill_open && S.ill_mode !== 'none' ? illWay(S.ill_mode === 'rest' ? 1 : 2, S.ill_mode === 'rest') : ''}
-      ${S.ill_mode === 'rest' ? `<button class="ill-hold" data-act="ill.hold" data-t="ill.hold"><b>Planned today, on hold · 1 session</b><span>${S.ill_held ? 'Hide' : 'Show'}</span></button>
+      ${S.ill_mode === 'rest' ? `<button class="ill-hold" data-act="ill.hold" data-t="ill.hold"><b>Planned today, skipped while you rest · 1 session</b><span>${S.ill_held ? 'Hide' : 'Show'}</span></button>
         ${S.ill_held ? illSession(false) : ''}<span class="ill-hidden" data-t="ill.hidden">The week and tomorrow are hidden while you rest.</span>`
-      : S.ill_mode === 'back' ? `<span class="ill-lighter">A lighter time while you come back from the illness.</span>${illSession(true)}
+      : S.ill_mode === 'back' ? `<span class="ill-lighter" data-t="ill.lighter">Your plan is not changed yet. A card to make these days lighter comes here on Today.</span>${illSession(true)}
         <div class="k-card"><b>This week</b><span class="k-muted">1h 16m of 3h 40m</span>${K.bar(35)}</div>`
       : `${illSession(false)}<div class="k-card"><b>This week</b><span class="k-muted">1h 16m of 3h 40m</span>${K.bar(35)}</div>`}`,
-    'ill.marks': S => `<h1 class="k-h1">Today</h1>
-      <div class="ill-marks"><span data-t="ill.mrest">Today<span class="ill-mk ill-r">Rest</span></span><span data-t="ill.mback">Today<span class="ill-mk ill-g">2/5</span></span></div>
-      <span class="k-muted k-small">Left: while you rest. Right: step 2 of 5 on the way back. The mark shows on the Today tab, from any page.</span>`,
+    /* A session's page on an easy-only step: the two Easy = lines under its title. */
+    'ill.session': S => `${K.back('Today', 'ill.home')}
+      <span class="k-line">${K.sport('run')}<span class="k-sportword k-sp-run">Run</span></span>
+      <h1 class="k-h1">Easy run + 4x20 s strides</h1>
+      <span class="k-line">${K.chip('35m')}${K.chip('Z2')}<span class="ill-tag">Easy only</span></span>
+      <div class="ill-means" data-t="ill.means"><b>Easy = you can speak in full sentences the whole time.</b>
+        <span class="k-muted">Chest pain, a racing pulse or unusual breathlessness: stop, and tap Unwell on Today.</span></div>
+      <div class="k-card"><span class="k-muted k-small">The session’s own steps, Done and the rest of the page follow as usual.</span></div>`,
   },
   sheets: {
     'ill.plate': S => `<h3>Not well?</h3>
-      <button class="sug-row" data-act="ill.note" data-t="ill.stoprow"><b>Stop sign</b><span>Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign and pauses suggestions.</span></button>
+      <button class="sug-row" data-act="ill.note" data-t="ill.stoprow"><b>Stop sign</b><span>Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign; nothing is paused until you tap its button.</span></button>
       <button class="sug-row" data-act="ill.im" data-t="ill.im"><b>I’m ill</b><span>A cold, fever or stomach bug. Opens the illness questions and the steps back.</span></button>
       <div class="k-foot">${K.btn('Done', 'sheet.close', { main: true })}</div>`,
     'ill.since': S => `<h3>Since when have you felt well?</h3>
-      <div class="sug-sel"><button class="sug-ok" data-act="ill.since" data-arg="0">Today</button><button class="sug-ok" data-act="ill.since" data-arg="1">Yesterday</button><button class="sug-ok" data-act="ill.since" data-arg="2" data-t="ill.two">2 days ago</button></div>
+      <div class="sug-sel"><button class="sug-ok" data-act="ill.since" data-arg="0" data-t="ill.sincetoday">Today</button><button class="sug-ok" data-act="ill.since" data-arg="1">Yesterday</button><button class="sug-ok" data-act="ill.since" data-arg="2">2 days ago</button></div>
+      <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`,
+    /* "What is it?" — the answers depend on the step: on the rest card after I feel well again, or on a later step. */
+    'ill.what': S => `<h3>What is it?</h3>
+      <div class="k-col ill-what"><button class="sug-row" data-act="ill.isback" data-t="ill.isback"><b>The illness is back</b></button>${S.ill_mode === 'rest'
+        ? '<button class="sug-row" data-act="ill.early" data-t="ill.early"><b>I said it too early</b></button>'
+        : '<button class="sug-row" data-act="ill.notyet" data-t="ill.notyet"><b>Just not right yet</b></button>'}</div>
       <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`,
   },
   actions: {
     'ill.notwell'(arg, S) { S.sheet = 'ill.plate'; },
     'ill.im'(arg, S) { S.sheet = null; S.ill_mode = 'rest'; },
     'ill.well'(arg, S) { S.sheet = 'ill.since'; },
-    'ill.since'(arg, S) { S.ill_since = arg; S.sheet = null; if (arg === '2') S.ill_mode = 'back'; else toast('Saved. The next step starts once you have felt well for 2 full days.'); },
+    'ill.since'(arg, S) { S.sheet = null; S.ill_well = Number(arg); S.ill_took = false; S.ill_back = false; },
+    'ill.nw'(arg, S) { S.sheet = 'ill.what'; },
+    'ill.early'(arg, S) { S.sheet = null; S.ill_well = null; S.ill_took = true; },
+    'ill.notyet'(arg, S) { S.sheet = null; S.ill_nr = true; },
+    'ill.isback'(arg, S) { S.sheet = null; S.ill_mode = 'rest'; S.ill_well = null; S.ill_took = false; S.ill_back = true; S.ill_nr = false; S.ill_race = false; },
     'ill.hold'(arg, S) { S.ill_held = !S.ill_held; },
     'ill.steps'(arg, S) { S.ill_open = !S.ill_open; },
+    'ill.open'(arg, S) { if (S.ill_mode === 'back') S.screen = 'ill.session'; else toast('The session page has its own chapter.'); },
+    'ill.home'(arg, S) { S.screen = 'ill.today'; },
     'ill.note'() { toast('That has its own chapter.'); },
   },
   steps: [
     { kind: 'look', head: 'Saying you are ill', shot: 'tod-01-morning',
-      text: 'Since 2.43 and 2.44 Today shows clearly when you are ill and when you are coming back. It starts at the top: in the white card <b>How do you feel?</b>, the first face on the left is <b>Unwell</b>.',
-      hint: 'This first picture is real. The other steps are text-only, with no real pictures of this yet: there are no real pictures of this yet, so you practise on the pretend iPhone. The questions after I’m ill are in the chapter before.', real: 'Today, top' },
+      text: 'Today shows clearly when you are ill and when you are coming back. It starts at the top: in the white card <b>How do you feel?</b>, the first face on the left is <b>Unwell</b>.',
+      hint: 'This first picture is real; you practise the rest on the pretend iPhone. The questions after I’m ill are in the chapter before.', real: 'Today, top' },
     { kind: 'try', head: 'Unwell, then I’m ill', target: S => S.sheet === 'ill.plate' ? 'ill.im' : 'ill.unwell',
       text: 'Press <b>Unwell</b>. On <b>Not well?</b> press <b>I’m ill</b>. A cold or a stomach bug does not need the Stop sign.',
       until: S => S.ill_mode === 'rest', ok: 'The top of Today changes: the faces give way to a coral card. You are resting.',
       robot: [['act', 'ill.notwell'], ['act', 'ill.im']], real: 'Today › How do you feel? › Unwell › I’m ill' },
     { kind: 'look', head: 'The coral card: Resting after illness', set: { ill_mode: 'rest' }, target: 'ill.card',
-      text: 'It says <b>Resting after illness</b>, the day of the illness and <b>step 1 of 5</b>. In bold: <b>No training today.</b> Below sit five small bars, one for each step of the way back.',
-      hint: 'Coral means one thing: you are resting. It is not the red of the Stop sign.' },
-    { kind: 'look', head: 'Today’s sessions wait, the rest is hidden', set: { ill_mode: 'rest' }, target: 'ill.hold',
-      text: 'Today’s sessions are folded into <b>Planned today, on hold</b>. The week, Behind you, Week so far and Tomorrow are hidden, with one line saying so.',
-      hint: 'Nothing is deleted or moved. The plan stays as it is.' },
-    { kind: 'try', head: 'Open the sessions on hold', set: { ill_mode: 'rest' }, target: 'ill.hold',
-      text: 'Press <b>Planned today, on hold</b>.', until: S => S.ill_held, ok: 'The session shows. <b>Hide</b> folds it again.',
-      robot: [['act', 'ill.hold']], real: 'Today › Planned today, on hold › Show' },
-    { kind: 'try', head: 'I feel well again', set: { ill_mode: 'rest' }, target: S => S.sheet === 'ill.since' ? 'ill.two' : 'ill.well',
-      text: 'Press <b>I feel well again</b>. The app asks <b>Since when have you felt well?</b> with Today, Yesterday and 2 days ago. Choose <b>2 days ago</b>.',
-      until: S => S.ill_mode === 'back', ok: 'The next steps get their dates. Step 2 starts once you have felt well for 2 full days, so the coral card gives way to a green band. Had you chosen <b>Today</b>, the coral card would stay, with a green tick line: <b>You feel well since today. Easy training starts again</b> and the day; the button then reads <b>Change since when</b>.',
-      robot: [['act', 'ill.well'], ['act', 'ill.since', '2']], real: 'Today › I feel well again',
-      hint: 'Before 2.44 you went through Unwell, I’m ill and Symptom-free since. Now it is one button.' },
-    { kind: 'look', head: 'The green band: step 2 of 5', set: { ill_mode: 'back' }, target: 'ill.band',
-      text: 'The band says <b>Back from illness · step 2 of 5</b>, then the step and its day, for example <b>Two easy days · day 1 of 2</b>. A line says <b>A lighter time while you come back from the illness.</b>',
-      hint: 'Green means one thing here: you are on the way back.' },
+      text: 'It says <b>Resting after illness</b>, the day of the illness and <b>step 1 of 5</b>. In bold: <b>No training today.</b> Then: your planned sessions are skipped while you rest, and they are gone for good. Small bars below stand for the steps of the way back.',
+      hint: 'Coral means one thing: you are resting. It is not the red of the Stop sign. The Today tab carries a small coral Rest meanwhile; on the way back a green mark with the picture of your step.' },
+    { kind: 'try', head: 'Today’s skipped sessions', set: { ill_mode: 'rest' }, target: 'ill.hold',
+      text: 'Today’s sessions are folded into <b>Planned today, skipped while you rest</b>. The week and tomorrow are hidden, with one line saying so. Press the row.',
+      until: S => S.ill_held, ok: 'The session shows. <b>Hide</b> folds it again. Nothing is moved, and a rest day of an illness is never counted as less than planned.',
+      robot: [['act', 'ill.hold']], real: 'Today › Planned today, skipped while you rest › Show' },
+    { kind: 'try', head: 'I feel well again', set: { ill_mode: 'rest' }, target: S => S.sheet === 'ill.since' ? 'ill.sincetoday' : 'ill.well',
+      text: 'Press <b>I feel well again</b>. The app asks <b>Since when have you felt well?</b> with Today, Yesterday and 2 days ago. Choose <b>Today</b>.',
+      until: S => S.ill_well !== null, ok: 'A green tick line says <b>You feel well since today. Easy training starts again Sat 19 Sep.</b> The button now reads <b>Change since when</b>, and beside it <b>Not well after all</b>.',
+      robot: [['act', 'ill.well'], ['act', 'ill.since', '0']], real: 'Today › I feel well again',
+      hint: 'The coral card stays until you have felt well for 2 full days. Then step 2 starts and the card gives way to a green band.' },
+    { kind: 'try', head: 'Said it too early', set: { ill_mode: 'rest', ill_well: 0 }, target: S => S.sheet === 'ill.what' ? 'ill.early' : 'ill.nw',
+      text: 'Felt well too soon? Press <b>Not well after all</b>. It asks <b>What is it?</b> On the coral card the answers are <b>The illness is back</b> and <b>I said it too early</b>. Press <b>I said it too early</b>.',
+      until: S => S.ill_took, ok: 'Your tap is taken back. The card says <b>Taken back. You are resting. Tap I feel well again when you do.</b>',
+      robot: [['act', 'ill.nw'], ['act', 'ill.early']], real: 'Today › Not well after all',
+      hint: 'Not well after all shows only after you have said you feel well. Every answer is only ever more careful.' },
+    { kind: 'look', head: 'The green band: step 2 of 5', shot: 'sug-05-ladder',
+      text: 'At the top of Today: <b>Back from illness · step 2 of 5</b>, then the step and its day, <b>Two easy days · day 1 of 2</b>, and five bars. Under it the small button <b>Not well after all</b>. Today’s run carries the chip <b>Easy only</b>.',
+      hint: 'Green means one thing here: you are on the way back. The small runner on the Today tab says the same. If an easy session went hard, the band says so gently.' },
     { kind: 'try', head: 'Show the steps', set: { ill_mode: 'back' }, target: 'ill.band',
       text: 'Press the band, or <b>Show steps</b>.', until: S => S.ill_open, ok: 'The card <b>THE WAY BACK</b> opens right under the band. <b>Hide steps</b> closes it.',
       robot: [['act', 'ill.steps']], real: 'Today › Back from illness › Show steps' },
     { kind: 'look', head: 'The way back card', set: { ill_mode: 'back', ill_open: true }, target: 'ill.today',
-      text: 'First, one plain line: “After an illness you come back in 5 steps …”. Then a bold line starting <b>Today:</b> that says what this means for today. Then the five steps, numbered 1 to 5. A finished step carries a tick, the step you are on is filled, a step to come has its number in a ring.',
-      hint: 'The green tick still means done. The five steps have their dates on the right.' },
-    { kind: 'look', head: 'A picture for the step', set: { ill_mode: 'back' }, target: 'ill.band',
-      text: 'Since 2.45 the coral card and the green band each carry a small picture of your step at the left: a moon for Rest, a walker for Two easy days, breathing for a cold, a runner for Week 1 back, rising bars for Week 2 back and the plan for Back on your plan.',
-      hint: 'They are the same pictures as on the way back list. You see the step at a glance. Pretend screen: the picture is not drawn here.' },
-    { kind: 'look', head: 'Back on your plan, for one day', set: { ill_mode: 'back' }, target: 'ill.band',
-      text: 'The day after the last step, the green band turns into a small green note: the plan picture, in bold <b>Back on your plan</b>, and <b>Your way back after illness is done. Train as your plan says.</b> It goes away by itself the next day. Since 2.46 it can be tapped: a small line says <b>See how it went ›</b>.',
-      hint: 'The Today tab carries no mark that day. Pretend screen: the note is not drawn here.' },
-    { kind: 'look', head: 'Your way back, in figures', set: { ill_mode: 'back' }, target: 'ill.band',
-      text: 'A tap on the note opens a short page, <b>Your way back</b>, with <b>Done</b> (Escape on the Mac). Only figures, each with its name: <b>Ill since</b>, <b>Back on your plan</b>, <b>Days away from training</b>, <b>Easy sessions trained</b>, <b>Sessions trained on the way back</b> and <b>Days the way back took</b>.',
-      hint: 'Only sessions that are done count. Pretend screen: the page is not drawn here.' },
-    { kind: 'look', head: 'A gentle note, and the page again', set: { ill_mode: 'back' }, target: 'ill.band',
-      text: 'Since 2.47, if an easy session on the easy-only steps was rated effort 7 or more, <b>Your way back</b> adds one orange-ish line, for example <b>On Mon 2 Nov an easy session went hard (effort 7 or more). Next time, keep it gentle on the easy steps.</b> After the way back, <b>Progress</b> shows a row <b>Your way back</b> that opens the same page again.',
-      hint: 'A hint, not an alarm. Pretend screen: the page is not drawn here.' },
-    { kind: 'look', head: 'A gentle note on Today, and every way back', set: { ill_mode: 'back' }, target: 'ill.band',
-      text: 'Since 2.48 the green band itself says it: <b>Yesterday an easy session went hard (effort 8). Keep the next ones gentle: easy only on this step.</b> After more than one illness, <b>Progress</b> shows <b>Your ways back · 2</b> and opens a list, newest first. On a done session, <b>Not done after all</b> asks <b>Take this session back to not done?</b> and removes its time, distance, effort and heart rate; your note stays. With a cold, Today says <b>You have a cold</b> and has <b>The cold is gone</b>.',
-      hint: 'A hint, not an alarm. Pretend screen: these are not drawn here.' },
-    { kind: 'look', head: 'Easy only', set: { ill_mode: 'back' }, target: 'ill.easy',
-      text: 'During <b>Two easy days</b>, the cold step and <b>Week 1 back</b>, each of today’s session cards carries a small green <b>Easy only</b> tag. It says how to do the session, not that it changed.',
-      hint: 'In Week 2 back and Back on your plan the tag is gone.' },
-    { kind: 'look', head: 'A mark on the Today tab', set: { screen: 'ill.marks' }, target: 'ill.mrest',
-      text: 'While you rest, the Today tab carries a small coral <b>Rest</b>. On the way back it carries a green mark with the white picture of your step: a walker, breathing, a runner, rising bars or the plan (since 2.46; before it read <b>2/5</b>). You see where you are from any page.',
-      hint: 'Pretend drawing of the mark. The real one sits on the Today tab at the bottom of the iPhone.' },
+      text: 'First a plain line: “After an illness you come back in 5 steps …”. Then a bold line starting <b>Today:</b>. Then the steps: Rest, Two easy days, <b>Half and all easy</b>, <b>Three quarters</b>, Back on your plan. A finished step carries a tick, the step you are on is filled.',
+      hint: 'The green tick still means done. In the real app each step has its dates on the right.' },
+    { kind: 'look', head: 'How long the way back lasts', set: { ill_mode: 'back', ill_open: true }, target: 'ill.way',
+      text: 'Since 2.49 it follows your days away, from the first ill day to the day training starts again. <b>Half and all easy</b> and <b>Three quarters</b> each last half the days away: at least 7, at most 21. Then 7 days Back on your plan. Away under 7 days: neither step.',
+      hint: 'Here you were away 11 days: 7 days for each step. 20 days away gives 10 and 10. Rest and the two easy days stay as they were. A new illness during the way back, or within 7 days after it, counts from the first ill day and is one way back.' },
+    { kind: 'look', head: 'Away a long time', shot: 'ill-01-long',
+      text: 'Here you were away 26 days, so <b>Half and all easy</b> lasts 13 days: the band says <b>day 3 of 13</b>. From 21 days away an orange note follows: the later weeks of your plan may be too much; make a new plan before Fri 9 Oct in Settings, Your plan, Make a new plan.',
+      hint: 'Under the band sits the small button <b>Not well after all</b>.' },
+    { kind: 'try', head: 'Just not right yet', set: { ill_mode: 'back' }, target: S => S.sheet === 'ill.what' ? 'ill.notyet' : 'ill.nw',
+      text: 'On the way back, press <b>Not well after all</b>. Here the answers are <b>The illness is back</b> and <b>Just not right yet</b>. Press <b>Just not right yet</b>.',
+      until: S => S.ill_nr, ok: 'The step is 3 days more careful. The line says <b>You said today you are not right yet. Easy days go on until Fri 18 Sep. Then: Half and all easy.</b>',
+      robot: [['act', 'ill.nw'], ['act', 'ill.notyet']], real: 'Today › Back from illness › Not well after all',
+      hint: 'Once a day. On Half and all easy it adds 3 days; on a later step you go a step back for 3 days. The old button Still not right on the I’m ill page is gone.' },
+    { kind: 'look', head: 'Not right yet, on the real page', shot: 'ill-02-notright',
+      text: 'After <b>Just not right yet</b>, the line under the button says: <b>You said today you are not right yet. 3 days of half the minutes and all easy again, until Fri 18 Sep. Then Three quarters goes on until Wed 23 Sep.</b> The band is back on <b>Half and all easy · day 1 of 3</b>.',
+      hint: 'Once a day at most.' },
+    { kind: 'look', head: 'The illness is back', shot: 'ill-03-relapse',
+      text: '<b>The illness is back</b> makes you ill again from today, the same illness. The coral card <b>Resting after illness</b> returns, with <b>You said today the illness is back. You are resting again. When it has gone, tap I feel well again. The 2 full days of rest start then.</b>',
+      hint: 'With a cold the button reads The cold is back. I feel well again cannot then pick a day before that tap. Today’s session sits in the dashed row, skipped while you rest.' },
+    { kind: 'look', head: 'Ill close to the race', shot: 'ill-04-race',
+      text: 'When race day is within 10 days, a calm card comes on Today: <b>Race day is in 8 days</b>, when your way back ends against race day, what the steps say on race day, and always <b>Whether you start is a decision for a doctor, never for this app.</b>',
+      hint: 'It changes nothing and has no button. While you are still ill it says the last day is not known yet; with the Stop sign on, that all training is paused.' },
+    { kind: 'try', head: 'What easy means', set: { ill_mode: 'back' }, target: S => S.screen === 'ill.session' ? 'ill.means' : 'ill.ses',
+      text: 'On Two easy days, a cold and Half and all easy, each session carries a green <b>Easy only</b> tag. Press the run to open its page.',
+      until: S => S.screen === 'ill.session', ok: 'Under the title: <b>Easy = you can speak in full sentences the whole time.</b> and <b>Chest pain, a racing pulse or unusual breathlessness: stop, and tap Unwell on Today.</b>',
+      robot: [['act', 'ill.open']], real: 'Today › a session on an easy-only step',
+      hint: 'A swim says calm breathing, and you could chat at every wall; strength says light weights. Only on sessions to do, until the step ends.' },
+    { kind: 'look', head: 'Back on your plan, and how it went', set: { ill_mode: 'back' }, target: 'ill.band',
+      text: 'The day after the last step, the band turns into a small green note, <b>Back on your plan</b>, for one day. <b>See how it went ›</b> opens <b>Your way back</b>: Ill since, Days away from training, Easy sessions trained and more, each figure beside its name.',
+      hint: 'Afterwards Progress has a row Your way back (or Your ways back · 2, newest first). Reminders come back when the way back ends. Pretend screen: the note is not drawn here.' },
     { kind: 'check', head: 'Does saying you are ill change the plan?', text: 'You press I’m ill and leave Today as it is. What happens to your plan?',
-      answers: ['The app lightens the next days by itself', 'Nothing. Only a suggestion you accept with Take it changes it', 'The app deletes today’s sessions'], right: 1,
-      ok: 'Right. While you rest the app leaves the plan as it is. In the later steps it offers one card that makes the coming days lighter, and the plan changes only when you press Take it.' },
-    { kind: 'check', head: 'What does I feel well again do?', text: 'You press I feel well again on the coral card. What follows?',
-      answers: ['It asks since when, and the next steps get their dates', 'It deletes the illness and your plan is normal at once', 'It sends a note to your doctor'], right: 0,
-      ok: 'Right. You choose Today, Yesterday or 2 days ago. The steps then get their dates; Easy only and the green band follow when step 2 starts.' },
+      answers: ['The app lightens the next days by itself', 'Nothing. Only a suggestion you accept with Take it changes it', 'The app moves today’s sessions to later'], right: 1,
+      ok: 'Right. While you rest the sessions are skipped and gone for good, but the plan itself stays. In the later steps a card offers lighter days, and the plan changes only when you press Take it.' },
+    { kind: 'check', head: 'A longer illness', text: 'You were away 20 days. How long does Half and all easy last?',
+      answers: ['Always 7 days', '10 days, and Three quarters 10 days too', 'It is left out'], right: 1,
+      ok: 'Right. Each of the two steps lasts half the days away, at least 7 and at most 21. Under 7 days away both are left out.' },
   ],
 });

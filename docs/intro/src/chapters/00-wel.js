@@ -30,7 +30,7 @@ CHAPTER({
       <span class="k-muted k-small">Why: easy aerobic — builds your base without costing much.</span>
       <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span>
       <div class="k-card"><span class="k-cap">Purpose</span><span>Turnover</span></div>
-      <div class="k-line">${K.btn('Done · 35m', 'wel.note', { main: true, icon: 'check' })}${K.btn('Log details', 'wel.note')}${K.btn('Move', 'wel.note')}</div>`,
+      <div class="k-line">${K.btn('Done · 35m', 'wel.note', { main: true, icon: 'check' })}${K.btn('Log details', 'wel.note')}${K.btn('Missed', 'wel.note')}${K.btn('Move', 'wel.note')}</div>`,
     /* The same app on the iPad and the Mac: a side list instead of the six tabs, with one more page — Plan. */
     'wel.wide': S => `
       <h1 class="k-h1">Today</h1>

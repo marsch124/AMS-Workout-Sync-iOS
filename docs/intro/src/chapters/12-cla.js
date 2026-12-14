@@ -25,8 +25,8 @@ CHAPTER({
       ${K.back('Settings', 'cla.back')}
       <b class="cla-title">Claude</b>
       <div class="k-card k-muted k-small"><p class="cla-line">It picks among the choices the rule book offers and words the reason. It changes nothing; you still tap.</p>
-        <p class="cla-line">Nothing else is sent: not your name, notes, session titles, photographs, tests, zones, weight, or the Health and Garmin morning numbers.</p>
-        <p class="cla-line">It costs about a dollar a month, never more than 12 US dollars a month. The app stops asking when the month reaches it.</p></div>
+        <p class="cla-line">For a suggestion, nothing else is sent: not your name, notes, session titles, photographs, tests, zones, weight, or the Health and Garmin morning numbers.</p>
+        <p class="cla-line" data-t="cla.cost">It costs about a dollar a month without the Coach; with daily Coach chats perhaps 5 to 10. Never more than 12 US dollars a month, counted over all your devices together: the app stops asking when the month reaches it.</p></div>
       ${S.cla_key ? `<div class="k-card"><b class="k-oktext">Key saved</b><span class="k-muted k-small">••••••••••••</span></div>
         <div><button class="k-btn k-danger" data-act="cla.remove" data-t="cla.remove"><span>Remove the key</span></button></div>`
       : `${K.input('cla_typed', S, { ph: 'Type your Anthropic key', t: 'cla.key' })}
@@ -34,7 +34,8 @@ CHAPTER({
         <div class="k-line">${K.btn('Cancel', 'cla.cancel')}${K.btn('Save', 'cla.save', { main: true, t: 'cla.save' })}</div>`}
       <div class="k-card">${K.switch(S.cla_on, 'Let Claude choose among the suggestions', 'cla.on', { t: 'cla.on', off: !S.cla_key })}
         ${S.cla_key ? '' : '<span class="k-muted k-small">Needs a key first.</span>'}</div>
-      <b class="k-small" data-t="cla.month">${S.cla_key ? 'This month: 0.12 US dollars of 12.00 · 6 answers' : 'This month: 0.00 US dollars of 12.00 · 0 answers'}</b>
+      <div class="k-col cla-month" data-t="cla.month"><b class="k-small">${S.cla_key ? 'This month: 4.20 of 12 US dollars, all devices' : 'This month: 0.00 of 12 US dollars, all devices'}</b>
+        <span class="k-muted k-small">${S.cla_key ? 'Of that: this iPhone 2.10, Mac 1.60, iPad 0.50.' : 'Of that: this iPhone 0.00.'}</span></div>
       <span class="k-cap">What Claude answered</span>
       ${S.cla_key ? `<div class="k-card"><b class="k-small">16 Sep, 07:12 · Chose: Mon swim: no pool while away ${CLA_ARROW()} easy run 35 min</b>
         <span class="k-small">Why: you are away until 19 Sep without a pool; an easy run keeps the day aerobic.</span><span class="k-muted k-small">0.02 US dollars</span></div>`
@@ -47,7 +48,7 @@ CHAPTER({
       <div class="k-card"><span class="k-muted k-small">Your season as plain text: the phases, your tests and zones, the last 8 weeks and the next 4. Paste it into the Claude app to talk it over. This sends nothing by itself.</span>
         <div>${K.btn('Share the plan as text', 'cla.share', { t: 'cla.share', icon: 'share' })}</div></div>
       ${S.cla_shared ? `<div class="k-band k-ok">${icon('info')}<span>The usual Send menu opens (Messages, Mail, AirDrop). The text goes nowhere until you choose one.</span></div>` : ''}
-      <span class="k-muted k-small">Your key stays on this device only.</span>`,
+      <span class="k-muted k-small">Your key reaches your other devices through iCloud Keychain.</span>`,
     /* The suggestion card on Today, with the choices of the rule book. */
     'cla.card': S => `
       <h1 class="k-h1">Today</h1>
@@ -69,13 +70,13 @@ CHAPTER({
             <div class="k-col" style="padding:10px 12px">${CLA_LINES.map(l => `<span class="k-small">${esc(l)}</span>`).join('')}
             <span class="k-muted k-small">Written by Claude from this week’s numbers. Kept under Settings ${CLA_ARROW()} Claude.</span></div>`
           : `${K.hero({ cap: 'YOUR WEEK WITH CLAUDE', lines: ['Five short lines about the week, and one question to think about.'], t: 'cla.head' })}
-            <div class="k-col" style="padding:10px 12px"><span class="k-muted k-small">This week’s training numbers and your answers to the two questions — no names, no notes. It counts toward the 5 US dollars a month.</span>
+            <div class="k-col" style="padding:10px 12px"><span class="k-muted k-small">This week’s training numbers and your answers to the two questions — no names, no notes. It counts toward the 12 US dollars a month.</span>
             <button class="k-btn k-main k-full" data-act="cla.write" data-t="cla.write"><span>Write my week</span></button></div>`}</div>`,
     /* Ask about your plan. */
     'cla.ask': S => `
       <div class="k-top"><span class="k-sp"></span><b class="cla-title">Ask about your plan</b><span class="k-sp"></span>${K.btn('Done', 'cla.done')}</div>
       ${K.hero({ cap: 'ASK ABOUT YOUR PLAN', lines: ['Claude explains the plan and the rule book. It never changes anything; to change something you use Move, Change or the suggestion card.'] })}
-      <span class="k-muted k-small">Your question, this week and the next two weeks of the plan (day, sport, minutes, effort), the phase, the rule book’s limits in words, and the names of your zones — no figures, no names, no notes. It counts toward the 5 US dollars a month.</span>
+      <span class="k-muted k-small">Your question, this week and the next two weeks of the plan (day, sport, minutes, effort), the phase, the rule book’s limits in words, and the names of your zones — no figures, no names, no notes. It counts toward the 12 US dollars a month.</span>
       ${K.input('cla_q', S, { ph: CLA_EXAMPLES[0], t: 'cla.field' })}
       <div class="k-col" style="gap:5px">${CLA_EXAMPLES.map((e, i) => K.chip(e, { act: 'cla.ex', arg: i, t: 'cla.ex:' + i }).replace('class="k-chip', 'class="cla-chip k-chip')).join('')}</div>
       <button class="k-btn k-main k-full" data-act="cla.send" data-t="cla.send"${S.cla_q.trim() ? '' : ' disabled'}><span>Ask</span></button>
@@ -117,8 +118,8 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Claude is built in, and optional', shot: 'cla-02-page-nokey',
-      text: 'Settings › Claude. Without your own Anthropic key nothing happens: the switch says <b>Needs a key first.</b> and the app works by its rules alone. The page says first what would be sent, and the key stays on this device.',
-      hint: 'Claude may only choose among options the rule book already made, or write words. It never changes your plan.', real: 'Settings › Claude' },
+      text: 'Settings › Claude. The page says first what would be sent, and what it costs: never more than 12 US dollars a month, counted over all your devices together. At the foot: <b>Type your Anthropic key</b>, Cancel and Save. Without a key the app works by its rules alone.',
+      hint: 'Claude may only choose among options the rule book already made, or write words. It never changes your plan. A key you type once reaches your other devices through iCloud Keychain.', real: 'Settings › Claude' },
     { kind: 'try', head: 'Save with nothing typed', text: 'Press <b>Save</b> with the field empty.', target: 'cla.save',
       until: S => !!S.cla_prob, ok: 'A red line says what is missing: Nothing typed yet. Nothing is kept.', robot: [['act', 'cla.save']], real: 'Settings › Claude' },
     { kind: 'try', head: 'Type a key and save it', text: 'Type any key (this is only practice), then press <b>Save</b>.',
@@ -126,11 +127,14 @@ CHAPTER({
       ok: 'The page says Key saved with a row of dots. The real app first asks Anthropic with one tiny test message that holds nothing of yours, and keeps a key only if it is accepted.',
       robot: [['in', 'cla_typed', 'practice-key'], ['act', 'cla.save']] },
     { kind: 'try', head: 'Switch Claude on', text: 'Press the switch <b>Let Claude choose among the suggestions</b>.', set: { cla_key: true }, target: 'cla.on',
-      until: S => S.cla_on, ok: 'Claude is on. Under the switch the page counts the month: This month: 0.12 US dollars of 12.00 · 6 answers (invented). It stops asking at 12.00.',
+      until: S => S.cla_on, ok: 'Claude is on. Under it the page counts the month for all your devices together, for example This month: 4.20 of 12 US dollars, all devices. It stops asking at 12.',
       robot: [['act', 'cla.on']] },
-    { kind: 'look', head: 'The key, the cost and the log', shot: 'cla-01-page-key',
+    { kind: 'look', head: 'The key, the cost and the log', set: { cla_key: true, cla_on: true }, target: 'cla.remove', real: 'Settings › Claude',
       text: 'With a key saved: <b>Key saved</b> in green, <b>Remove the key</b>, the switch, the month line and the list <b>What Claude answered</b>. It shows the last 30 answers: the time, what Claude chose, the reason and the cost. Never your key and never your plan.',
       hint: 'Further down: Your weeks with Claude, Ask about your plan, and Export for Claude.' },
+    { kind: 'look', head: 'One limit for all your devices', set: { cla_key: true, cla_on: true }, target: 'cla.month',
+      text: 'The 12 US dollars a month are one limit for your iPhone, iPad and Mac together. The bold line says <b>This month: 4.20 of 12 US dollars, all devices</b>. The grey line under it says what each spent: <b>Of that: this iPhone 2.10, Mac 1.60, iPad 0.50.</b>',
+      hint: 'This device comes first, then the others, largest first. When the sum reaches 12, every device stops asking until the new month. Before 2.49 each device had its own 12.', real: 'Settings › Claude' },
     { kind: 'try', head: 'Take the key away', text: 'Press <b>Remove the key</b>, then <b>Remove the key</b> again to confirm. <b>Keep it</b> would leave everything as it is.',
       set: { cla_key: true, cla_on: true }, target: S => S.sheet ? 'cla.confirm' : 'cla.remove', until: S => !S.cla_key,
       ok: 'The key is gone and the switch is off. The suggestions come from the rule book alone; you can type a key again at any time.',
