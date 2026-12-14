@@ -66,6 +66,13 @@ final class ClaudeClient: ObservableObject {
     private var notUnderstoodInARow = 0
 
     @Published private(set) var meter: ClaudeMeter
+    /*
+     * 2.49: what every device spent this month — one entry per device, this device's own kept equal to `meter`.
+     * Kept here so the sum is known without a connection, and met in iCloud as Sync/claude-spend.json.
+     */
+    @Published private(set) var spend: ClaudeSpendDoc
+    /* The own entry changed: iCloud is met a moment later (set by Store, as for the diary). */
+    var onChange: (() -> Void)?
     @Published private(set) var log: [ClaudeLogEntry]
     @Published private(set) var keySaved: Bool
     /* What Anthropic last refused for a reason that does not pass by itself; kept across restarts. */
@@ -87,6 +94,7 @@ final class ClaudeClient: ObservableObject {
     }
     private static var meterURL: URL { folder.appendingPathComponent("claude-meter.json") }
     private static var logURL: URL { folder.appendingPathComponent("claude-log.json") }
+    private static var spendURL: URL { folder.appendingPathComponent(ClaudeSpendDoc.fileName) }
 
     init() {
         let config = URLSessionConfiguration.ephemeral
@@ -96,6 +104,7 @@ final class ClaudeClient: ObservableObject {
         keySaved = ClaudeKey.isSaved
         meter = (try? JSONDecoder().decode(ClaudeMeter.self, from: Data(contentsOf: Self.meterURL))) ?? .fresh()
         log = (try? JSONDecoder().decode([ClaudeLogEntry].self, from: Data(contentsOf: Self.logURL))) ?? []
+        spend = (try? ClaudeSpendDoc.decoded(Data(contentsOf: Self.spendURL))) ?? ClaudeSpendDoc()
         refused = UserDefaults.standard.string(forKey: Self.refusedKey).flatMap(ClaudeTrouble.init(rawValue:))
         if refused == .notUnderstood, UserDefaults.standard.string(forKey: Self.refusedVersionKey) != Self.appVersion {
             // The app was updated since: the new version may well be answered.
@@ -106,8 +115,103 @@ final class ClaudeClient: ObservableObject {
         if ClaudeKey.isFake {
             meter = ClaudeMeter(month: ClaudeMeter.monthKey(Date()), inputTokens: 7300, outputTokens: 420, dollars: 0.12, answers: 6)
             log = Self.invented()
+            // AMSWS_CLAUDE_DEVICES=1: two more invented devices, for a picture of the per-device line.
+            spend = ClaudeSpendDoc()
+            if ProcessInfo.processInfo.environment["AMSWS_CLAUDE_DEVICES"] != nil {
+                spend.devices["invented-mac"] = .init(month: meter.month, dollars: 1.60, answers: 14, kind: "Mac")
+                spend.devices["invented-ipad"] = .init(month: meter.month, dollars: 0.50, answers: 5, kind: "iPad")
+            }
         }
         #endif
+    }
+
+    // MARK: one limit for all devices (2.49)
+
+    /* The month's one number: this device's own spend plus what the others spent, as last known here. */
+    var monthTotal: Double { spend.total(own: meter, device: Device.id) }
+
+    /* May a new question start? Checked against all devices together, plus what is on its way here. */
+    private func canSpend(reserved: Double = 0) -> Bool {
+        spend.canSpend(own: meter, device: Device.id, reserved: reserved)
+    }
+
+    /* After every answer: the meter, this device's own entry in the shared file, and a meeting with iCloud. */
+    private func book(_ usage: ClaudeUsage) {
+        meter.add(usage: usage)
+        save(meter, to: Self.meterURL)
+        spend.setOwn(device: Device.id, kind: Device.word, meter: meter)
+        saveSpend()
+        onChange?()
+    }
+
+    private func saveSpend() {
+        if let data = try? spend.encoded() { try? data.write(to: Self.spendURL, options: .atomic) }
+    }
+
+    /* What this device takes to a meeting with iCloud: its own entry is always its own meter. Nothing while it never spent. */
+    func spendForMeeting() -> ClaudeSpendDoc {
+        if meter.dollars > 0 || spend.devices[Device.id] != nil {
+            var doc = spend
+            doc.setOwn(device: Device.id, kind: Device.word, meter: meter)
+            if doc != spend { spend = doc; saveSpend() }
+        }
+        return spend
+    }
+
+    /*
+     * The joined file from a meeting. The other devices' entries are taken as they are. This device's own entry
+     * can only be higher than its meter when the meter's file was lost here: then the meter takes the higher sum,
+     * so a lost file never gives the month's money a second time.
+     */
+    func takeFromCloud(_ joined: ClaudeSpendDoc) {
+        #if DEBUG
+        if ClaudeKey.isFake { return }
+        #endif
+        if let own = joined.devices[Device.id], own.month == meter.month, own.dollars > meter.dollars {
+            meter.dollars = own.dollars
+            meter.answers = max(meter.answers, own.answers)
+            save(meter, to: Self.meterURL)
+        }
+        guard joined != spend else { return }
+        spend = joined
+        saveSpend()
+    }
+
+    /* For Settings › Connections: when Anthropic last answered a question, and whether the newest one got no answer. */
+    var lastAnswered: Date? { log.first { $0.failure == nil || $0.inputTokens > 0 }?.at }
+    var lastWentUnanswered: Bool { log.first.map { $0.failure != nil && $0.inputTokens == 0 } ?? false }
+
+    /*
+     * "Read all again" on Settings › Connections: one tiny question ("Reply OK", at most 16 tokens — a small
+     * fraction of a cent, booked like any other), so the row says what is true now and a refusal that has
+     * since been set right is cleared. Nothing is asked while Claude is off or the month's cap is reached.
+     */
+    func checkNow() async {
+        #if DEBUG
+        if ClaudeKey.isFake { return }
+        #endif
+        guard isOn, let key = ClaudeKey.read(), canSpend(reserved: reserved) else { return }
+        let body = ClaudePick.testBody()
+        let estimate = ClaudeUsage.estimate(forBody: body)
+        guard let (status, data) = await post(body, key: key) else {
+            note("No answer from Anthropic (timed out or offline)", menu: [], kind: "check")
+            return
+        }
+        guard status == 200 else {
+            let trouble = ClaudeTrouble.read(status: status, body: data)
+            remember(trouble)
+            note((trouble?.logWords ?? "Anthropic answered with an error") + " (\(status))", menu: [], kind: "check")
+            return
+        }
+        notUnderstoodInARow = 0
+        setRefused(nil)
+        let usage = ClaudePick.usage(in: data) ?? estimate
+        book(usage)
+        let entry = ClaudeLogEntry(at: Date(), menu: [], pick: nil, why: "",
+                                   inputTokens: usage.input + usage.cacheCreation + usage.cacheRead,
+                                   outputTokens: usage.output, dollars: usage.dollars, kind: "check", label: "Checked the connection")
+        log = Array(([entry] + log).prefix(200))
+        save(log, to: Self.logURL)
     }
 
     /* The switch: off until he turns it on, and only usable with a key. */
@@ -135,7 +239,8 @@ final class ClaudeClient: ObservableObject {
         }
         #endif
         guard isOn else { return nil }
-        return refused ?? (meter.canSpend() ? nil : .capReached)
+        // 2.49: the cap counts all his devices together.
+        return refused ?? (canSpend() ? nil : .capReached)
     }
 
     private func setRefused(_ trouble: ClaudeTrouble?) {
@@ -158,11 +263,11 @@ final class ClaudeClient: ObservableObject {
         setRefused(trouble)
     }
 
-    var monthLine: String {
-        let m = meter.current()
-        let n = m.answers == 1 ? "1 answer" : "\(m.answers) answers"
-        return String(format: "This month: %.2f US dollars of %.2f · ", m.dollars, ClaudeMeter.defaultCap) + n
-    }
+    /* 2.49: "This month: 4.20 of 12 US dollars, all devices" — one number for all his devices. */
+    var monthLine: String { ClaudeSpendDoc.monthLine(total: monthTotal) }
+
+    /* "Of that: this iPhone 2.10, Mac 1.60, iPad 0.50." */
+    var monthPartsLine: String { spend.partsLine(own: meter, device: Device.id, kind: Device.word) }
 
     func keyChanged() {
         keySaved = ClaudeKey.isSaved
@@ -179,7 +284,7 @@ final class ClaudeClient: ObservableObject {
                                 usage: ClaudeUsage(input: 1200, output: 40))
         }
         #endif
-        guard isOn, let key = ClaudeKey.read(), meter.canSpend(reserved: reserved) else { return nil }
+        guard isOn, let key = ClaudeKey.read(), canSpend(reserved: reserved) else { return nil }
         let request = ClaudePick.request(for: suggestion, context: context)
         let body = ClaudePick.body(system: request.system, user: request.user)
         // 2.48: held back against the cap until this question is answered, so questions asked together cannot all pass it.
@@ -205,8 +310,7 @@ final class ClaudeClient: ObservableObject {
         let answer = ClaudePick.read(data, menuCount: ClaudePick.menuCount(for: suggestion))
         // What was asked for is paid for, usable or not. 2.48: an answer without its usage is booked at the cautious guess, not at 0.
         let usage = answer?.usage ?? ClaudePick.usage(in: data) ?? estimate
-        meter.add(usage: usage)
-        save(meter, to: Self.meterURL)
+        book(usage)
         let entry = ClaudeLogEntry(at: Date(), menu: menu, pick: answer?.pick,
                                    why: answer?.why ?? "", inputTokens: usage.input + usage.cacheCreation + usage.cacheRead,
                                    outputTokens: usage.output, dollars: usage.dollars)
@@ -226,7 +330,7 @@ final class ClaudeClient: ObservableObject {
         #if DEBUG
         if ClaudeKey.isFake { return .answer(fake) }
         #endif
-        guard isOn, let key = ClaudeKey.read(), meter.canSpend(reserved: reserved) else { return .none }
+        guard isOn, let key = ClaudeKey.read(), canSpend(reserved: reserved) else { return .none }
         // 2.48: held back against the cap until this question is answered (see `pick`).
         let estimate = ClaudeUsage.estimate(forBody: body)
         reserved += estimate.dollars
@@ -246,8 +350,7 @@ final class ClaudeClient: ObservableObject {
         let value = read(data)
         // 2.48: an answer without its usage is booked at the cautious guess, not at 0.
         let usage = ClaudePick.usage(in: data) ?? estimate
-        meter.add(usage: usage)
-        save(meter, to: Self.meterURL)
+        book(usage)
         let entry = ClaudeLogEntry(at: Date(), menu: [], pick: nil, why: detail,
                                    inputTokens: usage.input + usage.cacheCreation + usage.cacheRead,
                                    outputTokens: usage.output, dollars: usage.dollars,

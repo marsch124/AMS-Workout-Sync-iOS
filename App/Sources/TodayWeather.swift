@@ -44,6 +44,10 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
     private var askedAuthorisation = false
     /* 2.48: when the last fetch failed (this run only). */
     private var lastFailed: Date?
+    /* 2.49, for Settings › Connections: when the forecast last came, whether the last try failed, and whether iOS keeps the place from the app. */
+    @Published private(set) var lastGood: Date? = UserDefaults.standard.object(forKey: "weather.lastGood") as? Date
+    @Published private(set) var failed = false
+    var placeRefused: Bool { manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted }
 
     override init() {
         super.init()
@@ -52,21 +56,28 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
     }
 
     /* Today's forecast, from the cache when it is under an hour old. Never throws, never shows an error. */
-    func refresh(day: String) async {
-        if WeatherSwitch.fake { snapshot = Self.invented(day: day); return }
+    /* 2.49: `now: true` is "Read all again" on Settings › Connections: it does not wait for the hour or the two minutes. */
+    func refresh(day: String, now: Bool = false) async {
+        if WeatherSwitch.fake { snapshot = Self.invented(day: day); lastGood = snapshot?.fetchedAt; return }
         guard WeatherSwitch.isOn else { snapshot = nil; return }
-        if let s = snapshot, s.day == day, Date().timeIntervalSince(s.fetchedAt) < 3600 { return }
-        // 2.48: after a fetch that failed, the next try comes two minutes later — not at every look, not after an hour.
-        if let f = lastFailed, Date() >= f, Date().timeIntervalSince(f) < 120 { return }
+        if !now {
+            if let s = snapshot, s.day == day, Date().timeIntervalSince(s.fetchedAt) < 3600 { return }
+            // 2.48: after a fetch that failed, the next try comes two minutes later — not at every look, not after an hour.
+            if let f = lastFailed, Date() >= f, Date().timeIntervalSince(f) < 120 { return }
+        }
         guard let place = await locate() else { return }
         guard let hours = try? await Self.forecast(place), !hours.isEmpty else {
             // 2.48: the forecast already held for today stays; one from another day goes. The hour is not stamped.
             lastFailed = Date()
+            failed = true
             if let s = snapshot, s.day != day { snapshot = nil }
             return
         }
         lastFailed = nil
+        failed = false
         snapshot = WeatherSnapshot(day: day, place: place, hours: hours, fetchedAt: Date())
+        lastGood = Date()
+        UserDefaults.standard.set(lastGood, forKey: "weather.lastGood")
     }
 
     // MARK: place

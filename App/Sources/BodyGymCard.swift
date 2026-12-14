@@ -22,6 +22,9 @@ final class GymReader: ObservableObject {
 
     private var lastRead: Date?
     private var lastToday = ""
+    /* 2.49, for Settings › Connections: when the file was last read properly, and whether the last read failed. */
+    @Published private(set) var lastGood: Date? = UserDefaults.standard.object(forKey: "gym.lastGood") as? Date
+    @Published private(set) var failed = false
     private static let key = "gym.folder.bookmark.v1"
 
     private static var fake: Bool {
@@ -53,6 +56,7 @@ final class GymReader: ObservableObject {
         if Self.fake {
             if Self.fakeNoFolder { state = .noFolder; sessions = []; folderName = nil } else {
                 sessions = Self.invented(today: today); state = .ready; folderName = "AMS Workout Companion app to Garmin"
+                lastGood = Date()
             }
             lastRead = Date()
             return
@@ -72,6 +76,11 @@ final class GymReader: ObservableObject {
             UserDefaults.standard.set(fresh, forKey: Self.key)
         }
         lastRead = Date()
+        failed = bytes == nil
+        if bytes != nil {
+            lastGood = Date()
+            UserDefaults.standard.set(lastGood, forKey: "gym.lastGood")
+        }
         // 2.48: a read that failed (the file busy, still coming from iCloud, or cut short) keeps the list already
         // held. Before, it emptied the card and said there was no file.
         let fresh = bytes.map { GymSessions.parse($0) } ?? []
