@@ -189,19 +189,25 @@ final class Neighbours: ObservableObject {
         return .offer(note)
     }
 
-    /* He tapped "Log it": the minutes and effort go in through the ordinary logging, once. */
-    func logIt(_ w: Workout, _ note: NeighbourDone, store: Store) {
-        guard store.canLog, let id = note.id else { return }
+    /* 2.48: why "Log it" could not log, said under the button — before, the tap simply did nothing. */
+    static let cannotLogHere = "This session cannot be logged here just now."
+    static let noLengthKnown = "No length is known for this session. Open it and log it there."
+
+    /* He tapped "Log it": the minutes and effort go in through the ordinary logging, once. Returns why not, or nil when it was logged. */
+    @discardableResult
+    func logIt(_ w: Workout, _ note: NeighbourDone, store: Store) -> String? {
+        guard store.canLog, let id = note.id else { return Self.cannotLogHere }
         var entry = LogEntry()
         var minutes = note.minutes ?? 0
         if minutes <= 0, let mapping = store.mapping, let s = Plan.plannedSeconds(w, mapping), s > 0 { minutes = Int((s / 60).rounded()) }
-        guard minutes > 0 else { return }
+        guard minutes > 0 else { return Self.noLengthKnown }
         entry.actualDuration = String(minutes)
         if let e = note.effort, (1...10).contains(e) { entry.rpe = String(e) }
         entry.tickedFrom = NeighbourRules.tickSource(note)
         store.log(w, entry)
         loggedFrom[w.key] = id
         UserDefaults.standard.set(loggedFrom, forKey: loggedKey)
+        return nil
     }
 
     /*
@@ -296,17 +302,25 @@ struct NeighbourDoneLine: View {
     @EnvironmentObject var store: Store
     let workout: Workout
     let state: Neighbours.Strength
+    /* 2.48: why the tap on "Log it" logged nothing. */
+    @State private var whyNot: String?
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(text).font(.footnote).foregroundStyle(Theme.secondary)
-                .accessibilityIdentifier("neighbour-done")
-            if case .offer(let note) = state {
-                Button("Log it") { Neighbours.shared.logIt(workout, note, store: store) }
-                    .settingsButton(tint: Theme.today, filled: true)
-                    .accessibilityIdentifier("neighbour-log")
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Text(text).font(.footnote).foregroundStyle(Theme.secondary)
+                    .accessibilityIdentifier("neighbour-done")
+                if case .offer(let note) = state {
+                    Button("Log it") { whyNot = Neighbours.shared.logIt(workout, note, store: store) }
+                        .settingsButton(tint: Theme.today, filled: true)
+                        .accessibilityIdentifier("neighbour-log")
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            if let whyNot {
+                Text(whyNot).font(.footnote).foregroundStyle(Theme.danger)
+                    .accessibilityIdentifier("neighbour-log-why")
+            }
         }
         .padding(.horizontal, 2)
     }

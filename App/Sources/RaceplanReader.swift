@@ -14,8 +14,8 @@ import WorkoutCore
  */
 extension GarminClient {
     func raceEfforts(from: String, to: String) async throws -> [RaceEffort] {
-        let answer = try await tolerant("/activitylist-service/activities/search/activities",
-                                        ["startDate": from, "endDate": to, "limit": "99", "start": "0"])
+        // 2.48: strictly — a failure is thrown and never read as "no efforts".
+        let answer = try await activityList(["startDate": from, "endDate": to, "limit": "99", "start": "0"])
         return RaceEffort.read(answer)
     }
 
@@ -38,6 +38,8 @@ final class RaceplanReader: ObservableObject {
     private static let effortsKey = "raceplan.efforts.v1"
     private static let bracketKey = "raceplan.garminBracket.v1"
     private static let triedKey = "raceplan.lastTried.v1"
+    /* 2.48: a read that failed is tried again after two minutes, not at every look. Not kept between starts. */
+    private var lastFailed: Date?
 
     /* Pictures and screen tests: invented numbers, no key, no network. */
     static var fake: Bool {
@@ -59,6 +61,8 @@ final class RaceplanReader: ObservableObject {
         guard GarminKey.isSaved else { return }
         let d = UserDefaults.standard
         if let last = d.object(forKey: Self.triedKey) as? Date, Date().timeIntervalSince(last) < 12 * 3600 { return }
+        if let f = lastFailed, Date().timeIntervalSince(f) < GarminMorning.retryAfterFailure, Date() >= f { return }
+        guard !reading else { return }
         reading = true
         defer { reading = false }
         do {
@@ -72,8 +76,12 @@ final class RaceplanReader: ObservableObject {
                 d.set(b?.label, forKey: Self.bracketKey)
             }
             d.set(Date(), forKey: Self.triedKey)
+            lastFailed = nil
+        } catch is CancellationError {
+            // He left the page: not a failure, the next look reads again.
         } catch {
-            // Offline or refused: keep what was read before and try again next time.
+            // Offline, refused or Garmin busy: keep what was read before and try again in two minutes.
+            lastFailed = Date()
         }
     }
 

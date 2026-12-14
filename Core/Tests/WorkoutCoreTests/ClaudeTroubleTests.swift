@@ -14,7 +14,8 @@ final class ClaudeTroubleTests: XCTestCase {
         XCTAssertEqual(ClaudeTrouble.read(status: 400, body: body("invalid_request_error", "Your credit balance is too low to access the Anthropic API.")), .noCredit)
         XCTAssertEqual(ClaudeTrouble.read(status: 403, body: body("billing_error", "payment needed")), .noCredit)
         // Hiccups pass by themselves: no line on the card.
-        for status in [400, 404, 429, 500, 529] {
+        // (2.48: 400 and 404 are no longer hiccups — see Harden248Tests.)
+        for status in [413, 429, 500, 529] {
             XCTAssertNil(ClaudeTrouble.read(status: status, body: body("overloaded_error", "busy")), "\(status)")
         }
         XCTAssertNil(ClaudeTrouble.read(status: 500, body: Data("not json".utf8)))

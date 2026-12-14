@@ -34,6 +34,8 @@ final class CoachModel: ObservableObject {
     var onChange: (() -> Void)?
     /* Pictures show invented chats and never keep them. */
     private var inMemory = false
+    /* 2.48: the chat's file was there at the start but could not be read (see KeptFile). */
+    private static var unread = false
 
     var chat: [CoachMessage] { doc.visible }
 
@@ -63,7 +65,13 @@ final class CoachModel: ObservableObject {
             return
         }
         #endif
-        var loaded = (try? Data(contentsOf: Self.fileURL)).flatMap { try? CoachDoc.decoded($0) } ?? CoachDoc()
+        var loaded = CoachDoc()
+        if let read = (try? Data(contentsOf: Self.fileURL)).flatMap({ try? CoachDoc.decoded($0) }) {
+            loaded = read
+        } else if FileManager.default.fileExists(atPath: Self.fileURL.path) {
+            // 2.48: there, but not readable (cut short, or from a newer version): kept aside before any write.
+            Self.unread = true
+        }
         // 2.42's first start here: the chat this device kept alone joins the shared one. The old copy stays as a backup.
         if !UserDefaults.standard.bool(forKey: Self.takenOverKey) {
             if let data = UserDefaults.standard.data(forKey: Self.key),
@@ -79,6 +87,11 @@ final class CoachModel: ObservableObject {
 
     @discardableResult
     private static func write(_ doc: CoachDoc) -> Bool {
+        // 2.48: never a fresh chat over one that could not be read — that one is kept under a dated name first.
+        if unread {
+            guard KeptFile.putAside(fileURL) else { return false }
+            unread = false
+        }
         guard let data = try? doc.encoded() else { return false }
         return (try? data.write(to: fileURL, options: .atomic)) != nil
     }

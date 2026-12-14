@@ -86,10 +86,20 @@ final class GarminReader: ObservableObject {
     }
 
     /* "Read again now" ignores the half hour. */
+    /*
+     * 2.48: the reading runs in a task of its own, as the week's zones do since 2.20.1. Today starts it from
+     * its own `.task`; leaving Today within a second or two cancelled it half-way, which counted as "could not
+     * reach Garmin" and blocked the next read for half an hour. A started reading now always finishes.
+     */
     func read(today: String) async {
+        await Task { await self.readNow(today: today) }.value
+    }
+
+    private func readNow(today: String) async {
         guard keySaved, !GarminKey.isFake, !reading else { return }
         reading = true
         problem = nil
+        let triedBefore = file.lastTried
         file.lastTried = Date()
         let day = ProcessInfo.processInfo.environment["AMSWS_TODAY"] != nil ? today : GarminMorning.morningDay(now: Date())
         do {
@@ -103,8 +113,14 @@ final class GarminReader: ObservableObject {
             }
         } catch let f as GarminFailure {
             problem = f.words
+            // 2.48: a read that failed is tried again after two minutes, not half an hour.
+            file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
+        } catch is CancellationError {
+            // 2.48: cut off, not failed: no word, and the next look at Today reads at once.
+            file.lastTried = triedBefore
         } catch {
             problem = GarminFailure.other.words
+            file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         }
         save()
         reading = false
@@ -121,11 +137,16 @@ final class GarminReader: ObservableObject {
         await readBody(today: today)
     }
 
-    /* "Read again now" ignores the half hour. */
+    /* "Read again now" ignores the half hour. 2.48: in a task of its own, as `read` above. */
     func readBody(today: String) async {
+        await Task { await self.readBodyNow(today: today) }.value
+    }
+
+    private func readBodyNow(today: String) async {
         guard keySaved, !GarminKey.isFake, !readingBody else { return }
         readingBody = true
         problem = nil
+        let triedBefore = bodyFile.lastTried
         bodyFile.lastTried = Date()
         let day = ProcessInfo.processInfo.environment["AMSWS_TODAY"] != nil ? today : GarminMorning.dayKey(Date())
         do {
@@ -145,8 +166,13 @@ final class GarminReader: ObservableObject {
             }
         } catch let f as GarminFailure {
             problem = f.words
+            // 2.48: a read that failed is tried again after two minutes, not half an hour.
+            bodyFile.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
+        } catch is CancellationError {
+            bodyFile.lastTried = triedBefore
         } catch {
             problem = GarminFailure.other.words
+            bodyFile.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         }
         if let data = try? JSONEncoder().encode(bodyFile) { try? data.write(to: Self.bodyFileURL, options: .atomic) }
         readingBody = false

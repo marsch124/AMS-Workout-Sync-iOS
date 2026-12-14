@@ -30,6 +30,8 @@ final class Diary: ObservableObject {
 
     /* A change here: iCloud is met a moment later. */
     var onChange: (() -> Void)?
+    /* 2.48: the file was there at the start but could not be read. It is put aside before anything is written (KeptFile). */
+    private var unread = false
 
     private struct Saved: Codable {
         var feel = FeelLog()
@@ -78,6 +80,8 @@ final class Diary: ObservableObject {
             stamps = saved.stamps
             feelFrom = saved.feelFrom
             notes = saved.notes
+        } else if FileManager.default.fileExists(atPath: fileURL.path) {
+            unread = true
         }
         #if DEBUG
         // AMSWS_FEEL=4 answers this morning's question for a picture; "week"
@@ -101,6 +105,11 @@ final class Diary: ObservableObject {
     }
 
     private func save() {
+        // 2.48: never a fresh diary over one that could not be read — that one is kept under a dated name first.
+        if unread {
+            guard KeptFile.putAside(fileURL) else { return }
+            unread = false
+        }
         let saved = Saved(feel: feel, answers: answers, found: found, stamps: stamps, feelFrom: feelFrom, notes: notes)
         if let data = try? JSONEncoder().encode(saved) { try? data.write(to: fileURL, options: .atomic) }
     }
