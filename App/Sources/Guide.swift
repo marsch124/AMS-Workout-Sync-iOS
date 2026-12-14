@@ -60,6 +60,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.49.3 (134)", date: "14 December 2026", headline: "The words follow the rule: a missed session is gone for ever", items: [
+            "Reminders \u{00B7} Missed-session notice: Changed. Before: the morning notice Yesterday\u{2019}s Run was not logged had three buttons, Skip it, Move to today and It is done. Now: it has two, Skip it and It is done. A missed session is gone for ever, so nothing offers to move it to today. A notice already waiting on your phone from before only opens the session if you tap its old Move button; nothing moves.",
+            "Settings \u{00B7} Reminders: Changed. Before: the Missed session line listed Move to today. Now: it lists Skip it and It is done and says there is no Move to today.",
+            "How this works \u{00B7} Reminders: Changed. Before: line 4 named Move to today. Now: Skip it and It is done; the session is never moved to today.",
+            "At a glance \u{00B7} Done tile: Changed. Before: the small line under hours done said 81 % kept. Now: 81 % done, the same word as the tile itself.",
+            "Specification \u{00B7} Known limits: Fixed. Before: it still said the card that offers a missed main session on another day exists. Now: it says that card was removed in 2.49.1.",
+            "Nothing else changes in the app."
+        ]),
         Release(version: "2.49.2 (133)", date: "14 December 2026", headline: "New pictures in How this works", items: [
             "How this works \u{00B7} Pictures for 8 parts: New. Before: Not well after all, How long the way back lasts, A race during the way back, The Undo line, Since yesterday, A big week ahead, Is it still sore? and Connections had words only. Now: each has a picture of the real screen, by day and by night.",
             "How this works \u{00B7} Pictures retaken: Changed. Before: Today, Ill, Suggestions, Done, Stop sign, Sessions, Claude and other pictures showed the screens of 2.48. Now: 28 pictures show the screens of 2.49, and the numbered circles sit on the right places again.",

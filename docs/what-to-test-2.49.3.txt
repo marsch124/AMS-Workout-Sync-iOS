@@ -1,0 +1,7 @@
+iPhone:
+1. Settings › Reminders: the Missed session line names only Skip it and It is done.
+2. If the missed-session reminder is on: the next morning notice has two buttons, Skip it and It is done, no Move to today.
+3. At a glance: the line under hours done says "% done", not "% kept".
+4. How this works › Reminders, line 4: no Move to today.
+Mac:
+5. At a glance shows "% done"; What's new lists 2.49.3 at the top.

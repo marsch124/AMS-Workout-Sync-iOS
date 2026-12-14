@@ -57,7 +57,7 @@ final class RemindersTests: XCTestCase {
         XCTAssertEqual(out.count, 2)
         let run = out.first { $0.sessionKey == "a" }, swim = out.first { $0.sessionKey == "b" }
         XCTAssertEqual(run?.body, "Yesterday\u{2019}s Run was not logged.")
-        XCTAssertEqual(run?.actions, [.skip, .moveToToday, .itIsDone])
+        XCTAssertEqual(run?.actions, [.skip, .itIsDone])
         XCTAssertEqual(swim?.actions, [.skip, .itIsDone])
         // Today's own sessions are asked about tomorrow morning, once the day has ended.
         let next = Reminders.schedule(sessions: plan, today: "2026-03-03", nowMinutes: 12 * 60, settings: set, paused: false)

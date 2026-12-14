@@ -464,7 +464,7 @@ enum GuideContent {
             .n(1, "The slate card: how many reminders are on, on this iPhone only."),
             .n(2, "Evening reminder: tomorrow's session in one line, at the time you choose."),
             .n(3, "Sunday card: next week's count and hours, from Sunday on."),
-            .n(4, "Missed session: the morning after, with Skip it, Move to today and It is done."),
+            .n(4, "Missed session: the morning after, with Skip it and It is done; it is never moved to today."),
             .n(5, "Send a test now shows what a notice looks like."),
             .plain("All three are off until you switch one on; nothing is sent while the stop sign or an illness is on."),
             .plain("Cancel leaves everything as it was; Save keeps the switches and times."),

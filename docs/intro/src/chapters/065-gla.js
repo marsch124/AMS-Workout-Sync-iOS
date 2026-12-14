@@ -1,7 +1,7 @@
 /* Chapter 6b — At a glance (2.25 and 2.26): the whole season on one page, amber. A row in the side list on the iPad and the Mac,
    the sixth tab, Glance, on the iPhone. Sources: GlancePage (tiles, chart, cards), AMSWorkoutSyncApp (BottomBar), KeyGuide, SideKeyHint.
    Every figure comes from the guide picture's invented plan. */
-const GLA_TILES = [['104', 'days to race', 'Lakeside Half · Sun 14 Mar'], ['59h 58m', 'done of 73h 35m planned so far', '81 % kept'], ['—', 'main sessions', 'no star in this plan'],
+const GLA_TILES = [['104', 'days to race', 'Lakeside Half · Sun 14 Mar'], ['59h 58m', 'done of 73h 35m planned so far', '81 % done'], ['—', 'main sessions', 'no star in this plan'],
   ['Build', 'now · week 14 of 28', 'build week'], ['170h 05m', 'whole season', 'about 6.1 h in a load week'], ['1', 'extras · 35m', '0 count as training']];
 const GLA_BARS = [[40, 30], [40, 36], [38, 20], [26, 10], [40, 33], [38, 17], [40, 36], [26, 14], [54, 50], [58, 52], [58, 54], [40, 22], [60, 46], [60, 0], [60, 0], [38, 0]];
 const glaTiles = wide => `<div class="gla-tiles${wide ? ' gla-w' : ''}">${GLA_TILES.map((t, i) => `<button class="gla-tile" data-act="gla.tile" data-t="gla.tile${i ? ':' + i : ''}"><b class="${i === 0 ? 'gla-race' : ''}">${esc(t[0])}</b><span>${i === 2 ? icon('star') + ' ' : ''}${esc(t[1])}</span><small>${i === 2 ? 'no ' + icon('star') + ' in this plan' : esc(t[2])}</small></button>`).join('')}</div>`;

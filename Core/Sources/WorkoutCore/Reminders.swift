@@ -215,9 +215,8 @@ public enum Reminders {
                     (fireDay == today ? s.dayKey < today && s.dayKey >= PlanView.addDays(today, -1) : s.dayKey == yesterday)
                 }
                 for s in open.prefix(3) {
-                    var actions: [ReminderAction] = [.skip]
-                    if s.moveToTodayAllowed { actions.append(.moveToToday) }
-                    actions.append(.itIsDone)
+                    // 2.49.3: a missed session is gone for ever, so the notice never offers to move it to today.
+                    let actions: [ReminderAction] = [.skip, .itIsDone]
                     out.append(PlannedReminder(id: idPrefix + "missed-" + fireDay + "-" + s.key, kind: .missed, day: fireDay,
                                                minutes: settings.missedMinutes, title: "Training", body: missedLine(s),
                                                actions: actions, sessionKey: s.key))

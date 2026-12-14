@@ -478,7 +478,7 @@ struct GlanceData {
             let kept = road.plannedSoFar > 0 ? Int((road.doneSeconds / road.plannedSoFar * 100).rounded()) : nil
             tiles.append(Tile(id: "done", figure: Glance.hours(road.doneSeconds),
                               label: "done of " + Glance.hours(road.plannedSoFar) + " planned so far",
-                              note: kept.map { "\($0) % kept" } ?? ""))
+                              note: kept.map { "\($0) % done" } ?? ""))
         }
         let keys = Glance.keys(view.plan, today: today)
         let anyKey = view.plan.contains { $0.isKey }

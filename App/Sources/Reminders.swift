@@ -75,7 +75,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
             UNNotificationAction(identifier: a.rawValue, title: a.title, options: [.foreground])
         }
         let withMove = UNNotificationCategory(identifier: "reminder-missed-move",
-                                              actions: [action(.skip), action(.moveToToday), action(.itIsDone)],
+                                              actions: [action(.skip), action(.itIsDone)],
                                               intentIdentifiers: [], options: [])
         let withoutMove = UNNotificationCategory(identifier: "reminder-missed",
                                                  actions: [action(.skip), action(.itIsDone)],
@@ -292,13 +292,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
                 self.open(today)
             }
         case .moveToToday:
-            Task { [weak self] in
-                guard let self, let store = self.store, let w = await self.openSession(key),
-                      w.dayKey < store.today,
-                      SuggestionKeeper.shared.note(forMoving: key, to: store.today) == nil else { self?.open(session); return }
-                store.move(w, to: store.today)               // the same function as the Move button
-                self.open(today)
-            }
+            open(session)                                    // 2.49.3: an older notice's Move only opens the session; nothing moves
         case .none:
             open(session)                                    // a tap on the notification itself
         }
