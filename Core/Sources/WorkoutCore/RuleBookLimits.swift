@@ -194,7 +194,7 @@ extension RuleBook {
     static func l10AfterFever(_ c: LimitCase) -> LimitFailure? {
         guard c.trigger != .section5 else { return nil }
         switch ladderStep(c.input).step {
-        case .rest, .paused: return LimitFailure(.l10, "Rest until 48 hours completely symptom-free.")
+        case .rest, .paused: return LimitFailure(.l10, "Rest until you have felt completely well for 2 full days.")
         default: return nil
         }
     }

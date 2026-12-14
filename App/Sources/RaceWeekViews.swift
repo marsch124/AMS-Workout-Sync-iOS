@@ -299,7 +299,7 @@ struct TuneUpEdit: View {
             }
         }
         .confirmationDialog("Take out this tune-up?", isPresented: $askRemove, titleVisibility: .visible) {
-            Button("Take it out", role: .destructive) { remove() }
+            Button("Remove", role: .destructive) { remove() }
             Button("Keep it", role: .cancel) {}
         } message: {
             Text("Changes the plan made for it stay; take them back with Undo in Changes to the plan.")
@@ -478,7 +478,7 @@ struct RaceWeekCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(RaceWeek.cardWords(days: days)).font(.headline).foregroundStyle(.white)
                     Text(t.title + " \u{00B7} " + Dates.short(t.day)).font(.subheadline).foregroundStyle(.white.opacity(0.9))
-                    Text("\(RaceWeek.tickedCount(ticks, raceDay: t.day, size: t.size)) of \(total) things ticked \u{00B7} open the list \u{203A}")
+                    Text("\(RaceWeek.tickedCount(ticks, raceDay: t.day, size: t.size)) of \(total) things done \u{00B7} open the list \u{203A}")
                         .font(.caption).foregroundStyle(.white.opacity(0.9))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

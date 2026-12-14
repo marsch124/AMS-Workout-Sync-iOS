@@ -85,7 +85,7 @@ final class RuleBookExampleTests: XCTestCase {
         f.allDone(before: d(7, 3))
         f.sessions[f.index(f.id(6, "Strength A"))].status = .missed
         XCTAssertEqual(f.cards(from: d(6, 6), to: d(7, 2)).count, 0)
-        XCTAssertEqual(RuleBookWords.gone, "Gone — no catching up needed.")
+        XCTAssertEqual(RuleBookWords.gone, "Gone for good.")
     }
 
     // 5 · bike, run and strength B all on one Tuesday by his moves: nothing.

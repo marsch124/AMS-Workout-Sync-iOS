@@ -202,7 +202,7 @@ struct WayBackFigures: View {
                     row("Easy sessions trained", "\(summary.easySessions)")
                     row("All sessions on the way back", "\(summary.allSessions)")
                 } footer: {
-                    Text("Away = from your first ill day until your first session done again. Easy = the two easy days, a cold and week 1.")
+                    Text("Away = from your first ill day until your first session done again. Easy = the steps Two easy days, Cold, and Half and all easy.")
                 }
                 if let note = summary.hardNote {
                     /* 2.47: a gentle note when an easy session went hard. */
@@ -454,7 +454,7 @@ struct IllnessStatusArea: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("ill-well-line")
             } else {
-                Text("The next step starts once you have felt well for 2 full days. Your planned sessions are skipped while you rest. You do not make them up.")
+                Text("The next step starts once you have felt well for 2 full days. Your planned sessions are skipped while you rest. They are gone for good.")
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }

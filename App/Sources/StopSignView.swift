@@ -147,8 +147,8 @@ struct IllnessView: View {
             // Still ill: the day the symptoms went.
             if let since = health.illSince, health.symptomFreeSince == nil, state.step == .rest || state.step == .cold {
                 HStack(spacing: 8) {
-                    Text("Symptom-free since").font(.subheadline).foregroundStyle(Theme.text)
-                    DatePicker("Symptom-free since", selection: $freeSince,
+                    Text("I have felt well since").font(.subheadline).foregroundStyle(Theme.text)
+                    DatePicker("I have felt well since", selection: $freeSince,
                                in: (parseDayKey(since) ?? Date.distantPast)...(parseDayKey(keeper.today) ?? Date()),
                                displayedComponents: .date)
                         .labelsHidden()

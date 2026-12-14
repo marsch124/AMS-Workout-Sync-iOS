@@ -49,7 +49,7 @@ final class SystemWordsTests: XCTestCase {
         let day = "2026-12-01"
         let run = brief("r", day, "run", "Run", 45)
         XCTAssertEqual(SystemWords.pickToLog([run, brief("s", day, "swim", "Swim", 40)], today: day, sportID: "run"), .log(run))
-        XCTAssertEqual(SystemWords.loggedWords(run), "Logged: Run \u{00B7} 45 min")
+        XCTAssertEqual(SystemWords.loggedWords(run), "Done: Run \u{00B7} 45 min")
         XCTAssertEqual(SystemWords.pickToLog([run], today: day, sportID: "swim"), .noSession)
         XCTAssertEqual(SystemWords.pickToLog([run], today: "2026-12-02", sportID: "run"), .noSession)
         XCTAssertEqual(SystemWords.pickToLog([run, brief("r2", day, "run", "Run", 20)], today: day, sportID: "run"), .two)

@@ -11,7 +11,7 @@ extension RuleBookWords {
     public static let otherChoice = "Other choice"
     public static let showMe = "Show me"
     public static let footer = "Training suggestion — not medical advice."
-    public static let gone = "Gone — no catching up needed."
+    public static let gone = "Gone for good."
     public static let travelling = "Travelling? Run outside, use a hotel bike or rower for the aerobic minutes, do bodyweight strength. Match the minutes and the zone, not the exact workout."
     public static let droppedLabel = "rest (your choice)"
     public static let changedUndo = "Changed — Undo"
@@ -22,16 +22,16 @@ extension RuleBookWords {
     public static let whyPoorMornings = "Why: you felt tired two mornings running."
     public static let whyHardSessions = "Why: two sessions this week felt much harder than planned."
     public static let whyStillTired = "Why: still tired after the rest day."
-    public static let whyTiredOverWeek = "Why: tired signs for over a week; your guide brings the easy week forward."
+    public static let whyTiredOverWeek = "Why: tired signs for over a week; your plan\u{2019}s rules bring the easy week forward."
     /* Step 3 when the easy week cannot be brought forward: the next three days easy instead. */
     public static let whyTiredLong = "Why: tired signs for over a week."
-    public static let whyTwoTiredWeeks = "Why: two tired weeks in a row — your guide says: easy week now."
-    public static let whyMissedKey = "Why: you missed 2 days; your guide keeps the key session and drops an easy one."
+    public static let whyTwoTiredWeeks = "Why: two tired weeks in a row — your plan\u{2019}s rules say: easy week now."
+    public static let whyMissedKey = "Why: you missed 2 days; your plan\u{2019}s rules keep the hard session and drop an easy one."
     public static func whyMissedKey(days: Int) -> String {
-        "Why: you missed \(days) days; your guide keeps the key session and drops an easy one."
+        "Why: you missed \(days) days; your plan\u{2019}s rules keep the hard session and drop an easy one."
     }
     public static func whyBackShort(days: Int) -> String { "Why: welcome back after \(days) days off; ease in for two days." }
-    public static let whyBackLong = "Why: welcome back. Your guide: one easy week for each week off."
+    public static let whyBackLong = "Why: welcome back. Your plan\u{2019}s rules: one easy week for each week off."
     public static func whyLong(sport: RBSport, longest: Int) -> String {
         let word = sport == .bike ? "ride" : "run"
         return "Why: your longest \(word) in the last 3 weeks was \(longest) min; long \(word)s grow a step at a time."
@@ -40,17 +40,17 @@ extension RuleBookWords {
         "Why: last week\(hikes ? ", with the hikes," : "") you trained \(ratioWords(ratio)) your planned time."
     }
     public static func whyBehind(weeks: Int) -> String {
-        weeks <= 2 ? "Why: your guide cuts one normal week from this phase and keeps the easy week."
-            : weeks <= 4 ? "Why: your guide shortens the early phases by a week each and keeps both race simulations."
-            : "Why: your guide plans again around the days that cannot move."
+        weeks <= 2 ? "Why: your plan\u{2019}s rules cut one normal week from this phase and keeps the easy week."
+            : weeks <= 4 ? "Why: your plan\u{2019}s rules shorten the early phases by a week each and keeps both race simulations."
+            : "Why: your plan\u{2019}s rules plan again around the days that cannot move."
     }
     public static func whyCameIn(easyWeek: Bool, isRun: Bool) -> String {
         let what = isRun ? "run" : "session"
         return easyWeek ? "Why: it is last week's \(what); missed sessions are not made up, and this is your easy week."
             : "Why: it is last week's \(what); missed sessions are not made up, and this week is already full."
     }
-    public static let whyHurts = "Why: you said something hurts; your guide makes the Thursday run a row or an easy spin."
-    public static let whyBackToBack = "Why: hard bike and hard run on two days in a row; you asked for the run quality on Thursday."
+    public static let whyHurts = "Why: you said something hurts; your plan\u{2019}s rules make the Thursday run a row or an easy spin."
+    public static let whyBackToBack = "Why: hard bike and hard run on two days in a row; you asked for the hard run on Thursday."
 
     /* "a third more", "half again", "about twice" … in words, never a percentage. */
     public static func ratioWords(_ r: Double) -> String {
@@ -138,7 +138,7 @@ extension RuleBookWords {
     }
 
     public static func reviewLine(weeks: Int) -> String {
-        weeks == 1 ? "Plan review: you are about a week behind" : "Plan review: you are about \(weeks) weeks behind"
+        weeks == 1 ? "Plan review: about a week of the plan was missed" : "Plan review: about \(weeks) weeks of the plan were missed"
     }
 
     // MARK: his own edits
@@ -151,7 +151,7 @@ extension RuleBookWords {
         case .l3: return "That week goes over its planned time. Change anyway?"
         case .l6 where f.reason.hasPrefix("Sessions in an easy week"): return "It is in your easy week; it is meant to stay."
         case .l6: return "This one is protected in your plan. Change anyway?"
-        case .l8: return "Missed sessions are gone \u{2014} no catching up needed."
+        case .l8: return "A missed session is gone for good."
         default: return f.reason
         }
     }

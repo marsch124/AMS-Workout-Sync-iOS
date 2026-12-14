@@ -198,7 +198,7 @@ struct TrainingLoadSheet: View {
                             .frame(maxWidth: .infinity, maxHeight: 112, alignment: .bottom)
                         }
                     }
-                    Text("Each bar is 7 days of load; the numbers count the weeks back from now.")
+                    Text("Each bar is 7 days of load, as Garmin counts it; the numbers count the weeks back from now. Progress \u{203A} Load is the app\u{2019}s own count (minutes × how hard), so the two numbers differ.")
                         .font(.caption).foregroundStyle(Theme.secondary)
                     if let r = summary.ratio, let word = summary.word {
                         Text("\(word) · ratio " + String(format: "%.2f", r)).font(.headline)

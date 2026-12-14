@@ -225,7 +225,7 @@ extension RuleBook {
             if !isFriday(d) {
                 out.append(Candidate(trigger: .away, step: 0, key: s.id, moves: [.moveToDay(session: s.id, day: d)],
                                      headline: "\(lead) \u{2192} \(RuleBookWords.day(d)), after you are back",
-                                     why: reason + "; it waits until you are back."))
+                                     why: reason + "; it moves to after you are back."))
                 break
             }
             d = PlanView.addDays(d, 1)

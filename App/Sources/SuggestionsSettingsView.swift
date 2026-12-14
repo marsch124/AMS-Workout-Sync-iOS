@@ -48,7 +48,7 @@ struct SuggestionsSettingsView: View {
                 SectionHeading(text: "Your answers")
                 switchRow("Keep hard bike and hard run on days in a row",
                           settings.keepBackToBackQuality ? "As your plan has them."
-                              : "The app may suggest the run quality on Thursday instead.",
+                              : "The app may suggest the hard run on Thursday instead.",
                           $settings.keepBackToBackQuality, id: "suggest-q1")
                 switchRow("Ask \u{201C}Something hurts?\u{201D} after a session",
                           "Calf, Achilles or knee: the app may suggest a row or an easy spin instead of the Thursday run.",

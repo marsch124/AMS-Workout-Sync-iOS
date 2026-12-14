@@ -48,7 +48,7 @@ struct MonthReviewCard: View {
                             ProgNote(text: "\(l.sport) · \(Dates.short(l.dayKey))")
                         } else {
                             ProgFigure(figure: "—")
-                            ProgNote(text: "Nothing recorded")
+                            ProgNote(text: "Nothing done")
                         }
                     }
                 }

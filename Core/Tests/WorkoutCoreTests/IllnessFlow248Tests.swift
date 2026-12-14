@@ -56,7 +56,7 @@ final class IllnessFlow248Tests: XCTestCase {
             .first { ReturnLadder.ladder(f.health, f.settings, $0) == .week1 && ReturnLadder.ladder(f.health, f.settings, PlanView.addDays($0, 3)) == .week2 }!
         let card = f.suggest(today)
         XCTAssertEqual(card?.trigger, .section5)
-        XCTAssertEqual(card?.headline, "Next 3 days at half, all easy")
+        XCTAssertEqual(card?.headline, "Next 3 days: half the minutes, all easy")
     }
 
     func testCoachNeverMakesItHarderOnTheWayBack() {

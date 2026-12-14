@@ -138,7 +138,7 @@ private struct ReportPageOne: View {
             HStack(alignment: .top, spacing: 18) {
                 fact("Hours done", formatDuration(facts.hours.done), "of \(formatDuration(facts.hours.planned)) planned")
                 fact("Sessions done", "\(facts.sessionsDone)", "of \(facts.sessionsPlanned) planned")
-                fact("Plan followed", facts.followed.percent.map { "\($0) %" } ?? "—", "\(facts.followed.done) of \(facts.followed.due) due")
+                fact("Plan followed", facts.followed.percent.map { "\($0) %" } ?? "—", "\(facts.followed.done) of \(facts.followed.due) planned")
                 fact("Longest session", facts.longest.map { formatDuration($0.seconds) } ?? "—",
                      facts.longest.map { "\($0.sport), \(Dates.short($0.dayKey))" } ?? "")
             }

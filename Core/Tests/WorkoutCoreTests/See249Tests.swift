@@ -74,7 +74,7 @@ final class See249Tests: XCTestCase {
                        "Next: the card closes on Fri night if you do not answer; your plan then stays as it is.")
         // Seven days in the list; on the eighth day after its own it is gone.
         XCTAssertEqual(TodayNext.earlier(oldestDay: "2026-09-10"),
-                       "Next: open each one and tap Done or Missed; left alone, the oldest leaves this list on Fri 18 Sep.")
+                       "Next: open each one and tap Done if you did it, Missed if not; left alone, the oldest leaves this list on Fri 18 Sep.")
         XCTAssertTrue(TodayNext.weekBehind(today: today).hasSuffix("a new week starts on Mon 21 Sep."))
         XCTAssertTrue(TodayNext.paused(since: "2026-09-14").contains("paused since Mon 14 Sep"))
         XCTAssertTrue(TodayNext.sundayCard(monday: "2026-09-21").contains("on Mon 21 Sep at 08:00"))
@@ -96,7 +96,7 @@ final class See249Tests: XCTestCase {
         XCTAssertEqual(morning.openToday, 3600)
         XCTAssertEqual(WeekPace.words(done: 5400, dueByToday: morning.due), "on track", "Tuesday done too: nothing owed yet")
         XCTAssertEqual(WeekPace.todayWords(openToday: morning.openToday), "1h planned today")
-        XCTAssertEqual(WeekPace.words(done: 3600, dueByToday: morning.due), "30m behind", "only Tuesday's 30 minutes, never today's hour")
+        XCTAssertEqual(WeekPace.words(done: 3600, dueByToday: morning.due), "30m less than planned", "only Tuesday's 30 minutes, never today's hour")
         XCTAssertTrue(WeekPace.isBehind(done: 3600, dueByToday: morning.due))
         XCTAssertFalse(WeekPace.isBehind(done: 5400, dueByToday: morning.due))
     }
@@ -110,7 +110,7 @@ final class See249Tests: XCTestCase {
         XCTAssertNil(WeekPace.todayWords(openToday: done.openToday))
         XCTAssertEqual(WeekPace.words(done: 7200, dueByToday: done.due), "on track")
         // Marked missed today: it is owed (and not done), so the card may say behind.
-        XCTAssertEqual(WeekPace.words(done: 3600, dueByToday: done.due), "1h behind")
+        XCTAssertEqual(WeekPace.words(done: 3600, dueByToday: done.due), "1h less than planned")
         // Left open: owed from tomorrow.
         week[1].settled = false
         XCTAssertEqual(WeekPace.due(week, today: today).due, 3600)

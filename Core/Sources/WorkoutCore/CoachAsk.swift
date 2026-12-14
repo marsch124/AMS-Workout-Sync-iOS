@@ -28,13 +28,14 @@ public enum CoachAsk {
     public static let lighter = "Make it lighter"
     public static let moveIt = "Move it to another day"
     public static let howDidItGo = "How did this go?"
-    public static let makeUp = "Should I make this one up?"
+    /* 2.49, his principle: a missed session is gone for ever — the question never invites making it up. */
+    public static let missedOne = "What does missing this one mean?"
 
     public static func chips(_ state: CoachFocus.State) -> [String] {
         switch state {
         case .open: return [howToDo, lighter, moveIt]
         case .done: return [howDidItGo]
-        case .missed, .past: return [makeUp]
+        case .missed, .past: return [missedOne]
         }
     }
 
@@ -63,7 +64,8 @@ public enum CoachAsk {
         case .open: break
         }
         s += ")."
-        if state != .open { s += " Words only: this session can no longer be changed, so give no change card." }
+        if state != .open { s += " Words only: this session can no longer be changed, so give no change card."
+        if state == .missed || state == .past { s += " A missed session is gone for ever: do not suggest doing it later or adding its minutes elsewhere." } }
         return s
     }
 

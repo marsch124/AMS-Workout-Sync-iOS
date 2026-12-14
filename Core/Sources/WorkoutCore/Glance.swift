@@ -185,10 +185,10 @@ public enum Glance {
     // MARK: the rules (from the workbook's Adjustment Guide: the same for every plan)
 
     public static func rules(restDay: String?) -> [(title: String, line: String)] {
-        [("Protect \u{2605}", "the long ride, the long run, bricks, the bike quality session and both race simulations"),
+        [("Protect \u{2605}", "the long ride, the long run, bricks, the hard bike session and both race simulations"),
          ("Drop first", "an easy run, a second strength session, sessions in an easy week"),
          ("Missed a day", "skip it and carry on where the calendar is \u{2014} never stack it on later"),
-         ("Back from illness", "48 hours without fever first; week 1 at half, week 2 at three quarters"),
+         ("Back from illness", "rest until you have felt well for 2 full days; then half the minutes and all easy, then three quarters"),
          ("Warning signs", "resting pulse 5 up for 3 days, heavy legs for 4: take an extra rest day"),
          ("Never shrinks", "the taper, the easy weeks, the race simulations" + (restDay.map { ", the \($0) rest" } ?? ""))]
     }

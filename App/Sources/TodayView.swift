@@ -229,7 +229,7 @@ struct TodayView: View {
             ClaudeReviewCard()
             GearLimitCard()
             if rested > 0, !resting {
-                Text("\(rested) \(rested == 1 ? "session" : "sessions") fell in your rest days. \(rested == 1 ? "It is" : "They are") skipped \u{2014} no catching up.")
+                Text("\(rested) \(rested == 1 ? "session" : "sessions") fell in your rest days. \(rested == 1 ? "It is" : "They are") skipped, and gone for good.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 2)
@@ -237,7 +237,7 @@ struct TodayView: View {
             }
             if !behind.isEmpty, !resting {
                 // 2.49: "behind" means one thing (time against the plan, on the week card); this list is of earlier days.
-                SectionHeading(text: "Earlier days, not recorded")
+                SectionHeading(text: "Earlier days, not marked")
                 if let oldest = behind.map(\.dayKey).min() {
                     NextLine(text: TodayNext.earlier(oldestDay: oldest), id: "earlier-next").padding(.top, -8).padding(.horizontal, 2)
                 }
@@ -421,7 +421,7 @@ struct TodayView: View {
             var parts: [Text] = []
             if let s = m.sleepHours { parts.append(name("Slept ") + value(hours(s))) }
             if let r = m.restingHR {
-                parts.append(name("Resting ") + value("\(Int(r.rounded()))")
+                parts.append(name("Resting pulse ") + value("\(Int(r.rounded()))")
                              + delta(r, m.restingHRNormal, days: m.restingDays, lowerIsBetter: true))
             }
             if let v = m.hrv {
@@ -464,7 +464,7 @@ struct TodayView: View {
             var out: [String] = []
             if let s = m.sleepHours { out.append("Slept " + hours(s)) }
             if let r = m.restingHR {
-                out.append("Resting heart rate \(Int(r.rounded()))" + spokenDelta(r, m.restingHRNormal, days: m.restingDays))
+                out.append("Resting pulse \(Int(r.rounded()))" + spokenDelta(r, m.restingHRNormal, days: m.restingDays))
             }
             if let v = m.hrv { out.append("HRV \(Int(v.rounded()))" + spokenDelta(v, m.hrvNormal, days: m.hrvDays)) }
             return out.joined(separator: ". ")
@@ -711,8 +711,8 @@ struct WeekKey: View {
         VStack(alignment: .leading, spacing: 10) {
             if !days.isEmpty { Divider() }
             HStack(spacing: 14) {
-                keyItem(StateFill(sport: "run", state: .done), "Recorded")
-                keyItem(StateFill(sport: "run", state: .todo), "Still to do")
+                keyItem(StateFill(sport: "run", state: .done), "Done")
+                keyItem(StateFill(sport: "run", state: .todo), "To do")
                 keyItem(StateFill(sport: "run", state: .missed), "Missed")
             }
             HStack(spacing: 14) {
@@ -720,7 +720,7 @@ struct WeekKey: View {
                 keyItem(RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(height: 3).frame(maxHeight: .infinity), "Rest day")
             }
             // The words under the bar, which the card's shapes cannot say for themselves.
-            Text("Under the bar: the share of the planned time recorded, and whether you are behind, on track or ahead. A session planned for today counts only once you have recorded it, or from tomorrow. The grey notch marks where the plan expects you now.")
+            Text("Under the bar: the share of the planned time done, and whether that is less than planned so far, on track, or more. A session planned for today counts only once you have marked it done, or from tomorrow. The grey notch marks where the plan expects you now.")
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             Text("+1h extra (amber): time outside the plan that counts as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)

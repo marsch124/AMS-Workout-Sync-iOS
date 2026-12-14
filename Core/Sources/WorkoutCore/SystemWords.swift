@@ -151,7 +151,7 @@ public enum SystemWords {
 
     public static func loggedWords(_ b: SessionBrief) -> String {
         let length = lengthWords(b.plannedSeconds)
-        return length.isEmpty ? "Logged: \(b.sportLabel)" : "Logged: \(b.sportLabel) \u{00B7} \(length)"
+        return length.isEmpty ? "Done: \(b.sportLabel)" : "Done: \(b.sportLabel) \u{00B7} \(length)"
     }
 
     public static func refusal(_ pick: LogPick, sport: String) -> String {

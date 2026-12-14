@@ -83,7 +83,7 @@ final class EffortTests: XCTestCase {
 
     func testTheWordForWhereHeStands() {
         XCTAssertEqual(Effort.standing(freshness: -40), "Deep in it")
-        XCTAssertEqual(Effort.standing(freshness: -15), "Building")
+        XCTAssertEqual(Effort.standing(freshness: -15), "Building up")
         XCTAssertEqual(Effort.standing(freshness: 0), "Holding")
         XCTAssertEqual(Effort.standing(freshness: 10), "Fresh")
         XCTAssertEqual(Effort.standing(freshness: 40), "Very fresh")

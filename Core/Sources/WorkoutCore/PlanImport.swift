@@ -89,7 +89,7 @@ public struct PlanProof: Equatable {
             line("Still to come", { $0.toCome }),
             line("Extra workouts", { $0.extras }),
             line("Planned minutes", { $0.plannedMinutes }),
-            line("Recorded minutes", { $0.recordedMinutes })
+            line("Done minutes", { $0.recordedMinutes })
         ]
     }
 }
@@ -300,7 +300,7 @@ public struct PlanImport {
             }
             if w.discipline.id != "rest", w.loggedInSheet, !w.missed, w.dayKey > today {
                 out.append(Oddity(kind: "future", place: w.key,
-                                  words: "\(PlanBook.day(w.dayKey)), \(w.discipline.label): ticked as done, and the day has not come yet."))
+                                  words: "\(PlanBook.day(w.dayKey)), \(w.discipline.label): marked done, and the day has not come yet."))
             }
             if w.discipline.id != "rest", restDays.contains(w.dayKey), w.dayKey < today {
                 out.append(Oddity(kind: "restDay", place: w.key,

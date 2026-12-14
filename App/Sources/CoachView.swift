@@ -673,18 +673,18 @@ struct CoachCardView: View {
         .accessibilityIdentifier("coach-card")
     }
 
-    /* "Applied to your plan", or "Applied on your Mac" when another device did it. */
+    /* "Changed your plan", or "Changed on your Mac" when another device did it. */
     private var appliedWords: String {
-        guard let on = card.appliedOn, on != Device.word else { return "Applied to your plan" }
-        return "Applied on your " + on
+        guard let on = card.appliedOn, on != Device.word else { return "Changed your plan" }
+        return "Changed on your " + on
     }
 
     /* Why there is no Undo here, in one line; nil when there is one. */
     private var waitLine: String? {
         switch readiness {
         case .notArrived?: return "Undo shows here once the changed plan has reached this \(Device.word)."
-        case .undoneElsewhere?: return "Already undone under Plan changes."
-        case .changedAgain?: return "Changed again since \u{2014} undo it under Plan changes."
+        case .undoneElsewhere?: return "Already undone under Changes to the plan."
+        case .changedAgain?: return "Changed again since \u{2014} undo it under Changes to the plan."
         default: return nil
         }
     }
@@ -693,11 +693,11 @@ struct CoachCardView: View {
         switch card.state {
         case .open:
             HStack(spacing: 10) {
-                Button(action: cancel) { Text(card.broken == nil ? "Cancel" : "Close").frame(maxWidth: .infinity) }
+                Button(action: cancel) { Text(card.broken == nil ? RuleBookWords.keepMyPlan : "Close").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).tint(Theme.coach)
                     .accessibilityIdentifier("coach-card-cancel")
                 if card.broken == nil {
-                    Button(action: apply) { Text("Apply").fontWeight(.semibold).frame(maxWidth: .infinity) }
+                    Button(action: apply) { Text(RuleBookWords.takeIt).fontWeight(.semibold).frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).tint(Theme.coachFill)
                         .accessibilityIdentifier("coach-card-apply")
                 }
@@ -721,7 +721,7 @@ struct CoachCardView: View {
                 }
             }
         case .cancelled:
-            Text("Cancelled \u{2014} your plan is untouched.").font(.footnote).foregroundStyle(Theme.secondary)
+            Text("You kept your plan.").font(.footnote).foregroundStyle(Theme.secondary)
                 .accessibilityIdentifier("coach-card-cancelled")
         case .undone:
             Text("Undone \u{2014} your plan is as it was.").font(.footnote).foregroundStyle(Theme.secondary)

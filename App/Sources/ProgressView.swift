@@ -460,11 +460,11 @@ struct RoadCard: View {
             // stay on one line, is enough.
             HStack(alignment: .top, spacing: 10) {
                 Figure(value: "\(road.done)", label: "done so far, of \(road.sessions) in the plan")
-                Figure(value: hours(road.doneSeconds), label: "banked of \(hours(road.plannedSoFar)) due")
+                Figure(value: hours(road.doneSeconds), label: "done of \(hours(road.plannedSoFar)) planned so far")
                 Figure(value: hours(road.plannedAll), label: "the whole build")
             }
             if road.behind > 0 {
-                Text("\(road.behind) earlier session\(road.behind == 1 ? " was" : "s were") never recorded.")
+                Text("\(road.behind) earlier session\(road.behind == 1 ? " has" : "s have") no mark, and count\(road.behind == 1 ? "s" : "") as missed.")
                     .font(.footnote).foregroundStyle(Theme.danger)
             }
         }
@@ -563,11 +563,11 @@ struct FormCard: View {
             let now = form.last!
             let last12 = Array(form.suffix(84))
             StatCard(title: "Fitness and freshness",
-                     lede: "Each session costs something — an hour at your threshold heart rate is 100, and an easy hour far less. Six weeks of that is fitness; the last week is fatigue.") {
+                     lede: "Each session costs something — an hour at your threshold heart rate counts 100 points, and an easy hour far fewer. Six weeks of points is fitness; the last week is fatigue; fitness minus fatigue is freshness. These are the app\u{2019}s own figures: Body \u{203A} Fitness shows Garmin\u{2019}s fitness age and VO2 max, which are counted differently.") {
                 HStack(alignment: .top, spacing: 10) {
                     Figure(value: "\(Int(now.fitness.rounded()))", label: "fitness")
                     Figure(value: "\(Int(now.fatigue.rounded()))", label: "fatigue of the last week")
-                    Figure(value: signed(now.freshness), label: Effort.standing(freshness: now.freshness).lowercased())
+                    Figure(value: signed(now.freshness), label: "freshness: " + Effort.standing(freshness: now.freshness).lowercased())
                 }
                 Chart {
                     ForEach(last12) { f in
@@ -605,7 +605,7 @@ struct FormCard: View {
                     key(Theme.progress, "fitness")
                     key(Theme.danger.opacity(0.75), "fatigue", dashed: true)
                 }
-                Text("Under zero means you are carrying fatigue, which is where the work gets done; over zero is rested. Worked out from your heart rate where you recorded it, your effort where you did not, and the zone the plan asked for failing both. Heart rate reads low in water, so a swim costs modestly.")
+                Text("Under zero means you are carrying fatigue, which is where the work gets done; over zero is rested. Worked out from your heart rate where it was logged, your effort where it was not, and the zone the plan asked for failing both. Heart rate reads low in water, so a swim costs modestly.")
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
         }
@@ -742,14 +742,14 @@ struct SoFarCard: View {
     let s: Stats.Summary
     var body: some View {
         StatCard(title: "So far",
-                 lede: "Of the \(s.counted) sessions due up to yesterday, \(s.done) \(s.done == 1 ? "was" : "were") done" + (s.unlogged > 0 ? ", and \(s.unlogged) \(s.unlogged == 1 ? "was" : "were") never answered either way" : "") + ".") {
+                 lede: "Of the \(s.counted) sessions planned up to yesterday, \(s.done) \(s.done == 1 ? "was" : "were") done" + (s.unlogged > 0 ? ", and \(s.unlogged) \(s.unlogged == 1 ? "has" : "have") no mark" : "") + ".") {
             HStack(spacing: 8) {
                 Figure(value: "\(s.done)", label: "done")
                 Figure(value: "\(s.missed)", label: "missed")
-                Figure(value: "\(s.unlogged)", label: "unanswered")
+                Figure(value: "\(s.unlogged)", label: "not marked")
             }
             if s.unlogged > 0 {
-                Text("An unanswered session counts against you here, because a plan you did not reply to is not a plan you kept. Log or dismiss them and this settles down.")
+                Text("A past session with no mark counts as missed here. If you did it, open it and tap Done. If you did not, there is nothing to do: it is gone.")
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
         }
@@ -778,11 +778,11 @@ struct SportCard: View {
         let worst = s.worst
         let lead: String = {
             if let w = worst, w.planned >= 3, let rate = w.rate, s.sports.count > 1, rate < 0.999 {
-                return "\(w.label) is kept least, at \(percent(rate)) of its sessions."
+                return "\(w.label) is done least: \(percent(rate)) of its sessions."
             }
             return "Nothing is being dropped more than anything else."
         }()
-        StatCard(title: "Which sport you keep least", lede: lead) {
+        StatCard(title: "Which sport you do least", lede: lead) {
             ForEach(s.sports) { row in
                 HStack(spacing: 8) {
                     Circle().fill(Theme.sport(row.id)).frame(width: 10, height: 10)
@@ -812,7 +812,7 @@ struct MovesCard: View {
             : (s.movesMissed > 0 ? "\(s.movesMissed) session\(s.movesMissed == 1 ? "" : "s") missed, and none rescheduled." : "Nothing missed and nothing moved.")
         StatCard(title: "Missed, or moved", lede: lead) {
             HStack(spacing: 8) {
-                Figure(value: "\(s.moved)", label: "moved and kept")
+                Figure(value: "\(s.moved)", label: "moved")
                 Figure(value: "\(s.movesMissed)", label: "missed")
             }
             Text(store.planLivesHere

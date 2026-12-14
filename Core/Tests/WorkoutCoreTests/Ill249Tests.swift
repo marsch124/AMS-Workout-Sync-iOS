@@ -212,7 +212,7 @@ final class Ill249Tests: XCTestCase {
         XCTAssertEqual(step(easy, day(16)), .week1)
         XCTAssertEqual(step(easy, day(17)), .week2)
         XCTAssertEqual(ReturnLadder.notWellWords(health: easy, settings: s, today: day(7)),
-                       "You said today you are not right yet. Easy days go on until \(ReturnLadder.dayWords(day(9))). Then: Week 1 back.")
+                       "You said today you are not right yet. Easy days go on until \(ReturnLadder.dayWords(day(9))). Then: Half and all easy.")
         XCTAssertEqual(RuleBook.notWellChoices(easy, s, today: day(7)), [.illnessBack])       // once a day
         XCTAssertEqual(RuleBook.notWell(easy, .notRightYet, today: day(7), settings: s), easy)
         assertOnlyMoreCareful(h, easy, from: 7)
@@ -224,7 +224,7 @@ final class Ill249Tests: XCTestCase {
         XCTAssertEqual(step(w1, day(24)), .week2)
         XCTAssertEqual(step(w1, day(25)), .back)
         XCTAssertEqual(ReturnLadder.notWellWords(health: w1, settings: s, today: day(11)),
-                       "You said yesterday you are not right yet. Week 1 back is 3 days longer, until \(ReturnLadder.dayWords(day(17))). Then: Week 2 back.")
+                       "You said yesterday you are not right yet. Half and all easy lasts 3 days longer, until \(ReturnLadder.dayWords(day(17))). Then: Three quarters.")
         XCTAssertNil(ReturnLadder.notWellWords(health: w1, settings: s, today: day(13)))       // said for its 3 days
         assertOnlyMoreCareful(h, w1, from: 10)
 
@@ -238,13 +238,13 @@ final class Ill249Tests: XCTestCase {
         XCTAssertEqual(step(w2, day(25)), .back)
         XCTAssertEqual(step(w2, day(32)), .none)
         XCTAssertEqual(ReturnLadder.notWellWords(health: w2, settings: s, today: day(17)),
-                       "You said today you are not right yet. 3 days at half and all easy again, until \(ReturnLadder.dayWords(day(19))). "
-                       + "Then Week 2 back goes on until \(ReturnLadder.dayWords(day(24))).")
+                       "You said today you are not right yet. 3 days of half the minutes and all easy again, until \(ReturnLadder.dayWords(day(19))). "
+                       + "Then Three quarters goes on until \(ReturnLadder.dayWords(day(24))).")
         // The stairs show the step down, and where he is.
         let stairs = ReturnLadder.stairs(health: w2, settings: s, today: day(18))
         XCTAssertEqual(stairs.map(\.step), [.rest, .easyDays, .week1, .week2, .week1, .week2, .back])
         XCTAssertEqual(stairs.first { $0.state == .current }?.number, 5)
-        XCTAssertEqual(ReturnLadder.status(stairs, illSince: w2.illSince, today: day(18))?.line, "Week 1 back \u{00B7} day 2 of 3")
+        XCTAssertEqual(ReturnLadder.status(stairs, illSince: w2.illSince, today: day(18))?.line, "Half and all easy \u{00B7} day 2 of 3")
         assertOnlyMoreCareful(h, w2, from: 17)
 
         // Back on the plan (23–29 Mar): tap on the 24th → three quarters 24–26, then 7 days back on the plan.
@@ -255,7 +255,7 @@ final class Ill249Tests: XCTestCase {
         XCTAssertEqual(step(b, day(32)), .back)
         XCTAssertEqual(step(b, day(33)), .none)
         XCTAssertEqual(ReturnLadder.notWellWords(health: b, settings: s, today: day(23)),
-                       "You said today you are not right yet. 3 days at three quarters again, until \(ReturnLadder.dayWords(day(25))). Then back on your plan.")
+                       "You said today you are not right yet. 3 days at three quarters of the minutes again, until \(ReturnLadder.dayWords(day(25))). Then back on your plan.")
         assertOnlyMoreCareful(h, b, from: 23)
 
         // "The illness is back" on any later step: resting again, the same illness, and the way back only longer.
@@ -302,7 +302,7 @@ final class Ill249Tests: XCTestCase {
         XCTAssertEqual(RuleBook.ladderStep(f.input(Fixture.day(3, 2))).step, .week1)
         let down = try take(Fixture.day(3, 2))
         XCTAssertEqual(down.key, "week1|" + ill + "|b0n1")
-        XCTAssertEqual(down.headline, "Next 3 days at half, all easy")
+        XCTAssertEqual(down.headline, "Next 3 days: half the minutes, all easy")
         var touched = 0
         for case .shorten(let id, let minutes) in down.choices[0] {
             let original = plan.session(id).plannedMin

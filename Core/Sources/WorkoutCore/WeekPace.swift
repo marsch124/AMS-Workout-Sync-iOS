@@ -14,7 +14,7 @@ public enum WeekPace {
     public static func words(done: Double, dueByToday: Double) -> String {
         let gap = done - dueByToday
         if abs(gap) < 300 { return "on track" }
-        return gap < 0 ? "\(duration(-gap)) behind" : "\(duration(gap)) ahead"
+        return gap < 0 ? "\(duration(-gap)) less than planned" : "\(duration(gap)) more than planned"
     }
 
     // MARK: 2.49 — a session still due today is not owed yet

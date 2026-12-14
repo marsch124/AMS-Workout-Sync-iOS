@@ -45,7 +45,7 @@ struct DoneTablePage: View {
                             .padding(.horizontal, 16)
                             .accessibilityIdentifier("done-table-summary")
                         if all.isEmpty {
-                            Text("Nothing recorded yet.").font(.callout).foregroundStyle(Theme.secondary).padding(16)
+                            Text("Nothing done yet.").font(.callout).foregroundStyle(Theme.secondary).padding(16)
                             Spacer()
                         } else {
                             table(shown)

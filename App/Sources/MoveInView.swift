@@ -178,7 +178,7 @@ struct MoveInView: View {
                 ForEach(Array(proof.after.months.enumerated()), id: \.offset) { index, m in
                     let same = proof.before.months.first { $0.month == m.month } == m
                     HStack(spacing: 8) {
-                        Text("\(m.label) · \(m.sessions) sessions · \(m.done) done · \(m.missed) missed · \(m.plannedMinutes) planned min · \(m.recordedMinutes) recorded min")
+                        Text("\(m.label) · \(m.sessions) sessions · \(m.done) done · \(m.missed) missed · \(m.plannedMinutes) planned min · \(m.recordedMinutes) done min")
                             .font(.footnote).foregroundStyle(Theme.text)
                         Spacer(minLength: 0)
                         mark(same: same)
