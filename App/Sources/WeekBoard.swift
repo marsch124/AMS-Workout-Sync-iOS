@@ -263,6 +263,8 @@ struct MovedLine: View {
               w.discipline.id != "rest", w.dayKey != dayKey else { return nil }
         let note = SuggestionKeeper.shared.note(forMoving: key, to: dayKey)
         guard let change = store.moveSession(key, to: dayKey) else { return nil }
+        // 2.49: the same "Moved … · Undo" line on Today and on the session's page.
+        TodayActionLog.shared.moved(w, to: dayKey, today: store.today, changeID: change.id)
         let title = change.title.isEmpty ? w.title : change.title
         return Moved(changeID: change.id, text: "\(title) moved to \(Dates.short(dayKey))", note: note)
     }
@@ -283,6 +285,7 @@ struct MovedLine: View {
                 if store.canUndo(m.changeID) {
                     Button("Undo") {
                         store.undoChange(m.changeID)
+                        TodayActionLog.shared.forget(changeID: m.changeID)
                         moved = nil
                     }
                     .settingsButton(tint: Theme.plan)

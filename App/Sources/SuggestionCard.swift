@@ -8,19 +8,19 @@ import WorkoutCore
  * filled, "Keep my plan" outlined (2.43, his pick; before both were outlined).
  * "Other choice" shows at most two more that also passed every limit.
  *
- * After "Take it" the card's place says "Changed — Undo" until the day ends.
+ * After "Take it" one line under the card's place says "Changed your plan: … · Undo"
+ * until the day ends (2.49, TodayActionLine).
  */
 struct SuggestionArea: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
 
     var body: some View {
-        if keeper.ladderStatus != nil || keeper.card != nil || keeper.changed != nil || keeper.todaysNotice != nil {
+        // 2.49: a taken card ("Changed … · Undo") and a kept one are lines of TodayActionsArea, right below.
+        if keeper.ladderStatus != nil || keeper.card != nil || keeper.todaysNotice != nil {
             VStack(alignment: .leading, spacing: 10) {
                 LadderLine()
                 if let entry = keeper.card {
                     SuggestionCardView(entry: entry)
-                } else if let entry = keeper.changed {
-                    ChangedLine(entry: entry)
                 }
                 if let notice = keeper.todaysNotice {
                     Text(notice.text)
@@ -106,6 +106,8 @@ struct SuggestionCardView: View {
                 }
             }
 
+            // 2.49: what happens if he does not answer, and when.
+            NextLine(text: TodayNext.card(closesOn: entry.record.closesOn, today: keeper.today), id: "suggestion-next")
             Text(RuleBookWords.footer)
                 .font(.caption2).foregroundStyle(Theme.secondary)
         }
@@ -150,45 +152,47 @@ private struct EqualButton: View {
     }
 }
 
-/* "Changed — Undo", where the card was, until the end of the day it was taken. */
-struct ChangedLine: View {
-    @ObservedObject private var keeper = SuggestionKeeper.shared
-    let entry: SuggestionEntry
-
-    private var words: [String] { RuleBookWords.changedUndo.components(separatedBy: " — ") }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text((words.first ?? "Changed") + " —")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                    .accessibilityIdentifier("suggestion-changed")
-                Button(words.last ?? "Undo") { keeper.undo() }
-                    .settingsButton(tint: Theme.plan)
-                    .accessibilityIdentifier("suggestion-undo")
-                Spacer(minLength: 0)
-            }
-            Text(keeper.headline(entry, entry.takenIndex ?? 0))
-                .font(.footnote).foregroundStyle(Theme.secondary)
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-    }
-}
-
-/* While a pause or an illness step is on: one grey line on Today ("Suggestions are paused — Stop sign"). */
+/*
+ * While a pause or an illness step is on: one grey line on Today. 2.49: for the Stop sign's pause the
+ * line is a button that opens the Stop sign page (where the pause ends), and it says what happens next.
+ */
 struct LadderLine: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var showingStop = false
 
     var body: some View {
         // 2.44: while a return runs, the status at the top of Today says it; the grey line stays for a pause.
         if let line = keeper.ladderStatus, IllnessNow.status(keeper) == nil {
-            Text(line)
-                .font(.footnote).foregroundStyle(Theme.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("ladder-line")
+            if keeper.paused {
+                Button { showingStop = true } label: {
+                    HStack(alignment: .center, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(line)
+                                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("ladder-line")
+                            NextLine(text: TodayNext.paused(since: keeper.ladder.from), id: "ladder-next")
+                        }
+                        Text("Open")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Theme.today)
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .overlay(Capsule().strokeBorder(Theme.today, lineWidth: 1))
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ladder-open-stop")
+                .sheet(isPresented: $showingStop) { StopSignView() }
+            } else {
+                Text(line)
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("ladder-line")
+            }
         }
     }
 
@@ -204,8 +208,8 @@ struct LadderLine: View {
 /*
  * One small grey pill, "Not well?", at the foot of every session page (on Today the
  * Unwell face of "How do you feel?" opens the same plate since 2.35). It
- * opens a plate with the two ways in: "Stop sign" (opening it pauses
- * suggestions) and "I'm ill", which opens only the illness questions — a cold
+ * opens a plate with the two ways in: "Stop sign" (2.49: opening it changes
+ * nothing; its button pauses suggestions) and "I'm ill", which opens only the illness questions — a cold
  * never has to read the stop sign's words. The plate and both pages are one
  * sheet whose content changes, so nothing is dismissed and presented twice.
  */
@@ -249,7 +253,7 @@ struct NotWellPlate: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
                 row("Stop sign",
-                    "Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign and pauses suggestions.",
+                    "Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign; nothing is paused until you tap its button.",
                     id: "stop-sign", page: .stop)
                 row("I\u{2019}m ill",
                     "A cold, fever or stomach bug. Opens the illness questions and the steps back.",

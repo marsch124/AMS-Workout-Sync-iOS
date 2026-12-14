@@ -89,7 +89,7 @@ struct ProgressView: View {
                         if let road = p.road { RoadCard(road: road, today: store.today).progressPart(.race) }
                         if !p.summary.any {
                             EmptyCard(title: "Nothing has happened yet",
-                                      text: "Once sessions are behind you, this is where the patterns in them show up.")
+                                      text: "Once some sessions have gone by, this is where the patterns in them show up.")
                         } else if two {
                             HStack(alignment: .top, spacing: 14) {
                                 VStack(alignment: .leading, spacing: 14) { fitness(p) }
@@ -216,7 +216,7 @@ struct ProgressView: View {
         MixCard(load: p.load)
         if p.summary.counted < 12 {
             Note(title: "Too early to read much into this.",
-                 text: "\(p.summary.counted) session\(p.summary.counted == 1 ? " has" : "s have") gone by. The figures below are real, but a fortnight of training is a fortnight — the patterns need more road behind them.")
+                 text: "\(p.summary.counted) session\(p.summary.counted == 1 ? " has" : "s have") gone by. The figures below are real, but a fortnight of training is a fortnight — the patterns need more weeks to show.")
         }
         SoFarCard(s: p.summary).progressPart(.kept)
         ConsistencyCard(s: p.summary)
@@ -464,7 +464,7 @@ struct RoadCard: View {
                 Figure(value: hours(road.plannedAll), label: "the whole build")
             }
             if road.behind > 0 {
-                Text("\(road.behind) session\(road.behind == 1 ? "" : "s") behind you \(road.behind == 1 ? "was" : "were") never recorded.")
+                Text("\(road.behind) earlier session\(road.behind == 1 ? " was" : "s were") never recorded.")
                     .font(.footnote).foregroundStyle(Theme.danger)
             }
         }
@@ -778,11 +778,11 @@ struct SportCard: View {
         let worst = s.worst
         let lead: String = {
             if let w = worst, w.planned >= 3, let rate = w.rate, s.sports.count > 1, rate < 0.999 {
-                return "\(w.label) is furthest behind, at \(percent(rate)) of its sessions kept."
+                return "\(w.label) is kept least, at \(percent(rate)) of its sessions."
             }
             return "Nothing is being dropped more than anything else."
         }()
-        StatCard(title: "Which sport runs behind", lede: lead) {
+        StatCard(title: "Which sport you keep least", lede: lead) {
             ForEach(s.sports) { row in
                 HStack(spacing: 8) {
                     Circle().fill(Theme.sport(row.id)).frame(width: 10, height: 10)

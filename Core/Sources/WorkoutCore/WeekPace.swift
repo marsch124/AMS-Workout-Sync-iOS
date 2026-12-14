@@ -17,6 +17,41 @@ public enum WeekPace {
         return gap < 0 ? "\(duration(-gap)) behind" : "\(duration(gap)) ahead"
     }
 
+    // MARK: 2.49 — a session still due today is not owed yet
+
+    /* One planned session of the week, as the pace rule reads it. */
+    public struct Session: Equatable, Sendable {
+        public var day: String
+        public var seconds: Double
+        /* Recorded: done, or marked missed. */
+        public var settled: Bool
+        public init(day: String, seconds: Double, settled: Bool) { self.day = day; self.seconds = seconds; self.settled = settled }
+    }
+
+    /*
+     * What the plan expects recorded by NOW (2.49). Every session of the days before today counts.
+     * A session planned for today counts only once it is recorded (done or missed); until then it
+     * is "planned today", not owed — so the card never says "behind" in the morning for a session
+     * he has not had the chance to do. From tomorrow it counts like any past day.
+     * Rest days of an illness are never owed (2.48).
+     */
+    public static func due(_ sessions: [Session], today: String, restDays: Set<String> = []) -> (due: Double, openToday: Double) {
+        var due = 0.0, open = 0.0
+        for s in sessions where !restDays.contains(s.day) {
+            if s.day < today || (s.day == today && s.settled) { due += s.seconds }
+            else if s.day == today { open += s.seconds }
+        }
+        return (due, open)
+    }
+
+    /* The small line under the pace words while something planned for today is not recorded yet: "1h planned today". */
+    public static func todayWords(openToday: Double) -> String? {
+        openToday >= 60 ? "\(duration(openToday)) planned today" : nil
+    }
+
+    /* Whether the pace words say "behind": then the card adds what happens next. */
+    public static func isBehind(done: Double, dueByToday: Double) -> Bool { done - dueByToday <= -300 }
+
     /* "1h 15m", "30m", "2h" — the card's own way of writing a length. */
     public static func duration(_ seconds: Double) -> String {
         let m = Int((seconds / 60).rounded())

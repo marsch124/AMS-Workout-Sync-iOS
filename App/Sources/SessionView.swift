@@ -214,6 +214,9 @@ struct SessionView: View {
                         }
                     }
 
+                    // 2.49: what he did to this session today, and its Undo (the same line as on Today).
+                    SessionActionLine(key: key)
+
                     // "How hard was it?" — where the Done button was, until it
                     // is answered. One tap writes the plan's own Effort column;
                     // unanswered it simply waits here, with no reminder.
