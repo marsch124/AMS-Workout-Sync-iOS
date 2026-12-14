@@ -137,7 +137,7 @@ public enum ReturnLadder {
         let easyDone = done.filter { easySteps.contains(ladder(health, settings, $0.day)) }
         let hard = Array(Set(easyDone.filter { ($0.rpe ?? 0) >= 7 }.map(\.day))).sorted()
         let total = RuleBook.daysBetween(ill, last) + 1
-        let away = done.map(\.day).min().map { RuleBook.daysBetween(ill, $0) } ?? total
+        let away = done.map(\.day).filter { $0 > ill }.min().map { RuleBook.daysBetween(ill, $0) } ?? total   // 2.48: a session on the morning he fell ill is not the first one back
         return Summary(illSince: ill, backOn: today, daysAway: away, easySessions: easyDone.count, allSessions: done.count,
                        wayBackDays: total, hardDays: hard)
     }
@@ -153,6 +153,39 @@ public enum ReturnLadder {
             day = PlanView.addDays(day, 1)
         }
         return nil
+    }
+
+    /* 2.48: the days of this illness he was told to rest. Sessions on them are skipped, never "behind". */
+    public static func restDays(health: RBHealthTaps, settings: RuleBookSettings, today: String) -> Set<String> {
+        guard let ill = health.illSince, ill <= today else { return [] }
+        var out = Set<String>()
+        var day = max(ill, PlanView.addDays(today, -60))
+        while day <= today {
+            if ladder(health, settings, day) == .rest { out.insert(day) }
+            day = PlanView.addDays(day, 1)
+        }
+        return out
+    }
+
+    /* 2.48: whether the plan was really made lighter for this step — said on Today, so "lighter" is never claimed of an unchanged plan. */
+    public static func cardWords(step: RBLadder, illSince: String, entries: [SuggestionEntry], cardsHere: Bool) -> String? {
+        let prefix: String
+        switch step {
+        case .easyDays: prefix = "easy|" + illSince
+        case .cold: prefix = "cold|" + illSince
+        case .week1: prefix = "week1|" + illSince
+        case .week2: prefix = "week2|" + illSince
+        default: return nil
+        }
+        guard cardsHere else { return "The card that makes your plan lighter is on your iPhone. The plan here shows what you chose there." }
+        guard let e = entries.last(where: { $0.record.trigger == .section5 && $0.record.key.hasPrefix(prefix) }) else {
+            return "Your plan is not changed yet. A card to make these days lighter comes here on Today."
+        }
+        switch e.record.answer {
+        case nil: return "Your plan is not changed yet. The card below makes these days lighter when you tap Take it."
+        case .took where !e.undone: return "Your plan is made lighter for these days."
+        default: return "You kept your plan as it was. Train easy anyway: easy pace and shorter."
+        }
     }
 
     /* 2.48: every finished way back, newest first: the illness in `health` and the ones before it. */
@@ -221,8 +254,10 @@ public enum ReturnLadder {
             let d = min(len, max(1, RuleBook.daysBetween(now.from, today) + 1))
             line += " \u{00B7} day \(d) of \(len)"
         }
+        // 2.48: with a cold he is still ill, not back: the title says so.
         return Status(resting: false, number: now.number, count: n,
-                      title: "Back from illness \u{00B7} step \(now.number) of \(n)", line: line,
+                      title: now.step == .cold ? "You have a cold \u{00B7} step \(now.number) of \(n)"
+                                               : "Back from illness \u{00B7} step \(now.number) of \(n)", line: line,
                       easyOnly: [.easyDays, .cold, .week1].contains(now.step),
                       lighter: [.easyDays, .cold, .week1, .week2].contains(now.step), step: now.step)
     }
@@ -250,7 +285,7 @@ public enum ReturnLadder {
             if shown.contains(s.step) {
                 if let last = runs.last, last.step == s.step { runs[runs.count - 1].to = day }
                 else { runs.append((s.step, day, day)) }
-            } else if s.step == .outLong { return [] }
+            } else if s.step == .outLong { break }   // 2.48: ill for weeks and not yet well: the rest card stays, with the steps known so far
             day = PlanView.addDays(day, 1)
         }
         // The last stair, "back on your plan", is the end of the climb: it ends where the rule ends.

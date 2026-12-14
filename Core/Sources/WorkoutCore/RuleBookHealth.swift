@@ -195,17 +195,18 @@ extension RuleBook {
             }
             let key = "week1|" + ill
             if done(key) { return nil }
-            let d = days(from: input.today, count: 7)
+            // 2.48: to the end of week 1, not always 7 days — else it reached into week 2 and the cuts stacked.
+            let d = days(from: input.today, count: min(7, daysBetween(input.today, state.to) + 1))
             return [Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d),
-                              headline: "Next 7 days at half, all easy", why: ladderText(.week1)),
+                              headline: "Next \(d.count) \(d.count == 1 ? "day" : "days") at half, all easy", why: ladderText(.week1)),
                     Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d, rowInstead: true),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week1))]
         case .week2:
             let key = "week2|" + ill
             if done(key) { return nil }
-            let d = days(from: input.today, count: 7)
+            let d = days(from: input.today, count: min(7, daysBetween(input.today, state.to) + 1))
             return [Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d),
-                              headline: "Next 7 days at three quarters, one quality session", why: ladderText(.week2)),
+                              headline: "Next \(d.count) \(d.count == 1 ? "day" : "days") at three quarters, one quality session", why: ladderText(.week2)),
                     Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d, rowInstead: true),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week2))]
         default:

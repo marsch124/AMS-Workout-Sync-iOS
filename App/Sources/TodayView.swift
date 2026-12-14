@@ -78,7 +78,11 @@ struct TodayView: View {
     private func content(_ view: PlanView) -> some View {
         let today = store.today
         let sessions = view.forDay(today)
-        let behind = view.outstanding(before: today).filter { $0.dayKey >= PlanView.addDays(today, -7) }
+        // 2.48: sessions on the rest days of an illness are skipped, never "behind".
+        let restDays = IllnessNow.restDays(keeper)
+        let late = view.outstanding(before: today).filter { $0.dayKey >= PlanView.addDays(today, -7) }
+        let behind = late.filter { !restDays.contains($0.dayKey) }
+        let rested = late.count - behind.count
         let tomorrow = view.forDay(PlanView.addDays(today, 1))
 
         let ill = IllnessNow.status(keeper)?.0
@@ -130,8 +134,10 @@ struct TodayView: View {
                     .padding(.horizontal, 2)
                     .accessibilityIdentifier("today-no-plan")
             } else if !resting {
-                if ill?.lighter == true {
-                    Text("A lighter time while you come back from the illness.")
+                if let s = ill, s.lighter, let words = IllnessNow.cardWords(keeper, step: s.step) {
+                    /* 2.48: says whether the plan WAS made lighter — "lighter" is never claimed of an unchanged plan. */
+                    Text(words)
+                        .fixedSize(horizontal: false, vertical: true)
                         .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
                         .padding(.horizontal, 2).padding(.bottom, -8)
                         .accessibilityIdentifier("ill-lighter-line")
@@ -144,7 +150,7 @@ struct TodayView: View {
                 let n = sessions.filter { $0.discipline.id != "rest" }.count
                 Button { withAnimation(.easeInOut(duration: 0.15)) { heldOpen.toggle() } } label: {
                     HStack {
-                        Text("Planned today, on hold \u{00B7} \(n) \(n == 1 ? "session" : "sessions")")
+                        Text("Planned today, skipped while you rest \u{00B7} \(n) \(n == 1 ? "session" : "sessions")")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
                         Spacer()
                         Text(heldOpen ? "Hide" : "Show").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
@@ -216,6 +222,13 @@ struct TodayView: View {
             BlockIntroCard()
             ClaudeReviewCard()
             GearLimitCard()
+            if rested > 0, !resting {
+                Text("\(rested) \(rested == 1 ? "session" : "sessions") fell in your rest days. \(rested == 1 ? "It is" : "They are") skipped \u{2014} no catching up.")
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 2)
+                    .accessibilityIdentifier("ill-rested-line")
+            }
             if !behind.isEmpty, !resting {
                 SectionHeading(text: "Behind you, not recorded")
                 ForEach(behind) { w in
@@ -583,6 +596,7 @@ struct WeekCard: View {
         // Extras count towards the day total, or a two-hour hike would draw
         // a bar taller than the column it sits in.
         let tallest = max(days.map { $0.plannedSeconds + $0.extraSeconds }.max() ?? 0, 1)
+        let rested = IllnessNow.restDays(SuggestionKeeper.shared)
         let planned = days.reduce(0) { $0 + $1.plannedSeconds }
         // The time actually recorded, as Progress counts it — the planned length
         // only where a session was marked done without a time. It used to add up
@@ -613,7 +627,9 @@ struct WeekCard: View {
                         // and never inside it (his ask, 2026-09-27).
                         let extra = days.flatMap(\.extras).filter(\.isTraining).reduce(0.0) { $0 + $1.seconds }
                         WeekProgress(done: done, planned: planned,
-                                     dueByToday: days.filter { $0.dayKey <= today }.reduce(0) { $0 + $1.plannedSeconds },
+                                     // 2.48: rest days of an illness are not owed.
+                                     dueByToday: days.filter { $0.dayKey <= today && !rested.contains($0.dayKey) }
+                                         .reduce(0) { $0 + $1.plannedSeconds },
                                      extra: extra)
                     }
                 }

@@ -80,6 +80,18 @@ extension IllnessNow {
                                     sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
     }
 
+    /* 2.48: the rest days of the illness that runs or just ended: their sessions are skipped, not "behind". */
+    static func restDays(_ keeper: SuggestionKeeper) -> Set<String> {
+        guard keeper.readable else { return [] }
+        return ReturnLadder.restDays(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
+    }
+
+    /* 2.48: whether the plan was really made lighter for the step he is on. */
+    static func cardWords(_ keeper: SuggestionKeeper, step: RBLadder) -> String? {
+        guard keeper.readable, let ill = keeper.keep.health.illSince else { return nil }
+        return ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: keeper.cardsOn)
+    }
+
     /* 2.48: on an easy-only step, the newest session of this way back that went hard. */
     static func hardNow(_ keeper: SuggestionKeeper) -> ReturnLadder.HardNow? {
         #if DEBUG
@@ -229,6 +241,23 @@ struct IllnessStatusArea: View {
         if let (s, stairs) = IllnessNow.status(keeper) {
             VStack(alignment: .leading, spacing: 10) {
                 if s.resting { restCard(s, stairs) } else { band(s, stairs) }
+                if s.step == .cold {
+                    /* 2.48: a cold ends only when he says so — the button is here, not three pages away. */
+                    Button { askingSince = true } label: {
+                        Text("The cold is gone")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.today))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("ill-cold-gone")
+                    .confirmationDialog("Since when have you felt well?", isPresented: $askingSince, titleVisibility: .visible) {
+                        ForEach(sinceChoices(), id: \.day) { c in
+                            Button(c.label) { keeper.symptomFree(since: c.day) }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    }
+                }
                 if open { ReturnLadderCard(onToday: true, gap: 0) }
             }
         } else if IllnessNow.backToday(keeper) {
@@ -307,7 +336,7 @@ struct IllnessStatusArea: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("ill-well-line")
             } else {
-                Text("The next step starts once you have felt well for 2 full days. Your planned sessions wait below.")
+                Text("The next step starts once you have felt well for 2 full days. Your planned sessions are skipped while you rest. You do not make them up.")
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
