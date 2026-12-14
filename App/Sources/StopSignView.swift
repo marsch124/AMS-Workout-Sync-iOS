@@ -143,12 +143,7 @@ struct IllnessView: View {
                 }
             }
 
-            if state.step == .week1 {
-                Button(RuleBookWords.stillNotRightButton) { keeper.stillNotRight() }
-                    .settingsButton(tint: Theme.today)
-                    .disabled(health.stillNotRight.contains(keeper.today))
-                    .accessibilityIdentifier("stop-not-right")
-            }
+            // 2.49: "Still not right" (week 1 only) is now "Not well after all" on Today's illness status, on every step.
 
             if keeper.mayUndoIll {
                 Button("I tapped this by mistake") { keeper.illByMistake() }

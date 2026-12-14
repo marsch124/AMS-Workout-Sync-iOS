@@ -15,7 +15,7 @@ public enum RBLadder: String, Codable, Equatable, Sendable {
     /* A cold above the neck, while it lasts. */ case cold
     case week1, week2
     /* Week 3: the plan as written. */ case back
-    /* Out three weeks or more: the plan review instead. */ case outLong
+    /* Until 2.48: out three weeks or more. Never a step since 2.49 (kept so an old value still reads). */ case outLong
 }
 
 public struct RBLadderState: Equatable, Sendable {
@@ -25,6 +25,11 @@ public struct RBLadderState: Equatable, Sendable {
     public let to: String
     /* The fixed sentence the plan shows for this step. */
     public var text: String { RuleBookWords.ladderText(step) }
+}
+
+/* 2.49 "Not well after all": the plain answers to "What is it?". */
+public enum RBNotWell: String, Codable, Equatable, Sendable {
+    case illnessBack, tooEarly, notRightYet
 }
 
 public enum RuleBookWords {}
@@ -78,12 +83,112 @@ extension RuleBookWords {
 extension RuleBook {
 
     /*
-     * Which step today is on. Days, not hours: "48 h after symptom-free since"
-     * is read as the two whole days after that day.
+     * 2.49 — how long the way back is. ONE rule, by the days he was away
+     * (from the first ill day to the day training starts again):
+     *   under 7 days  → no weeks (the fever rest and the two easy days only);
+     *   7 days or more → "Week 1 back" (half, all easy) and "Week 2 back"
+     *                    (three quarters) each last HALF the days away,
+     *                    never less than 7 days, never more than 21.
+     * So 7–14 days away gives the 7 + 7 days it always gave; 20 days away
+     * gives 10 + 10; 28 days gives 14 + 14; six weeks or more gives 21 + 21.
+     * Then 7 days "Back on your plan", and the way back is over.
+     */
+    public static func wayBackStepDays(away: Int) -> Int {
+        away < 7 ? 0 : min(21, max(7, (away + 1) / 2))
+    }
+
+    /* From this many days away the app says plainly that the plan's later weeks may be too much. */
+    public static let longAwayDays = 21
+
+    /* The first ill day the days away count from: this illness, or the earlier one it came on top of. */
+    public static func wayBackStart(_ h: RBHealthTaps) -> String? {
+        guard let ill = h.illSince else { return nil }
+        return min(h.wayBackFrom ?? ill, ill)
+    }
+
+    /* Days from the first ill day to the day training starts again; nil until he has said he feels well. */
+    public static func daysAway(_ h: RBHealthTaps, _ s: RuleBookSettings) -> Int? {
+        guard let start = wayBackStart(h), let kind = h.illness, let free = h.symptomFreeSince else { return nil }
+        let resume = kind == .belowNeck
+            ? PlanView.addDays(free, max(1, s.feverRestHours / 24) + s.feverEasyDays + 1) : PlanView.addDays(free, 1)
+        return daysBetween(start, resume)
+    }
+
+    /*
+     * Every step of this illness in order, each with its first and last day;
+     * empty until he has said since when he feels well. Days, not hours:
+     * "48 h after symptom-free since" is read as the two whole days after that day.
+     *
+     * A "Just not right yet" tap only ever makes it more careful:
+     *   on the two easy days → today and two more days stay easy;
+     *   in week 1            → week 1 is 3 days longer;
+     *   in week 2            → 3 days of week 1 again from the tap, then week 2 goes on;
+     *   back on the plan     → 3 days of week 2 again from the tap, then 7 days back on the plan.
+     * Everything after moves back by the days added.
+     */
+    public static func wayBack(_ h: RBHealthTaps, _ s: RuleBookSettings) -> [RBLadderState] {
+        guard let ill = h.illSince, let kind = h.illness, let free = h.symptomFreeSince, let away = daysAway(h, s) else { return [] }
+        var segs: [RBLadderState] = []
+        var resume = PlanView.addDays(free, 1)
+        if kind == .belowNeck {
+            let restEnd = PlanView.addDays(free, max(1, s.feverRestHours / 24))
+            segs.append(RBLadderState(step: .rest, from: ill, to: restEnd))
+            let easyEnd = PlanView.addDays(restEnd, s.feverEasyDays)
+            segs.append(RBLadderState(step: .easyDays, from: PlanView.addDays(restEnd, 1), to: easyEnd))
+            resume = PlanView.addDays(easyEnd, 1)
+        } else if free > ill {
+            segs.append(RBLadderState(step: .cold, from: ill, to: PlanView.addDays(free, -1)))
+        }
+        let each = wayBackStepDays(away: away)
+        if each > 0 {
+            let w1End = PlanView.addDays(resume, each - 1)
+            let w2End = PlanView.addDays(w1End, each)
+            segs.append(RBLadderState(step: .week1, from: resume, to: w1End))
+            segs.append(RBLadderState(step: .week2, from: PlanView.addDays(w1End, 1), to: w2End))
+            segs.append(RBLadderState(step: .back, from: PlanView.addDays(w2End, 1), to: PlanView.addDays(w2End, 7)))
+        }
+        func shift(_ from: Int, by n: Int) {
+            guard n > 0 else { return }
+            for i in from..<segs.count {
+                segs[i] = RBLadderState(step: segs[i].step, from: PlanView.addDays(segs[i].from, n), to: PlanView.addDays(segs[i].to, n))
+            }
+        }
+        let more = s.stillNotRightDays
+        for tap in Set(h.stillNotRight).sorted() {
+            guard tap >= free, let i = segs.firstIndex(where: { tap <= $0.to }) else { continue }
+            let seg = segs[i]
+            switch seg.step {
+            case .easyDays:
+                let to = max(seg.to, PlanView.addDays(tap, s.feverEasyDays))
+                segs[i] = RBLadderState(step: .easyDays, from: seg.from, to: to)
+                shift(i + 1, by: daysBetween(seg.to, to))
+            case .week1:
+                segs[i] = RBLadderState(step: .week1, from: seg.from, to: PlanView.addDays(seg.to, more))
+                shift(i + 1, by: more)
+            case .week2, .back:
+                let down: RBLadder = seg.step == .week2 ? .week1 : .week2
+                let downEnd = PlanView.addDays(tap, more - 1)
+                // Week 2 goes on with the days it had left; "back on your plan" starts its 7 days anew.
+                let restEnd = seg.step == .week2 ? PlanView.addDays(seg.to, more) : PlanView.addDays(downEnd, 7)
+                var put = [RBLadderState(step: down, from: tap, to: downEnd),
+                           RBLadderState(step: seg.step, from: PlanView.addDays(downEnd, 1), to: restEnd)]
+                if tap > seg.from { put.insert(RBLadderState(step: seg.step, from: seg.from, to: PlanView.addDays(tap, -1)), at: 0) }
+                segs.replaceSubrange(i...i, with: put)
+                shift(i + put.count, by: more)
+            default:
+                continue
+            }
+        }
+        return segs
+    }
+
+    /*
+     * Which step today is on.
      * OPEN: day-level 48 h (the calmer reading: a little longer, never shorter).
+     * 2.49: every illness has a last day — there is no endless "out long" any more.
      */
     public static func ladderStep(_ input: RuleBookInput) -> RBLadderState {
-        let h = input.health, s = input.settings, today = input.today
+        let h = input.health, today = input.today
         if let stop = h.stopSignSince, stop <= today, (h.doctorSeenOn ?? "") < stop {
             return RBLadderState(step: .paused, from: stop, to: "")
         }
@@ -91,27 +196,63 @@ extension RuleBook {
         guard let free = h.symptomFreeSince, free <= today else {
             return RBLadderState(step: kind == .belowNeck ? .rest : .cold, from: ill, to: "")
         }
-        var resume = PlanView.addDays(free, 1)
-        if kind == .belowNeck {
-            let restDays = max(1, s.feverRestHours / 24)
-            let restEnd = PlanView.addDays(free, restDays)
-            if today <= restEnd { return RBLadderState(step: .rest, from: ill, to: restEnd) }
-            let easyEnd = PlanView.addDays(restEnd, s.feverEasyDays)
-            if today <= easyEnd { return RBLadderState(step: .easyDays, from: PlanView.addDays(restEnd, 1), to: easyEnd) }
-            resume = PlanView.addDays(easyEnd, 1)
+        return wayBack(h, input.settings).first { today <= $0.to } ?? RBLadderState(step: .none, from: "", to: "")
+    }
+
+    /*
+     * "I'm ill" tapped on `today`. An illness that comes while a way back runs, or within a
+     * week after it ended, is not a fresh start: the days away go on counting from the FIRST
+     * ill day, so the second illness can only make the way back longer, never shorter.
+     */
+    public static func fallIll(_ h: RBHealthTaps, kind: RBIllness, today: String, settings: RuleBookSettings) -> RBHealthTaps {
+        var next = h
+        if let was = h.illSince, was < today {
+            let running: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]
+            var taps = h; taps.stopSignSince = nil   // a Stop sign on top never hides the illness under it
+            let recent = (0...7).contains { running.contains(ReturnLadder.ladder(taps, settings, PlanView.addDays(today, -$0))) }
+            next.wayBackFrom = recent ? wayBackStart(h) : nil
+        } else if h.illSince == nil {
+            next.wayBackFrom = nil
         }
-        let off = daysBetween(ill, resume)
-        if off >= 21 { return RBLadderState(step: .outLong, from: resume, to: "") }
-        guard off >= 7 else { return RBLadderState(step: .none, from: "", to: "") }
-        // "Still not right" in week 1 adds three easy days to it.
-        let extra = h.stillNotRight.filter { $0 >= resume }.count * s.stillNotRightDays
-        let w1End = PlanView.addDays(resume, 6 + extra)
-        if today <= w1End { return RBLadderState(step: .week1, from: resume, to: w1End) }
-        let w2End = PlanView.addDays(w1End, 7)
-        if today <= w2End { return RBLadderState(step: .week2, from: PlanView.addDays(w1End, 1), to: w2End) }
-        let backEnd = PlanView.addDays(w2End, 7)
-        if today <= backEnd { return RBLadderState(step: .back, from: PlanView.addDays(w2End, 1), to: backEnd) }
-        return RBLadderState(step: .none, from: "", to: "")
+        next.illSince = today
+        next.illness = kind
+        next.symptomFreeSince = nil
+        next.stillNotRight = []
+        next.illBack = []
+        return next
+    }
+
+    /* 2.49 "Not well after all": what he can say on the step he is on (none while he has not said he feels well). */
+    public static func notWellChoices(_ h: RBHealthTaps, _ s: RuleBookSettings, today: String) -> [RBNotWell] {
+        guard h.illSince != nil, h.symptomFreeSince != nil else { return [] }
+        switch ReturnLadder.ladder(h, s, today) {
+        case .rest: return [.illnessBack, .tooEarly]
+        case .easyDays, .week1, .week2, .back:
+            return h.stillNotRight.contains(today) ? [.illnessBack] : [.illnessBack, .notRightYet]
+        default: return []
+        }
+    }
+
+    /*
+     * 2.49 "Not well after all", his answer. Only ever more careful:
+     *   the illness is back → he is ill again from today, the SAME illness (its first day stays):
+     *                         rest after fever, easy and shorter with a cold, until he feels well again;
+     *   said it too early   → "I feel well again" is taken back (while resting only);
+     *   just not right yet  → see wayBack above (once a day).
+     */
+    public static func notWell(_ h: RBHealthTaps, _ what: RBNotWell, today: String, settings: RuleBookSettings) -> RBHealthTaps {
+        guard notWellChoices(h, settings, today: today).contains(what) else { return h }
+        var next = h
+        switch what {
+        case .illnessBack:
+            next.symptomFreeSince = nil
+            if !next.illBack.contains(today) { next.illBack.append(today) }
+        case .tooEarly:
+            next.symptomFreeSince = nil
+        case .notRightYet:
+            next.stillNotRight.append(today)
+        }
+        return next
     }
 
     /* The open sessions on these days that a ladder step may change (never a sim, the race or race week — L6). */
@@ -123,40 +264,63 @@ extension RuleBook {
         }
     }
 
+    /*
+     * 2.49: how far the way-back cards he took have brought each session down already
+     * (percent of the plan's own minutes). A later card of the same way back — a longer
+     * step, a step down, the illness back — then never cuts the same session twice.
+     */
+    static func lightened(_ input: RuleBookInput) -> [String: Int] {
+        var out: [String: Int] = [:]
+        for r in input.log where r.trigger == .section5 {
+            guard case .took(let i)? = r.answer, let moves = r.choice(i) else { continue }
+            let to = r.key.hasPrefix("week2|") ? 75 : (r.key.hasPrefix("cold|") ? 70 : 50)
+            for case .shorten(let id, _) in moves { out[id] = min(out[id] ?? 100, to) }
+        }
+        return out
+    }
+
+    /* Shorter to `n` percent of the plan, and easy — less only what an earlier card of this way back has done. */
+    static func lighten(_ s: RBSession, to n: Int, easy: Bool, instead: RBSubstitute?, at: [String: Int]) -> [Move] {
+        var moves: [Move] = []
+        let now = at[s.id] ?? 100
+        if now > n { moves.append(.shorten(session: s.id, minutes: percent(s.plannedMin, n * 100 / now))) }
+        if easy && !(at[s.id] != nil && alreadyEasy(s)) { moves.append(.makeEasier(session: s.id, instead: instead)) }
+        return moves
+    }
+
     /* Week 1 back: half, all easy; keys, bricks and tests dropped. */
-    static func ladderWeek1(_ input: RuleBookInput, days: [String], rowInstead: Bool = false, tests: Bool = true) -> [Move] {
+    static func ladderWeek1(_ input: RuleBookInput, days: [String], rowInstead: Bool = false, tests: Bool = true,
+                            at: [String: Int] = [:]) -> [Move] {
         var moves: [Move] = []
         for s in ladderSessions(input, days: days, tests: tests) {
             let l = labels(s)
             if l.key || l.brick || l.test { moves.append(.drop(session: s.id)); continue }
-            moves.append(.shorten(session: s.id, minutes: percent(s.plannedMin, 50)))
-            moves.append(.makeEasier(session: s.id, instead: rowInstead && s.sport == .run ? .row : nil))
+            moves += lighten(s, to: 50, easy: true, instead: rowInstead && s.sport == .run ? .row : nil, at: at)
         }
         return moves
     }
 
     /* Week 2 back: three quarters; all easy but the one mid-week quality session of highest priority. */
-    static func ladderWeek2(_ input: RuleBookInput, days: [String], rowInstead: Bool = false, tests: Bool = true) -> [Move] {
+    static func ladderWeek2(_ input: RuleBookInput, days: [String], rowInstead: Bool = false, tests: Bool = true,
+                            at: [String: Int] = [:]) -> [Move] {
         let list = ladderSessions(input, days: days, tests: tests)
         let quality = list.first { $0.slot == .bikeQuality && !labels($0).test } ?? list.first { $0.slot == .runQuality && !labels($0).test }
         var moves: [Move] = []
         for s in list {
             // A test in this time is dropped, not shortened (spec: tests missed then are not repeated).
             if labels(s).test { moves.append(.drop(session: s.id)); continue }
-            moves.append(.shorten(session: s.id, minutes: percent(s.plannedMin, 75)))
-            if s.id != quality?.id { moves.append(.makeEasier(session: s.id, instead: rowInstead && s.sport == .run ? .row : nil)) }
+            moves += lighten(s, to: 75, easy: s.id != quality?.id, instead: rowInstead && s.sport == .run ? .row : nil, at: at)
         }
         return moves
     }
 
     /* Easy and shorter at `percent`; keys and tests dropped when `dropKeys`. */
-    static func ladderEasy(_ input: RuleBookInput, days: [String], percent n: Int, dropKeys: Bool) -> [Move] {
+    static func ladderEasy(_ input: RuleBookInput, days: [String], percent n: Int, dropKeys: Bool, at: [String: Int] = [:]) -> [Move] {
         var moves: [Move] = []
         for s in ladderSessions(input, days: days) {
             let l = labels(s)
             if dropKeys && (l.key || l.test) { moves.append(.drop(session: s.id)); continue }
-            moves.append(.shorten(session: s.id, minutes: percent(s.plannedMin, n)))
-            moves.append(.makeEasier(session: s.id, instead: nil))
+            moves += lighten(s, to: n, easy: true, instead: nil, at: at)
         }
         return moves
     }
@@ -164,50 +328,56 @@ extension RuleBook {
     static func days(from: String, count: Int) -> [String] { (0..<max(0, count)).map { PlanView.addDays(from, $0) } }
 
     /*
+     * The name a way-back card is kept under. The first card of a step keeps its 2.48 name.
+     * 2.49: a step longer than 7 days gets a card for each 7 days of it, and every
+     * "Not well after all" tap lets the step he then is on offer its card again.
+     */
+    public static func ladderCardKey(_ state: RBLadderState, _ h: RBHealthTaps, today: String) -> String? {
+        let ill = h.illSince ?? ""
+        let taps = h.illBack.count + h.stillNotRight.filter { $0 <= today }.count
+        let block = state.from.isEmpty ? 0 : max(0, daysBetween(state.from, today)) / 7
+        let more = block == 0 && taps == 0 ? "" : "|b\(block)n\(taps)"
+        switch state.step {
+        case .easyDays: return "easy|" + ill + more
+        case .cold: return "cold|" + ill + "|" + String(daysBetween(ill, today) / 7) + (h.illBack.isEmpty ? "" : "|n\(h.illBack.count)")
+        case .week1: return "week1|" + ill + more
+        case .week2: return "week2|" + ill + more
+        default: return nil
+        }
+    }
+
+    /*
      * Section 5's own cards: one at the start of each step that changes the
-     * plan (two easy days, a cold, week 1, week 2, "still not right"). Rest
-     * and a pause change nothing — the plan simply shows "Rest" or "Paused".
+     * plan (two easy days, a cold, week 1, week 2). Rest and a pause change
+     * nothing — the plan simply shows "Rest" or "Paused".
      */
     static func section5(_ input: RuleBookInput) -> [Candidate]? {
         let state = ladderStep(input)
-        let h = input.health
-        func done(_ key: String) -> Bool { input.log.contains { $0.trigger == .section5 && $0.key == key } }
-        let ill = h.illSince ?? ""
+        guard let key = ladderCardKey(state, input.health, today: input.today) else { return nil }
+        if input.log.contains(where: { $0.trigger == .section5 && $0.key == key }) { return nil }
+        let at = lightened(input)
+        func dayWord(_ n: Int) -> String { n == 1 ? "day" : "days" }
         switch state.step {
         case .easyDays:
-            let key = "easy|" + ill
-            if done(key) { return nil }
             let d = days(from: input.today, count: daysBetween(input.today, state.to) + 1)
-            return [Candidate(trigger: .section5, step: 0, key: key, moves: ladderEasy(input, days: d, percent: 50, dropKeys: true),
-                              headline: "Next \(d.count) days easy and at half", why: ladderText(.easyDays))]
+            return [Candidate(trigger: .section5, step: 0, key: key, moves: ladderEasy(input, days: d, percent: 50, dropKeys: true, at: at),
+                              headline: "Next \(d.count) \(dayWord(d.count)) easy and at half", why: ladderText(.easyDays))]
         case .cold:
-            let key = "cold|" + ill + "|" + String(daysBetween(ill, input.today) / 7)
-            if done(key) { return nil }
             let d = days(from: input.today, count: 7)
-            return [Candidate(trigger: .section5, step: 0, key: key, moves: ladderEasy(input, days: d, percent: 70, dropKeys: true),
+            return [Candidate(trigger: .section5, step: 0, key: key, moves: ladderEasy(input, days: d, percent: 70, dropKeys: true, at: at),
                               headline: "Next 7 days easy and shorter, no key sessions", why: ladderText(.cold))]
         case .week1:
-            if let tap = h.stillNotRight.last, tap >= state.from, !done("notright|" + tap) {
-                let d = days(from: input.today, count: input.settings.stillNotRightDays)
-                let moves = ladderSessions(input, days: d).map { Move.makeEasier(session: $0.id, instead: nil) }
-                return [Candidate(trigger: .section5, step: 1, key: "notright|" + tap, moves: moves,
-                                  headline: "\(d.count) more easy days", why: "Why: you said you are still not right.")]
-            }
-            let key = "week1|" + ill
-            if done(key) { return nil }
             // 2.48: to the end of week 1, not always 7 days — else it reached into week 2 and the cuts stacked.
             let d = days(from: input.today, count: min(7, daysBetween(input.today, state.to) + 1))
-            return [Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d),
-                              headline: "Next \(d.count) \(d.count == 1 ? "day" : "days") at half, all easy", why: ladderText(.week1)),
-                    Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d, rowInstead: true),
+            return [Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d, at: at),
+                              headline: "Next \(d.count) \(dayWord(d.count)) at half, all easy", why: ladderText(.week1)),
+                    Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d, rowInstead: true, at: at),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week1))]
         case .week2:
-            let key = "week2|" + ill
-            if done(key) { return nil }
             let d = days(from: input.today, count: min(7, daysBetween(input.today, state.to) + 1))
-            return [Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d),
-                              headline: "Next \(d.count) \(d.count == 1 ? "day" : "days") at three quarters, one quality session", why: ladderText(.week2)),
-                    Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d, rowInstead: true),
+            return [Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d, at: at),
+                              headline: "Next \(d.count) \(dayWord(d.count)) at three quarters, one quality session", why: ladderText(.week2)),
+                    Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d, rowInstead: true, at: at),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week2))]
         default:
             return nil

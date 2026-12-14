@@ -11,7 +11,7 @@ import Foundation
  *
  * Two parts, each with its own stamp: the stop sign (stopSignSince,
  * doctorSeenOn) and the illness (illSince, illness, symptomFreeSince,
- * stillNotRight). When two devices differ, per part:
+ * stillNotRight; since 2.49 also wayBackFrom and illBack). When two devices differ, per part:
  *   - the newest stamp wins, EXCEPT that
  *   - a part that is on (paused, or ill) is never lifted by an "all clear"
  *     unless that all clear ended this very pause or a later one (`lifts` is
@@ -96,10 +96,16 @@ public struct PauseShare: Codable, Equatable, Sendable {
         out.health.illness = w.health.illness
         out.health.symptomFreeSince = w.health.symptomFreeSince
         out.health.stillNotRight = w.health.stillNotRight
+        out.health.wayBackFrom = w.health.wayBackFrom
+        out.health.illBack = w.health.illBack
         out.ill = w.ill
         // The same illness on both: a "Still not right" tapped on either is kept (it only adds easy days).
         if w.health.illSince != nil, w.health.illSince == o.health.illSince {
             out.health.stillNotRight = Array(Set(w.health.stillNotRight + o.health.stillNotRight)).sorted()
+            // 2.49: so is "The illness is back", and the first ill day the way back counts from (the earlier one):
+            // a device still on 2.48 does not write these two, and must never wipe them — both only make it more careful.
+            out.health.illBack = Array(Set(w.health.illBack + o.health.illBack)).sorted()
+            out.health.wayBackFrom = [w.health.wayBackFrom, o.health.wayBackFrom].compactMap { $0 }.min()
         }
         return out
     }
@@ -121,7 +127,7 @@ public struct PauseShare: Codable, Equatable, Sendable {
             out.stop = PauseStamp(at: max(now, was.stop.at), lifts: lifting ? was.stop.at : nil)
         }
         if o.illSince != new.illSince || o.illness != new.illness || o.symptomFreeSince != new.symptomFreeSince
-            || o.stillNotRight != new.stillNotRight {
+            || o.stillNotRight != new.stillNotRight || o.wayBackFrom != new.wayBackFrom || o.illBack != new.illBack {
             let lifting = illOn(o) && !illOn(new)
             out.ill = PauseStamp(at: max(now, was.ill.at), lifts: lifting ? was.ill.at : nil)
         }

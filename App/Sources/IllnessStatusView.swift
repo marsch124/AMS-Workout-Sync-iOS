@@ -22,12 +22,7 @@ enum IllnessNow {
         if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"], flag != "done" {
             // Invented: "rest" = ill six days ago, still ill; "well" = the same, well since today; otherwise step 2 (ill nine days ago, well three days ago).
             let today = keeper.today
-            let h = flag == "rest"
-                ? RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck)
-                : flag == "well"
-                ? RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck, symptomFreeSince: today)
-                : RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck,
-                               symptomFreeSince: PlanView.addDays(today, -3))
+            let h = debugTaps(flag, today: today)
             let stairs = ReturnLadder.stairs(health: h, settings: RuleBookSettings(), today: today)
             return ReturnLadder.status(stairs, illSince: h.illSince, today: today, wellSince: h.symptomFreeSince).map { ($0, stairs) }
         }
@@ -36,6 +31,57 @@ enum IllnessNow {
         guard keeper.ladderStatus != nil || keeper.ladder.step == .back else { return nil }
         let stairs = ReturnLadder.stairs(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
         return ReturnLadder.status(stairs, illSince: keeper.keep.health.illSince, today: keeper.today, wellSince: keeper.keep.health.symptomFreeSince).map { ($0, stairs) }
+    }
+
+    #if DEBUG
+    /* Invented taps for pictures: AMSWS_LADDER = rest | well | long | notright | relapse | anything else (step 2). */
+    static func debugTaps(_ flag: String, today: String) -> RBHealthTaps {
+        switch flag {
+        case "rest": return RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck)
+        case "well": return RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck, symptomFreeSince: today)
+        // 2.49: away 26 days, on day 3 of a 13-day week 1.
+        case "long": return RBHealthTaps(illSince: PlanView.addDays(today, -28), illness: .belowNeck, symptomFreeSince: PlanView.addDays(today, -7))
+        // 2.49: week 2, and "Just not right yet" tapped today.
+        case "notright": return RBHealthTaps(illSince: PlanView.addDays(today, -19), illness: .belowNeck,
+                                             symptomFreeSince: PlanView.addDays(today, -14), stillNotRight: [today])
+        // 2.49: "The illness is back" tapped today.
+        case "relapse": return RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck, illBack: [today])
+        default: return RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck,
+                                     symptomFreeSince: PlanView.addDays(today, -3))
+        }
+    }
+    #endif
+
+    /* The taps the status on Today is drawn from (invented ones for a picture). */
+    static func taps(_ keeper: SuggestionKeeper) -> RBHealthTaps? {
+        #if DEBUG
+        if let flag = ProcessInfo.processInfo.environment["AMSWS_LADDER"], flag != "done" { return debugTaps(flag, today: keeper.today) }
+        #endif
+        return keeper.readable ? keeper.keep.health : nil
+    }
+
+    /* 2.49: after "Not well after all" — what changed and what happens next. */
+    static func notWellWords(_ keeper: SuggestionKeeper) -> String? {
+        taps(keeper).flatMap { ReturnLadder.notWellWords(health: $0, settings: keeper.keep.settings, today: keeper.today) }
+    }
+
+    /* 2.49: away three weeks or more — the plan's later weeks may be too much. */
+    static func longAwayWords(_ keeper: SuggestionKeeper) -> String? {
+        taps(keeper).flatMap { ReturnLadder.longAwayWords(health: $0, settings: keeper.keep.settings, today: keeper.today) }
+    }
+
+    /* 2.49: ill close to the race (AMSWS_ILL_RACE=<days to go> draws it for a picture). */
+    static func raceNote(_ keeper: SuggestionKeeper, raceDay: String?) -> ReturnLadder.RaceNote? {
+        var day = raceDay
+        var h = taps(keeper)
+        #if DEBUG
+        if let n = ProcessInfo.processInfo.environment["AMSWS_ILL_RACE"].flatMap({ Int($0) }) {
+            day = PlanView.addDays(keeper.today, n)
+            if h?.illSince == nil { h = debugTaps("step2", today: keeper.today) }
+        }
+        #endif
+        guard let h else { return nil }
+        return ReturnLadder.raceNote(health: h, settings: keeper.keep.settings, today: keeper.today, raceDay: day)
     }
 
     /* 2.45: the way back ended yesterday — today alone a small "Back on your plan" note. */
@@ -59,7 +105,7 @@ enum IllnessNow {
         #endif
         guard keeper.readable else { return nil }
         return ReturnLadder.summary(health: keeper.keep.health, settings: keeper.keep.settings,
-                                    sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
+                                    sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today, past: keeper.keep.pastIllness)
     }
 }
 
@@ -83,13 +129,14 @@ extension IllnessNow {
     /* 2.48: the rest days of the illness that runs or just ended: their sessions are skipped, not "behind". */
     static func restDays(_ keeper: SuggestionKeeper) -> Set<String> {
         guard keeper.readable else { return [] }
-        return ReturnLadder.restDays(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today)
+        return ReturnLadder.restDays(health: keeper.keep.health, settings: keeper.keep.settings, today: keeper.today, past: keeper.keep.pastIllness)
     }
 
     /* 2.48: whether the plan was really made lighter for the step he is on. */
     static func cardWords(_ keeper: SuggestionKeeper, step: RBLadder) -> String? {
         guard keeper.readable, let ill = keeper.keep.health.illSince else { return nil }
-        return ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: keeper.cardsOn, today: keeper.today)
+        return ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: keeper.cardsOn, today: keeper.today,
+                                      since: keeper.ladder.from, coldRound: keeper.keep.health.illBack.count)
     }
 
     /* 2.48: on an easy-only step, the newest session of this way back that went hard. */
@@ -111,7 +158,7 @@ extension IllnessNow {
         #endif
         guard keeper.readable else { return nil }
         return ReturnLadder.lastSummary(health: keeper.keep.health, settings: keeper.keep.settings,
-                                        sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
+                                        sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today, past: keeper.keep.pastIllness)
     }
 }
 
@@ -227,7 +274,12 @@ struct WayBackHistoryPage: View {
 struct IllnessStatusArea: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @Binding var open: Bool
+    @EnvironmentObject var store: Store
     @State private var askingSince = false
+    /* 2.49: "Not well after all" asks "What is it?" first. */
+    @State private var askingNotWell = false
+    /* 2.49: "I said it too early" leaves no mark of its own: its one line stays until the card changes again. */
+    @State private var tookBack = false
     @State private var showingSummary = Self.startOpen
     private static var startOpen: Bool {
         #if DEBUG
@@ -238,6 +290,7 @@ struct IllnessStatusArea: View {
     }
 
     var body: some View {
+        let race = IllnessNow.raceNote(keeper, raceDay: RaceInfo.current(store)?.day)
         if let (s, stairs) = IllnessNow.status(keeper) {
             VStack(alignment: .leading, spacing: 10) {
                 if s.resting { restCard(s, stairs) } else { band(s, stairs) }
@@ -258,10 +311,75 @@ struct IllnessStatusArea: View {
                         Button("Cancel", role: .cancel) {}
                     }
                 }
+                if !s.resting {
+                    /* 2.49: on every step of the way back — the rest card carries its own. */
+                    if !notWellChoices.isEmpty { notWellButton(minHeight: 36) }
+                    notWellLine
+                }
+                if let long = IllnessNow.longAwayWords(keeper) {
+                    /* 2.49: away three weeks or more — a gentle note (the orange sign), said for the whole way back. */
+                    HStack(alignment: .top, spacing: 6) {
+                        Image(systemName: "exclamationmark.circle").font(.footnote).foregroundStyle(Theme.coachWarning)
+                        Text(long).font(.footnote).foregroundStyle(Theme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 2)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("ill-long-away")
+                }
+                if let race { IllRaceCard(note: race) }
                 if open { ReturnLadderCard(onToday: true, gap: 0) }
             }
         } else if IllnessNow.backToday(keeper) {
             backNote
+        } else if let race {
+            /* The Stop sign alone, close to the race. */
+            IllRaceCard(note: race)
+        }
+    }
+
+    /* 2.49: what he may answer to "What is it?" on the step he is on (invented for a picture). */
+    private var notWellChoices: [RBNotWell] {
+        #if DEBUG
+        if let h = IllnessNow.taps(keeper), ProcessInfo.processInfo.environment["AMSWS_LADDER"] != nil {
+            return RuleBook.notWellChoices(h, keeper.keep.settings, today: keeper.today)
+        }
+        #endif
+        return keeper.notWellChoices
+    }
+
+    /* 2.49: "Not well after all" — asks first, then the card says what changed. Pale coral: it is about being ill. */
+    private func notWellButton(minHeight: CGFloat) -> some View {
+        Button { askingNotWell = true } label: {
+            Text(ReturnLadder.notWellButton)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.illInk)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: minHeight)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ill.opacity(0.14)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ill-not-well")
+        .confirmationDialog(ReturnLadder.notWellQuestion, isPresented: $askingNotWell, titleVisibility: .visible) {
+            ForEach(notWellChoices, id: \.self) { what in
+                Button(ReturnLadder.notWellLabel(what, illness: IllnessNow.taps(keeper)?.illness)) {
+                    tookBack = what == .tooEarly
+                    keeper.notWell(what)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    @ViewBuilder
+    private var notWellLine: some View {
+        // "Taken back" is said only while he is resting again and has not said he feels well.
+        let resting = IllnessNow.status(keeper).map { $0.0.resting && $0.0.wellSince == nil } ?? false
+        if let words = IllnessNow.notWellWords(keeper) ?? (tookBack && resting ? ReturnLadder.tookBackWords : nil) {
+            Text(words).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 2)
+                .accessibilityIdentifier("ill-not-well-line")
         }
     }
 
@@ -340,19 +458,28 @@ struct IllnessStatusArea: View {
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button { askingSince = true } label: {
-                Text(s.wellSince == nil ? "I feel well again" : "Change since when")
-                    .font(.headline).foregroundStyle(s.wellSince == nil ? .white : Theme.illInk)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(s.wellSince == nil ? Theme.ill : Theme.ill.opacity(0.14)))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("ill-well-again")
-            .confirmationDialog("Since when have you felt well?", isPresented: $askingSince, titleVisibility: .visible) {
-                ForEach(sinceChoices(), id: \.day) { c in
-                    Button(c.label) { keeper.symptomFree(since: c.day) }
+            /* 2.49: what "Not well after all" changed (the illness is back, or the tap taken back). */
+            notWellLine
+            HStack(spacing: 8) {
+                Button { askingSince = true } label: {
+                    Text(s.wellSince == nil ? "I feel well again" : "Change since when")
+                        .font(s.wellSince == nil ? .headline : .subheadline.weight(.semibold))
+                        .foregroundStyle(s.wellSince == nil ? .white : Theme.illInk)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(s.wellSince == nil ? Theme.ill : Theme.ill.opacity(0.14)))
+                        .contentShape(Rectangle())
                 }
-                Button("Cancel", role: .cancel) {}
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ill-well-again")
+                .confirmationDialog("Since when have you felt well?", isPresented: $askingSince, titleVisibility: .visible) {
+                    ForEach(sinceChoices(), id: \.day) { c in
+                        Button(c.label) { tookBack = false; keeper.symptomFree(since: c.day) }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                }
+                /* 2.49: once he has said he feels well, the same card takes it back — two equal buttons side by side. */
+                if s.wellSince != nil, !notWellChoices.isEmpty { notWellButton(minHeight: 44) }
             }
             Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
                 VStack(alignment: .leading, spacing: 4) {
@@ -417,6 +544,35 @@ struct IllnessStatusArea: View {
         return [(today, "Today"), (PlanView.addDays(today, -1), "Yesterday"), (PlanView.addDays(today, -2), "2 days ago")]
             .filter { $0.0 >= ill }
             .map { (day: $0.0, label: $0.1) }
+    }
+}
+
+/*
+ * 2.49: ill close to the race — one calm card under the illness status on Today. Fixed words from the
+ * rule book (ReturnLadder.raceNote): what the steps mean for race day, and whose decision starting is.
+ * No button: it changes nothing.
+ */
+struct IllRaceCard: View {
+    let note: ReturnLadder.RaceNote
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Glyph(name: "icon-race", size: 20).foregroundStyle(RaceLook.ink)
+                Text(note.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+            }
+            ForEach(Array(note.lines.enumerated()), id: \.offset) { i, line in
+                Text(line)
+                    .font(i == note.lines.count - 1 ? .caption.italic() : .footnote)
+                    .foregroundStyle(i == note.lines.count - 1 ? Theme.secondary : Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ill-race-card")
     }
 }
 

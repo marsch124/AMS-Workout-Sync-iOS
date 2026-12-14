@@ -8,6 +8,9 @@ import Foundation
  * easy), week 2 (about three quarters), back on the plan. After a cold above
  * the neck: easy and shorter while it lasts, then the same weeks (only when
  * he was out a week or more — a shorter illness has no weeks).
+ * 2.49: the two weeks last longer the longer he was away (RuleBook.wayBackStepDays),
+ * an illness on top of a way back counts from the first ill day, and
+ * "Not well after all" can send him a step down — so a step can come twice.
  */
 public enum ReturnLadder {
 
@@ -129,12 +132,14 @@ public enum ReturnLadder {
     /* "Mon 2 Nov" */
     public static func dayWords(_ day: String) -> String { "\(CoachChange.dayName(day)) \(CoachChange.shortDay(day))" }
 
-    public static func summary(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String) -> Summary? {
-        guard finished(health: health, settings: settings, today: today), let ill = health.illSince else { return nil }
+    /* 2.49: `past` = the illnesses before this one; when this one came on top of an earlier way back, the figures count from that first ill day. */
+    public static func summary(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String,
+                               past: [RBHealthTaps] = []) -> Summary? {
+        guard finished(health: health, settings: settings, today: today), let ill = RuleBook.wayBackStart(health) else { return nil }
         let last = PlanView.addDays(today, -1)
         let done = sessions.filter { $0.status == .done && $0.counts && $0.day >= ill && $0.day <= last }
         let easySteps: Set<RBLadder> = [.easyDays, .cold, .week1]
-        let easyDone = done.filter { easySteps.contains(ladder(health, settings, $0.day)) }
+        let easyDone = done.filter { easySteps.contains(ladder(health, past: past, settings, $0.day)) }
         let hard = Array(Set(easyDone.filter { ($0.rpe ?? 0) >= 7 }.map(\.day))).sorted()
         let total = RuleBook.daysBetween(ill, last) + 1
         let away = done.map(\.day).filter { $0 > ill }.min().map { RuleBook.daysBetween(ill, $0) } ?? total   // 2.48: a session on the morning he fell ill is not the first one back
@@ -143,12 +148,13 @@ public enum ReturnLadder {
     }
 
     /* 2.47: the last finished way back, on any day after it (for Progress). nil while one runs or none ended. */
-    public static func lastSummary(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String) -> Summary? {
+    public static func lastSummary(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String,
+                                   past: [RBHealthTaps] = []) -> Summary? {
         guard let ill = health.illSince, ill < today else { return nil }
         var day = PlanView.addDays(ill, 1)
         while day <= today {
             if finished(health: health, settings: settings, today: day) {
-                return summary(health: health, settings: settings, sessions: sessions, today: day)
+                return summary(health: health, settings: settings, sessions: sessions, today: day, past: past)
             }
             day = PlanView.addDays(day, 1)
         }
@@ -156,30 +162,34 @@ public enum ReturnLadder {
     }
 
     /* 2.48: the days of this illness he was told to rest. Sessions on them are skipped, never "behind". */
-    public static func restDays(health: RBHealthTaps, settings: RuleBookSettings, today: String) -> Set<String> {
-        guard let ill = health.illSince, ill <= today else { return [] }
+    public static func restDays(health: RBHealthTaps, settings: RuleBookSettings, today: String, past: [RBHealthTaps] = []) -> Set<String> {
+        guard let ill = RuleBook.wayBackStart(health), ill <= today else { return [] }
         var out = Set<String>()
         var day = max(ill, PlanView.addDays(today, -60))
         while day <= today {
-            if ladder(health, settings, day) == .rest { out.insert(day) }
+            if ladder(health, past: past, settings, day) == .rest { out.insert(day) }
             day = PlanView.addDays(day, 1)
         }
         return out
     }
 
     /* 2.48: whether the plan was really made lighter for this step — said on Today, so "lighter" is never claimed of an unchanged plan. */
-    public static func cardWords(step: RBLadder, illSince: String, entries: [SuggestionEntry], cardsHere: Bool, today: String = "") -> String? {
+    /* 2.49: `since` = the first day of the step he is on (a card from before it — before the illness came back — does not speak for it);
+     * `coldRound` = how often the cold came back (its card then has a new name). */
+    public static func cardWords(step: RBLadder, illSince: String, entries: [SuggestionEntry], cardsHere: Bool, today: String = "",
+                                 since: String = "", coldRound: Int = 0) -> String? {
         let prefix: String
         switch step {
         case .easyDays: prefix = "easy|" + illSince
         // A cold gets a new card each week: only this week's card speaks for this week.
-        case .cold: prefix = "cold|" + illSince + (today.isEmpty ? "" : "|" + String(RuleBook.daysBetween(illSince, today) / 7))
+        case .cold: prefix = "cold|" + illSince + (today.isEmpty ? "" : "|" + String(RuleBook.daysBetween(illSince, today) / 7) + (coldRound == 0 ? "" : "|n\(coldRound)"))
         case .week1: prefix = "week1|" + illSince
         case .week2: prefix = "week2|" + illSince
         default: return nil
         }
         guard cardsHere else { return "The card that makes your plan lighter is on your iPhone. The plan here shows what you chose there." }
-        guard let e = entries.last(where: { $0.record.trigger == .section5 && ($0.record.key == prefix || (step != .cold || today.isEmpty) && $0.record.key.hasPrefix(prefix)) }) else {
+        guard let e = entries.last(where: { $0.record.trigger == .section5 && $0.record.day >= since
+            && ($0.record.key == prefix || (step != .cold || today.isEmpty) && $0.record.key.hasPrefix(prefix)) }) else {
             return "Your plan is not changed yet. A card to make these days lighter comes here on Today."
         }
         switch e.record.answer {
@@ -198,9 +208,11 @@ public enum ReturnLadder {
         var out: [Summary] = []
         for (i, h) in all.enumerated() {
             // A way back cut short by the next illness never finished: it must have ended before that one began.
-            let next = i + 1 < all.count ? all[i + 1].illSince : nil
-            let until = next.map { min(today, $0) } ?? today
-            if let s = lastSummary(health: h, settings: settings, sessions: sessions, today: until) { out.append(s) }
+            let after = i + 1 < all.count ? all[i + 1] : nil
+            // 2.49: the next illness came on top of this way back: the two are ONE way back, listed once, under the later one.
+            if let from = after?.wayBackFrom, let ill = h.illSince, from <= ill { continue }
+            let until = after?.illSince.map { min(today, $0) } ?? today
+            if let s = lastSummary(health: h, settings: settings, sessions: sessions, today: until, past: all) { out.append(s) }
         }
         return out.sorted { $0.backOn > $1.backOn }
     }
@@ -224,6 +236,16 @@ public enum ReturnLadder {
                                      && easySteps.contains(ladder(health, settings, $0.day)) }
         guard let last = hard.max(by: { ($0.day, $0.rpe ?? 0) < ($1.day, $1.rpe ?? 0) }) else { return nil }
         return HardNow(day: last.day, effort: last.rpe ?? 7)
+    }
+
+    /* 2.49: the step on `day` of a way back that began with an earlier illness: a day before this illness is read from the one running then. */
+    static func ladder(_ h: RBHealthTaps, past: [RBHealthTaps], _ settings: RuleBookSettings, _ day: String) -> RBLadder {
+        if let ill = h.illSince, day < ill, let from = h.wayBackFrom,
+           let before = past.filter({ p in p.illSince.map { $0 >= from && $0 <= day && $0 < ill } ?? false })
+                            .max(by: { ($0.illSince ?? "") < ($1.illSince ?? "") }) {
+            return ladder(before, settings, day)
+        }
+        return ladder(h, settings, day)
     }
 
     static func ladder(_ h: RBHealthTaps, _ settings: RuleBookSettings, _ day: String) -> RBLadder {
@@ -265,7 +287,7 @@ public enum ReturnLadder {
 
     static let shown: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]
 
-    /* The stairs of the return that is running; empty when none is (no illness, a pause, or out for three weeks or more). */
+    /* The stairs of the return that is running; empty when none is (no illness, or a pause). */
     public static func stairs(health: RBHealthTaps, settings: RuleBookSettings, today: String) -> [Stair] {
         func step(_ h: RBHealthTaps, _ day: String) -> RBLadderState {
             RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: day, weekCaps: [:], today: day,
@@ -281,16 +303,17 @@ public enum ReturnLadder {
 
         var runs: [(step: RBLadder, from: String, to: String)] = []
         var day = ill
-        for _ in 0..<120 {
+        // 2.49: to the last day of the way back, however long (it always has one); a step can come twice after a step down.
+        for _ in 0..<800 {
             let s = step(plan, day)
             if shown.contains(s.step) {
                 if let last = runs.last, last.step == s.step { runs[runs.count - 1].to = day }
                 else { runs.append((s.step, day, day)) }
-            } else if s.step == .outLong { break }   // 2.48: ill for weeks and not yet well: the rest card stays, with the steps known so far
+            } else if day > today { break }
             day = PlanView.addDays(day, 1)
         }
         // The last stair, "back on your plan", is the end of the climb: it ends where the rule ends.
-        let currentIndex = runs.firstIndex { $0.step == now.step } ?? 0
+        let currentIndex = runs.firstIndex { $0.from <= today && today <= $0.to } ?? (runs.firstIndex { $0.step == now.step } ?? 0)
         return runs.enumerated().map { i, r in
             let state: State = i < currentIndex ? .done : (i == currentIndex ? .current : .ahead)
             let from = (known || state != .ahead) ? r.from : ""
@@ -300,5 +323,132 @@ public enum ReturnLadder {
                          days: (!to.isEmpty || state == .ahead) ? length : nil,
                          title: title(r.step), words: plain(r.step))
         }
+    }
+}
+
+// MARK: - 2.49: "Not well after all", a long time away, and ill close to the race
+
+extension ReturnLadder {
+
+    public static let notWellButton = "Not well after all"
+    public static let notWellQuestion = "What is it?"
+    /* Shown once, right after "I said it too early". */
+    public static let tookBackWords = "Taken back. You are resting. Tap I feel well again when you do."
+
+    /* The words of one answer to "What is it?". */
+    public static func notWellLabel(_ what: RBNotWell, illness: RBIllness?) -> String {
+        switch what {
+        case .illnessBack: return illness == .aboveNeck ? "The cold is back" : "The illness is back"
+        case .tooEarly: return "I said it too early"
+        case .notRightYet: return "Just not right yet"
+        }
+    }
+
+    /* "today", "yesterday", "on Mon 2 Nov" */
+    static func whenWords(_ day: String, today: String) -> String {
+        switch RuleBook.daysBetween(day, today) {
+        case 0: return "today"
+        case 1: return "yesterday"
+        default: return "on " + dayWords(day)
+        }
+    }
+
+    /*
+     * After "Not well after all": what changed and what happens next, said on the card.
+     * "The illness is back" stays until he feels well again; "Just not right yet" stays for its 3 days.
+     */
+    public static func notWellWords(health h: RBHealthTaps, settings: RuleBookSettings, today: String) -> String? {
+        guard let ill = h.illSince, ill <= today else { return nil }
+        if h.symptomFreeSince == nil {
+            guard let back = h.illBack.max(), back >= ill, back <= today else { return nil }
+            let when = whenWords(back, today: today)
+            return h.illness == .aboveNeck
+                ? "You said \(when) the cold is back. Easy and shorter sessions again. When it has gone, tap The cold is gone."
+                : "You said \(when) the illness is back. You are resting again. When it has gone, tap I feel well again. The 2 full days of rest start then."
+        }
+        let days = settings.stillNotRightDays
+        guard let tap = h.stillNotRight.filter({ $0 <= today }).max(), RuleBook.daysBetween(tap, today) < days else { return nil }
+        var without = h
+        without.stillNotRight.removeAll { $0 == tap }
+        let was = ladder(without, settings, tap)
+        let segs = RuleBook.wayBack(h, settings)
+        guard let i = segs.firstIndex(where: { tap <= $0.to }) else { return nil }
+        let start = "You said \(whenWords(tap, today: today)) you are not right yet. "
+        let until = dayWords(segs[i].to)
+        let next = i + 1 < segs.count ? segs[i + 1] : nil
+        switch was {
+        case .easyDays:
+            return start + "Easy days go on until \(until). " + (next.map { "Then: \(title($0.step))." } ?? "Then your plan as written.")
+        case .week1:
+            return start + "Week 1 back is \(days) days longer, until \(until). Then: Week 2 back."
+        case .week2:
+            return start + "\(days) days at half and all easy again, until \(until). Then Week 2 back goes on" + (next.map { " until \(dayWords($0.to))." } ?? ".")
+        case .back:
+            return start + "\(days) days at three quarters again, until \(until). Then back on your plan."
+        default:
+            return nil
+        }
+    }
+
+    /* The last day of the way back: the last day of the last lighter step ("Back on your plan" comes after it). nil until he feels well. */
+    public static func lastDay(health: RBHealthTaps, settings: RuleBookSettings) -> String? {
+        RuleBook.wayBack(health, settings).last { $0.step != .back }?.to
+    }
+
+    /*
+     * Away three weeks or more: said plainly for the whole way back, from the day he feels well.
+     * The steps are longer (RuleBook.wayBackStepDays), but the plan behind them was written for
+     * someone who trained through those weeks.
+     */
+    public static func longAwayWords(health: RBHealthTaps, settings: RuleBookSettings, today: String) -> String? {
+        guard let away = RuleBook.daysAway(health, settings), away >= RuleBook.longAwayDays,
+              let end = lastDay(health: health, settings: settings),
+              [.rest, .easyDays, .week1, .week2, .back].contains(ladder(health, settings, today)) else { return nil }
+        return "You were away \(away) days. After so long, the later weeks of your plan may be too much. "
+            + "Stay on these steps until their last day, \(dayWords(end)). "
+            + "Before then, make a new plan from where you are now: Settings, Your plan, Make a new plan."
+    }
+
+    /*
+     * Ill close to the race: one calm, fixed card under the illness status on Today.
+     * It shows while he is ill or resting, the Stop sign is on, or he is on the way back
+     * (the week "Back on your plan" included), and race day is today or within the next 10 days.
+     * It says what the steps mean for the race, and whose decision starting is. It never says race, and never says don't.
+     */
+    public struct RaceNote: Equatable {
+        public let title: String
+        public let lines: [String]
+    }
+
+    public static let raceNoteDays = 10
+    public static let raceNoteDoctor = "Whether you start is a decision for a doctor, never for this app."
+
+    public static func raceNote(health: RBHealthTaps, settings: RuleBookSettings, today: String, raceDay: String?) -> RaceNote? {
+        guard let raceDay, !raceDay.isEmpty else { return nil }
+        let togo = RuleBook.daysBetween(today, raceDay)
+        guard (0...raceNoteDays).contains(togo) else { return nil }
+        let now = ladder(health, settings, today)
+        guard [.paused, .rest, .cold, .easyDays, .week1, .week2, .back].contains(now) else { return nil }
+        let title = togo == 0 ? "Race day is today" : (togo == 1 ? "Race day is tomorrow" : "Race day is in \(togo) days")
+        var lines: [String] = []
+        if now == .paused {
+            lines.append("The Stop sign is on. All training is paused until a doctor has seen you.")
+        } else if health.symptomFreeSince == nil {
+            lines.append("You are still ill, so the last day of your way back is not known yet.")
+        } else if let end = lastDay(health: health, settings: settings) {
+            let gap = RuleBook.daysBetween(end, raceDay)
+            let n = abs(gap), days = n == 1 ? "1 day" : "\(n) days"
+            lines.append(gap == 0 ? "Your way back ends on race day, \(dayWords(end))."
+                         : "Your way back ends on \(dayWords(end)), \(days) \(gap > 0 ? "before" : "after") race day.")
+            switch ladder(health, settings, raceDay) {
+            case .rest: lines.append("On race day the steps still say: rest.")
+            case .easyDays, .cold, .week1: lines.append("On race day the steps still say: easy only.")
+            case .week2: lines.append("On race day the steps still say: about three quarters.")
+            default: break
+            }
+        }
+        lines.append(raceNoteDoctor)
+        lines.append(RuleBookWords.stopSignFooter)
+        return RaceNote(title: title, lines: lines)
     }
 }

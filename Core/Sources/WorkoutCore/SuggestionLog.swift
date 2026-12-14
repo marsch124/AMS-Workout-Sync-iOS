@@ -126,7 +126,7 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         guard let was = old.illSince, let next = new.illSince, was < next,
               !pastIllness.contains(where: { $0.illSince == was }) else { return false }
         pastIllness.append(RBHealthTaps(illSince: was, illness: old.illness, symptomFreeSince: old.symptomFreeSince,
-                                        stillNotRight: old.stillNotRight))
+                                        stillNotRight: old.stillNotRight, wayBackFrom: old.wayBackFrom, illBack: old.illBack))
         pastIllness.sort { ($0.illSince ?? "") < ($1.illSince ?? "") }
         if pastIllness.count > 20 { pastIllness.removeFirst(pastIllness.count - 20) }
         return true

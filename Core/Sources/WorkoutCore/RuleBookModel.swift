@@ -223,16 +223,22 @@ public struct RBHealthTaps: Codable, Equatable, Sendable {
     public var illness: RBIllness?
     /* "Symptom-free since …" — the day he enters. */
     public var symptomFreeSince: String?
-    /* Each "Still not right" tap, by day. */
+    /* Each "Just not right yet" tap ("Still not right" before 2.49), by day. */
     public var stillNotRight: [String] = []
+    /* 2.49: the first ill day this way back counts from, when this illness came during (or within a week after) an earlier one. */
+    public var wayBackFrom: String?
+    /* 2.49: each "The illness is back" tap of this illness, by day. */
+    public var illBack: [String] = []
 
     public init(stopSignSince: String? = nil, doctorSeenOn: String? = nil, illSince: String? = nil,
-                illness: RBIllness? = nil, symptomFreeSince: String? = nil, stillNotRight: [String] = []) {
+                illness: RBIllness? = nil, symptomFreeSince: String? = nil, stillNotRight: [String] = [],
+                wayBackFrom: String? = nil, illBack: [String] = []) {
         self.stopSignSince = stopSignSince; self.doctorSeenOn = doctorSeenOn; self.illSince = illSince
         self.illness = illness; self.symptomFreeSince = symptomFreeSince; self.stillNotRight = stillNotRight
+        self.wayBackFrom = wayBackFrom; self.illBack = illBack
     }
 
-    enum CodingKeys: String, CodingKey { case stopSignSince, doctorSeenOn, illSince, illness, symptomFreeSince, stillNotRight }
+    enum CodingKeys: String, CodingKey { case stopSignSince, doctorSeenOn, illSince, illness, symptomFreeSince, stillNotRight, wayBackFrom, illBack }
 
     /* Strict: a tap that is there and cannot be read throws, so a pause never ends without a word. */
     public init(from decoder: Decoder) throws {
@@ -243,6 +249,21 @@ public struct RBHealthTaps: Codable, Equatable, Sendable {
         illness = try c.decodeIfPresent(RBIllness.self, forKey: .illness)
         symptomFreeSince = try c.decodeIfPresent(String.self, forKey: .symptomFreeSince)
         stillNotRight = try c.decodeIfPresent([String].self, forKey: .stillNotRight) ?? []
+        wayBackFrom = try c.decodeIfPresent(String.self, forKey: .wayBackFrom)
+        illBack = try c.decodeIfPresent([String].self, forKey: .illBack) ?? []
+    }
+
+    /* 2.49: the two new keys are written only when they say something, so a file with none of them is the 2.48 file. */
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(stopSignSince, forKey: .stopSignSince)
+        try c.encodeIfPresent(doctorSeenOn, forKey: .doctorSeenOn)
+        try c.encodeIfPresent(illSince, forKey: .illSince)
+        try c.encodeIfPresent(illness, forKey: .illness)
+        try c.encodeIfPresent(symptomFreeSince, forKey: .symptomFreeSince)
+        try c.encode(stillNotRight, forKey: .stillNotRight)
+        try c.encodeIfPresent(wayBackFrom, forKey: .wayBackFrom)
+        if !illBack.isEmpty { try c.encode(illBack, forKey: .illBack) }
     }
 }
 
