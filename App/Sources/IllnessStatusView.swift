@@ -89,7 +89,7 @@ extension IllnessNow {
     /* 2.48: whether the plan was really made lighter for the step he is on. */
     static func cardWords(_ keeper: SuggestionKeeper, step: RBLadder) -> String? {
         guard keeper.readable, let ill = keeper.keep.health.illSince else { return nil }
-        return ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: keeper.cardsOn)
+        return ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: keeper.cardsOn, today: keeper.today)
     }
 
     /* 2.48: on an easy-only step, the newest session of this way back that went hard. */

@@ -168,17 +168,18 @@ public enum ReturnLadder {
     }
 
     /* 2.48: whether the plan was really made lighter for this step — said on Today, so "lighter" is never claimed of an unchanged plan. */
-    public static func cardWords(step: RBLadder, illSince: String, entries: [SuggestionEntry], cardsHere: Bool) -> String? {
+    public static func cardWords(step: RBLadder, illSince: String, entries: [SuggestionEntry], cardsHere: Bool, today: String = "") -> String? {
         let prefix: String
         switch step {
         case .easyDays: prefix = "easy|" + illSince
-        case .cold: prefix = "cold|" + illSince
+        // A cold gets a new card each week: only this week's card speaks for this week.
+        case .cold: prefix = "cold|" + illSince + (today.isEmpty ? "" : "|" + String(RuleBook.daysBetween(illSince, today) / 7))
         case .week1: prefix = "week1|" + illSince
         case .week2: prefix = "week2|" + illSince
         default: return nil
         }
         guard cardsHere else { return "The card that makes your plan lighter is on your iPhone. The plan here shows what you chose there." }
-        guard let e = entries.last(where: { $0.record.trigger == .section5 && $0.record.key.hasPrefix(prefix) }) else {
+        guard let e = entries.last(where: { $0.record.trigger == .section5 && ($0.record.key == prefix || (step != .cold || today.isEmpty) && $0.record.key.hasPrefix(prefix)) }) else {
             return "Your plan is not changed yet. A card to make these days lighter comes here on Today."
         }
         switch e.record.answer {
@@ -192,7 +193,7 @@ public enum ReturnLadder {
     public static func history(past: [RBHealthTaps], health: RBHealthTaps, settings: RuleBookSettings,
                                sessions: [RBSession], today: String) -> [Summary] {
         var seen = Set<String>()
-        let all = (past + [health]).filter { h in h.illSince.map { seen.insert($0).inserted } ?? false }
+        let all = ([health] + past).filter { h in h.illSince.map { seen.insert($0).inserted } ?? false }
             .sorted { ($0.illSince ?? "") < ($1.illSince ?? "") }
         var out: [Summary] = []
         for (i, h) in all.enumerated() {

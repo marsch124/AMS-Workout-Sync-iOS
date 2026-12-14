@@ -92,8 +92,10 @@ final class Harden248Tests: XCTestCase {
 
     func testAModelThatIsGoneIsSaidInPlainWords() {
         XCTAssertEqual(ClaudeTrouble.read(status: 404, body: body("not_found_error", "model: invented-model")), .notUnderstood)
-        XCTAssertEqual(ClaudeTrouble.read(status: 400, body: body("invalid_request_error", "unknown field")), .notUnderstood)
-        XCTAssertEqual(ClaudeTrouble.read(status: 400, body: Data()), .notUnderstood)
+        XCTAssertEqual(ClaudeTrouble.read(status: 400, body: body("invalid_request_error", "model: invented-model is not supported")), .notUnderstood)
+        // One question that is too long is its own fault: never "update the app".
+        XCTAssertNil(ClaudeTrouble.read(status: 400, body: body("invalid_request_error", "prompt is too long")))
+        XCTAssertNil(ClaudeTrouble.read(status: 400, body: Data()))
         // An empty account answered as a bad request is still "no credit"; one question too large says nothing.
         XCTAssertEqual(ClaudeTrouble.read(status: 400, body: body("invalid_request_error", "Your credit balance is too low")), .noCredit)
         XCTAssertNil(ClaudeTrouble.read(status: 413, body: body("request_too_large", "too large")))

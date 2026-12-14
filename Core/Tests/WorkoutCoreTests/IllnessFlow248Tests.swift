@@ -66,6 +66,30 @@ final class IllnessFlow248Tests: XCTestCase {
         XCTAssertNil(CoachChange.problem([.shorten(session: ride, minutes: 70)], input: f.input(today)))
         f.health = RBHealthTaps(illSince: PlanView.addDays(today, -1), illness: .aboveNeck)   // a cold
         let p = CoachChange.problem([.lengthen(session: ride, minutes: 150)], input: f.input(today))
-        XCTAssertEqual(p, "nothing gets longer, harder or added while you are on the way back after illness.")
+        XCTAssertEqual(p, "nothing gets longer, harder or added while you are ill, paused or on the way back.")
+        // The stop sign counts too.
+        f.health = RBHealthTaps(stopSignSince: today)
+        XCTAssertNotNil(CoachChange.problem([.lengthen(session: ride, minutes: 150)], input: f.input(today)))
+    }
+
+    func testAMistakenTapTakenBackOnAnotherDeviceLeavesTheListRight() {
+        var keep = SuggestionKeep()
+        let first = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        let mistake = RBHealthTaps(illSince: "2026-11-10", illness: .aboveNeck)
+        keep.health = first
+        XCTAssertTrue(keep.rememberIllness(first, replacedBy: mistake)); keep.health = mistake
+        // The other device took the tap back: the first illness is in `health` again, and not also in the past.
+        XCTAssertFalse(keep.rememberIllness(mistake, replacedBy: first)); keep.health = first
+        XCTAssertEqual(keep.pastIllness, [])
+    }
+
+    func testAColdCardSpeaksForItsOwnWeekOnly() {
+        // Week 1's card of the cold was taken; in week 2 (day 8) no card exists yet.
+        let rec = SuggestionRecord(day: "2026-11-02", trigger: .section5, step: 0, key: "cold|2026-11-01|0", headline: "", why: "", choices: [[]], tried: [], sessions: [], closesOn: "2026-11-03", answer: .took(0))
+        let e = [SuggestionEntry(record: rec)]
+        XCTAssertEqual(ReturnLadder.cardWords(step: .cold, illSince: "2026-11-01", entries: e, cardsHere: true, today: "2026-11-03"),
+                       "Your plan is made lighter for these days.")
+        XCTAssertEqual(ReturnLadder.cardWords(step: .cold, illSince: "2026-11-01", entries: e, cardsHere: true, today: "2026-11-09")?
+                        .hasPrefix("Your plan is not changed yet."), true)
     }
 }

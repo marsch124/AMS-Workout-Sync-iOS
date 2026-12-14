@@ -1,4 +1,4 @@
-/* Chapter 2b — Being ill, at the top of Today (2.43, 2.44, 2.45, 2.46, 2.47). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words),
+/* Chapter 2b — Being ill, at the top of Today (2.43, 2.44, 2.45, 2.46, 2.47, 2.48). Words from IllnessStatusView, ReturnLadderCard, ReturnLadder (plain words),
    TodayView. Pretend screens only: there are no real pictures of this yet. The plan is the invented one (Wednesday 16 September). */
 const ILL_STEPS = [['Rest', 'No training. Rest until you have felt completely well for 2 full days (48 hours).'],
   ['Two easy days', 'Train, but only easy: no hard parts, nothing long.'], ['Week 1 back', 'About half your planned time. Everything easy, no hard sessions.'],
@@ -103,6 +103,9 @@ CHAPTER({
     { kind: 'look', head: 'A gentle note, and the page again', set: { ill_mode: 'back' }, target: 'ill.band',
       text: 'Since 2.47, if an easy session on the easy-only steps was rated effort 7 or more, <b>Your way back</b> adds one orange-ish line, for example <b>On Mon 2 Nov an easy session went hard (effort 7 or more). Next time, keep it gentle on the easy steps.</b> After the way back, <b>Progress</b> shows a row <b>Your way back</b> that opens the same page again.',
       hint: 'A hint, not an alarm. Pretend screen: the page is not drawn here.' },
+    { kind: 'look', head: 'A gentle note on Today, and every way back', set: { ill_mode: 'back' }, target: 'ill.band',
+      text: 'Since 2.48 the green band itself says it: <b>Yesterday an easy session went hard (effort 8). Keep the next ones gentle: easy only on this step.</b> After more than one illness, <b>Progress</b> shows <b>Your ways back · 2</b> and opens a list, newest first. On a done session, <b>Not done after all</b> asks <b>Take this session back to not done?</b> and removes its time, distance, effort and heart rate; your note stays. With a cold, Today says <b>You have a cold</b> and has <b>The cold is gone</b>.',
+      hint: 'A hint, not an alarm. Pretend screen: these are not drawn here.' },
     { kind: 'look', head: 'Easy only', set: { ill_mode: 'back' }, target: 'ill.easy',
       text: 'During <b>Two easy days</b>, the cold step and <b>Week 1 back</b>, each of today’s session cards carries a small green <b>Easy only</b> tag. It says how to do the session, not that it changed.',
       hint: 'In Week 2 back and Back on your plan the tag is gone.' },

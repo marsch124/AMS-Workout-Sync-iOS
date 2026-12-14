@@ -28,7 +28,9 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
         // 2.48: "not found" (the model is gone) and "bad request" (the question's form is no longer
         // accepted) do not pass by themselves. Before, Claude simply stopped without a word.
         // Too large (413) is one question's own fault, and busy (429, 5xx) passes: neither is said.
-        if status == 404 || status == 400 || status == 422 { return .notUnderstood }
+        // A 400 for one question that is too long is that question's own fault: only a reply that names the model
+        // (gone or not allowed) or a plain "not found" is said.
+        if status == 404 || ((status == 400 || status == 422) && message.contains("model")) { return .notUnderstood }
         return nil
     }
 

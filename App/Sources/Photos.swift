@@ -96,7 +96,7 @@ final class PhotoStore: ObservableObject {
     private func saveIndex() {
         // 2.48: never an empty list over one that could not be read — that one is kept under a dated name first.
         if unread {
-            guard KeptFile.putAside(indexURL) else { return }
+            guard KeptFile.putAside(indexURL, readsNow: { (try? JSONDecoder().decode([PhotoMeta].self, from: $0)) != nil }) else { return }
             unread = false
         }
         try? JSONEncoder().encode(index).write(to: indexURL, options: .atomic)

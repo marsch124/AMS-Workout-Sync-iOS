@@ -89,7 +89,7 @@ final class CoachModel: ObservableObject {
     private static func write(_ doc: CoachDoc) -> Bool {
         // 2.48: never a fresh chat over one that could not be read — that one is kept under a dated name first.
         if unread {
-            guard KeptFile.putAside(fileURL) else { return false }
+            guard KeptFile.putAside(fileURL, readsNow: { (try? CoachDoc.decoded($0)) != nil }) else { return false }
             unread = false
         }
         guard let data = try? doc.encoded() else { return false }

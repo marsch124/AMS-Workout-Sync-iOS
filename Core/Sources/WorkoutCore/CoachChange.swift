@@ -222,11 +222,11 @@ public enum CoachChange {
             if b.status == .done || b.status == .missed { return "a done or missed session cannot be changed." }
         }
         // 2.48: on the way back after illness (and while ill) the Coach may make things lighter, never longer, harder or more.
-        if [.rest, .easyDays, .cold, .week1, .week2].contains(RuleBook.ladderStep(input).step) {
+        if [.rest, .easyDays, .cold, .week1, .week2, .paused, .outLong].contains(RuleBook.ladderStep(input).step) {
             for m in moves {
                 switch m {
                 case .lengthen, .setIntensity, .addSession:
-                    return "nothing gets longer, harder or added while you are on the way back after illness."
+                    return "nothing gets longer, harder or added while you are ill, paused or on the way back."
                 default: break
                 }
             }

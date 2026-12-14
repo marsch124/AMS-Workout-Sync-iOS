@@ -107,7 +107,7 @@ final class Diary: ObservableObject {
     private func save() {
         // 2.48: never a fresh diary over one that could not be read — that one is kept under a dated name first.
         if unread {
-            guard KeptFile.putAside(fileURL) else { return }
+            guard KeptFile.putAside(fileURL, readsNow: { (try? JSONDecoder().decode(Saved.self, from: $0)) != nil }) else { return }
             unread = false
         }
         let saved = Saved(feel: feel, answers: answers, found: found, stamps: stamps, feelFrom: feelFrom, notes: notes)

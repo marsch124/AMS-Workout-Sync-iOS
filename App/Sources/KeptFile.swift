@@ -11,8 +11,11 @@ import Foundation
  */
 enum KeptFile {
     /* True when the file is out of the way (or was never there), so a new one may be written. */
-    static func putAside(_ url: URL) -> Bool {
+    static func putAside(_ url: URL, readsNow: (Data) -> Bool) -> Bool {
         guard FileManager.default.fileExists(atPath: url.path) else { return true }
+        // The first read may have failed only for a moment (the device still locked, the file busy).
+        // A file that reads fine now is good: it is neither put aside nor written over in this run.
+        if let data = try? Data(contentsOf: url), readsNow(data) { return false }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd-HHmmss"

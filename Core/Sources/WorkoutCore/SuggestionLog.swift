@@ -120,7 +120,10 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     /* 2.48: the illness in `old` is about to be replaced by another one: keep its taps (never twice, newest 20). */
     @discardableResult
     public mutating func rememberIllness(_ old: RBHealthTaps, replacedBy new: RBHealthTaps) -> Bool {
-        guard let was = old.illSince, let next = new.illSince, was != next,
+        // The illness now in `health` is never also in the past list (a mistaken tap taken back on another device).
+        pastIllness.removeAll { $0.illSince == new.illSince }
+        // Only a LATER illness replaces one; going back to an earlier one is an undo, not a new illness.
+        guard let was = old.illSince, let next = new.illSince, was < next,
               !pastIllness.contains(where: { $0.illSince == was }) else { return false }
         pastIllness.append(RBHealthTaps(illSince: was, illness: old.illness, symptomFreeSince: old.symptomFreeSince,
                                         stillNotRight: old.stillNotRight))
