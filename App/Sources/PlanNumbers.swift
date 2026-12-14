@@ -120,11 +120,11 @@ struct PlanNumbers: View {
         return card("Plan followed", note: scope, id: "plan-followed") {
             if let percent = f.percent {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(f.done) of \(f.due) sessions due so far").font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                    Text("\(f.done) of \(f.due) sessions planned so far").font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
                     Text("\(percent) %").font(.footnote.monospacedDigit()).foregroundStyle(Theme.secondary)
                 }
             } else {
-                Text("Nothing due yet").font(.footnote).foregroundStyle(Theme.secondary)
+                Text("Nothing planned yet").font(.footnote).foregroundStyle(Theme.secondary)
             }
             // A session recorded on a day still to come is not due yet, so it is named, not counted.
             if ahead > 0 {

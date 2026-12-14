@@ -264,7 +264,7 @@ final class Coach242Tests: XCTestCase {
     func testChipsPerSessionState() {
         XCTAssertEqual(CoachAsk.chips(.open), [CoachAsk.howToDo, CoachAsk.lighter, CoachAsk.moveIt])
         XCTAssertEqual(CoachAsk.chips(.done), [CoachAsk.howDidItGo])
-        XCTAssertEqual(CoachAsk.chips(.missed), [CoachAsk.makeUp])
+        XCTAssertEqual(CoachAsk.chips(.missed), [CoachAsk.missedOne])
         XCTAssertEqual(CoachAsk.state(day: "2026-12-08", today: "2026-12-10", done: false, missed: false), .past)
         XCTAssertEqual(CoachAsk.state(day: "2026-12-10", today: "2026-12-10", done: false, missed: false), .open)
         XCTAssertEqual(CoachAsk.state(day: "2026-12-08", today: "2026-12-10", done: true, missed: false), .done)

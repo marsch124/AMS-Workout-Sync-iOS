@@ -204,7 +204,7 @@ struct LoadCard: View {
     }
 
     private var explanation: String {
-        var text = "Load = minutes × how hard (1–10). A 60-minute run at 5 counts 300. Hikes and gym sessions come from Apple Health."
+        var text = "Load = minutes × how hard (1–10). A 60-minute run at 5 counts 300. Hikes and gym sessions come from Apple Health. This is the app\u{2019}s own count: Body \u{203A} Training load is Garmin\u{2019}s figure, counted differently, so the two numbers differ."
         if board.unanswered > 0 {
             text += " \(board.unanswered) of \(board.counted) had no number from you: counted from the plan's zone, or as 3 (easy)."
         }

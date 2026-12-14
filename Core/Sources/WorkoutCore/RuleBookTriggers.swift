@@ -169,7 +169,7 @@ extension RuleBook {
         let base: [Move] = [.moveToDay(session: k.id, day: e.day), .drop(session: e.id)]
         return [Candidate(trigger: .t2, step: 0, key: k.id, moves: base, headline: line, why: why),
                 Candidate(trigger: .t2, step: 0, key: k.id, moves: base + [.shorten(session: k.id, minutes: percent(k.plannedMin, 75))],
-                          headline: line + ", at three quarters", why: why)]
+                          headline: line + ", at three quarters of its minutes", why: why)]
     }
 
     // MARK: T3 · back after a break
@@ -198,7 +198,7 @@ extension RuleBook {
            !input.log.contains(where: { $0.trigger == .t3 && $0.key == w1.key && $0.step == 2 }) {
             let d = days(from: today, count: 7)
             return [Candidate(trigger: .t3, step: 2, key: w1.key, moves: ladderWeek2(input, days: d, tests: false),
-                              headline: "Next 7 days at three quarters, one quality session", why: ladderText(.week2)),
+                              headline: "Next 7 days: three quarters of the minutes, one hard session", why: ladderText(.week2)),
                     Candidate(trigger: .t3, step: 2, key: w1.key, moves: ladderWeek2(input, days: d, rowInstead: true, tests: false),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week2))]
         }
@@ -221,7 +221,7 @@ extension RuleBook {
         }
         let d = days(from: today, count: 7)
         return [Candidate(trigger: .t3, step: 1, key: key, moves: ladderWeek1(input, days: d, tests: false),
-                          headline: "Next 7 days at half, all easy", why: RuleBookWords.whyBackLong),
+                          headline: "Next 7 days: half the minutes, all easy", why: RuleBookWords.whyBackLong),
                 Candidate(trigger: .t3, step: 1, key: key, moves: ladderWeek1(input, days: d, rowInstead: true, tests: false),
                           headline: RuleBookWords.rowInstead, why: RuleBookWords.whyBackLong)]
     }

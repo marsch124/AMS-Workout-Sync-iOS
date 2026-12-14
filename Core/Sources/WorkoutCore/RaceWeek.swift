@@ -337,7 +337,7 @@ public enum RaceWeek {
         var out: [RaceWeekDay] = []
         out.append(d(7, [item(7, "bike-check", "Bike check: tyres, brakes, gears and chain")]
                     + (short ? [] : [item(7, "guide", "Read the race guide again: start, route and cut-off times")])))
-        out.append(d(6, [item(6, "key-session", short ? "One short session with a few race-pace efforts" : "The last key session, then keep the rest easy")]))
+        out.append(d(6, [item(6, "key-session", short ? "One short session with a few race-pace efforts" : "The last hard session, then keep the rest easy")]))
         out.append(d(5, short ? [] : [item(5, "travel-plan", "Check where you sleep and how you get there")]))
         out.append(d(4, [item(4, "easy", "Easy day, short and loose")]
                     + (short ? [] : [item(4, "kit", "Lay out your kit and check it against the kit list")])))

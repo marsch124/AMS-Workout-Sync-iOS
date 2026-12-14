@@ -39,13 +39,13 @@ public enum TodayNext {
     /* The list of earlier, unrecorded sessions: a session leaves it once it is more than seven days old. */
     public static func earlier(oldestDay: String) -> String {
         let leaves = PlanView.addDays(oldestDay, earlierDays + 1)
-        return "Next: open each one and tap Done or Missed; left alone, the oldest leaves this list on \(dayWords(leaves))."
+        return "Next: open each one and tap Done if you did it, Missed if not; left alone, the oldest leaves this list on \(dayWords(leaves))."
     }
 
     /* The week card when it says "behind": nothing is made up (rule L8), and the count starts afresh on Monday. */
     public static func weekBehind(today: String) -> String {
         let monday = PlanView.addDays(PlanView.weekStart(today), 7)
-        return "Next: record anything you did but have not ticked; missed time needs no catching up, and a new week starts on \(dayWords(monday))."
+        return "Next: mark done anything you did; time you missed is gone, and a new week starts on \(dayWords(monday))."
     }
 
     /* The Sunday card: it stays until Monday morning (Reminders.cardUntilMinutes). */

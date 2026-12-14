@@ -124,7 +124,7 @@ struct SessionEditView: View {
                             .padding(10).background(box(purpose != initial.purpose))
                             .accessibilityIdentifier("edit-purpose")
                     }
-                    Toggle("Key session", isOn: $isKey)
+                    Toggle("Hard session \u{2605}", isOn: $isKey)
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                         .tint(Theme.plan)
                         .accessibilityIdentifier("edit-key")

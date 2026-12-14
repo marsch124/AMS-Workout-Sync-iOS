@@ -107,7 +107,7 @@ struct GarminMorningRow: View {
         var parts: [Text] = []
         if let f = g.hrv { parts.append(name("HRV\u{00A0}") + value(GarminWords.whole(f.value)) + bracket(f, lowerIsBetter: false)) }
         if let f = g.sleepHours { parts.append(name("Sleep\u{00A0}") + value(GarminWords.sleep(f.value).replacingOccurrences(of: " ", with: "\u{00A0}"))) }
-        if let f = g.resting { parts.append(name("Resting\u{00A0}") + value(GarminWords.whole(f.value)) + bracket(f, lowerIsBetter: true)) }
+        if let f = g.resting { parts.append(name("Resting\u{00A0}pulse\u{00A0}") + value(GarminWords.whole(f.value)) + bracket(f, lowerIsBetter: true)) }
         if let f = g.bodyBattery { parts.append(name("Body\u{00A0}Battery\u{00A0}") + value(GarminWords.whole(f.value))) }
         return parts
     }
@@ -121,7 +121,7 @@ struct GarminMorningRow: View {
         }
         if let f = g.hrv { say("HRV", f, GarminWords.whole(f.value), lowerIsBetter: false) }
         if let f = g.sleepHours { say("Sleep", f, GarminWords.sleep(f.value), lowerIsBetter: nil) }
-        if let f = g.resting { say("Resting heart rate", f, GarminWords.whole(f.value), lowerIsBetter: true) }
+        if let f = g.resting { say("Resting pulse", f, GarminWords.whole(f.value), lowerIsBetter: true) }
         if let f = g.bodyBattery { say("Body Battery", f, GarminWords.whole(f.value), lowerIsBetter: nil) }
         return out.joined(separator: ". ") + ". " + GarminWords.caption(g, fresh: GarminMorning.isFromThisMorning(g, today: today))
     }
@@ -169,7 +169,7 @@ struct MorningNumbersView: View {
                     extra: numbers.hrvRangeLow.flatMap { low in numbers.hrvRangeHigh.map { "Garmin's balanced range \(low)–\($0)" } })
                 row("sleep", "Sleep last night", numbers.sleepHours, text: GarminWords.sleep, lowerIsBetter: nil,
                     normalText: GarminWords.sleep)
-                row("resting", "Resting heart rate", numbers.resting, text: { "\(GarminWords.whole($0)) bpm" }, lowerIsBetter: true)
+                row("resting", "Resting pulse", numbers.resting, text: { "\(GarminWords.whole($0)) bpm" }, lowerIsBetter: true)
                 row("bodybattery", "Body Battery on waking", numbers.bodyBattery, text: { GarminWords.whole($0) }, lowerIsBetter: nil)
                 row("stress", "Stress yesterday", numbers.stress, text: { GarminWords.whole($0) }, lowerIsBetter: nil)
 

@@ -136,8 +136,8 @@ struct YearView: View {
     /* The meanings in words, small and grey, with the same squares. */
     private func key(hasRace: Bool) -> some View {
         FlowRow(spacing: 12) {
-            keyItem(StateFill(sport: "run", state: .done, corner: 2.5), "Recorded")
-            keyItem(yearFill("run", .todo), "Still to do")
+            keyItem(StateFill(sport: "run", state: .done, corner: 2.5), "Done")
+            keyItem(yearFill("run", .todo), "To do")
             keyItem(StateFill(sport: "run", state: .missed, corner: 2.5), "Missed")
             keyItem(RoundedRectangle(cornerRadius: 2.5).strokeBorder(Theme.border, lineWidth: 1), "Rest day")
             if hasRace { keyItem(RoundedRectangle(cornerRadius: 2.5).fill(Theme.sport("race")), "Race day") }

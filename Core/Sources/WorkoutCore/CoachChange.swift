@@ -46,9 +46,9 @@ public struct CoachCard: Codable, Equatable, Sendable {
     public var answerWords: String? {
         switch state {
         case .open: return nil
-        case .applied: return "applied and kept"
-        case .cancelled: return "cancelled"
-        case .undone: return "applied, then undone"
+        case .applied: return "taken and kept"
+        case .cancelled: return "not taken: he kept his plan"
+        case .undone: return "taken, then undone"
         }
     }
 
@@ -93,9 +93,9 @@ public enum CoachChange {
     public static let instructions = """
     CHANGE CARDS: When he asks for a change, or a change would clearly help, you may end your answer with ONE block, exactly:
     <plan-change>{"headline":"Thu bike 60 → 40 min","moves":[ … ]}</plan-change>
-    The app shows it as a card with Cancel and Apply; nothing changes until he taps Apply. Use only these moves, naming sessions by their key from the list "Sessions you may change":
+    The app shows it as a card with the buttons Keep my plan and Take it; nothing changes until he taps Take it. In your words, use those two names, never Apply or Cancel. Use only these moves, naming sessions by their key from the list "Sessions you may change":
     {"move":"drop","session":KEY} = rest instead · {"move":"shorten","session":KEY,"minutes":N} (fewer minutes only) · {"move":"easier","session":KEY} (optional "instead":"row" or "spin") · {"move":"moveDay","session":KEY,"day":"yyyy-mm-dd"} (same plan week, never a Friday) · {"move":"swap","session":KEY,"easy":KEY2} (exchange days with a later easy session) · {"move":"restDay","day":"yyyy-mm-dd"} · {"move":"easyWeek","from":"yyyy-mm-dd","week":N} · {"move":"longer","session":KEY,"minutes":N} (more minutes) · {"move":"harder","session":KEY,"zone":"Z3–Z4"} (a zone like Z2, Z3–Z4, or "RPE 7" for strength) · {"move":"add","sport":"swim|bike|run|strength","day":"yyyy-mm-dd","minutes":N,"zone":"Z2"}.
-    Add "why": one short line (at most 120 characters) naming the numbers or notes that led to it, e.g. "Sleep under 6 h three nights, HRV 41 (usual 52)". Make sessions longer, harder or add one only when his numbers and notes say he is fresh; the rule book (Friday rest, no two hard days in a row, key sessions) still applies, and the week may never go over its planned minutes: to add minutes, take the same from another session that week on the same card. Never touch a past, done or missed session. The headline is at most 60 characters. In your words, say what the card does in one sentence; never show the block's text otherwise. Only one block per answer, and none when no change is needed.
+    Add "why": one short line (at most 120 characters) naming the numbers or notes that led to it, e.g. "Sleep under 6 h three nights, HRV 41 (usual 52)". Make sessions longer, harder or add one only when his numbers and notes say he is fresh; the rule book (Friday rest, no two hard days in a row, the starred hard sessions) still applies, and the week may never go over its planned minutes: to add minutes, take the same from another session that week on the same card. Never touch a past, done or missed session. The headline is at most 60 characters. In your words, say what the card does in one sentence; never show the block's text otherwise. Only one block per answer, and none when no change is needed.
     """
 
     /* The changeable sessions as Claude sees them: key, day, sport, minutes, zone; never titles. */
@@ -273,7 +273,7 @@ public enum CoachChange {
         return c
     }
 
-    /* 2.41: "Week: 417 → 417 min" for each plan week whose sessions change minutes; nil when no minutes change. */
+    /* 2.41, 2.49 in the week card's style: "Week: 6h 57m → 6h 40m" for each plan week whose sessions change minutes; nil when no minutes change. */
     public static func weekLine(_ moves: [Move], input: RuleBookInput) -> String? {
         guard let after = try? RuleBook.apply(moves, to: input.sessions, input: input) else { return nil }
         func counted(_ s: RBSession) -> Int { s.counts ? s.plannedMin : 0 }
@@ -287,7 +287,7 @@ public enum CoachChange {
         let parts = weeks.sorted().map { w -> String in
             let before = input.sessions.filter { input.week(of: $0.day) == w }.map(counted).reduce(0, +)
             let now = after.filter { input.week(of: $0.day) == w }.map(counted).reduce(0, +)
-            return (weeks.count == 1 ? "Week" : "Week \(w)") + ": \(before) \u{2192} \(now) min"
+            return (weeks.count == 1 ? "Week" : "Week \(w)") + ": \(WeekPace.duration(Double(before) * 60)) \u{2192} \(WeekPace.duration(Double(now) * 60))"
         }
         return parts.joined(separator: " \u{00B7} ")
     }
@@ -301,7 +301,7 @@ public enum CoachChange {
             return "- " + f.string(from: m.at) + ", \"" + c.headline + "\": " + a
         }.suffix(choicesKept)
         guard !lines.isEmpty else { return nil }
-        return "His answers to your past change cards, oldest first. Learn from them: suggest more like the ones he kept, fewer like the ones he cancelled or undid, and never repeat a change he turned down unless his numbers changed:\n" + lines.joined(separator: "\n")
+        return "His answers to your past change cards, oldest first. Learn from them: suggest more like the ones he kept, fewer like the ones he did not take or undid, and never repeat a change he turned down unless his numbers changed:\n" + lines.joined(separator: "\n")
     }
 
     /* Apply only when the sessions stand as they did and nothing is broken now. */

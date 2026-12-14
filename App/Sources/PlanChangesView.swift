@@ -49,7 +49,7 @@ struct PlanChangesView: View {
                 if let c = undoing { store.undoChange(c.id) }
                 undoing = nil
             }
-            Button("Keep it", role: .cancel) { undoing = nil }
+            Button("Keep the change", role: .cancel) { undoing = nil }
         } message: {
             if undoing?.kind == "add" { Text("The session is taken out of the plan again.") }
         }

@@ -88,7 +88,7 @@ struct MoveView: View {
 
                     if !candidates.isEmpty {
                         SectionHeading(text: "Or swap it with")
-                        Text("Exchanges the two days — for when you did one session in the other’s place. Only sessions still to do are offered.")
+                        Text("Exchanges the two days — for when you did one session in the other’s place. Only sessions that are to do are offered.")
                             .font(.caption).foregroundStyle(Theme.secondary)
                         ForEach(candidates, id: \.workout.key) { c in
                             Button { swapWith = c.workout } label: {

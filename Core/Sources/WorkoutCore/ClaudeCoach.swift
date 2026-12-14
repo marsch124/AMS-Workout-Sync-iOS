@@ -137,15 +137,19 @@ public enum ClaudeCoach {
                                   "Make this week lighter"]
 
     public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. Never your name, photographs, session titles, tests or weight."
-    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Apply, and one Undo puts it back."
+    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Take it, and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."
+
+    /* 2.49, his principle (14 Dec 2026): "a session I missed is gone for ever". */
+    public static let missedIsGone = "A session he missed is gone for ever. Never propose making it up, doing it later, moving it to another day, or adding its minutes to another session or week; never say he is behind, owes anything or should catch up. If he asks whether to make one up, say no, kindly, and point to what comes next in the plan. A session he DID do and only logs late is fine."
 
     public static let system = """
     You are the personal triathlon coach of ONE athlete, inside his training app. Speak plain British English, warm and direct, like a good coach talking to him: short paragraphs, at most 180 words unless he asks for more, no headings, no tables, at most one short list.
     You get his plan, his done sessions with his own notes, his morning answers and his Garmin morning numbers below. Use them: point to the actual days and figures. Say what you see, what it likely means, and one or two concrete things to do. If the data is thin or missing, say so plainly; never invent numbers.
-    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Apply. Respect the rule book below; a card that breaks it is shown to him as not allowed.
+    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Take it. Respect the rule book below; a card that breaks it is shown to him as not allowed.
     \(CoachChange.instructions)
+    \(missedIsGone)
     No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Unwell at the top of Today. Never promise or guess race times.
     """
 
@@ -177,7 +181,7 @@ public enum ClaudeCoach {
         if let choices { lines.append(""); lines.append(choices) }
         lines.append("")
         lines.append("Done in the last \(doneDays) days, oldest first:")
-        if b.done.isEmpty { lines.append("nothing recorded") }
+        if b.done.isEmpty { lines.append("nothing done") }
         for d in b.done { lines.append(d.line) }
         lines.append("")
         lines.append("Mornings of the last \(morningDays) days, oldest first (Garmin numbers where the watch had them):")

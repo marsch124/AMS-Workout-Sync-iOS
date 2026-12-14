@@ -140,7 +140,7 @@ public enum Effort {
     public static func standing(freshness: Double) -> String {
         switch freshness {
         case ..<(-25): return "Deep in it"
-        case ..<(-10): return "Building"
+        case ..<(-10): return "Building up"
         case ..<(5): return "Holding"
         case ..<(20): return "Fresh"
         default: return "Very fresh"

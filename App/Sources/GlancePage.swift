@@ -477,12 +477,12 @@ struct GlanceData {
                               note: name + " \u{00B7} " + Dates.short(road.raceDay)))
             let kept = road.plannedSoFar > 0 ? Int((road.doneSeconds / road.plannedSoFar * 100).rounded()) : nil
             tiles.append(Tile(id: "done", figure: Glance.hours(road.doneSeconds),
-                              label: "done of " + Glance.hours(road.plannedSoFar) + " due",
+                              label: "done of " + Glance.hours(road.plannedSoFar) + " planned so far",
                               note: kept.map { "\($0) % kept" } ?? ""))
         }
         let keys = Glance.keys(view.plan, today: today)
         let anyKey = view.plan.contains { $0.isKey }
-        tiles.append(Tile(id: "key", figure: anyKey ? "\(keys.done) of \(keys.due)" : "\u{2014}", label: "\u{2605} key sessions",
+        tiles.append(Tile(id: "key", figure: anyKey ? "\(keys.done) of \(keys.due)" : "\u{2014}", label: "\u{2605} hard sessions",
                           note: !anyKey ? "no \u{2605} in this plan" : keys.missed == 0 ? "none missed" : "\(keys.missed) missed"))
         if let i = current {
             let w = weeks[i]

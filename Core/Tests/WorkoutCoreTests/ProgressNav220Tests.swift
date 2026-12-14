@@ -5,7 +5,7 @@ import XCTest
 final class ProgressNav220Tests: XCTestCase {
 
     func testFiguresAndActivePart() {
-        XCTAssertEqual(ProgressNav.Part.allCases.map(\.name), ["Race", "Fitness", "Load", "Zones", "Routes", "Kept", "Bests", "Month"])
+        XCTAssertEqual(ProgressNav.Part.allCases.map(\.name), ["Race", "Fitness", "Load", "Zones", "Routes", "Done", "Bests", "Month"])
         XCTAssertEqual(ProgressNav.raceFigure(daysToGo: 230, weeksToGo: 33), "33 weeks")
         XCTAssertEqual(ProgressNav.raceFigure(daysToGo: 12, weeksToGo: 2), "12 days")
         XCTAssertEqual(ProgressNav.raceFigure(daysToGo: 1, weeksToGo: 0), "1 day")

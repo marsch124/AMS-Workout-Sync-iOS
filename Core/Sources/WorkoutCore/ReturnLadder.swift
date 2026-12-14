@@ -35,8 +35,8 @@ public enum ReturnLadder {
         case .rest: return "Rest"
         case .easyDays: return "Two easy days"
         case .cold: return "Cold: easy and shorter"
-        case .week1: return "Week 1 back"
-        case .week2: return "Week 2 back"
+        case .week1: return "Half and all easy"
+        case .week2: return "Three quarters"
         case .back: return "Back on your plan"
         default: return ""
         }
@@ -49,7 +49,7 @@ public enum ReturnLadder {
         case .easyDays: return "Train, but only easy: no hard parts, nothing long."
         case .cold: return "Easy and shorter sessions while the cold lasts."
         case .week1: return "About half your planned time. Everything easy, no hard sessions."
-        case .week2: return "About three quarters of your planned time. One harder session mid-week."
+        case .week2: return "About three quarters of your planned time. One hard session mid-week."
         case .back: return "Your normal plan again."
         default: return ""
         }
@@ -380,11 +380,11 @@ extension ReturnLadder {
         case .easyDays:
             return start + "Easy days go on until \(until). " + (next.map { "Then: \(title($0.step))." } ?? "Then your plan as written.")
         case .week1:
-            return start + "Week 1 back is \(days) days longer, until \(until). Then: Week 2 back."
+            return start + "Half and all easy lasts \(days) days longer, until \(until). Then: Three quarters."
         case .week2:
-            return start + "\(days) days at half and all easy again, until \(until). Then Week 2 back goes on" + (next.map { " until \(dayWords($0.to))." } ?? ".")
+            return start + "\(days) days of half the minutes and all easy again, until \(until). Then Three quarters goes on" + (next.map { " until \(dayWords($0.to))." } ?? ".")
         case .back:
-            return start + "\(days) days at three quarters again, until \(until). Then back on your plan."
+            return start + "\(days) days at three quarters of the minutes again, until \(until). Then back on your plan."
         default:
             return nil
         }

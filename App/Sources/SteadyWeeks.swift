@@ -51,7 +51,7 @@ struct SteadyWeeksCard: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Full square: followed. Outlined square: not followed.")
                     .accessibilityIdentifier("steady-key")
-                    ProgNote(text: "A full square is a week with at least \(SteadyWeeks.threshold) % of its due sessions done, as in Plan followed. An outlined square is a week below that. The last twelve weeks, oldest on the left.")
+                    ProgNote(text: "A full square is a week with at least \(SteadyWeeks.threshold) % of its planned sessions done, as in Plan followed. An outlined square is a week below that. The last twelve weeks, oldest on the left.")
                         .padding(.top, 2)
                 }
             }

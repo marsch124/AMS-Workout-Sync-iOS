@@ -222,7 +222,7 @@ public enum HurtFollowUp {
             return ["Noted. Your plan stays as it is."]
         }
         return ["Noted: your \(word).",
-                "If an easy run is coming up, the app may offer a row instead. It asks about your \(word) again tomorrow morning."]
+                "If an easy run is coming up, the app may offer rowing instead of that run. It asks about your \(word) again tomorrow morning."]
     }
 
     public static func whyStillSore(place: String?) -> String {

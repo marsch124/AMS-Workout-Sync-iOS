@@ -88,7 +88,7 @@ final class RuleBookTriggerTests: XCTestCase {
         f.feel.set(.tired, on: d(10, 0)); f.feel.set(.ok, on: d(10, 1)); f.feel.set(.bad, on: d(10, 2))
         let card = f.suggest(d(10, 2))
         XCTAssertEqual(card?.moves, [.bringEasyWeekForward(from: d(10, 2), easyWeek: 12)])
-        XCTAssertEqual(card?.why, "Why: two tired weeks in a row — your guide says: easy week now.")
+        XCTAssertEqual(card?.why, "Why: two tired weeks in a row — your plan\u{2019}s rules say: easy week now.")
     }
 
     func testT1IsOffInAnEasyWeek() {
@@ -108,7 +108,7 @@ final class RuleBookTriggerTests: XCTestCase {
         XCTAssertEqual(card?.trigger, .t2)
         XCTAssertEqual(card?.moves, [.moveToDay(session: f.id(2, "Trainer tempo"), day: d(2, 3)), .drop(session: f.id(2, "Steady easy run"))])
         XCTAssertEqual(card?.headline, "Tue bike → Thu (instead of the easy run)")
-        XCTAssertEqual(card?.why, "Why: you missed 2 days; your guide keeps the key session and drops an easy one.")
+        XCTAssertEqual(card?.why, "Why: you missed 2 days; your plan\u{2019}s rules keep the hard session and drop an easy one.")
         XCTAssertEqual(card?.otherChoices.count, 1)
     }
 
@@ -138,7 +138,7 @@ final class RuleBookTriggerTests: XCTestCase {
         let card = f.suggest(d(3, 6))
         XCTAssertEqual(card?.trigger, .t3)
         XCTAssertEqual(card?.step, 1)
-        XCTAssertEqual(card?.headline, "Next 7 days at half, all easy")
+        XCTAssertEqual(card?.headline, "Next 7 days: half the minutes, all easy")
         XCTAssertTrue(card!.moves.contains(.shorten(session: f.id(4, "Spin, light"), minutes: 25)))
     }
 
@@ -183,7 +183,7 @@ final class RuleBookTriggerTests: XCTestCase {
         XCTAssertNil(f.suggest(d(6, 6), .morning))
         let card = f.suggest(d(6, 6), .evening)
         XCTAssertEqual(card?.trigger, .t6)
-        XCTAssertEqual(card?.headline, "Plan review: you are about a week behind")
+        XCTAssertEqual(card?.headline, "Plan review: about a week of the plan was missed")
         XCTAssertEqual(card?.review?.guideOption, "1–2")
         XCTAssertEqual(card?.moves, [])
     }
@@ -215,7 +215,7 @@ final class RuleBookTriggerTests: XCTestCase {
         XCTAssertEqual(RuleBook.ladderStep(f.input(d(4, 6))).step, .week1)      // three more days
         let card = f.suggest(d(3, 3))
         XCTAssertEqual(card?.trigger, .section5)
-        XCTAssertEqual(card?.why, "Two extra easy days, as your guide says after fever or chest symptoms.")
+        XCTAssertEqual(card?.why, "Two extra easy days, as your plan\u{2019}s rules say after fever or chest or body aches.")
         f.health = RBHealthTaps(illSince: d(2, 0), illness: .aboveNeck)
         XCTAssertEqual(RuleBook.ladderStep(f.input(d(2, 1))).step, .cold)
     }

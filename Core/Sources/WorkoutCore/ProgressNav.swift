@@ -19,7 +19,7 @@ public enum ProgressNav {
             case .load: return "Load"
             case .zones: return "Zones"
             case .routes: return "Routes"
-            case .kept: return "Kept"
+            case .kept: return "Done"
             case .bests: return "Bests"
             case .month: return "Month"
             }

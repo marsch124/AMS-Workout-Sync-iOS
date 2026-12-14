@@ -132,7 +132,7 @@ struct SettingsView: View {
 
                     SectionHeading(text: "Extra workouts")
                     NavigationLink { ExtrasListView() } label: {
-                        SettingsRow(title: "\(store.allExtras.count) recorded",
+                        SettingsRow(title: "\(store.allExtras.count) logged",
                                     sub: "Walks, yoga, breathing — everything outside the plan, newest first", chevron: true)
                     }
                     .buttonStyle(.plain)
@@ -302,7 +302,7 @@ struct SettingsView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-drill-cards")
         NavigationLink { FavouritesSettingsView() } label: {
-            SettingsRow(title: "Favourite sessions", sub: "\(FavouritesShelf.list.count) kept \u{2014} fill the New session page in one tap", chevron: true)
+            SettingsRow(title: "Favourite sessions", sub: "\(FavouritesShelf.list.count) saved \u{2014} fill the New session page in one tap", chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-favourites")
@@ -704,7 +704,7 @@ struct HealthToday: View {
                   none: "none since 6 pm yesterday")
             // With the normal beside it and how many days it stands on, so he
             // can judge the trend on Today for himself (28 October 2026).
-            night("Resting heart rate", m.restingHR.map { "\(Int($0.rounded())) bpm" + normal(m.restingHRNormal, m.restingDays) },
+            night("Resting pulse", m.restingHR.map { "\(Int($0.rounded())) bpm" + normal(m.restingHRNormal, m.restingDays) },
                   name: "resting")
             night("HRV", m.hrv.map { "\(Int($0.rounded())) ms" + normal(m.hrvNormal, m.hrvDays) }, name: "hrv")
             if m.isEmpty {

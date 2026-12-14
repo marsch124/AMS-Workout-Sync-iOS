@@ -366,7 +366,7 @@ struct LayOutPreviewPage: View {
         }
         .confirmationDialog("Undo the lay-out?", isPresented: $asking, titleVisibility: .visible) {
             Button("Undo", role: .destructive) { undo() }
-            Button("Keep it", role: .cancel) {}
+            Button("Keep the lay-out", role: .cancel) {}
         } message: {
             Text("The moved sessions go back to their days. What you have logged since stays.")
         }

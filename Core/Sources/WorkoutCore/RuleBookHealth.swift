@@ -48,15 +48,15 @@ extension RuleBookWords {
     public static let illYes = "Yes"
     public static let illNo = "No, a cold above the neck"
     public static let stillNotRightButton = "Still not right"
-    public static let restLabel = "Rest — not until 48 h symptom-free"
-    public static let rowInstead = "Row instead, same minutes, easy"
+    public static let restLabel = "Resting after illness — no training"
+    public static let rowInstead = "The same, but row instead of each run"
 
     /* The one grey line on Today while a pause or the illness steps are on; nil otherwise. */
     public static func ladderStatus(_ state: RBLadderState, today: String) -> String? {
         let n = state.from.isEmpty ? 1 : max(1, RuleBook.daysBetween(state.from, today) + 1)
         switch state.step {
         case .paused: return "Suggestions are paused \u{2014} Stop sign"
-        case .rest: return "Resting after illness: day \(n) \u{2014} until 48 hours symptom-free"
+        case .rest: return "Resting after illness: day \(n) \u{2014} until you have felt well for 2 full days"
         case .easyDays: return "Back after illness: day \(n) \u{2014} easy only"
         case .cold: return "Cold: day \(n) \u{2014} easy only, shorter"
         case .week1: return "Back after illness: day \(n) \u{2014} about half, all easy"
@@ -69,13 +69,13 @@ extension RuleBookWords {
         switch step {
         case .none: return ""
         case .paused: return stopSignPause
-        case .rest: return "Rest until 48 hours completely symptom-free. Your guide asks you to respect this strictly."
-        case .easyDays: return "Two extra easy days, as your guide says after fever or chest symptoms."
+        case .rest: return "Rest until you have felt completely well for 2 full days. Please keep to this strictly."
+        case .easyDays: return "Two extra easy days, as your plan\u{2019}s rules say after fever or chest or body aches."
         case .cold: return "Cold above the neck: easy only, shorter, until it has gone."
-        case .week1: return "Week 1 back: about half, all easy, no key sessions."
-        case .week2: return "Week 2 back: about three quarters, one quality session mid-week."
+        case .week1: return "Half and all easy: about half the planned minutes, everything easy, no hard sessions."
+        case .week2: return "Three quarters: about three quarters of the planned minutes, one hard session mid-week."
         case .back: return "Back on your plan."
-        case .outLong: return "The whole plan shifts instead (your guide, section 5)."
+        case .outLong: return "The whole plan shifts instead, as your plan\u{2019}s rules say after a long break."
         }
     }
 }
@@ -361,22 +361,22 @@ extension RuleBook {
         case .easyDays:
             let d = days(from: input.today, count: daysBetween(input.today, state.to) + 1)
             return [Candidate(trigger: .section5, step: 0, key: key, moves: ladderEasy(input, days: d, percent: 50, dropKeys: true, at: at),
-                              headline: "Next \(d.count) \(dayWord(d.count)) easy and at half", why: ladderText(.easyDays))]
+                              headline: "Next \(d.count) \(dayWord(d.count)): easy, and half the minutes", why: ladderText(.easyDays))]
         case .cold:
             let d = days(from: input.today, count: 7)
             return [Candidate(trigger: .section5, step: 0, key: key, moves: ladderEasy(input, days: d, percent: 70, dropKeys: true, at: at),
-                              headline: "Next 7 days easy and shorter, no key sessions", why: ladderText(.cold))]
+                              headline: "Next 7 days: easy and shorter, no hard sessions", why: ladderText(.cold))]
         case .week1:
             // 2.48: to the end of week 1, not always 7 days — else it reached into week 2 and the cuts stacked.
             let d = days(from: input.today, count: min(7, daysBetween(input.today, state.to) + 1))
             return [Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d, at: at),
-                              headline: "Next \(d.count) \(dayWord(d.count)) at half, all easy", why: ladderText(.week1)),
+                              headline: "Next \(d.count) \(dayWord(d.count)): half the minutes, all easy", why: ladderText(.week1)),
                     Candidate(trigger: .section5, step: 1, key: key, moves: ladderWeek1(input, days: d, rowInstead: true, at: at),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week1))]
         case .week2:
             let d = days(from: input.today, count: min(7, daysBetween(input.today, state.to) + 1))
             return [Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d, at: at),
-                              headline: "Next \(d.count) \(dayWord(d.count)) at three quarters, one quality session", why: ladderText(.week2)),
+                              headline: "Next \(d.count) \(dayWord(d.count)): three quarters of the minutes, one hard session", why: ladderText(.week2)),
                     Candidate(trigger: .section5, step: 2, key: key, moves: ladderWeek2(input, days: d, rowInstead: true, at: at),
                               headline: RuleBookWords.rowInstead, why: ladderText(.week2))]
         default:

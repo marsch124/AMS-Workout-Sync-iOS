@@ -294,7 +294,7 @@ struct PlanTab: View {
     private var emptyText: String {
         switch range {
         case .upcoming: return "Nothing left in the plan."
-        case .done: return "Nothing recorded yet."
+        case .done: return "Nothing done yet."
         case .missed: return "Nothing missed."
         case .all: return "The plan is empty."
         }
