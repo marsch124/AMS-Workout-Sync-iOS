@@ -1,0 +1,5 @@
+Sessions: Upcoming now starts today.
+
+iPhone and Mac
+1. Sessions, Upcoming: the first day is today, not an earlier day.
+2. Missed: also shows sessions before today you never recorded, newest first. Open one: you can still log it.

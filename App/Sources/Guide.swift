@@ -60,6 +60,11 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.48.1 (130)", date: "14 December 2026", headline: "Upcoming starts today", items: [
+            "Sessions \u{00B7} Upcoming: Changed. Before: Upcoming began with every session before today that was never recorded, so on 14 December the list could start on 2 December. Now: Upcoming starts today. A missed session is gone for ever.",
+            "Sessions \u{00B7} Missed: Changed. Before: Missed held only the sessions you had marked Missed. Now: it also holds every session before today that was never recorded, newest first. You can still open one and log it, should you have done it after all.",
+            "The four numbers: Upcoming is now smaller and Missed larger by the same amount; All is unchanged.",
+        ]),
         Release(version: "2.48 (129)", date: "14 December 2026", headline: "Not done after all, every way back in a list, and safer connections", items: [
             "Today · A gentle note while you come back: New. Before: when an easy session went hard, the hint was only on the page Your way back. Now: on the easy steps of a way back, if a session was rated effort 7 or more, the green band says, for example: Yesterday an easy session went hard (effort 8). Keep the next ones gentle: easy only on this step. It has the orange exclamation circle, the same sign as on Your way back. A hint, nothing is wrong.",
             "Progress · Your ways back: New. Before: Progress showed only the last way back. Now: when you were ill more than once, the row reads Your ways back, with the number, for example Your ways back \u{00B7} 2. A tap opens a list of every finished way back, newest first; tap one to read its figures. A way back cut short by a new illness is not in the list. If you tapped a new illness by mistake, the earlier one comes back.",

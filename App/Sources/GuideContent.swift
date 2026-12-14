@@ -126,7 +126,7 @@ enum GuideContent {
             .n(2, "Table opens Done sessions: every done session and extra in one table."),
             .n(3, "+ Session makes a new session; your favourites stand as tiles at the top."),
             .n(4, "Search finds any word in titles, notes, sport and date."),
-            .n(5, "Upcoming, Done, Missed and All, each with its count; the one you chose has a blue box."),
+            .n(5, "Upcoming, Done, Missed and All, each with its count; the one you chose has a blue box. Upcoming starts today; what you did not record before today is under Missed."),
             .n(6, "The bar is the whole plan: solid blue done, striped missed, light blue still to come."),
             .n(7, "Tap a session to open it."),
             .plain("A green pill on a card, such as Workout Companion, means it was ticked by itself from that app."),

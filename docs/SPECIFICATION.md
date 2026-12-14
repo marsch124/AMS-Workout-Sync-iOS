@@ -452,12 +452,12 @@ Lists:
 
 | Filter | Contents | Order |
 |---|---|---|
-| Upcoming | first, every training session before today that was never recorded (`outstanding`); then every visible row on or after today still to do (not done, not missed). **Capped to the first 120 rows shown**; the count is not capped. | oldest day first |
+| Upcoming | (since 2.48.1: starts TODAY — sessions before today that were never recorded are listed under Missed, newest first, his principle "a missed session is gone for ever"; the text that follows describes the rule up to 2.48) first, every training session before today that was never recorded (`outstanding`); then every visible row on or after today still to do (not done, not missed). **Capped to the first 120 rows shown**; the count is not capped. | oldest day first |
 | Done | every session that is done, **plus all extras** | newest day first |
 | Missed | every session marked missed | newest day first |
 | All | every visible row of the plan, **plus all extras** | oldest day first |
 
-Empty texts: Upcoming "Nothing left in the plan."; Done "Nothing recorded yet."; Missed "Nothing marked missed."; All "The plan is empty."
+Empty texts: Upcoming "Nothing left in the plan."; Done "Nothing recorded yet."; Missed "Nothing missed."; All "The plan is empty."
 
 Rows are grouped under a day heading (long date, capital letters). Extras come after the sessions of the same day; a day with only an extra makes its own group. Days are sorted in the list's own direction.
 
