@@ -67,6 +67,8 @@ PHONE = {
     "bigweek":   "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_SUGGEST=jump",
     "sore":      "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_HURT_FOLLOW=ask",
     "connections": "AMSWS_TAB=settings AMSWS_CONNECTIONS_PAGE=1 AMSWS_CONNECTIONS=mixed",
+    # 2.49.4: a faked Sunday (Thu 10 Sep becomes the invented plan's Sun 13 Sep) with both Next week offers.
+    "nextweek":  "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_TODAY=2026-09-10 AMSWS_SUNDAY=1 AMSWS_TODAY_OFFSET=820",
 }
 PAD = {
     "tablewide": "AMSWS_SIDE=sessions AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_TABLE=1",
@@ -127,6 +129,7 @@ CUTS = {
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
     "notwell": (0, 92, 390, 280), "waylength": (0, 92, 390, 318), "illrace": (0, 92, 390, 380), "undoline": (0, 205, 390, 420),
     "sinceyesterday": (0, 100, 390, 395), "bigweek": (0, 195, 390, 452), "sore": (0, 125, 390, 280), "connections": (0, 50, 390, 780),
+    "nextweek": (0, 48, 390, 672),
     "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070),
 }
 

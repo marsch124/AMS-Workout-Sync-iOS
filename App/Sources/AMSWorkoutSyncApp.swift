@@ -8,7 +8,28 @@ struct AMSWorkoutSyncApp: App {
     // 2.24: the Home Screen actions arrive through this delegate.
     @UIApplicationDelegateAdaptor(QuickActionAppDelegate.self) private var quickActions
 
-    init() { ReminderCentre.shared.start() }
+    init() {
+        #if DEBUG
+        Self.fakeSunday()
+        #endif
+        ReminderCentre.shared.start()
+    }
+
+    #if DEBUG
+    /*
+     * 2.49.4, pictures only: AMSWS_SUNDAY=1 makes the day the Sunday of the week AMSWS_TODAY (or today) falls in,
+     * and turns on what Today shows there on a real Sunday evening: Next week, tuned and the Coach's
+     * check-in card under the one heading Next week. Set before anything reads the switches.
+     */
+    private static func fakeSunday() {
+        let env = ProcessInfo.processInfo.environment
+        guard env["AMSWS_SUNDAY"] != nil else { return }
+        let sunday = PlanView.addDays(PlanView.weekStart(env["AMSWS_TODAY"] ?? PlanView.todayKey()), 6)
+        let on = ["AMSWS_TODAY": sunday, "AMSWS_PAIR": "1", "AMSWS_TUNED": env["AMSWS_TUNED"] ?? "card",
+                  "AMSWS_COACH": env["AMSWS_COACH"] ?? "checkin", "AMSWS_FAKE_CLAUDE": "1"]
+        for (key, value) in on { setenv(key, value, 1) }
+    }
+    #endif
 
     var body: some Scene {
         WindowGroup {

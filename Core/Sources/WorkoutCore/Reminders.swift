@@ -47,15 +47,12 @@ public struct ReminderSession: Equatable, Sendable {
     public var seconds: Double?
     public var done: Bool
     public var missed: Bool
-    /* The app's own Move to the fire day is allowed for this session (the plan can be changed and the rule book has no objection). */
-    public var moveToTodayAllowed: Bool
 
     public init(key: String, dayKey: String, disciplineId: String, sport: String, title: String = "",
-                intensity: String = "", seconds: Double? = nil, done: Bool = false, missed: Bool = false,
-                moveToTodayAllowed: Bool = true) {
+                intensity: String = "", seconds: Double? = nil, done: Bool = false, missed: Bool = false) {
         self.key = key; self.dayKey = dayKey; self.disciplineId = disciplineId; self.sport = sport
         self.title = title; self.intensity = intensity; self.seconds = seconds
-        self.done = done; self.missed = missed; self.moveToTodayAllowed = moveToTodayAllowed
+        self.done = done; self.missed = missed
     }
 
     public var isRest: Bool { disciplineId == "rest" }
@@ -73,6 +70,7 @@ public struct ReminderWeek: Equatable, Sendable {
 
 public enum ReminderAction: String, Equatable, Sendable {
     case skip = "reminder-skip"
+    /* 2.49.3: no longer offered. Kept only so a notice laid by an older version still opens its session. */
     case moveToToday = "reminder-move"
     case itIsDone = "reminder-done"
 

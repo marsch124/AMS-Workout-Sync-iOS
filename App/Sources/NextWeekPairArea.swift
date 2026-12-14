@@ -77,7 +77,14 @@ struct NextWeekPairArea: View {
             }
         }
         #if DEBUG
-        .onAppear { if ProcessInfo.processInfo.environment["AMSWS_PAIR"] != nil { coach.debugCard(store: store) } }
+        // 2.49.4: tried again for a few seconds: on a fresh start the morning numbers it needs may not be read yet.
+        .task {
+            guard ProcessInfo.processInfo.environment["AMSWS_PAIR"] != nil else { return }
+            for _ in 0..<20 where !coach.doc.messages.contains(where: { $0.card != nil }) {
+                coach.debugCard(store: store)
+                try? await Task.sleep(nanoseconds: 300_000_000)
+            }
+        }
         #endif
     }
 

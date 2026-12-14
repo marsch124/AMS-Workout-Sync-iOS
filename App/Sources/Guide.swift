@@ -60,6 +60,12 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.49.4 (135)", date: "14 December 2026", headline: "A picture for Next week, new iPad pictures, tidied inside", items: [
+            "How this works \u{00B7} Next week, on Sunday and Monday: New picture. Before: this part had words only, because its two cards appear only on a Sunday. Now: a picture by day and by night shows the heading Next week with Next week, tuned first and the change card from the Coach\u{2019}s Sunday check-in under it, with circles 1 to 3 that match the lines.",
+            "How this works \u{00B7} Plan on iPad and Mac (Week, Month, Year) and At a glance: Pictures retaken. Before: they showed older screens (the side list without Coach and its signs, and a faded Year picture by day). Now: 8 pictures, day and night, show today\u{2019}s screens.",
+            "Reminders \u{00B7} Missed-session notice: Tidied, nothing you see changes. Before: the app still checked behind the scenes whether a missed session could be moved to today, although 2.49.3 took that button away. Now: that check is gone; the notice keeps Skip it and It is done, and a notice still waiting from an older version now shows the same two buttons.",
+            "Nothing else changes in the app."
+        ]),
         Release(version: "2.49.3 (134)", date: "14 December 2026", headline: "The words follow the rule: a missed session is gone for ever", items: [
             "Reminders \u{00B7} Missed-session notice: Changed. Before: the morning notice Yesterday\u{2019}s Run was not logged had three buttons, Skip it, Move to today and It is done. Now: it has two, Skip it and It is done. A missed session is gone for ever, so nothing offers to move it to today. A notice already waiting on your phone from before only opens the session if you tap its old Move button; nothing moves.",
             "Settings \u{00B7} Reminders: Changed. Before: the Missed session line listed Move to today. Now: it lists Skip it and It is done and says there is no Move to today.",

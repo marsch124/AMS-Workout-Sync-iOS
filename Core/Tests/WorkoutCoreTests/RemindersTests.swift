@@ -4,9 +4,9 @@ import XCTest
 final class RemindersTests: XCTestCase {
     // 2026-03-02 is a Monday (invented plan).
     private func s(_ key: String, _ day: String, _ id: String, _ sport: String, min: Double? = nil, intensity: String = "",
-                   done: Bool = false, missed: Bool = false, move: Bool = true) -> ReminderSession {
+                   done: Bool = false, missed: Bool = false) -> ReminderSession {
         ReminderSession(key: key, dayKey: day, disciplineId: id, sport: sport, title: sport, intensity: intensity,
-                        seconds: min.map { $0 * 60 }, done: done, missed: missed, moveToTodayAllowed: move)
+                        seconds: min.map { $0 * 60 }, done: done, missed: missed)
     }
     private let all = ReminderSettings(eveningOn: true, sundayOn: true, missedOn: true)
 
@@ -48,10 +48,10 @@ final class RemindersTests: XCTestCase {
         XCTAssertEqual(card?.totalSeconds, 520 * 60)
     }
 
-    func testMissedYesterdayWithAndWithoutMove() {
+    func testMissedYesterdayAsksSkipOrDone() {
         let set = ReminderSettings(missedOn: true)
-        let plan = [s("a", "2026-03-03", "run", "Run", min: 45, move: true),
-                    s("b", "2026-03-03", "swim", "Swim", min: 30, move: false),
+        let plan = [s("a", "2026-03-03", "run", "Run", min: 45),
+                    s("b", "2026-03-03", "swim", "Swim", min: 30),
                     s("c", "2026-03-03", "bike", "Bike", done: true)]
         let out = Reminders.schedule(sessions: plan, today: "2026-03-04", nowMinutes: 6 * 60, settings: set, paused: false)
         XCTAssertEqual(out.count, 2)

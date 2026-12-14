@@ -127,12 +127,14 @@ enum GuideContent {
             .plain("Newest first, six lines at most, then for example and 3 more."),
             .plain("Close puts it away; with nothing to list there is no card."),
         ]),
-        GuideSection(id: "nextweek", title: "Next week, on Sunday and Monday", lines: [
-            .plain("From Sunday one heading, Next week, holds the rules' card first and then the Coach's check-in card."),
+        GuideSection(id: "nextweek", title: "Next week, on Sunday and Monday", picture: "nextweek",
+                     marks: [GuideMark(1, 368, 62), GuideMark(2, 368, 405), GuideMark(3, 372, 603)], lines: [
+            .n(1, "From Sunday one heading, Next week, holds the rules' card first: Next week, tuned."),
+            .n(2, "Under it comes the change card from the Coach's Sunday check-in; Read it in Coach opens the whole message."),
             .plain("Take one and the other says so: Withdrawn: you changed next week with the Coach."),
             .plain("Or it says: You took Next week, tuned. This card was checked against the changed plan and still fits."),
             .plain("Or: No longer fits: you changed next week with Next week, tuned; then it cannot be taken."),
-            .plain("Both offers leave Today when Monday ends, and the plan stays as it is if you take neither."),
+            .n(3, "Both offers leave Today when Monday ends, and the plan stays as it is if you take neither."),
         ]),
         GuideSection(id: "bigweek", title: "A big week after a quiet time", picture: "bigweek", lines: [
             .plain("Once in a plan week, at the first morning check, the app compares this week's planned time with what you did in your last three finished weeks."),

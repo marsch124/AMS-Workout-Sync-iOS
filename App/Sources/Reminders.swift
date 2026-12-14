@@ -74,13 +74,11 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         func action(_ a: ReminderAction) -> UNNotificationAction {
             UNNotificationAction(identifier: a.rawValue, title: a.title, options: [.foreground])
         }
-        let withMove = UNNotificationCategory(identifier: "reminder-missed-move",
-                                              actions: [action(.skip), action(.itIsDone)],
-                                              intentIdentifiers: [], options: [])
-        let withoutMove = UNNotificationCategory(identifier: "reminder-missed",
-                                                 actions: [action(.skip), action(.itIsDone)],
-                                                 intentIdentifiers: [], options: [])
-        center.setNotificationCategories([withMove, withoutMove])
+        let buttons = [action(.skip), action(.itIsDone)]
+        // "reminder-missed-move" stays registered only for notices an older version laid (same two buttons).
+        center.setNotificationCategories(Set(["reminder-missed", "reminder-missed-move"].map {
+            UNNotificationCategory(identifier: $0, actions: buttons, intentIdentifiers: [], options: [])
+        }))
         Task { await refreshStatus() }
     }
 
@@ -152,18 +150,10 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
     /* The plan's sessions as the rule sees them. */
     func sessions(_ store: Store) -> [ReminderSession] {
         guard let view = store.view else { return [] }
-        let keeper = SuggestionKeeper.shared
-        let today = store.today
         return view.visible.map { w in
-            var allowed = true
-            // Only the sessions a missed question can be about need the rule book's word.
-            if w.dayKey >= PlanView.addDays(today, -1), w.dayKey <= today, !w.logged, !w.missed {
-                allowed = store.canLog && keeper.note(forMoving: w.key, to: PlanView.addDays(w.dayKey, 1)) == nil
-            }
-            return ReminderSession(key: w.key, dayKey: w.dayKey, disciplineId: w.discipline.id, sport: w.discipline.label,
-                                   title: w.title, intensity: w.planned.intensity,
-                                   seconds: Plan.plannedSeconds(w, view.mapping), done: w.logged, missed: w.missed,
-                                   moveToTodayAllowed: allowed)
+            ReminderSession(key: w.key, dayKey: w.dayKey, disciplineId: w.discipline.id, sport: w.discipline.label,
+                            title: w.title, intensity: w.planned.intensity,
+                            seconds: Plan.plannedSeconds(w, view.mapping), done: w.logged, missed: w.missed)
         }
     }
 
@@ -208,7 +198,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
                 content.sound = .default
                 content.userInfo = ["kind": r.kind.rawValue, "key": r.sessionKey ?? ""]
                 if r.kind == .missed {
-                    content.categoryIdentifier = r.actions.contains(.moveToToday) ? "reminder-missed-move" : "reminder-missed"
+                    content.categoryIdentifier = "reminder-missed"
                 }
                 let trigger = UNCalendarNotificationTrigger(dateMatching: d, repeats: false)
                 try? await self.center.add(UNNotificationRequest(identifier: r.id, content: content, trigger: trigger))
