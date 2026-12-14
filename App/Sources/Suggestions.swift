@@ -507,7 +507,7 @@ final class SuggestionKeeper: ObservableObject {
     func symptomFree(since day: String) {
         guard readable, keep.health.illSince != nil else { return }
         let was = keep.pause
-        keep.health.symptomFreeSince = max(day, keep.health.illSince ?? day)
+        keep.health.symptomFreeSince = max(day, keep.health.illSince ?? day, keep.health.illBack.max() ?? day)
         tapsChanged(from: was)
         check(.morning)
     }

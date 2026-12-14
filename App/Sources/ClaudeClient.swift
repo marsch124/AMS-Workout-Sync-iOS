@@ -167,7 +167,11 @@ final class ClaudeClient: ObservableObject {
         #if DEBUG
         if ClaudeKey.isFake { return }
         #endif
-        if let own = joined.devices[Device.id], own.month == meter.month, own.dollars > meter.dollars {
+        // Compared in the month it is NOW: a meter left in another month (a wrong clock for a moment) starts
+        // from nothing, and the shared entry for this month must still be taken back, never given a second time.
+        let nowMeter = meter.current()
+        if let own = joined.devices[Device.id], own.month == nowMeter.month, own.dollars > nowMeter.dollars {
+            meter = nowMeter
             meter.dollars = own.dollars
             meter.answers = max(meter.answers, own.answers)
             save(meter, to: Self.meterURL)

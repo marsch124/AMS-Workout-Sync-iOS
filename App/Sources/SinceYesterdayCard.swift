@@ -166,6 +166,6 @@ struct SinceYesterdayCard: View {
             }
         }
         .task(id: today) { keeper.looked(today: today) }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { keeper.looked(today: store.today) } }
+        .onChange(of: scenePhase) { _, phase in keeper.looked(today: store.today) }   // also on leaving: what he watched happen is not news tomorrow
     }
 }

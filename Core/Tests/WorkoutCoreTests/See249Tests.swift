@@ -12,7 +12,7 @@ final class See249Tests: XCTestCase {
         let open = TodayActions.SessionNow(day: today, done: false, missed: false)
         let done = TodayActions.SessionNow(day: today, done: true, missed: false)
 
-        let d = TodayAction(day: today, kind: .done, subject: "a", name: TodayActions.name(day: "2026-09-15", sport: "Run"), minutes: 45)
+        let d = TodayAction(day: today, kind: .done, subject: "a", name: TodayActions.name(day: "2026-09-15", sport: "Run"), minutes: 45, plain: true)
         XCTAssertEqual(TodayActions.sentence(d, canUndo: TodayActions.canUndo(d, session: done)), "Marked done: Tue run, 45m \u{00B7} Undo")
         XCTAssertFalse(TodayActions.canUndo(d, session: open), "taken back since: nothing to undo")
 
@@ -268,5 +268,27 @@ final class See249Tests: XCTestCase {
         try book.undo(change.id, now: t(20))
         XCTAssertNil(book.moves[w.key])
         XCTAssertEqual(book.session(w.key)?.dayKey, w.dayKey)
+    }
+
+    /* Second reviewer, 2.49: Undo removes the whole log, so it is only for a one-tap Done that still holds just that. */
+    func testUndoOfDoneNeverWipesTypedFigures() {
+        let tap = TodayAction(day: "2026-09-15", kind: .done, subject: "a", name: "Tue run", minutes: 45, plain: true)
+        XCTAssertTrue(TodayActions.canUndo(tap, session: .init(day: "2026-09-15", done: true, missed: false, minutes: 45)))
+        XCTAssertFalse(TodayActions.canUndo(tap, session: .init(day: "2026-09-15", done: true, missed: false, minutes: 52)), "he corrected the time")
+        XCTAssertFalse(TodayActions.canUndo(tap, session: .init(day: "2026-09-15", done: true, missed: false, minutes: 45, more: true)), "he added pulse or distance")
+        let form = TodayAction(day: "2026-09-15", kind: .done, subject: "a", name: "Tue run", minutes: 52)
+        XCTAssertFalse(TodayActions.canUndo(form, session: .init(day: "2026-09-15", done: true, missed: false, minutes: 52)), "logged with details")
+        XCTAssertEqual(TodayActions.instead(form, canUndo: false), "to take it back, open the session and tap \u{201C}Not done after all\u{201D}")
+    }
+
+    /* "The illness is back" on one device beats an older "feel well" from the other. */
+    func testIllnessBackBeatsAnOlderFeelWell() {
+        var a = PauseShare(), b = PauseShare()
+        a.health.illSince = "2026-12-01"; a.health.illBack = ["2026-12-12"]; a.ill = PauseStamp(at: Date(timeIntervalSince1970: 1000))
+        b.health.illSince = "2026-12-01"; b.health.symptomFreeSince = "2026-12-05"; b.ill = PauseStamp(at: Date(timeIntervalSince1970: 2000))
+        for j in [PauseShare.join(a, b), PauseShare.join(b, a)] {
+            XCTAssertNil(j.health.symptomFreeSince)
+            XCTAssertEqual(j.health.illBack, ["2026-12-12"])
+        }
     }
 }

@@ -55,7 +55,7 @@ public enum SinceYesterday {
         sinceDay >= PlanView.addDays(today, -1) ? "Since yesterday" : "Since \(TodayNext.dayWords(sinceDay))"
     }
 
-    public static let subtitle = "What the app did by itself."
+    public static let subtitle = "What happened without a tap on this device."
 
     /*
      * Every line, newest first. `since` is the moment he last looked at Today before today,

@@ -486,7 +486,7 @@ final class Store: ObservableObject {
         entry.actualDuration = String(Int((seconds / 60 + 0.5).rounded(.down)))
         queue.append(QueuedEntry(workout: workout, entry: entry))
         saveQueue()
-        TodayActionLog.shared.done(workout, seconds: seconds, today: today)
+        TodayActionLog.shared.done(workout, seconds: seconds, today: today, plain: true)
         syncNow()
     }
 

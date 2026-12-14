@@ -313,7 +313,7 @@ struct IllnessStatusArea: View {
                 }
                 if !s.resting {
                     /* 2.49: on every step of the way back — the rest card carries its own. */
-                    if !notWellChoices.isEmpty { notWellButton(minHeight: 36) }
+                    if !notWellChoices.isEmpty { notWellButton(minHeight: 32, small: true) }   // a small button, not a strip (his rule)
                     notWellLine
                 }
                 if let long = IllnessNow.longAwayWords(keeper) {
@@ -349,12 +349,13 @@ struct IllnessStatusArea: View {
     }
 
     /* 2.49: "Not well after all" — asks first, then the card says what changed. Pale coral: it is about being ill. */
-    private func notWellButton(minHeight: CGFloat) -> some View {
+    private func notWellButton(minHeight: CGFloat, small: Bool = false) -> some View {
         Button { askingNotWell = true } label: {
             Text(ReturnLadder.notWellButton)
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.illInk)
                 .lineLimit(1).minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: minHeight)
+                .padding(.horizontal, small ? 14 : 0)
+                .frame(maxWidth: small ? nil : .infinity, minHeight: minHeight)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ill.opacity(0.14)))
                 .contentShape(Rectangle())
         }
@@ -540,7 +541,8 @@ struct IllnessStatusArea: View {
 
     private func sinceChoices() -> [(day: String, label: String)] {
         let today = keeper.today
-        let ill = keeper.keep.health.illSince ?? today
+        // After "The illness is back" no day before that tap may be chosen: the rest starts over from it.
+        let ill = max(keeper.keep.health.illSince ?? today, keeper.keep.health.illBack.max() ?? "")
         return [(today, "Today"), (PlanView.addDays(today, -1), "Yesterday"), (PlanView.addDays(today, -2), "2 days ago")]
             .filter { $0.0 >= ill }
             .map { (day: $0.0, label: $0.1) }

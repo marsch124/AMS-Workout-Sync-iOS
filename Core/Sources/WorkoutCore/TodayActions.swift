@@ -27,6 +27,8 @@ public struct TodayAction: Codable, Equatable, Identifiable, Sendable {
     public var name: String
     /* Done: the minutes recorded. */
     public var minutes: Int?
+    /* Done by the one tap (the planned length and nothing else): only such a Done has an Undo. Optional: older lines read without it. */
+    public var plain: Bool?
     /* Moved and swapped: where it was, and where it went. */
     public var fromDay: String?
     public var toDay: String?
@@ -41,10 +43,10 @@ public struct TodayAction: Codable, Equatable, Identifiable, Sendable {
 
     public init(id: String = UUID().uuidString, day: String, kind: Kind, subject: String, name: String = "",
                 minutes: Int? = nil, fromDay: String? = nil, toDay: String? = nil, otherKey: String? = nil,
-                otherName: String? = nil, changeID: String? = nil, detail: String? = nil, at: Date = Date()) {
+                otherName: String? = nil, changeID: String? = nil, detail: String? = nil, plain: Bool? = nil, at: Date = Date()) {
         self.id = id; self.day = day; self.kind = kind; self.subject = subject; self.name = name
         self.minutes = minutes; self.fromDay = fromDay; self.toDay = toDay; self.otherKey = otherKey
-        self.otherName = otherName; self.changeID = changeID; self.detail = detail; self.at = at
+        self.otherName = otherName; self.changeID = changeID; self.detail = detail; self.plain = plain; self.at = at
     }
 }
 
@@ -119,12 +121,17 @@ public enum TodayActions {
         public var day: String
         public var done: Bool
         public var missed: Bool
-        public init(day: String, done: Bool, missed: Bool) { self.day = day; self.done = done; self.missed = missed }
+        /* The minutes it holds now, and whether it holds more than a length (distance, pulse, effort). */
+        public var minutes: Int?
+        public var more: Bool
+        public init(day: String, done: Bool, missed: Bool, minutes: Int? = nil, more: Bool = false) {
+            self.day = day; self.done = done; self.missed = missed; self.minutes = minutes; self.more = more
+        }
     }
 
     /*
      * Undo is offered only when it would do exactly what the line says:
-     *   done    — the session is still done (and not marked missed since);
+     *   done    — a one-tap Done, and the session still holds only what that tap wrote;
      *   moved   — it is still on the day it was moved to, and still to do;
      *   swapped — both are still on the swapped days, and still to do;
      *   took    — the card's change is still the one "Changed" today (`cardUndoable`).
@@ -132,8 +139,11 @@ public enum TodayActions {
     public static func canUndo(_ a: TodayAction, session: SessionNow?, other: SessionNow? = nil, cardUndoable: Bool = false) -> Bool {
         switch a.kind {
         case .done:
-            guard let s = session else { return false }
-            return s.done && !s.missed
+            // Undo removes the whole log. So it is offered only for the one-tap Done, and only while the session
+            // still holds exactly what that tap wrote: figures he typed since are never wiped by one tap here.
+            guard let s = session, a.plain == true, s.done, !s.missed, !s.more else { return false }
+            if let was = a.minutes, let now = s.minutes, was != now { return false }
+            return true
         case .moved:
             guard let s = session, let to = a.toDay, a.fromDay != nil else { return false }
             return s.day == to && !s.done && !s.missed
@@ -158,7 +168,8 @@ public enum TodayActions {
         case .notDone: return "to mark it done again, open the session"
         case .kept:
             return a.detail == nextWeekDetail ? "the card is closed" : "the card is closed; it is listed in Settings \u{203A} Suggestions"
-        case .done, .moved, .swapped: return "changed again since, so there is nothing to undo here"
+        case .done: return "to take it back, open the session and tap \u{201C}Not done after all\u{201D}"
+        case .moved, .swapped: return "changed again since, so there is nothing to undo here"
         case .took: return "undo it in Settings \u{203A} Changes to the plan"
         }
     }

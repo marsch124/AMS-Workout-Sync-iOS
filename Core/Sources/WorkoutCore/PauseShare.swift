@@ -106,6 +106,11 @@ public struct PauseShare: Codable, Equatable, Sendable {
             // a device still on 2.48 does not write these two, and must never wipe them — both only make it more careful.
             out.health.illBack = Array(Set(w.health.illBack + o.health.illBack)).sorted()
             out.health.wayBackFrom = [w.health.wayBackFrom, o.health.wayBackFrom].compactMap { $0 }.min()
+            // "The illness is back" tapped on one device after the other said "well": he is resting again.
+            // A "feel well" from before that tap never stands (it would skip the rest the card promised).
+            if let back = out.health.illBack.max(), let free = out.health.symptomFreeSince, free < back {
+                out.health.symptomFreeSince = nil
+            }
         }
         return out
     }

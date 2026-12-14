@@ -47,9 +47,9 @@ final class TodayActionLog: ObservableObject {
 
     // MARK: his taps
 
-    func done(_ w: Workout, seconds: Double?, today: String) {
+    func done(_ w: Workout, seconds: Double?, today: String, plain: Bool = false) {
         record(TodayAction(day: today, kind: .done, subject: w.key, name: name(w),
-                           minutes: seconds.map { Int(($0 / 60).rounded()) }))
+                           minutes: seconds.map { Int(($0 / 60).rounded()) }, plain: plain))
     }
 
     func missed(_ w: Workout, today: String) {
@@ -95,7 +95,13 @@ final class TodayActionLog: ObservableObject {
 
     private func now(_ key: String?, _ store: Store) -> TodayActions.SessionNow? {
         guard let key, let w = store.workout(key) else { return nil }
-        return TodayActions.SessionNow(day: w.dayKey, done: w.logged && !w.missed, missed: w.missed)
+        var minutes: Int?; var more = false
+        if let mapping = store.mapping, w.logged, !w.missed {
+            let a = Stats.actualsOf(w, mapping)
+            minutes = Stats.actualSeconds(w, mapping).map { Int(($0 / 60).rounded()) }
+            more = a.km > 0 || a.hr > 0 || a.rpe > 0
+        }
+        return TodayActions.SessionNow(day: w.dayKey, done: w.logged && !w.missed, missed: w.missed, minutes: minutes, more: more)
     }
 
     func canUndo(_ a: TodayAction, store: Store) -> Bool {
