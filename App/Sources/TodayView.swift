@@ -397,6 +397,7 @@ struct TodayView: View {
                     .padding(.horizontal, 2)
                 }
                 GarminMorningRow(today: today, alone: !healthLine && (feel == nil || feelFrom == nil))
+                GarminOldLine()   // 2.49: "Garmin not read since Thursday. Tap to see why." (ConnectionsPage.swift)
                 }
                 .task { await health.readMorning() }
                 .task { await garmin.readIfDue(today: today) }

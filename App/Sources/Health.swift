@@ -52,6 +52,27 @@ final class HealthImport: ObservableObject {
     /* The last error from a day's query, if there was one. */
     @Published private(set) var lastError: String?
 
+    /*
+     * 2.49: what stopped the last read of the morning numbers, and when Health last answered all of it.
+     * Before, the error of the sleep, HRV and resting-pulse questions was thrown away, and good numbers
+     * were replaced by empty ones. Shown on Settings › Connections.
+     */
+    enum Trouble: Equatable { case locked, notAllowed, other }
+    @Published private(set) var trouble: Trouble?
+    @Published private(set) var lastGoodRead: Date? = UserDefaults.standard.object(forKey: "health.lastGood") as? Date
+    /* The calendar day the held morning numbers were read on: a failed question keeps them only on that same day. */
+    private var morningDay: String?
+
+    private static func trouble(_ error: Error) -> Trouble {
+        let e = error as NSError
+        guard e.domain == HKError.errorDomain else { return .other }
+        switch HKError.Code(rawValue: e.code) {
+        case .errorDatabaseInaccessible?: return .locked
+        case .errorAuthorizationDenied?, .errorAuthorizationNotDetermined?: return .notAllowed
+        default: return .other
+        }
+    }
+
     var inUse: Bool {
         #if DEBUG
         if ProcessInfo.processInfo.environment["AMSWS_FAKE_HEALTH"] != nil { return true }
@@ -146,59 +167,73 @@ final class HealthImport: ObservableObject {
             await MainActor.run {
                 morning = Morning(restingHR: 48, restingHRNormal: 50, hrv: 64, hrvNormal: 58, sleepHours: 7.4,
                                   restingDays: 13, hrvDays: 13)
+                lastGoodRead = Date()
             }
             return
         }
         #endif
-        let rest = await latestAndNormal(.restingHeartRate, unit: HKUnit.count().unitDivided(by: .minute()))
-        let hrv = await latestAndNormal(.heartRateVariabilitySDNN, unit: HKUnit.secondUnit(with: .milli))
-        let sleep = await lastNightsSleep()
-        await MainActor.run {
-            morning = Morning(restingHR: rest.latest, restingHRNormal: rest.normal,
-                              hrv: hrv.latest, hrvNormal: hrv.normal, sleepHours: sleep,
-                              restingDays: rest.days, hrvDays: hrv.days)
+        let (rest, restError) = await latestAndNormal(.restingHeartRate, unit: HKUnit.count().unitDivided(by: .minute()))
+        let (hrv, hrvError) = await latestAndNormal(.heartRateVariabilitySDNN, unit: HKUnit.secondUnit(with: .milli))
+        let (sleep, sleepError) = await lastNightsSleep()
+        // 2.49: a question Health did not answer (the iPhone locked, a passing fault) keeps the number already
+        // held from earlier the same day; it never empties the line. Numbers from another day are not kept.
+        let day = PlanView.todayKey()
+        var m = morningDay == day ? morning : Morning()
+        if restError == nil { m.restingHR = rest.latest; m.restingHRNormal = rest.normal; m.restingDays = rest.days }
+        if hrvError == nil { m.hrv = hrv.latest; m.hrvNormal = hrv.normal; m.hrvDays = hrv.days }
+        if sleepError == nil { m.sleepHours = sleep }
+        morning = m
+        morningDay = day
+        if let error = restError ?? hrvError ?? sleepError {
+            trouble = Self.trouble(error)
+        } else {
+            trouble = nil
+            lastGoodRead = Date()
+            UserDefaults.standard.set(lastGoodRead, forKey: "health.lastGood")
         }
     }
 
     /* This morning's reading and the fortnight before it, one value a day (Fortnight). */
-    private func latestAndNormal(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async -> Fortnight.Reading {
+    private func latestAndNormal(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async -> (Fortnight.Reading, Error?) {
         let none = Fortnight.Reading(latest: nil, normal: nil, days: 0)
-        guard let type = HKObjectType.quantityType(forIdentifier: id) else { return none }
+        guard let type = HKObjectType.quantityType(forIdentifier: id) else { return (none, nil) }
         let since = Date().addingTimeInterval(-16 * 86400)
         let predicate = HKQuery.predicateForSamples(withStart: since, end: nil)
-        let samples: [HKQuantitySample] = await withCheckedContinuation { go in
+        let (samples, error): ([HKQuantitySample], Error?) = await withCheckedContinuation { go in
             let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
-                                  sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, found, _ in
-                go.resume(returning: (found as? [HKQuantitySample]) ?? [])
+                                  sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, found, error in
+                go.resume(returning: ((found as? [HKQuantitySample]) ?? [], error))
             }
             store.execute(q)
         }
-        return Fortnight.reading(samples.map { Fortnight.Sample(end: $0.endDate, value: $0.quantity.doubleValue(for: unit)) },
-                                 now: Date())
+        if let error { return (none, error) }
+        return (Fortnight.reading(samples.map { Fortnight.Sample(end: $0.endDate, value: $0.quantity.doubleValue(for: unit)) },
+                                  now: Date()), nil)
     }
 
     /* Hours actually asleep since yesterday evening — time in bed awake is not
        sleep, and a stretch Health holds twice is still slept once (Sleep). */
-    private func lastNightsSleep() async -> Double? {
-        guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return nil }
+    private func lastNightsSleep() async -> (Double?, Error?) {
+        guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return (nil, nil) }
         let calendar = Calendar.current
         let startOfToday = calendar.startOfDay(for: Date())
         let from = startOfToday.addingTimeInterval(-6 * 3600)        // from six in the evening
         let predicate = HKQuery.predicateForSamples(withStart: from, end: Date())
-        let samples: [HKCategorySample] = await withCheckedContinuation { go in
+        let (samples, error): ([HKCategorySample], Error?) = await withCheckedContinuation { go in
             let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
-                                  sortDescriptors: nil) { _, found, _ in
-                go.resume(returning: (found as? [HKCategorySample]) ?? [])
+                                  sortDescriptors: nil) { _, found, error in
+                go.resume(returning: ((found as? [HKCategorySample]) ?? [], error))
             }
             store.execute(q)
         }
+        if let error { return (nil, error) }
         let asleep: Set<Int> = [HKCategoryValueSleepAnalysis.asleepCore.rawValue,
                                 HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
                                 HKCategoryValueSleepAnalysis.asleepREM.rawValue,
                                 HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue]
         let spans = samples.filter { asleep.contains($0.value) }
             .map { Sleep.Span(source: $0.sourceRevision.source.bundleIdentifier, start: $0.startDate, end: $0.endDate) }
-        return Sleep.asleepSeconds(spans).map { $0 / 3600 }
+        return (Sleep.asleepSeconds(spans).map { $0 / 3600 }, nil)
     }
 
     private var readTypes: Set<HKObjectType> {

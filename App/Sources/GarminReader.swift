@@ -16,6 +16,30 @@ final class GarminReader: ObservableObject {
     @Published private(set) var reading = false
     @Published private(set) var problem: String?
     @Published private(set) var keySaved = GarminKey.isSaved
+    /* 2.49: what kind of failure `problem` is, for the Connections page (does it pass by itself, or need him). */
+    @Published private(set) var failure: GarminFailure?
+    /* 2.49: the last time Garmin answered a read properly (also with "nothing new"); kept across launches. */
+    @Published private(set) var lastGood: Date? = UserDefaults.standard.object(forKey: GarminReader.lastGoodKey) as? Date
+    private static let lastGoodKey = "garmin.lastGood"
+
+    /*
+     * 2.49: when Garmin was last read properly, for the Connections page and the line on Today. Nil while no key
+     * is saved. A device updated from before 2.49 has no mark yet: the numbers it holds say when they were read.
+     */
+    var lastGoodRead: Date? {
+        guard keySaved else { return nil }
+        #if DEBUG
+        // AMSWS_GARMIN_OLD=<hours>: the last good read was that many hours ago (pictures of the line on Today).
+        if let h = ProcessInfo.processInfo.environment["AMSWS_GARMIN_OLD"].flatMap(Double.init) { return Date().addingTimeInterval(-h * 3600) }
+        if GarminKey.isFake { return numbers?.readAt }
+        #endif
+        return [lastGood, numbers?.readAt, body?.readAt].compactMap { $0 }.max()
+    }
+
+    private func readWell() {
+        lastGood = Date()
+        UserDefaults.standard.set(lastGood, forKey: Self.lastGoodKey)
+    }
 
     /* The Body page's numbers: the same half-hour rule, its own file. */
     @Published private(set) var body: BodyDay?
@@ -70,6 +94,9 @@ final class GarminReader: ObservableObject {
             SessionScoreReader.shared.forget(); SamePulseReader.shared.forget()
             numbers = nil
             problem = nil
+            failure = nil
+            lastGood = nil
+            UserDefaults.standard.removeObject(forKey: Self.lastGoodKey)
             file = GarminMorningFile()
             try? FileManager.default.removeItem(at: Self.fileURL)
             body = nil
@@ -99,6 +126,7 @@ final class GarminReader: ObservableObject {
         guard keySaved, !GarminKey.isFake, !reading else { return }
         reading = true
         problem = nil
+        failure = nil
         let triedBefore = file.lastTried
         file.lastTried = Date()
         let day = ProcessInfo.processInfo.environment["AMSWS_TODAY"] != nil ? today : GarminMorning.morningDay(now: Date())
@@ -111,8 +139,10 @@ final class GarminReader: ObservableObject {
                 if let wake = fresh.bodyBattery?.value { file.bodyBatteryDays[day] = wake }
                 file.bodyBatteryDays = file.bodyBatteryDays.filter { $0.key >= GarminMorning.addDays(day, -20) }
             }
+            readWell()
         } catch let f as GarminFailure {
             problem = f.words
+            failure = f
             // 2.48: a read that failed is tried again after two minutes, not half an hour.
             file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         } catch is CancellationError {
@@ -120,6 +150,7 @@ final class GarminReader: ObservableObject {
             file.lastTried = triedBefore
         } catch {
             problem = GarminFailure.other.words
+            failure = .other
             file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         }
         save()
@@ -146,6 +177,7 @@ final class GarminReader: ObservableObject {
         guard keySaved, !GarminKey.isFake, !readingBody else { return }
         readingBody = true
         problem = nil
+        failure = nil
         let triedBefore = bodyFile.lastTried
         bodyFile.lastTried = Date()
         let day = ProcessInfo.processInfo.environment["AMSWS_TODAY"] != nil ? today : GarminMorning.dayKey(Date())
@@ -164,14 +196,17 @@ final class GarminReader: ObservableObject {
                 history.prune(before: GarminMorning.addDays(day, -90))
                 bodyFile.history = history
             }
+            readWell()
         } catch let f as GarminFailure {
             problem = f.words
+            failure = f
             // 2.48: a read that failed is tried again after two minutes, not half an hour.
             bodyFile.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         } catch is CancellationError {
             bodyFile.lastTried = triedBefore
         } catch {
             problem = GarminFailure.other.words
+            failure = .other
             bodyFile.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         }
         if let data = try? JSONEncoder().encode(bodyFile) { try? data.write(to: Self.bodyFileURL, options: .atomic) }

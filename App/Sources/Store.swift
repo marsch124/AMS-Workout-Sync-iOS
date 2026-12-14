@@ -244,6 +244,7 @@ final class Store: ObservableObject {
         Diary.shared.onChange = { [weak self] in self?.cloud.localChanged() }
         ShelfStore.shared.onChange = { [weak self] in self?.cloud.localChanged() }
         CoachModel.shared.onChange = { [weak self] in self?.cloud.localChanged() }
+        ClaudeClient.shared.onChange = { [weak self] in self?.cloud.localChanged() }   // 2.49: the month's spend, one sum for all devices
         Task { @MainActor [weak self] in self?.cloud.start() }
     }
 

@@ -86,7 +86,7 @@ struct ClaudeSettingsView: View {
                 Text("The same key can also write your week on Sunday evening (Today shows a card with a button) and answer a question about your plan (a button on the Plan and Sessions pages). Each only when you tap, and each page says first what it sends.")
                 Text("The Coach tab (2.38) is a chat you start yourself. " + ClaudeCoach.sentWords)
                     .accessibilityIdentifier("claude-coach-sent")
-                Text("It costs about a dollar a month without the Coach; with daily Coach chats perhaps 5 to 10. Never more than 12 US dollars a month: the app stops asking when the month reaches it.")
+                Text("It costs about a dollar a month without the Coach; with daily Coach chats perhaps 5 to 10. Never more than 12 US dollars a month, counted over all your devices together: the app stops asking when the month reaches it.")
             }
             .font(.footnote).foregroundStyle(Theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -168,11 +168,17 @@ struct ClaudeSettingsView: View {
         }
     }
 
+    /* 2.49: one sum for all his devices, and under it what each device spent. */
     private var month: some View {
-        Text(client.monthLine).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 2)
-            .accessibilityIdentifier("claude-month")
+        VStack(alignment: .leading, spacing: 2) {
+            Text(client.monthLine).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("claude-month")
+            Text(client.monthPartsLine).font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("claude-month-parts")
+        }
+        .padding(.horizontal, 2)
     }
 
     @ViewBuilder private var answered: some View {

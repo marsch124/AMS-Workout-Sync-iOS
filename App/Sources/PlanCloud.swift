@@ -23,6 +23,7 @@ import WorkoutCore
  *   health-from-iphone.json  Apple Health numbers (the iPhone only)
  *   pause.json               Stop sign and "I'm ill" (every device; 2.3, PauseShare)
  *   shelf.json               small things that follow him (every device; round 28, ShelfDoc)
+ *   claude-spend.json        what each device spent on Claude this month (every device; 2.49, ClaudeSpendDoc)
  *   devices/<id>.json        one per device (that device only)
  *   plan-original.xlsx       the frozen workbook (written once, never over)
  */
@@ -110,6 +111,19 @@ final class PlanCloud: ObservableObject {
     private var deviceWrittenAt: Date?
     private var deviceWritten: DeviceFile?
     private var healthSharedAt: Date?
+
+    /*
+     * 2.49: "Same on all devices" only when it truly is. What iCloud itself says about the shared files
+     * (gone up, going up, why not; a newer one still on its way down), and since when changes have waited here.
+     */
+    @Published private(set) var upload: CloudUpload.Truth = .same
+    @Published private(set) var uploadSince: Date? = UserDefaults.standard.object(forKey: PlanCloud.waitingSinceKey) as? Date
+    static let waitingSinceKey = "sync.waitingSince"
+    /* The last meeting joined and wrote everything on this device; only iCloud's own sending can still be open. */
+    private var lastMeetingSettled = false
+    private var lastFullMeeting: Date?
+    private var lastPrint: String?
+    private var uploadCheck: Task<Void, Never>?
 
     init(store: Store) {
         self.store = store
@@ -226,9 +240,147 @@ final class PlanCloud: ObservableObject {
             // A quiet look every half minute while the app is open, in case iCloud's own notice was missed.
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: every * 1_000_000_000)
-                if UIApplication.shared.applicationState == .active { self?.sync() }
+                if UIApplication.shared.applicationState == .active { await self?.beat() }
             }
         }
+    }
+
+    /*
+     * 2.49: the quiet look every half minute. Before, every look read, decoded and joined the whole plan, the
+     * diary, the chat and every device file again — on the iPhone's battery — although almost always nothing
+     * had changed. Now the look first asks only for the files' dates, sizes and iCloud state (no file is opened).
+     * A full meeting follows when any of them differs from the end of the last meeting, when a file is still on
+     * its way down, when the last meeting did not finish everything, or after five minutes at the latest.
+     * A change on this device, iCloud's own notice, coming to the front and "Sync now" all meet at once, as before.
+     * The plain folder of the screen tests is always met in full.
+     */
+    private func beat() async {
+        guard let root, gathered, !running, !fake, lastMeetingSettled,
+              let last = lastFullMeeting, Date().timeIntervalSince(last) < 300, Date() >= last else {
+            sync()
+            return
+        }
+        let print = await Task.detached(priority: .utility) { PlanCloud.fingerprint(root) }.value
+        guard print == lastPrint, !running else {
+            sync()
+            return
+        }
+        await refreshUpload()
+        if case .receiving = upload { sync() }
+    }
+
+    /* The dates, sizes and iCloud state of everything in the folder, without opening a file. */
+    nonisolated static func fingerprint(_ root: URL) -> String {
+        var lines: [String] = []
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey, .ubiquitousItemDownloadingStatusKey,
+                                         .ubiquitousItemHasUnresolvedConflictsKey]
+        for folder in [root, root.appendingPathComponent("devices", isDirectory: true)] {
+            for name in CloudFiles.names(in: folder) {
+                var url = folder.appendingPathComponent(name)
+                url.removeAllCachedResourceValues()
+                let v = try? url.resourceValues(forKeys: keys)
+                lines.append([folder.lastPathComponent, name,
+                              String(v?.contentModificationDate?.timeIntervalSince1970 ?? -1), String(v?.fileSize ?? -1),
+                              v?.ubiquitousItemDownloadingStatus?.rawValue ?? "-",
+                              (v?.ubiquitousItemHasUnresolvedConflicts ?? false) ? "c" : ""].joined(separator: "|"))
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    // MARK: has it really gone up? (2.49)
+
+    /* What iCloud says about each shared file that is there. A plain folder has nothing to send. */
+    nonisolated static func uploadStates(_ root: URL, names: [String]) -> [CloudUpload.File] {
+        let fm = FileManager.default
+        let keys: Set<URLResourceKey> = [.isUbiquitousItemKey, .ubiquitousItemIsUploadedKey, .ubiquitousItemIsUploadingKey,
+                                         .ubiquitousItemUploadingErrorKey, .ubiquitousItemDownloadingStatusKey]
+        var out: [CloudUpload.File] = []
+        for name in names {
+            var url = root.appendingPathComponent(name)
+            if !fm.fileExists(atPath: url.path) {
+                // Only iCloud's stand-in is here: the file itself is still on its way down.
+                let standIn = url.deletingLastPathComponent().appendingPathComponent("." + url.lastPathComponent + ".icloud")
+                if fm.fileExists(atPath: standIn.path) {
+                    try? fm.startDownloadingUbiquitousItem(at: url)
+                    out.append(CloudUpload.File(name: name, current: false))
+                }
+                continue
+            }
+            url.removeAllCachedResourceValues()
+            guard let v = try? url.resourceValues(forKeys: keys), v.isUbiquitousItem == true else {
+                out.append(CloudUpload.File(name: name))
+                continue
+            }
+            // A newer version waits in iCloud: ask for it (as CloudFiles.read does), so "fetching" always ends by itself.
+            if let status = v.ubiquitousItemDownloadingStatus, status != .current { try? fm.startDownloadingUbiquitousItem(at: url) }
+            let error = v.ubiquitousItemUploadingError.map { CloudUpload.reason(domain: $0.domain, code: $0.code) }
+            out.append(CloudUpload.File(name: name, uploaded: v.ubiquitousItemIsUploaded ?? true,
+                                        uploading: v.ubiquitousItemIsUploading ?? false, error: error,
+                                        current: v.ubiquitousItemDownloadingStatus.map { $0 == .current } ?? true))
+        }
+        return out
+    }
+
+    private func uploadTruth(_ root: URL) async -> CloudUpload.Truth {
+        #if DEBUG
+        // AMSWS_CLOUD_UPLOAD=waiting|day|full|offline|fetching: what iCloud "says", for pictures (with AMSWS_FAKE_CLOUD).
+        switch env["AMSWS_CLOUD_UPLOAD"] {
+        case "waiting": if uploadSince == nil { uploadSince = Date().addingTimeInterval(-40 * 60) }; return .sending(2)
+        case "day": uploadSince = Date().addingTimeInterval(-26 * 3600); return .sending(2)
+        case "full": if uploadSince == nil { uploadSince = Date().addingTimeInterval(-2 * 3600) }; return .stuck(.full, 2)
+        case "offline": if uploadSince == nil { uploadSince = Date().addingTimeInterval(-2 * 3600) }; return .stuck(.offline, 1)
+        case "fetching": return .receiving(1)
+        default: break
+        }
+        #endif
+        let names = ["plan.json", "diary.json", CoachDoc.fileName, "health-from-iphone.json", "pause.json", ShelfStore.fileName,
+                     ClaudeSpendDoc.fileName, "plan-original.xlsx", "devices/" + Device.id + ".json"]
+        return CloudUpload.truth(await Task.detached(priority: .utility) { PlanCloud.uploadStates(root, names: names) }.value)
+    }
+
+    /*
+     * Everything is joined and written on this device. Whether that is "the same on all devices" is iCloud's
+     * to say: only when every shared file has gone up, and none is still on its way down. Otherwise the words
+     * say what waits, since when, and why. The first ten seconds of sending are the ordinary "On its way".
+     */
+    private func settle(_ truth: CloudUpload.Truth, now: Date = Date()) {
+        var since = uploadSince
+        switch truth {
+        case .same, .receiving: since = nil
+        case .sending, .stuck: if since == nil || since! > now { since = now }
+        }
+        if since != uploadSince {
+            uploadSince = since
+            UserDefaults.standard.set(since, forKey: Self.waitingSinceKey)
+        }
+        if upload != truth { upload = truth }
+        uploadCheck?.cancel()
+        switch truth {
+        case .same:
+            lastMet = now
+            set(takenNotice.map { SyncStatus.noted(now, $0) } ?? .same(now))
+            return
+        case .sending where now.timeIntervalSince(since ?? now) < 10:
+            set(.working)
+        default:
+            set(.waiting(CloudUpload.headline(truth), needsYou: CloudUpload.needsYou(truth, since: since, now: now)))
+        }
+        // Sending usually takes a few seconds: look again soon, without a meeting, so the words turn green by themselves.
+        let wait: UInt64 = now.timeIntervalSince(since ?? now) < 10 ? 4 : 12
+        uploadCheck = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: wait * 1_000_000_000)
+            guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return }
+            await self?.refreshUpload()
+        }
+    }
+
+    /* Only asks iCloud about the files (nothing is read or written); changes the words only while the last meeting stands. */
+    func refreshUpload() async {
+        guard let root, lastMeetingSettled, !running else { return }
+        let truth = await uploadTruth(root)
+        guard lastMeetingSettled, !running else { return }
+        settle(truth)
     }
 
     private func accountChanged() {
@@ -371,9 +523,11 @@ final class PlanCloud: ObservableObject {
     private func meet() async {
         guard let root else { return }
         switch status {
-        case .same, .noted, .problem: break
+        case .same, .noted, .problem, .waiting: break
         default: set(.working)
         }
+        uploadCheck?.cancel()
+        lastMeetingSettled = false
         var settled = true
         var problem: String?
 
@@ -494,6 +648,9 @@ final class PlanCloud: ObservableObject {
         // 4b. The shelf (round 28): small things that follow him, never part of the plan; after the plan, so it never delays it.
         if await shelf(root.appendingPathComponent(ShelfStore.fileName)) == false { settled = false }
 
+        // 4c. Claude's month (2.49): each device's own spend, so the 12 dollars are one limit for all of them.
+        if await claudeSpend(root.appendingPathComponent(ClaudeSpendDoc.fileName)) == false { settled = false }
+
         // 5. This device's own file.
         await writeDeviceFile(devicesFolder)
 
@@ -506,9 +663,12 @@ final class PlanCloud: ObservableObject {
             set(.problem(problem))
             if case .member = planState {} else if problem.hasPrefix("Update") { planState = .newer }
         } else if settled {
-            let now = Date()
-            lastMet = now
-            set(takenNotice.map { SyncStatus.noted(now, $0) } ?? .same(now))
+            // 2.49: joined and written here — but "Same on all devices" only once iCloud has really taken every file.
+            let truth = await uploadTruth(root)
+            lastPrint = fake ? nil : await Task.detached(priority: .utility) { PlanCloud.fingerprint(root) }.value
+            lastFullMeeting = Date()
+            lastMeetingSettled = true
+            settle(truth)
         } else {
             set(.working)
         }
@@ -769,6 +929,41 @@ final class PlanCloud: ObservableObject {
         }
         let join = ShelfDoc.join(local: shelf.doc, cloud: cloud, cloudFileThere: there)
         if join.changesLocal { shelf.takeFromCloud(join.doc) }
+        guard join.changesCloud else { return true }
+        let doc = join.doc
+        let written = await Task.detached(priority: .utility) { () -> Date? in
+            guard let data = try? doc.encoded() else { return nil }
+            return CloudFiles.write(data, to: url, resolving: merged)
+        }.value
+        return written != nil
+    }
+
+    // MARK: Claude's month, one sum for all devices (2.49)
+
+    /*
+     * Like the shelf: read the file and its conflict copies, join them with what this device knows
+     * (ClaudeSpendDoc.join: per device that device's own latest entry — never one sum over another), keep the
+     * result here, write it up when iCloud lacks something. A file from a newer app is read, never written over.
+     * False when it must wait. Nothing here can stop or change the plan's meeting.
+     */
+    private func claudeSpend(_ url: URL) async -> Bool {
+        let client = ClaudeClient.shared
+        let local = client.spendForMeeting()
+        let read = await Task.detached(priority: .utility) { CloudFiles.read(url) }.value
+        var cloud: [ClaudeSpendDoc] = []
+        var there = false
+        var merged: [Data] = []
+        switch read {
+        case .waiting: return false
+        case .absent: break
+        case .found(let data, let conflicts, _):
+            if let doc = try? ClaudeSpendDoc.decoded(data) { cloud.append(doc); there = true } else { store.parkFromICloud(data, name: ClaudeSpendDoc.fileName) }
+            for bytes in conflicts {
+                if let doc = try? ClaudeSpendDoc.decoded(bytes) { cloud.append(doc); merged.append(bytes) }
+            }
+        }
+        let join = ClaudeSpendDoc.join(local: local, cloud: cloud, cloudFileThere: there, thisMonth: ClaudeMeter.monthKey(Date()))
+        if join.changesLocal { client.takeFromCloud(join.doc) }
         guard join.changesCloud else { return true }
         let doc = join.doc
         let written = await Task.detached(priority: .utility) { () -> Date? in

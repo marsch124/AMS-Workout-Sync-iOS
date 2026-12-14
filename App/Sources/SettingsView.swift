@@ -162,6 +162,10 @@ struct SettingsView: View {
                     SectionHeading(text: "Claude")
                     ClaudeSettingsEntry()
 
+                    // 2.49: every outside source on one page — when each was last read, and why not.
+                    SectionHeading(text: "Connections")
+                    ConnectionsSettingsEntry()
+
                     TodayNoteSettingsRow()
 
                     SectionHeading(text: "Reminders")

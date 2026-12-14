@@ -61,6 +61,9 @@ final class Neighbours: ObservableObject {
     /* Strength sessions logged from a note: the session's key, and the note's id. */
     @Published private(set) var loggedFrom: [String: String] = [:]
     private(set) var today = PlanView.todayKey()
+    /* 2.49, for Settings › Connections: when the notes were last read, and whether that read failed (not: there were none). */
+    @Published private(set) var lastRead: Date?
+    @Published private(set) var readFailed = false
 
     private let loggedKey = "neighbour.loggedFrom"
     private let fake: Bool
@@ -102,10 +105,19 @@ final class Neighbours: ObservableObject {
         today = day
         if !fake {
             switch NeighbourKeychain.read() {
-            case .found(let data): notes = NeighbourNotes.decode(data)
-            default: notes = nil
+            case .found(let data):
+                notes = NeighbourNotes.decode(data)
+                // Notes that cannot be understood (broken, or from a newer app) count as a failed read.
+                readFailed = notes == nil
+            case .missing:
+                notes = nil
+                readFailed = false
+            case .failed:
+                notes = nil
+                readFailed = true
             }
         }
+        lastRead = readFailed ? lastRead : Date()
         let own = Diary.shared.feel.answer(on: day)
         // The marker says which day's answer in the diary came from the notes, not from this app.
         // An answer he gave in this app on another device may have replaced it since (a merge leaves no "from"): that one stays.

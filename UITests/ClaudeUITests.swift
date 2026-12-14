@@ -50,8 +50,9 @@ final class ClaudeUITests: XCTestCase {
         let app = launch(["AMSWS_CLAUDE_PAGE": "1", "AMSWS_FAKE_CLAUDE": "1"])
         let month = any(app, "claude-month")
         XCTAssertTrue(month.waitForExistence(timeout: 15), "the month line did not show")
-        XCTAssertTrue(month.label.contains("0.12 US dollars of 12.00"), "it said \(month.label)")
-        XCTAssertTrue(month.label.contains("6 answers"))
+        // 2.49: one sum for all his devices, and under it each device's part.
+        XCTAssertTrue(month.label.contains("0.12 of 12 US dollars, all devices"), "it said \(month.label)")
+        XCTAssertTrue(any(app, "claude-month-parts").exists, "the per-device line did not show")
         XCTAssertTrue(any(app, "claude-remove").exists, "a saved key can be removed")
         XCTAssertFalse(any(app, "claude-save").exists, "no key field once a key is saved")
         let rows = app.descendants(matching: .any).matching(identifier: "claude-log-row")

@@ -124,6 +124,9 @@ struct ICloudPage: View {
                 "Your plan still lives in Excel on this iPhone, so it is not shared yet."
         case .noted(let at, _):
             return "Last met iCloud " + WaitingForPlanView.when(at) + "."
+        case .waiting:
+            // 2.49: what waits, since when, and what happens next or what he can do.
+            return CloudUpload.detail(cloud.upload, since: cloud.uploadSince, now: Date(), device: Device.word)
         case .same(let at):
             if !store.planLivesHere && Device.isPhone { return "Your morning answers are shared. The plan is shared once it lives in this app." }
             return "Last met iCloud " + (at.map(WaitingForPlanView.when) ?? "just now") + "."
