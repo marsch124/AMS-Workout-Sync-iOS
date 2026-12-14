@@ -14,3 +14,27 @@ extension GarminMorning {
         return heldDay != dayKey(now)
     }
 }
+
+extension GarminMorning {
+    /*
+     * 2.48: the "last tried" mark kept after a read that FAILED, so the next read comes after two minutes
+     * (`retryAfterFailure`) and not after the half hour a good read waits. No new field in any file.
+     */
+    public static func triedMark(afterFailureAt now: Date) -> Date {
+        now.addingTimeInterval(-(readEvery - retryAfterFailure))
+    }
+}
+
+extension GarminActivity {
+    /*
+     * 2.48: is this answer a list of activities (also an empty one)? "Nothing" (no content) counts as an
+     * empty list. An error text or any other shape does not — it must never be read as "no activities".
+     */
+    public static func isActivityList(_ json: Any?) -> Bool {
+        guard let json else { return true }
+        if json is [[String: Any]] { return true }
+        if let a = json as? [Any] { return a.isEmpty }
+        guard let dict = json as? [String: Any] else { return false }
+        return ["activities", "activityList"].contains { dict[$0] is [Any] }
+    }
+}

@@ -67,7 +67,10 @@ final class MonthWorkoutsReader: ObservableObject {
                 file.list = ofMonth
                 file.month = month
             }
-        } catch {}
+        } catch {
+            // 2.48: a read that failed is tried again after two minutes, not half an hour.
+            file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
+        }
         if let data = try? JSONEncoder().encode(file) { try? data.write(to: Self.fileURL, options: .atomic) }
         reading = false
     }

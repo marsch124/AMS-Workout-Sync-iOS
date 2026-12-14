@@ -57,6 +57,13 @@ final class ClaudeClient: ObservableObject {
 
     private static let onKey = "claude-on"
     private static let refusedKey = "claude-refused"
+    /* 2.48: the app version that was told "this version is no longer answered"; a newer version starts clean. */
+    private static let refusedVersionKey = "claude-refused-version"
+    private static var appVersion: String { (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "" }
+    /* 2.48: what the questions still on their way may cost, held back against the month's cap (this run only). */
+    private var reserved = 0.0
+    /* 2.48: refusals of the question itself in a row; said from the second, so one odd question says nothing. */
+    private var notUnderstoodInARow = 0
 
     @Published private(set) var meter: ClaudeMeter
     @Published private(set) var log: [ClaudeLogEntry]
@@ -90,6 +97,11 @@ final class ClaudeClient: ObservableObject {
         meter = (try? JSONDecoder().decode(ClaudeMeter.self, from: Data(contentsOf: Self.meterURL))) ?? .fresh()
         log = (try? JSONDecoder().decode([ClaudeLogEntry].self, from: Data(contentsOf: Self.logURL))) ?? []
         refused = UserDefaults.standard.string(forKey: Self.refusedKey).flatMap(ClaudeTrouble.init(rawValue:))
+        if refused == .notUnderstood, UserDefaults.standard.string(forKey: Self.refusedVersionKey) != Self.appVersion {
+            // The app was updated since: the new version may well be answered.
+            refused = nil
+            UserDefaults.standard.removeObject(forKey: Self.refusedKey)
+        }
         #if DEBUG
         if ClaudeKey.isFake {
             meter = ClaudeMeter(month: ClaudeMeter.monthKey(Date()), inputTokens: 7300, outputTokens: 420, dollars: 0.12, answers: 6)
@@ -118,6 +130,7 @@ final class ClaudeClient: ObservableObject {
         case "key": return .keyRefused
         case "credit": return .noCredit
         case "cap": return .capReached
+        case "update": return .notUnderstood
         default: break
         }
         #endif
@@ -129,6 +142,20 @@ final class ClaudeClient: ObservableObject {
         guard refused != trouble else { return }
         refused = trouble
         UserDefaults.standard.set(trouble?.rawValue, forKey: Self.refusedKey)
+        if trouble == .notUnderstood { UserDefaults.standard.set(Self.appVersion, forKey: Self.refusedVersionKey) }
+    }
+
+    /*
+     * 2.48: what an error reply means for the page and the card. A refusal only he can set right is
+     * remembered at once; "this version is no longer answered" from the second time in a row.
+     */
+    private func remember(_ trouble: ClaudeTrouble?) {
+        guard let trouble else { return }
+        if trouble == .notUnderstood {
+            notUnderstoodInARow += 1
+            if notUnderstoodInARow < 2 { return }
+        }
+        setRefused(trouble)
     }
 
     var monthLine: String {
@@ -152,9 +179,13 @@ final class ClaudeClient: ObservableObject {
                                 usage: ClaudeUsage(input: 1200, output: 40))
         }
         #endif
-        guard isOn, let key = ClaudeKey.read(), meter.canSpend() else { return nil }
+        guard isOn, let key = ClaudeKey.read(), meter.canSpend(reserved: reserved) else { return nil }
         let request = ClaudePick.request(for: suggestion, context: context)
         let body = ClaudePick.body(system: request.system, user: request.user)
+        // 2.48: held back against the cap until this question is answered, so questions asked together cannot all pass it.
+        let estimate = ClaudeUsage.estimate(forBody: body)
+        reserved += estimate.dollars
+        defer { reserved = max(0, reserved - estimate.dollars) }
         let menu = [suggestion.choice.headline] + suggestion.otherChoices.map(\.headline)
         guard let (status, data) = await post(body, key: key) else {
             note("No answer from Anthropic (timed out or offline)", menu: menu)
@@ -164,15 +195,16 @@ final class ClaudeClient: ObservableObject {
             // An error reply is not billed: one line in the log, nothing on the meter.
             // A refusal only he can set right is remembered and said on the page and the card; a hiccup is not.
             let trouble = ClaudeTrouble.read(status: status, body: data)
-            if let trouble { setRefused(trouble) }
+            remember(trouble)
             note((trouble?.logWords ?? "Anthropic answered with an error") + " (\(status))", menu: menu)
             return nil
         }
+        notUnderstoodInARow = 0
         setRefused(nil)
 
         let answer = ClaudePick.read(data, menuCount: ClaudePick.menuCount(for: suggestion))
-        // What was asked for is paid for, usable or not.
-        let usage = answer?.usage ?? ClaudePick.usage(in: data) ?? ClaudeUsage()
+        // What was asked for is paid for, usable or not. 2.48: an answer without its usage is booked at the cautious guess, not at 0.
+        let usage = answer?.usage ?? ClaudePick.usage(in: data) ?? estimate
         meter.add(usage: usage)
         save(meter, to: Self.meterURL)
         let entry = ClaudeLogEntry(at: Date(), menu: menu, pick: answer?.pick,
@@ -194,20 +226,26 @@ final class ClaudeClient: ObservableObject {
         #if DEBUG
         if ClaudeKey.isFake { return .answer(fake) }
         #endif
-        guard isOn, let key = ClaudeKey.read(), meter.canSpend() else { return .none }
+        guard isOn, let key = ClaudeKey.read(), meter.canSpend(reserved: reserved) else { return .none }
+        // 2.48: held back against the cap until this question is answered (see `pick`).
+        let estimate = ClaudeUsage.estimate(forBody: body)
+        reserved += estimate.dollars
+        defer { reserved = max(0, reserved - estimate.dollars) }
         guard let (status, data) = await post(body, key: key, timeout: timeout) else {
             note("No answer from Anthropic (timed out or offline)", menu: [], kind: kind, detail: detail)
             return .none
         }
         guard status == 200 else {
             let trouble = ClaudeTrouble.read(status: status, body: data)
-            if let trouble { setRefused(trouble) }
+            remember(trouble)
             note((trouble?.logWords ?? "Anthropic answered with an error") + " (\(status))", menu: [], kind: kind, detail: detail)
             return .none
         }
+        notUnderstoodInARow = 0
         setRefused(nil)
         let value = read(data)
-        let usage = ClaudePick.usage(in: data) ?? ClaudeUsage()
+        // 2.48: an answer without its usage is booked at the cautious guess, not at 0.
+        let usage = ClaudePick.usage(in: data) ?? estimate
         meter.add(usage: usage)
         save(meter, to: Self.meterURL)
         let entry = ClaudeLogEntry(at: Date(), menu: [], pick: nil, why: detail,

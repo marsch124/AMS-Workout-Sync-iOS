@@ -333,10 +333,23 @@ public struct PlanBook: Codable, Equatable {
         sessions = PlanBook.inOrder(sessions)
         // Two sides, two marks: what was planned (the day) and what was logged (the boxes) are
         // merged apart between devices, so a log never overwrites a change of plan, nor the reverse.
-        if movedDay { stamps[w.key] = now }
-        if wroteLog || !movedDay { stamps["log:" + w.key] = now }
+        if movedDay { stamps[w.key] = mark(w.key, now: now) }
+        if wroteLog || !movedDay { stamps["log:" + w.key] = mark("log:" + w.key, now: now) }
         remember(queued.id, now: now)
         return .written
+    }
+
+    /*
+     * A change mark that never goes backwards (2.48), the way the diary's do: the time now, or one
+     * millisecond after the mark it replaces when this device's clock is behind it. So an edit made
+     * with a late clock still wins over the older state when two devices meet. Whole milliseconds,
+     * the way the file keeps them; the file itself is unchanged.
+     */
+    func mark(_ key: String, now: Date, over: [Date?] = []) -> Date {
+        var m = PlanBook.ms(now)
+        if let old = stamps[key] { m = max(m, PlanBook.ms(old) + 1) }
+        for d in over { if let d { m = max(m, PlanBook.ms(d) + 1) } }
+        return PlanBook.date(ms: m)
     }
 
     /* The list is oldest first (a merge keeps it so), so the ones trimmed off the front are the oldest. */
@@ -410,7 +423,7 @@ public struct PlanBook: Codable, Equatable {
                 ref: r.ref.isEmpty && !x.ref.isEmpty ? x.ref : r.ref)
             extras[i] = record
             extras = PlanBook.inOrder(extras)
-            stamps["extra:" + record.id] = now
+            stamps["extra:" + record.id] = mark("extra:" + record.id, now: now, over: [removed["extra:" + record.id]])
             return .written
         }
 
@@ -424,7 +437,7 @@ public struct PlanBook: Codable, Equatable {
             isTraining: x.isTraining, notes: x.notes.trimmingCharacters(in: .whitespacesAndNewlines), ref: x.ref)
         extras.append(record)
         extras = PlanBook.inOrder(extras)
-        stamps["extra:" + record.id] = now
+        stamps["extra:" + record.id] = mark("extra:" + record.id, now: now, over: [removed["extra:" + record.id]])
         return .written
     }
 
@@ -548,7 +561,7 @@ public struct PlanBook: Codable, Equatable {
         if d.dayKey != old.dayKey { w = w.on(date, d.dayKey) }
         sessions[i] = w
         sessions = PlanBook.inOrder(sessions)
-        stamps[key] = now
+        stamps[key] = mark(key, now: now)
         let diff = PlanBook.difference(was, d)
         let change = PlanChange(at: now, kind: "edit", key: key, title: old.title,
                                 before: diff.before, after: diff.after, why: why, undo: old, afterDay: d.dayKey)
@@ -584,7 +597,7 @@ public struct PlanBook: Codable, Equatable {
         let w = shaped(blank, by: draft)
         sessions.append(w)
         sessions = PlanBook.inOrder(sessions)
-        stamps[key] = now
+        stamps[key] = mark(key, now: now, over: [removed[key]])
         removed[key] = nil
         record(PlanChange(at: now, kind: "add", key: key, title: w.title, before: "",
                           after: PlanBook.summary(self.draft(of: key) ?? draft), why: why, undo: nil))
@@ -599,8 +612,10 @@ public struct PlanBook: Codable, Equatable {
         }
         let old = sessions.remove(at: i)
         let logAt = old.results.isEmpty ? nil : (stamps["log:" + key] ?? stamps[key])
-        removed[key] = now
-        stamps[key] = now
+        // One mark for both, later than anything done to the session before — also with this clock behind.
+        let gone = mark(key, now: now, over: [stamps["log:" + key], removed[key]])
+        removed[key] = gone
+        stamps[key] = gone
         let change = PlanChange(at: now, kind: "remove", key: key, title: old.title,
                                 before: PlanBook.summary(was), after: "", why: why, undo: old, logAt: logAt)
         record(change)
@@ -626,6 +641,7 @@ public struct PlanBook: Codable, Equatable {
         }
         guard canUndo(changeID) else { throw BookError.newerChange }
         let change = changes[c]
+        let undone = mark(change.key, now: now, over: [removed[change.key]])
         switch change.kind {
         case "add":
             // Anything at all logged on it (not only a finished session): taken out the way any session is, kept in the list.
@@ -635,7 +651,7 @@ public struct PlanBook: Codable, Equatable {
                 return
             }
             sessions.removeAll { $0.key == change.key }
-            removed[change.key] = now
+            removed[change.key] = undone
         default:
             guard var old = change.undo else { throw BookError.nothingToUndo }
             old.missed = old.results["done"].map { normalise($0.text) == normalise(mapping.missedValue) } ?? false
@@ -664,7 +680,7 @@ public struct PlanBook: Codable, Equatable {
             removed[change.key] = nil
         }
         sessions = PlanBook.inOrder(sessions)
-        stamps[change.key] = now
+        stamps[change.key] = undone
         changes[c].undone = true
     }
 
@@ -679,7 +695,7 @@ public struct PlanBook: Codable, Equatable {
     public mutating func record(_ test: TestResult, now: Date = Date()) {
         if let i = tests.firstIndex(where: { $0.name == test.name }) { tests[i] = test } else { tests.append(test) }
         zones = zones?.recalculated(from: tests)
-        stamps["tests"] = now
+        stamps["tests"] = mark("tests", now: now)
     }
 
     // MARK: weeks and phases

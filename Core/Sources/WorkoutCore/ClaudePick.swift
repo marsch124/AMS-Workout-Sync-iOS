@@ -28,6 +28,18 @@ public struct ClaudeUsage: Codable, Equatable, Sendable {
     public var dollars: Double {
         (Double(input + cacheCreation) * 4.0 + Double(cacheRead) * 0.20 + Double(output) * 20.0) / 1_000_000
     }
+
+    /*
+     * 2.48: a cautious guess at what one question may cost, from the question itself: a token for every
+     * three bytes sent, and the whole answer length it asks for ("max_tokens"; 2000 when unreadable).
+     * Used twice: held back against the month's cap while the question is on its way, and booked in
+     * place of 0 when an answer comes without its usage.
+     */
+    public static func estimate(forBody body: Data) -> ClaudeUsage {
+        let root = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+        let out = (root?["max_tokens"] as? NSNumber)?.intValue ?? 2000
+        return ClaudeUsage(input: (body.count + 2) / 3, output: max(1, out))
+    }
 }
 
 public struct ClaudeAnswer: Codable, Equatable, Sendable {
@@ -254,6 +266,14 @@ public struct ClaudeMeter: Codable, Equatable, Sendable {
 
     public func canSpend(cap: Double = ClaudeMeter.defaultCap, now: Date = Date(), calendar: Calendar = .current) -> Bool {
         current(now: now, calendar: calendar).dollars < cap
+    }
+
+    /*
+     * 2.48: may a new question start, counting what the questions still on their way may cost (`reserved`)?
+     * Before, questions asked together all saw the same month's sum and all passed a cap nearly reached.
+     */
+    public func canSpend(reserved: Double, cap: Double = ClaudeMeter.defaultCap, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        current(now: now, calendar: calendar).dollars + max(0, reserved) < cap
     }
 
     public mutating func add(usage: ClaudeUsage, now: Date = Date(), calendar: Calendar = .current) {

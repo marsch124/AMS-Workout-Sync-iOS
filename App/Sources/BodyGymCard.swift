@@ -72,8 +72,11 @@ final class GymReader: ObservableObject {
             UserDefaults.standard.set(fresh, forKey: Self.key)
         }
         lastRead = Date()
-        guard let bytes else { state = .noFile; sessions = []; return }
-        sessions = GymSessions.parse(bytes)
+        // 2.48: a read that failed (the file busy, still coming from iCloud, or cut short) keeps the list already
+        // held. Before, it emptied the card and said there was no file.
+        let fresh = bytes.map { GymSessions.parse($0) } ?? []
+        if fresh.isEmpty && !sessions.isEmpty && state == .ready { return }
+        sessions = fresh
         state = sessions.isEmpty ? .noFile : .ready
     }
 

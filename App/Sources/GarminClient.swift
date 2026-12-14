@@ -15,6 +15,7 @@ enum GarminFailure: Error, Equatable {
     case noKey
     case keyRefused     // Garmin did not accept the key
     case offline        // no connection, or Garmin did not answer
+    case busy           // 2.48: Garmin answered "too many" or with a fault of its own — never "no data"
     case other
 
     var words: String {
@@ -22,6 +23,7 @@ enum GarminFailure: Error, Equatable {
         case .noKey: return "No key is saved."
         case .keyRefused: return "Garmin did not accept this key."
         case .offline: return "Could not reach Garmin. Try again in a moment."
+        case .busy: return "Garmin did not answer properly. The app tries again later."
         case .other: return "Garmin did not answer as expected."
         }
     }
@@ -99,6 +101,11 @@ actor GarminClient {
         do {
             let (data, response) = try await session.data(for: request)
             return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+        } catch let error as URLError where error.code == .cancelled {
+            // 2.48: a read that was cut off (he left the page) is not "could not reach Garmin".
+            throw CancellationError()
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw GarminFailure.offline
         }
@@ -106,7 +113,12 @@ actor GarminClient {
 
     // MARK: Calls
 
-    /* One GET, read as JSON. Nil when Garmin has nothing for it (no content, not found, odd answer). */
+    /*
+     * One GET, read as JSON. Nil only when Garmin has nothing for it (no content, not found).
+     * 2.48: an error answer is never "nothing". "Too many" (429) and Garmin's own faults (5xx) are tried once
+     * more after two seconds and then thrown as `.busy`; any other refusal, and an answer that is not JSON,
+     * is thrown as `.other`. Before, all of these read as "Garmin has no data" and emptied cards.
+     */
     func get(_ path: String, _ query: [String: String] = [:]) async throws -> Any? {
         var comps = URLComponents(string: Self.base + path)
         if !query.isEmpty { comps?.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) } }
@@ -127,18 +139,38 @@ actor GarminClient {
                 throw GarminFailure.keyRefused
             }
             if status == 403 { throw GarminFailure.keyRefused }
-            guard (200..<300).contains(status), !data.isEmpty else { return nil }
-            return try? JSONSerialization.jsonObject(with: data)
+            if status == 429 || status >= 500 || status == 0 {
+                if attempt == 0 {
+                    try await Task.sleep(nanoseconds: 2_000_000_000)
+                    continue
+                }
+                throw GarminFailure.busy
+            }
+            if status == 204 || status == 404 { return nil }
+            guard (200..<300).contains(status) else { throw GarminFailure.other }
+            if data.isEmpty { return nil }
+            guard let answer = try? JSONSerialization.jsonObject(with: data) else { throw GarminFailure.other }
+            return answer
         }
         return nil
     }
 
-    /* A call whose failure only means "no number": the key and the connection still end the read. */
+    /* A call whose failure only means "no number": the key, the connection and a busy Garmin (2.48) still end the read. */
     func tolerant(_ path: String, _ query: [String: String] = [:]) async throws -> Any? {
         do { return try await get(path, query) } catch let f as GarminFailure {
-            if f == .noKey || f == .keyRefused || f == .offline { throw f }
+            if f == .noKey || f == .keyRefused || f == .offline || f == .busy { throw f }
             return nil
         }
+    }
+
+    /*
+     * 2.48: the list of activities, strictly. Any failure is thrown, and so is an answer that is not a list
+     * of activities — an empty list here is only ever Garmin saying "no activities in these days".
+     */
+    func activityList(_ query: [String: String]) async throws -> Any? {
+        let answer = try await get("/activitylist-service/activities/search/activities", query)
+        guard GarminActivity.isActivityList(answer) else { throw GarminFailure.other }
+        return answer
     }
 
     /* This morning's numbers and the fortnight before them: six small reads. */
@@ -234,10 +266,12 @@ actor GarminClient {
         guard let url = URL(string: Self.base + path) else { throw GarminFailure.other }
         for attempt in 0..<2 {
             var request = URLRequest(url: url)
-            request.setValue("Bearer " + (try await validToken()), forHTTPHeaderField: "Authorization")
+            let used = try await validToken()
+            request.setValue("Bearer " + used, forHTTPHeaderField: "Authorization")
             let (data, status) = try await send(request)
             if status == 401 {
-                token = nil
+                // 2.48: only the pass this request used is dropped, as in `get` (2.20).
+                if token?.value == used { token = nil }
                 if attempt == 0 { continue }
                 throw GarminFailure.keyRefused
             }
@@ -249,8 +283,7 @@ actor GarminClient {
 
     /* The activities between two days, newest first: the short list, one small read. */
     func activities(from: String, to: String) async throws -> [GarminActivitySummary] {
-        let answer = try await tolerant("/activitylist-service/activities/search/activities",
-                                        ["startDate": from, "endDate": to, "limit": "99", "start": "0"])
+        let answer = try await activityList(["startDate": from, "endDate": to, "limit": "99", "start": "0"])
         return GarminActivity.summaries(answer)
     }
 

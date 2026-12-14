@@ -67,6 +67,9 @@ final class BodyLoadReader: ObservableObject {
             // An empty answer never replaces numbers already held.
             if !fresh.workouts.isEmpty { file.workouts = fresh.workouts; file.day = fresh.day; file.readAt = fresh.readAt }
             if let f = fresh.fitness { file.fitness = f }
+        } else {
+            // 2.48: a read that failed is tried again after two minutes, not half an hour.
+            file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         }
         if let data = try? JSONEncoder().encode(file) { try? data.write(to: Self.fileURL, options: .atomic) }
         reading = false

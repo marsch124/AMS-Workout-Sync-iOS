@@ -67,10 +67,14 @@ final class PhotoStore: ObservableObject {
         return dir
     }
     private var indexURL: URL { folder.appendingPathComponent("index.json") }
+    /* 2.48: the list was there at the start but could not be read. It is put aside before anything is written (KeptFile). */
+    private var unread = false
 
     init() {
         if let data = try? Data(contentsOf: indexURL), let saved = try? JSONDecoder().decode([PhotoMeta].self, from: data) {
             index = saved.sorted { $0.addedAt < $1.addedAt }
+        } else if FileManager.default.fileExists(atPath: indexURL.path) {
+            unread = true
         }
         #if DEBUG
         if let key = ProcessInfo.processInfo.environment["AMSWS_FAKE_PHOTOS"], index.isEmpty {
@@ -90,6 +94,11 @@ final class PhotoStore: ObservableObject {
     }
 
     private func saveIndex() {
+        // 2.48: never an empty list over one that could not be read — that one is kept under a dated name first.
+        if unread {
+            guard KeptFile.putAside(indexURL) else { return }
+            unread = false
+        }
         try? JSONEncoder().encode(index).write(to: indexURL, options: .atomic)
     }
 

@@ -42,6 +42,8 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
     private let manager = CLLocationManager()
     private var waiting: CheckedContinuation<WeatherPlace?, Never>?
     private var askedAuthorisation = false
+    /* 2.48: when the last fetch failed (this run only). */
+    private var lastFailed: Date?
 
     override init() {
         super.init()
@@ -54,8 +56,16 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
         if WeatherSwitch.fake { snapshot = Self.invented(day: day); return }
         guard WeatherSwitch.isOn else { snapshot = nil; return }
         if let s = snapshot, s.day == day, Date().timeIntervalSince(s.fetchedAt) < 3600 { return }
+        // 2.48: after a fetch that failed, the next try comes two minutes later — not at every look, not after an hour.
+        if let f = lastFailed, Date() >= f, Date().timeIntervalSince(f) < 120 { return }
         guard let place = await locate() else { return }
-        let hours = (try? await Self.forecast(place)) ?? []
+        guard let hours = try? await Self.forecast(place), !hours.isEmpty else {
+            // 2.48: the forecast already held for today stays; one from another day goes. The hour is not stamped.
+            lastFailed = Date()
+            if let s = snapshot, s.day != day { snapshot = nil }
+            return
+        }
+        lastFailed = nil
         snapshot = WeatherSnapshot(day: day, place: place, hours: hours, fetchedAt: Date())
     }
 
@@ -122,9 +132,11 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
         ]
         var request = URLRequest(url: url.url!, timeoutInterval: 10)
         request.httpMethod = "GET"
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        // 2.48: an error answer is a failure, never "a day without weather".
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let h = root["hourly"] as? [String: Any], let times = h["time"] as? [String] else { return [] }
+              let h = root["hourly"] as? [String: Any], let times = h["time"] as? [String] else { throw URLError(.cannotParseResponse) }
         // Round 28 safety: only figures that can be weather (an odd answer never crashes the rounding on Today).
         func column(_ k: String) -> [Double?] {
             (h[k] as? [Any] ?? []).map { ($0 as? NSNumber)?.doubleValue }.map { $0.flatMap { $0.isFinite && abs($0) <= 200 ? $0 : nil } }

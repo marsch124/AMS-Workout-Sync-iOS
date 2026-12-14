@@ -122,6 +122,8 @@ final class SessionZonesKeeper: ObservableObject {
             if fetched >= Self.perRead { file.lastTried = nil }
         } catch {
             // No key, no connection or an odd answer: what is held stays, nothing is shown from a guess.
+            // 2.48: and the next try comes after two minutes, not half an hour.
+            file.lastTried = GarminMorning.triedMark(afterFailureAt: Date())
         }
         let from = PlanView.addDays(today, -SessionZones.lookBackDays - 7)
         file.samples.removeAll { $0.day < from }
