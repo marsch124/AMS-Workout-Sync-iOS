@@ -35,9 +35,11 @@ struct ClaudeSettingsView: View {
     @State private var payload: SharePayload?
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 explanation
+                Color.clear.frame(height: 0).id("claude-keyarea")
                 if client.keySaved { keySaved } else { keyField }
                 switchRow
                 checkinRow
@@ -53,6 +55,15 @@ struct ClaudeSettingsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
+        }
+        .onAppear {
+            #if DEBUG
+            // AMSWS_CLAUDE_SCROLL=key opens the page at the key, for the guide's picture.
+            if ProcessInfo.processInfo.environment["AMSWS_CLAUDE_SCROLL"] == "key" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("claude-keyarea", anchor: .top) }
+            }
+            #endif
+        }
         }
         .background(Theme.bg.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)

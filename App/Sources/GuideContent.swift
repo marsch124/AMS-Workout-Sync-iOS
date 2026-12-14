@@ -18,7 +18,7 @@ enum GuideContent {
             .plain("On iPad and Mac the tabs are a list down the left, with Plan added."),
         ]),
         GuideSection(id: "today", title: "Today", picture: "today",
-                     marks: [GuideMark(1, 364, 122), GuideMark(2, 232, 80), GuideMark(3, 178, 200), GuideMark(4, 140, 420), GuideMark(5, 308, 554)], lines: [
+                     marks: [GuideMark(1, 365, 135), GuideMark(2, 135, 78), GuideMark(3, 200, 300), GuideMark(4, 310, 533), GuideMark(5, 320, 642)], lines: [
             .n(1, "Tap one of six faces to say how you feel; afterwards the card shrinks to one slim row of small faces, today's answer is framed, and a tap on another face changes it."),
             .n(2, "The Garmin line gives HRV, sleep, resting pulse and Body Battery; a bracket says how far each sits from your own normal."),
             .n(3, "The week card has a column a day: solid is done, light is to do, hatched is missed, dotted is an extra; under its bar two short lines give your share and your extras; Key explains it."),
@@ -45,7 +45,7 @@ enum GuideContent {
             .plain("Tomorrow's sessions stand on a pale blue ground."),
         ]),
         GuideSection(id: "ill", title: "When you are ill", picture: "ill",
-                     marks: [GuideMark(1, 240, 72), GuideMark(2, 335, 196), GuideMark(3, 195, 229), GuideMark(4, 290, 427)], lines: [
+                     marks: [GuideMark(1, 340, 72), GuideMark(2, 290, 213), GuideMark(3, 270, 262), GuideMark(4, 10, 496)], lines: [
             .n(1, "A coral card at the top says Resting after illness and, in bold, No training today."),
             .n(2, "I feel well again asks since when (today, yesterday or 2 days ago); a green tick line then says the day easy training starts again."),
             .n(3, "Five small bars: filled is done or now, a ring is still to come."),
@@ -66,7 +66,7 @@ enum GuideContent {
             .plain("Saying you are ill changes nothing in your plan; it changes only through a suggestion you take."),
             .plain("Not well after all, a small button on the status, is explained in its own part below."),
         ]),
-        GuideSection(id: "notwell", title: "Not well after all", lines: [
+        GuideSection(id: "notwell", title: "Not well after all", picture: "notwell", lines: [
             .plain("Not well after all is a small button on the illness status on Today; it shows once you have said you feel well."),
             .plain("It asks What is it? and offers only the answers that fit your step."),
             .plain("On the rest card the answers are The illness is back and I said it too early; both take your tap back."),
@@ -77,7 +77,7 @@ enum GuideContent {
             .plain("It only ever makes things more careful, never less."),
             .plain("The old button Still not right on the I'm ill page is gone; this button does its job on every step."),
         ]),
-        GuideSection(id: "waylength", title: "How long the way back lasts", lines: [
+        GuideSection(id: "waylength", title: "How long the way back lasts", picture: "waylength", lines: [
             .plain("The way back counts your days away, from the first ill day to the day training starts again."),
             .plain("Half and all easy and Three quarters each last half of those days, never under 7 and never over 21."),
             .plain("Under 7 days away has neither step; 7 to 14 days gives 7 and 7; 20 days gives 10 and 10; 28 days gives 14 and 14; 41 days or more gives 21 and 21."),
@@ -89,7 +89,7 @@ enum GuideContent {
             .plain("Reminders come back when the way back ends."),
             .plain("A device still on version 2.48 shows the shorter old way back; use the same version on all devices."),
         ]),
-        GuideSection(id: "illrace", title: "Ill close to the race", lines: [
+        GuideSection(id: "illrace", title: "Ill close to the race", picture: "illrace", lines: [
             .plain("When race day is today or within 10 days and you are ill, resting, on the Stop sign or on any step, a calm card appears under the status."),
             .plain("Its title is, for example, Race day is in 8 days."),
             .plain("It says when your way back ends, for example: Your way back ends on Fri 22 Mar, 3 days after race day."),
@@ -99,7 +99,7 @@ enum GuideContent {
             .plain("It always ends: Whether you start is a decision for a doctor, never for this app."),
         ]),
         GuideSection(id: "suggest", title: "Suggestions and away", picture: "suggest",
-                     marks: [GuideMark(1, 377, 54), GuideMark(2, 165, 113), GuideMark(3, 262, 259), GuideMark(4, 30, 330), GuideMark(5, 200, 330), GuideMark(6, 135, 378)], lines: [
+                     marks: [GuideMark(1, 372, 55), GuideMark(2, 165, 128), GuideMark(3, 165, 287), GuideMark(4, 14, 371), GuideMark(5, 375, 371), GuideMark(6, 135, 406)], lines: [
             .n(1, "When you are away, a grey line says so; tap it to change what you have there."),
             .n(2, "How do you feel?: tap one of six faces, one answer a day; afterwards they stay as small faces, and a tap on one opens the card again."),
             .n(3, "A suggestion card shows one change, and Why: under it."),
@@ -110,7 +110,7 @@ enum GuideContent {
             .plain("Every card, also the Coach's, answers with the same two buttons: Take it and Keep my plan."),
             .plain("A card you leave unanswered closes after its day and your plan stays as it is; Since yesterday tells you."),
         ]),
-        GuideSection(id: "undoline", title: "The line that says what you just did", lines: [
+        GuideSection(id: "undoline", title: "The line that says what you just did", picture: "undoline", lines: [
             .plain("After each of your own taps, Today and the session's page show one line for the rest of the day."),
             .plain("For example: Marked done: Tue run, 45m, then a small Undo button."),
             .plain("Also: Moved Thu swim to Fri, Swapped Thu swim with Fri run, and Changed your plan with the card's line."),
@@ -120,7 +120,7 @@ enum GuideContent {
             .plain("A newer tap on the same session or card takes the older line's place; at midnight the lines go."),
             .plain("The lines are kept on the device where you tapped."),
         ]),
-        GuideSection(id: "sinceyesterday", title: "Since yesterday", lines: [
+        GuideSection(id: "sinceyesterday", title: "Since yesterday", picture: "sinceyesterday", lines: [
             .plain("On the first opening of Today each day, a small card lists what the app did without a tap on this device."),
             .plain("That means sessions ticked from Garmin, Workout Companion or Magic Morning."),
             .plain("It also means a suggestion that closed without your answer, a step of the way back that ended or began, a plan change made on another device, and the Coach's Sunday check-in."),
@@ -134,7 +134,7 @@ enum GuideContent {
             .plain("Or: No longer fits: you changed next week with Next week, tuned; then it cannot be taken."),
             .plain("Both offers leave Today when Monday ends, and the plan stays as it is if you take neither."),
         ]),
-        GuideSection(id: "bigweek", title: "A big week after a quiet time", lines: [
+        GuideSection(id: "bigweek", title: "A big week after a quiet time", picture: "bigweek", lines: [
             .plain("Once in a plan week, at the first morning check, the app compares this week's planned time with what you did in your last three finished weeks."),
             .plain("If this week is more than 30 per cent and at least 45 minutes above, a card offers your long sessions at 80 per cent."),
             .plain("It reads, for example: Long sessions at 80 %: Sat run 60 to 50 min, Sun bike 100 to 80 min."),
@@ -143,7 +143,7 @@ enum GuideContent {
             .plain("It stays quiet in the first three weeks of a plan, in easy, race, wrap-up and taper weeks, during an illness or a way back, and for 14 days after Keep my plan."),
             .plain("Weeks with nothing logged or touched by an illness are left out; with fewer than two usable weeks there is no card."),
         ]),
-        GuideSection(id: "sore", title: "Something hurts, asked again", lines: [
+        GuideSection(id: "sore", title: "Something hurts, asked again", picture: "sore", lines: [
             .plain("For calf, Achilles and knee the reply on the spot says, for example: Noted: your knee."),
             .plain("It adds that the app may offer rowing instead of an easy run, and will ask again tomorrow morning."),
             .plain("Today then asks Is your knee still sore? with Yes and No, on the next two mornings."),
@@ -153,14 +153,12 @@ enum GuideContent {
             .plain("The question is asked and kept on the device where you tapped."),
         ]),
         GuideSection(id: "stop", title: "Stop sign, I'm ill, Something hurts", picture: "stop",
-                     marks: [GuideMark(1, 214, 93), GuideMark(2, 265, 167), GuideMark(3, 250, 340), GuideMark(4, 164, 368)], lines: [
+                     marks: [GuideMark(1, 215, 43), GuideMark(2, 150, 190), GuideMark(3, 330, 392), GuideMark(4, 368, 352)], lines: [
             .n(1, "Stop training now., in red, is the one heading on this page."),
             .n(2, "These signs need a doctor before you train again; if they are strong or do not pass, call 112."),
-            .n(3, "A doctor has seen me ends the pause."),
-            .n(4, "I tapped this by mistake takes the pause back, on the same day."),
-            .plain("Opening this page changes nothing; the page says so before you tap."),
-            .plain("Pause suggestions starts the pause: no training suggestions and no reminders, on all your devices."),
-            .plain("The pause ends only when you tap A doctor has seen me; Today's paused line has an Open button that leads here."),
+            .n(3, "Pause suggestions starts the pause: no training suggestions and no reminders, on all your devices. Opening this page changes nothing."),
+            .n(4, "The pause ends only when you tap A doctor has seen me; I tapped this by mistake takes it back on the same day."),
+            .plain("Today's paused line has an Open button that leads here."),
             .plain("I'm ill, reached through the Unwell face on Today or the Not well? pill on a session's page, asks about fever and brings you back step by step."),
             .plain("Something hurts? is asked once after a session; all of this is training rules, not medical advice."),
         ]),
@@ -190,7 +188,7 @@ enum GuideContent {
             .plain("On a ride this row is called Bike."),
         ]),
         GuideSection(id: "done", title: "A done session", picture: "done",
-                     marks: [GuideMark(1, 336, 45), GuideMark(2, 106, 298), GuideMark(3, 165, 465), GuideMark(4, 334, 578)], lines: [
+                     marks: [GuideMark(1, 318, 45), GuideMark(2, 110, 300), GuideMark(3, 165, 490), GuideMark(4, 325, 603)], lines: [
             .n(1, "The green tick: the session is done."),
             .plain("Not done after all, on a done session, asks Take this session back to not done?; its time, distance, effort and heart rate are removed, your note stays. It also works for ticks from Garmin, Workout Companion or Magic Morning, which do not tick it again."),
             .n(2, "A bit hard, On target or Too hard says how much of it was above the planned zone; it describes the session, never you."),
@@ -364,7 +362,7 @@ enum GuideContent {
             .plain("Further down: Connections, Garmin, Claude, Reminders, Calendar, Race and kit, Apple Health, How this works and What's new."),
             .plain("The course, right under How this works, opens the step-by-step practice page in your browser."),
         ]),
-        GuideSection(id: "connections", title: "Connections", lines: [
+        GuideSection(id: "connections", title: "Connections", picture: "connections", lines: [
             .plain("Settings, Connections lists everything the app reads from outside: Garmin, Claude, iCloud, Apple Health, Weather, gym sessions, notes from your neighbour apps, Dropbox, Calendar and Reminders."),
             .plain("Each row has one mark, when it was last read, for example Last read today 07:12, and one plain reason when something is wrong."),
             .plain("A green dot: read fine."),
@@ -385,7 +383,7 @@ enum GuideContent {
             .plain("Type the key once: it reaches your other devices through iCloud Keychain; the app only reads from Garmin."),
         ]),
         GuideSection(id: "claude", title: "Claude", picture: "claude",
-                     marks: [GuideMark(1, 124, 30), GuideMark(2, 140, 95), GuideMark(3, 288, 152), GuideMark(4, 328, 205)], lines: [
+                     marks: [GuideMark(1, 125, 42), GuideMark(2, 135, 108), GuideMark(3, 290, 165), GuideMark(4, 315, 360)], lines: [
             .n(1, "Key saved: your own Anthropic key is saved; the dots are not the key."),
             .n(2, "Remove the key takes it away and switches Claude off."),
             .n(3, "Let Claude choose among the suggestions is off until you turn it on."),

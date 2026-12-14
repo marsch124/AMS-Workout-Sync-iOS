@@ -48,7 +48,7 @@ PHONE = {
     "geardetail": "AMSWS_GEAR_PAGE=1 AMSWS_GEAR_OPEN=detail",
     "settings":  "AMSWS_TAB=settings",
     "garmin":    "AMSWS_GARMIN_PAGE=1 AMSWS_FAKE_GARMIN=1",
-    "claude":    "AMSWS_CLAUDE_PAGE=1 AMSWS_FAKE_CLAUDE=1",
+    "claude":    "AMSWS_CLAUDE_PAGE=1 AMSWS_FAKE_CLAUDE=1 AMSWS_CLAUDE_SCROLL=key",
     "watch":     "AMSWS_DONE=run AMSWS_FAKE_GARMIN=1 AMSWS_FAKE_PATH=/tmp AMSWS_FILE={done} AMSWS_SESSION_SCROLL=end",
     "icloud":    "AMSWS_CLOUD_PAGE=1 AMSWS_TAB=settings AMSWS_FAKE_CLOUD={cloud}",
     "safety":    "AMSWS_SAFETY=1",
@@ -58,6 +58,15 @@ PHONE = {
     "coachcard": "AMSWS_TAB=coach AMSWS_COACH=card AMSWS_FAKE_CLAUDE=1",
     "coachapplied": "AMSWS_TAB=coach AMSWS_COACH=applied AMSWS_FAKE_CLAUDE=1",
     "glancephone": "AMSWS_TAB=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
+    # 2.49: the new parts.
+    "notwell":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=notright",
+    "waylength": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=long",
+    "illrace":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=2 AMSWS_ILL_RACE=8",
+    "undoline":  "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_ACTIONS=1",
+    "sinceyesterday": "AMSWS_TAB=today AMSWS_SINCE=1",
+    "bigweek":   "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_SUGGEST=jump",
+    "sore":      "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_HURT_FOLLOW=ask",
+    "connections": "AMSWS_TAB=settings AMSWS_CONNECTIONS_PAGE=1 AMSWS_CONNECTIONS=mixed",
 }
 PAD = {
     "tablewide": "AMSWS_SIDE=sessions AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_TABLE=1",
@@ -109,13 +118,15 @@ def make_season(fixture, path):
 
 # name: the cut-out in points of the whole screen (left, top, right, bottom); None = the whole screen.
 CUTS = {
-    "today": (0, 50, 390, 642), "ill": (0, 50, 390, 510), "todaydown": (0, 222, 390, 462), "suggest": (0, 50, 390, 470), "stop": (0, 50, 390, 440),
-    "session": (0, 50, 390, 540), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 700), "watch": (0, 50, 390, 735),
+    "today": (0, 50, 390, 720), "ill": (0, 50, 390, 600), "todaydown": (0, 322, 390, 562), "suggest": (0, 50, 390, 470), "stop": (0, 100, 390, 560),
+    "session": (0, 50, 390, 540), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 740), "watch": (0, 50, 390, 735),
     "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760),
-    "garmin": (0, 95, 390, 430), "claude": (0, 560, 390, 780), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
+    "garmin": (0, 95, 390, 430), "claude": (0, 95, 390, 490), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
     "coach": (0, 50, 390, 780), "coachcard": (0, 50, 390, 780), "coachapplied": (0, 50, 390, 780),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
+    "notwell": (0, 92, 390, 280), "waylength": (0, 92, 390, 318), "illrace": (0, 92, 390, 380), "undoline": (0, 205, 390, 420),
+    "sinceyesterday": (0, 100, 390, 395), "bigweek": (0, 195, 390, 452), "sore": (0, 125, 390, 280), "connections": (0, 50, 390, 780),
     "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070),
 }
 
