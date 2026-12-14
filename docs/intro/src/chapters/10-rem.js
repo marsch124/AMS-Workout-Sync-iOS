@@ -44,7 +44,7 @@ CHAPTER({
         ${K.btn('Open iOS settings', 'rem.ios', { t: 'rem.ios' })}</div>` : ''}
       ${block('Evening reminder', 0, 'rem_evt', ['19:00', '20:00', '21:00', '22:00'], 'Tomorrow’s session in one line, like “Tomorrow: Run · 45 min easy”. Tapping it opens Today.', 'ev', 'Sent at')}
       ${block('Sunday card', 0, 'rem_sut', ['17:00', '18:00', '19:00', '20:00'], 'On Sunday evening: “Next week: 7 sessions · 8h 40m”. From then until Monday morning Today shows next week day by day, with a Close button.', 'su', 'Sent at')}
-      ${block('Missed session', 0, 'rem_mit', ['07:00', '08:00', '09:00', '10:00'], 'The morning after a planned session that is neither logged nor marked missed: “Yesterday’s Run was not logged.” with Skip it, Move to today (when your plan allows it) and It is done. Each one is your own tap.', 'mi', 'Asked at')}
+      ${block('Missed session', 0, 'rem_mit', ['07:00', '08:00', '09:00', '10:00'], 'The morning after a planned session that is neither logged nor marked missed: “Yesterday’s Run was not logged.” with Skip it and It is done. A missed session is gone for ever, so there is no Move to today. Each one is your own tap.', 'mi', 'Asked at')}
       ${K.btn('Send a test now', 'rem.test', { main: true, t: 'rem.test' })}
       <span class="k-muted k-small">Nothing is sent while the stop sign or an illness is on. These switches belong to this iPhone: your other devices have their own. Reminders are worked out on the device from your plan; nothing goes through a server.</span>`; },
 
@@ -55,9 +55,8 @@ CHAPTER({
         <span>${S.rem_note === 'missed' ? 'Yesterday’s Run was not logged.' : S.rem_note === 'test' ? 'This is a test. Your reminders will look like this.' : 'Tomorrow: Run · 45 min easy'}</span></div>
       ${S.rem_note === 'missed' ? `<div class="k-col">
         ${K.btn('Skip it', 'rem.answer', { arg: 'skip', t: 'rem.a.skip' })}
-        ${K.btn('Move to today', 'rem.answer', { arg: 'move', t: 'rem.a.move' })}
         ${K.btn('It is done', 'rem.answer', { arg: 'done', t: 'rem.a.done' })}</div>
-        <span class="k-muted k-small">${S.rem_seen.includes('skip') ? 'Skip it: the session is marked missed, as with the Missed button. ' : ''}${S.rem_seen.includes('move') ? 'Move to today: the session moves to today, as with the Move button. ' : ''}${S.rem_seen.includes('done') ? 'It is done: the app opens that session with its log form.' : ''}</span>` : `<span class="k-muted k-small">Tapping it opens Today.</span>`}`,
+        <span class="k-muted k-small">${S.rem_seen.includes('skip') ? 'Skip it: the session is marked missed, as with the Missed button. ' : ''}${S.rem_seen.includes('done') ? 'It is done: the app opens that session with its log form.' : ''}</span>` : `<span class="k-muted k-small">Tapping it opens Today.</span>`}`,
 
     /* Today on the Sunday evening: the card for next week */
     'rem.sunday': S => `
@@ -157,11 +156,11 @@ CHAPTER({
       until: S => S.rem_evt === '21:00', ok: 'It now arrives at 21:00, with tomorrow’s session in one line.', robot: [['in', 'rem_evt', '21:00']] },
     { kind: 'look', head: 'What the evening notice says', set: { screen: 'rem.notice', rem_note: 'evening' },
       text: 'The title is <b>Training</b> and the line is tomorrow’s session: sport, length and how hard. Two sessions read “Tomorrow: Swim 40 min · Strength 30 min”; a rest day reads “Tomorrow: rest day”. Seven evenings are laid ahead.' },
-    { kind: 'try', head: 'The missed-session question', set: { screen: 'rem.notice', rem_note: 'missed' }, target: S => ['skip', 'move', 'done'].filter(a => !S.rem_seen.includes(a)).map(a => 'rem.a.' + a)[0] || 'rem.a.skip',
-      text: 'The morning after a session you neither logged nor marked missed, this comes. Press <b>Skip it</b>, <b>Move to today</b> and <b>It is done</b>, one after the other.',
-      hint: 'Move to today is left out when your plan does not allow it. Up to three sessions are asked each morning.',
-      until: S => ['skip', 'move', 'done'].every(a => S.rem_seen.includes(a)), ok: 'Each button is your own tap: skip marks it missed, move brings it to today, done opens the session with its log form.',
-      robot: [['act', 'rem.answer', 'skip'], ['act', 'rem.answer', 'move'], ['act', 'rem.answer', 'done']] },
+    { kind: 'try', head: 'The missed-session question', set: { screen: 'rem.notice', rem_note: 'missed' }, target: S => ['skip', 'done'].filter(a => !S.rem_seen.includes(a)).map(a => 'rem.a.' + a)[0] || 'rem.a.skip',
+      text: 'The morning after a session you neither logged nor marked missed, this comes. Press <b>Skip it</b> and then <b>It is done</b>.',
+      hint: 'There is no Move to today: a missed session is gone for ever. Up to three sessions are asked each morning.',
+      until: S => ['skip', 'done'].every(a => S.rem_seen.includes(a)), ok: 'Each button is your own tap: skip marks it missed, done opens the session with its log form.',
+      robot: [['act', 'rem.answer', 'skip'], ['act', 'rem.answer', 'done']] },
     { kind: 'try', head: 'The Sunday card on Today', set: { part: 'today', screen: 'rem.sunday' }, target: 'rem.close',
       text: 'The Sunday reminder says “Next week: 7 sessions · 8h 40m”. From then until Monday morning Today shows next week day by day in a blue card. Press <b>Close</b> to put it away.',
       until: S => !S.rem_card, ok: 'The card is put away until next Sunday. It shows only while the Sunday switch is on.', robot: [['act', 'rem.close']] },
