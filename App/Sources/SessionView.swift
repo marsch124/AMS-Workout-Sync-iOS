@@ -50,6 +50,8 @@ struct SessionView: View {
                                 .accessibilityIdentifier("session-change")
                         }
                     }
+                    // 2.49: on an easy-only step of the way back, what easy means and when to stop.
+                    EasyMeansLines(workout: w)
                     SessionWhyLine(workout: w)
                     if w.discipline.id == "swim" { PoolCardButton(workout: w) }
                     CoachSessionRows(workout: w)

@@ -275,6 +275,8 @@ public struct RuleBookInput {
     public var settings: RuleBookSettings
     /* Away mode: where he is and what he has there (nil = not away). */
     public var away: AwayPeriod?
+    /* 2.49: he answered "still sore" two mornings running, the second one today (nil otherwise). */
+    public var stillSore: HurtFollowUp.Sore? = nil
 
     public init(sessions: [RBSession], weeks: [RBWeek], planStart: String, weekCaps: [Int: Int]? = nil,
                 extras: [RBExtra] = [], feel: FeelLog = FeelLog(), today: String, moment: RBMoment = .morning,

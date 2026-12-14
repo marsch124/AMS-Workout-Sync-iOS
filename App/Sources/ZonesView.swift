@@ -44,6 +44,7 @@ struct ZonesView: View {
                     if !z.latestTest.isEmpty {
                         Text("From " + z.latestTest).font(.footnote).foregroundStyle(Theme.secondary)
                     }
+                    ZonesOldNote()
                     if z.waitingForExcel { WaitingForExcel() }
                     ForEach(z.tables, id: \.title) { table in ZoneTableCard(table: table, waiting: z.waitingForExcel) }
                     if !z.note.isEmpty {
@@ -178,6 +179,7 @@ struct ZoneSheet: View {
                         if !z.latestTest.isEmpty {
                             Text("For you, from " + z.latestTest).font(.footnote).foregroundStyle(Theme.secondary)
                         }
+                        ZonesOldNote(sport: ask.sport)
                         ForEach(tables, id: \.title) { table in ZoneTableCard(table: table) }
                         RunPowerSheetRows(intensity: ask.intensity, sport: ask.sport)
                         if wantsRpe, let rpe = z.rpe {

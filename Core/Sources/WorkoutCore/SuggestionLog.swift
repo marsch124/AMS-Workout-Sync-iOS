@@ -114,6 +114,10 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     public var pastIllness: [RBHealthTaps] = []
     /* 2.48: the day an "I'm ill" tap replaced an earlier illness, so "by mistake" on that day brings it back. */
     public var illReplacedOn: String?
+    /* 2.49: the place he tapped under "Something hurts?", by the day of the tap (calf, Achilles or knee only). */
+    public var hurtPlaces: [String: String] = [:]
+    /* 2.49: his answer to "Is your … still sore?", by the morning it was asked. */
+    public var hurtStill: [String: Bool] = [:]
 
     public init() {}
 
@@ -132,7 +136,7 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         return true
     }
 
-    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn }
+    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn, newer, hurtPlaces, hurtStill }
 
     /*
      * Cards of a trigger that builds before round 28 do not know (the away card, "AW").
@@ -148,6 +152,20 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         var entry: SuggestionEntry
     }
 
+    /*
+     * 2.49: builds from round 28 to 2.48 DO read "later", and know only the away card there: a card of a
+     * newer trigger under "later" would make them call the whole file unreadable. So every trigger those
+     * builds do not know (the week-jump card "WJ", the still-sore card "Q3", and any added after) is
+     * written under "newer" instead, which they skip. "newer" is read one card at a time: a card this
+     * build cannot read (a trigger added later still) is left out, never the whole file.
+     */
+    public static let triggersBuildsBefore249Know: Set<RBTrigger> = triggersOlderBuildsKnow.union([.away])
+
+    struct Lossy<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(format, forKey: .format)
@@ -155,11 +173,15 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         try c.encode(settings, forKey: .settings)
         var classic: [SuggestionEntry] = []
         var later: [Later] = []
+        var newer: [Later] = []
         for (i, e) in entries.enumerated() {
-            if Self.triggersOlderBuildsKnow.contains(e.record.trigger) { classic.append(e) } else { later.append(Later(at: i, entry: e)) }
+            if Self.triggersOlderBuildsKnow.contains(e.record.trigger) { classic.append(e) }
+            else if Self.triggersBuildsBefore249Know.contains(e.record.trigger) { later.append(Later(at: i, entry: e)) }
+            else { newer.append(Later(at: i, entry: e)) }
         }
         try c.encode(classic, forKey: .entries)
         if !later.isEmpty { try c.encode(later, forKey: .later) }
+        if !newer.isEmpty { try c.encode(newer, forKey: .newer) }
         try c.encode(health, forKey: .health)
         try c.encode(hurtDays, forKey: .hurtDays)
         try c.encode(hurtAsked, forKey: .hurtAsked)
@@ -168,6 +190,8 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         try c.encode(illStamp, forKey: .illStamp)
         if !pastIllness.isEmpty { try c.encode(pastIllness, forKey: .pastIllness) }
         try c.encodeIfPresent(illReplacedOn, forKey: .illReplacedOn)
+        if !hurtPlaces.isEmpty { try c.encode(hurtPlaces, forKey: .hurtPlaces) }
+        if !hurtStill.isEmpty { try c.encode(hurtStill, forKey: .hurtStill) }
     }
 
     /* The stop sign and illness taps as they are shared through iCloud. */
@@ -200,7 +224,9 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         settings = try c.decodeIfPresent(RuleBookSettings.self, forKey: .settings) ?? RuleBookSettings()
         entries = try c.decodeIfPresent([SuggestionEntry].self, forKey: .entries) ?? []
         // Cards written apart for older builds, put back in their places (an older build that wrote the file since has dropped them).
-        for l in (try c.decodeIfPresent([Later].self, forKey: .later) ?? []).sorted(by: { $0.at < $1.at }) {
+        let apart = (try c.decodeIfPresent([Later].self, forKey: .later) ?? [])
+            + ((try? c.decodeIfPresent([Lossy<Later>].self, forKey: .newer)) ?? []).compactMap(\.value)
+        for l in apart.sorted(by: { $0.at < $1.at }) {
             entries.insert(l.entry, at: min(max(0, l.at), entries.count))
         }
         health = try c.decodeIfPresent(RBHealthTaps.self, forKey: .health) ?? RBHealthTaps()
@@ -211,6 +237,9 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         illStamp = try c.decodeIfPresent(PauseStamp.self, forKey: .illStamp) ?? .never
         pastIllness = try c.decodeIfPresent([RBHealthTaps].self, forKey: .pastIllness) ?? []
         illReplacedOn = try c.decodeIfPresent(String.self, forKey: .illReplacedOn)
+        // 2.49: small notes, never worth losing the file over: one that cannot be read starts empty.
+        hurtPlaces = (try? c.decodeIfPresent([String: String].self, forKey: .hurtPlaces)) ?? [:]
+        hurtStill = (try? c.decodeIfPresent([String: Bool].self, forKey: .hurtStill)) ?? [:]
     }
 
     /* The notes belong to the plan taken in at `stamp`; a different plan starts a fresh log (his answers and taps stay). */
@@ -351,7 +380,10 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     /* A place, or nil for "Nothing hurts". Only calf, Achilles or knee marks the day. */
     public mutating func hurts(_ place: String?, session: String, on day: String) {
         hurtAsked[session] = place ?? "none"
-        if let place, SuggestionKeep.markingPlaces.contains(place), !hurtDays.contains(day) { hurtDays.append(day) }
+        if let place, SuggestionKeep.markingPlaces.contains(place) {
+            if !hurtDays.contains(day) { hurtDays.append(day) }
+            hurtPlaces[day] = place
+        }
     }
 }
 
