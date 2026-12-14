@@ -358,7 +358,20 @@ public enum Plan {
     }
 
     static func isLogged(_ results: [String: ResultValue]) -> Bool {
-        ["actualDuration", "actualDistance", "avgHr", "done", "notes", "rpe"].contains { !(results[$0]?.text ?? "").isEmpty }
+        // 2.48: taken back with "Not done after all" — the note he wrote may still be there, the session is not done.
+        if results[PlanBook.notDoneField] != nil { return false }
+        return ["actualDuration", "actualDistance", "avgHr", "done", "notes", "rpe"].contains { !(results[$0]?.text ?? "").isEmpty }
+    }
+
+    /*
+     * 2.48 "Not done after all": the results of a session taken back to not done. Everything logged goes
+     * (done mark, when, length, distance, heart rate, effort, pace, power, cadence, climb, calories and where a
+     * tick came from); only his note stays, with the mark that says he took it back himself.
+     */
+    static func takenBack(_ results: [String: ResultValue]) -> [String: ResultValue] {
+        var out: [String: ResultValue] = [PlanBook.notDoneField: ResultValue(text: "1", number: nil, date: nil)]
+        if let note = results["notes"], !note.text.isEmpty { out["notes"] = note }
+        return out
     }
 
     public static func build(_ workbook: Workbook, _ mapping: Mapping) -> [Workout] {

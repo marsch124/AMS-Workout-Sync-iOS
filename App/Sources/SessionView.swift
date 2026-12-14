@@ -10,13 +10,15 @@ struct SessionView: View {
     @Environment(\.dismiss) private var leave
     @State private var askingMissed = false
     @State private var missedNote = ""
+    /* 2.48: "Not done after all" asks first. */
+    @State private var askingNotDone = false
     /* The day's workouts in Apple Health that could be this session. */
     @State private var healthMatches: [HealthWorkout] = []
     @State private var zoneAsk: ZoneAsk?
     @State private var sharing = false
     @State private var payload: SharePayload?
     /* Round 28 safety: the Space key on "Done" only while no sheet, alert or dialog of this page is up. */
-    private var spaceLogs: Bool { !logging && !moving && !changing && !askingMissed && zoneAsk == nil && !sharing && payload == nil }
+    private var spaceLogs: Bool { !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil }
     @ObservedObject private var neighbours = Neighbours.shared
 
     var body: some View {
@@ -139,6 +141,11 @@ struct SessionView: View {
                                     .accessibilityIdentifier("session-fill-from-garmin")
                                 }
                                 Spacer(minLength: 0)
+                                // 2.48: the way back from a tick made by mistake (or by Garmin, Workout Companion,
+                                // Magic Morning). Words, in the Missed button's red outline; it asks before it acts.
+                                Button("Not done after all") { askingNotDone = true }
+                                    .settingsButton(tint: Theme.danger)
+                                    .accessibilityIdentifier("session-not-done")
                                 // A button that looks like one, in the quiet grey:
                                 // it is a correction, not the day's work (his ask, 2026-09-23).
                                 // The pen lives on the What you did line (his pick). A session
@@ -334,6 +341,15 @@ struct SessionView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Only the missed marker and your note are written. Nothing else in the row changes, and you can still log it later if you did it after all.")
+        }
+        .alert("Take this session back to not done?", isPresented: $askingNotDone) {
+            Button("Not done after all", role: .destructive) {
+                if let w = store.workout(key) { store.notDone(w) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(store.planLivesHere ? "Its logged time, distance, effort and heart rate are removed. Your note stays."
+                                     : "Its logged time, distance, effort, heart rate and note are removed.")
         }
         #if DEBUG
         .onAppear {

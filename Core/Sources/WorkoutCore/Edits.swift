@@ -33,6 +33,8 @@ public struct LogEntry: Codable {
     public var weekdayNames: [Int: String]?
     /* 2.16: the neighbour app a tick came from ("morning" = Magic Morning, "workouts" = Workout Companion); nil when logged by hand. */
     public var tickedFrom: String?
+    /* 2.48: "Not done after all" — the session's log is taken out again (PlanBook.takeBack; in Excel the row's result cells are emptied). */
+    public var notDone = false
 
     public init() {}
 
@@ -62,6 +64,7 @@ public struct LogEntry: Codable {
         moveTo = try? c.decodeIfPresent(String.self, forKey: .moveTo)
         weekdayNames = try? c.decodeIfPresent([Int: String].self, forKey: .weekdayNames)
         tickedFrom = try? c.decodeIfPresent(String.self, forKey: .tickedFrom)
+        notDone = (try? c.decodeIfPresent(Bool.self, forKey: .notDone)) ?? false
     }
 
     func number(_ id: String) -> String? {
@@ -215,6 +218,14 @@ extension Plan {
                 }
             }
             return edits
+        }
+
+        // 2.48 "Not done after all": every result cell of a done row is emptied — the note too, because a
+        // workbook reads a row with a note as logged. A row that is not done (or is marked missed) is left alone.
+        if entry.notDone {
+            guard isLogged(workout.results), !workout.missed else { return [] }
+            for field in Fields.resultFields where workout.results[field] != nil { push(field, .blank) }
+            return protectPlanColumns(edits, columns)
         }
 
         if entry.missed {
