@@ -39,8 +39,8 @@ public enum RuleBook {
 
     public static func evaluate(_ input: RuleBookInput) -> Outcome {
         let order: [(RuleBookInput) -> [Candidate]?] = [
-            section5, cameInBreaking, away, t3BackAfterBreak, t2MissedKey, hurts, t1Tired, t4LongTooFar, t5BigWeek,
-            t6Behind, backToBack
+            section5, cameInBreaking, away, t3BackAfterBreak, t2MissedKey, hurtsOn, hurts, t1Tired, t4LongTooFar, t5BigWeek,
+            weekJump, t6Behind, backToBack
         ]
         // A trigger whose every candidate fails gives the next one its turn,
         // unless the calm rules (L10, L11) said no: then the day stays silent.

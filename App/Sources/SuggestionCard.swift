@@ -309,20 +309,44 @@ struct HurtsAsk: View {
     let workout: Workout
 
     static let places: [(id: String, word: String)] = [("calf", "Calf"), ("achilles", "Achilles"), ("knee", "Knee"), ("other", "Other")]
+    /* 2.49: the answer to his tap, said on the spot: what the app noted and what it will do. */
+    @State private var reply: [String] = HurtsAsk.debugReply
+
+    /* AMSWS_HURTS=reply: the reply to an invented "Knee" tap. */
+    private static var debugReply: [String] {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_HURTS"] == "reply" { return HurtFollowUp.tapReply(place: "knee") }
+        #endif
+        return []
+    }
 
     var body: some View {
-        if keeper.asksHurts(workout) {
+        if !reply.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Array(reply.enumerated()), id: \.offset) { i, line in
+                    Text(line)
+                        .font(i == 0 ? .subheadline.weight(.semibold) : .footnote)
+                        .foregroundStyle(i == 0 ? Theme.text : Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("hurts-reply")
+        } else if keeper.asksHurts(workout) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Something hurts?")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                     .accessibilityIdentifier("hurts-ask")
                 FlowRow(spacing: 6) {
                     ForEach(Self.places, id: \.id) { p in
-                        Button(p.word) { keeper.hurts(p.id, session: workout.key) }
+                        Button(p.word) { reply = HurtFollowUp.tapReply(place: p.id); keeper.hurts(p.id, session: workout.key) }
                             .settingsButton(tint: Theme.today)
                             .accessibilityIdentifier("hurts-\(p.id)")
                     }
-                    Button("Nothing hurts") { keeper.hurts(nil, session: workout.key) }
+                    Button("Nothing hurts") { reply = HurtFollowUp.tapReply(place: nil); keeper.hurts(nil, session: workout.key) }
                         .settingsButton(tint: Theme.today)
                         .accessibilityIdentifier("hurts-none")
                 }

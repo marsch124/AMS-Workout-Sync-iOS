@@ -13,6 +13,8 @@ public enum RBTrigger: String, Codable, Equatable, Sendable, CaseIterable {
     /* "Something hurts" (Q2). */ case hurts = "Q2"
     /* Back-to-back quality, only when Q1 asks for it. */ case backToBack = "Q1"
     /* Away mode (round 28): a session that cannot be done where he is. */ case away = "AW"
+    /* 2.49: the plan's own week is a big jump over what he did in the last three weeks. */ case weekJump = "WJ"
+    /* 2.49: still sore two mornings running after a "Something hurts" tap. */ case hurtsOn = "Q3"
 }
 
 public enum RBLimit: String, Codable, Equatable, Sendable, CaseIterable {

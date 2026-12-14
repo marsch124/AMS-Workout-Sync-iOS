@@ -123,6 +123,8 @@ struct TodayView: View {
                          skip: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false } },
                          editNote: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } })
             }
+            // 2.49: "Is your … still sore?" on the two mornings after a "Something hurts" tap.
+            HurtFollowUpArea()
             // The rule book's one card of the day, right under the morning question.
             SuggestionArea()
             RaceTodayCards()

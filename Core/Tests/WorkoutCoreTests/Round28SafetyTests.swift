@@ -30,8 +30,10 @@ final class Round28SafetyTests: XCTestCase {
     }
 
     func testAnAwayCardNeverMakesTheNotesUnreadableForAnOlderBuild() throws {
-        XCTAssertEqual(Set(RBTrigger.allCases).subtracting(SuggestionKeep.triggersOlderBuildsKnow), [.away],
+        // 2.49: two more triggers (week jump, still sore) — written under "newer", which builds up to 2.48 skip.
+        XCTAssertEqual(Set(RBTrigger.allCases).subtracting(SuggestionKeep.triggersOlderBuildsKnow), [.away, .weekJump, .hurtsOn],
                        "a new trigger must be added to the older-builds list only once every device knows it")
+        XCTAssertEqual(Set(RBTrigger.allCases).subtracting(SuggestionKeep.triggersBuildsBefore249Know), [.weekJump, .hurtsOn])
         var keep = SuggestionKeep()
         keep.on = true
         keep.entries = [SuggestionEntry(record: record(.t1, "2030-01-07", "a")),

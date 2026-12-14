@@ -170,7 +170,8 @@ final class SuggestionKeeper: ObservableObject {
         let key = [moment.rawValue, today, version(book), String(describing: Diary.shared.feel.answer(on: today)),
                    String(describing: keep.health), "\(keep.hurtDays.count)|\(keep.entries.count)|\(keep.isOn)",
                    String(describing: keep.settings), "\(Diary.shared.found.count)",
-                   String(describing: AwayStore.current(today: today))].joined(separator: "#")
+                   String(describing: AwayStore.current(today: today)),
+                   String(describing: keep.hurtStill[today])].joined(separator: "#")
         guard key != lastCheck else { return }
         lastCheck = key
         let was = keep
@@ -260,6 +261,7 @@ final class SuggestionKeeper: ObservableObject {
         base.health = keep.health
         base.hurtDays = keep.hurtDays
         base.away = AwayStore.current(today: store.today)
+        base.stillSore = keep.stillSore(on: store.today)
         return base
     }
 
@@ -560,6 +562,33 @@ final class SuggestionKeeper: ObservableObject {
         if let place, SuggestionKeep.markingPlaces.contains(place) { check(.afterSession) }
     }
 
+    // MARK: 2.49 "Is your … still sore?" — the two mornings after a "Something hurts" tap
+
+    /* The question on Today, or his answer's lines for the rest of the day. Not while paused or resting after an illness. */
+    var hurtFollowUp: HurtFollowUp.Now? {
+        #if DEBUG
+        // AMSWS_HURT_FOLLOW=ask|yes|twice|no: the question or one of its replies, with an invented knee.
+        if let flag = ProcessInfo.processInfo.environment["AMSWS_HURT_FOLLOW"] {
+            let y = PlanView.addDays(today, -1), b = PlanView.addDays(today, -2)
+            switch flag {
+            case "yes": return HurtFollowUp.now(taps: [y], places: [y: "knee"], answers: [today: true], today: today)
+            case "twice": return HurtFollowUp.now(taps: [b], places: [b: "knee"], answers: [y: true, today: true], today: today)
+            case "no": return HurtFollowUp.now(taps: [y], places: [y: "knee"], answers: [today: false], today: today)
+            default: return .ask(place: "knee")
+            }
+        }
+        #endif
+        guard planReady, ladder.step != .paused, ladder.step != .rest else { return nil }
+        return keep.hurtFollowUp(on: today)
+    }
+
+    /* Yes or No. Two Yes in a row let the rule book offer its card (the calm rules still hold). */
+    func stillSore(_ yes: Bool) {
+        guard readable, keep.answerStillSore(yes, on: today) else { return }
+        save()
+        if yes { check(.morning) }
+    }
+
     // MARK: the grey line for his own changes
 
     /* His own move of a session to another day: one calm statement, or nil. The week board may call this too. */
@@ -623,6 +652,14 @@ final class SuggestionKeeper: ObservableObject {
             input.feel.set(.bad, on: today)
             input.log = []
             if let s = RuleBook.suggest(input) { entry = SuggestionEntry(s, input: input) }
+        }
+        // AMSWS_SUGGEST=jump: the 2.49 week-jump card, invented.
+        if mode == "jump" {
+            let v = WeekJump.Verdict(planned: 390, mean: 250, weeks: 3)
+            entry = SuggestionEntry(record: SuggestionRecord(day: today, trigger: .weekJump, step: 0, key: "sample",
+                headline: "Long sessions at 80 %: Sat run 100 \u{2192} 80 min, Sun bike 150 \u{2192} 120 min", why: WeekJump.why(v),
+                choices: [[], [], []], tried: [], sessions: [], closesOn: today),
+                otherHeadlines: ["Sat run: 100 \u{2192} 80 min", "Sun bike: 150 \u{2192} 120 min"])
         }
         let card = entry ?? Self.sample(today)
         keep.add(card, today: today)
