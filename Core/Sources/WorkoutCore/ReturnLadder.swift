@@ -155,6 +155,43 @@ public enum ReturnLadder {
         return nil
     }
 
+    /* 2.48: every finished way back, newest first: the illness in `health` and the ones before it. */
+    public static func history(past: [RBHealthTaps], health: RBHealthTaps, settings: RuleBookSettings,
+                               sessions: [RBSession], today: String) -> [Summary] {
+        var seen = Set<String>()
+        let all = (past + [health]).filter { h in h.illSince.map { seen.insert($0).inserted } ?? false }
+            .sorted { ($0.illSince ?? "") < ($1.illSince ?? "") }
+        var out: [Summary] = []
+        for (i, h) in all.enumerated() {
+            // A way back cut short by the next illness never finished: it must have ended before that one began.
+            let next = i + 1 < all.count ? all[i + 1].illSince : nil
+            let until = next.map { min(today, $0) } ?? today
+            if let s = lastSummary(health: h, settings: settings, sessions: sessions, today: until) { out.append(s) }
+        }
+        return out.sorted { $0.backOn > $1.backOn }
+    }
+
+    /* 2.48: while he is on an easy-only step — the newest session of this way back that went hard (effort 7+). */
+    public struct HardNow: Equatable {
+        public let day: String
+        public let effort: Int
+        public init(day: String, effort: Int) { self.day = day; self.effort = effort }
+        public func words(today: String) -> String {
+            let gap = RuleBook.daysBetween(day, today)
+            let when = gap == 0 ? "Today" : (gap == 1 ? "Yesterday" : ReturnLadder.dayWords(day))
+            return "\(when) an easy session went hard (effort \(effort)). Keep the next ones gentle: easy only on this step."
+        }
+    }
+
+    public static func hardNow(health: RBHealthTaps, settings: RuleBookSettings, sessions: [RBSession], today: String) -> HardNow? {
+        let easySteps: Set<RBLadder> = [.easyDays, .cold, .week1]
+        guard let ill = health.illSince, easySteps.contains(ladder(health, settings, today)) else { return nil }
+        let hard = sessions.filter { $0.status == .done && $0.counts && ($0.rpe ?? 0) >= 7 && $0.day >= ill && $0.day <= today
+                                     && easySteps.contains(ladder(health, settings, $0.day)) }
+        guard let last = hard.max(by: { ($0.day, $0.rpe ?? 0) < ($1.day, $1.rpe ?? 0) }) else { return nil }
+        return HardNow(day: last.day, effort: last.rpe ?? 7)
+    }
+
     static func ladder(_ h: RBHealthTaps, _ settings: RuleBookSettings, _ day: String) -> RBLadder {
         RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: day, weekCaps: [:], today: day,
                                           health: h, settings: settings)).step

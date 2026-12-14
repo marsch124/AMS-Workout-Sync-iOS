@@ -453,6 +453,9 @@ final class SuggestionKeeper: ObservableObject {
     func ill(_ kind: RBIllness) {
         guard readable else { return }
         let was = keep.pause
+        var next = keep.health; next.illSince = today
+        // 2.48: an earlier illness stays in the list of ways back (Progress).
+        keep.illReplacedOn = keep.rememberIllness(keep.health, replacedBy: next) ? today : nil
         keep.health.illSince = today
         keep.health.illness = kind
         keep.health.symptomFreeSince = nil
@@ -472,6 +475,12 @@ final class SuggestionKeeper: ObservableObject {
         keep.health.illness = nil
         keep.health.symptomFreeSince = nil
         keep.health.stillNotRight = []
+        // 2.48: the mistaken tap replaced an earlier illness today: that one comes back as it was.
+        if keep.illReplacedOn == today, let before = keep.pastIllness.popLast() {
+            keep.health.illSince = before.illSince; keep.health.illness = before.illness
+            keep.health.symptomFreeSince = before.symptomFreeSince; keep.health.stillNotRight = before.stillNotRight
+        }
+        keep.illReplacedOn = nil
         // A card the illness made today goes too; one it put away comes back.
         for e in keep.entries where e.record.trigger == .section5 && e.record.day == today && e.record.answer == nil {
             keep.putAway(e.id, .paused, on: today)
@@ -520,6 +529,8 @@ final class SuggestionKeeper: ObservableObject {
         let now = PauseShare.join(was, joined)
         guard now != was else { return was }
         let quietBefore = quiet
+        // 2.48: a new illness tapped on another device: the one before it stays in the list of ways back.
+        keep.rememberIllness(was.health, replacedBy: now.health)
         keep.takePause(now)
         if !quietBefore && (quiet || PauseShare.illOn(now.health) && !PauseShare.illOn(was.health)) {
             keep.putAwayOpen(.paused, on: today)

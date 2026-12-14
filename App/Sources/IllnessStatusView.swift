@@ -64,6 +64,34 @@ enum IllnessNow {
 }
 
 extension IllnessNow {
+    /* 2.48: every finished way back, newest first — for the Progress row and its list. */
+    static func history(_ keeper: SuggestionKeeper) -> [ReturnLadder.Summary] {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_LADDER"] == "done", let now = summary(keeper) {
+            // Invented: a second, shorter way back in spring.
+            let t = keeper.today
+            guard ProcessInfo.processInfo.environment["AMSWS_LADDER_HISTORY"] != nil else { return [now] }
+            return [now, ReturnLadder.Summary(illSince: PlanView.addDays(t, -250), backOn: PlanView.addDays(t, -236), daysAway: 4,
+                                              easySessions: 3, allSessions: 7, wayBackDays: 14)]
+        }
+        #endif
+        guard keeper.readable else { return [] }
+        return ReturnLadder.history(past: keeper.keep.pastIllness, health: keeper.keep.health, settings: keeper.keep.settings,
+                                    sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
+    }
+
+    /* 2.48: on an easy-only step, the newest session of this way back that went hard. */
+    static func hardNow(_ keeper: SuggestionKeeper) -> ReturnLadder.HardNow? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_LADDER_HARD"] != nil {
+            return ReturnLadder.HardNow(day: PlanView.addDays(keeper.today, -1), effort: 8)
+        }
+        #endif
+        guard keeper.readable else { return nil }
+        return ReturnLadder.hardNow(health: keeper.keep.health, settings: keeper.keep.settings,
+                                    sessions: keeper.input(.morning)?.sessions ?? [], today: keeper.today)
+    }
+
     /* 2.47: the last finished way back, any day after it — for the Progress row. */
     static func lastSummary(_ keeper: SuggestionKeeper) -> ReturnLadder.Summary? {
         #if DEBUG
@@ -82,6 +110,28 @@ struct WayBackSummaryPage: View {
 
     var body: some View {
         NavigationStack {
+            WayBackFigures(summary: summary)
+            .navigationTitle("Your way back")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("wayback-summary-done")
+                }
+            }
+        }
+        .accessibilityIdentifier("wayback-summary")
+    }
+}
+
+/* 2.48: the figures of one way back — on the summary page and behind each line of the list in Progress. */
+struct WayBackFigures: View {
+    let summary: ReturnLadder.Summary
+
+    var body: some View {
             List {
                 Section {
                     row("Ill since", ReturnLadder.dayWords(summary.illSince))
@@ -107,19 +157,6 @@ struct WayBackSummaryPage: View {
                     }
                 }
             }
-            .navigationTitle("Your way back")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                        .accessibilityIdentifier("wayback-summary-done")
-                }
-            }
-        }
-        .accessibilityIdentifier("wayback-summary")
     }
 
     private func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
@@ -130,6 +167,47 @@ struct WayBackSummaryPage: View {
             Spacer()
             Text(value).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.today)
         }
+    }
+}
+
+/* 2.48: every finished way back, newest first; a line opens its figures. */
+struct WayBackHistoryPage: View {
+    let all: [ReturnLadder.Summary]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(all, id: \.illSince) { s in
+                        NavigationLink {
+                            WayBackFigures(summary: s).navigationTitle("Your way back")
+                        } label: {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Back on \(ReturnLadder.dayWords(s.backOn)) \(String(s.backOn.prefix(4)))")
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                                Text("Ill since \(ReturnLadder.dayWords(s.illSince)) \u{00B7} way back took \(s.wayBackDays) days")
+                                    .font(.footnote).foregroundStyle(Theme.secondary)
+                            }
+                        }
+                        .accessibilityIdentifier("wayback-history-\(s.illSince)")
+                    }
+                } footer: {
+                    Text("Every way back after illness you finished, newest first. Tap one for its figures.")
+                }
+            }
+            .navigationTitle("Your ways back")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("wayback-history-done")
+                }
+            }
+        }
+        .accessibilityIdentifier("wayback-history")
     }
 }
 
@@ -283,6 +361,16 @@ struct IllnessStatusArea: View {
                     Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.today)
                 }
                 steps(stairs, now: Theme.today, ahead: Theme.today)
+                if let hard = IllnessNow.hardNow(keeper) {
+                    /* 2.48: the gentle note while it still helps — the same sign and colour as on the summary. */
+                    HStack(alignment: .top, spacing: 6) {
+                        Image(systemName: "exclamationmark.circle").font(.footnote).foregroundStyle(Theme.coachWarning)
+                        Text(hard.words(today: keeper.today)).font(.footnote).foregroundStyle(Theme.text)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("ill-hard-now")
+                }
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -110,10 +110,26 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     /* When the stop sign and the illness taps last changed, for sharing them with his other devices (PauseShare). */
     public var stopStamp = PauseStamp.never
     public var illStamp = PauseStamp.never
+    /* 2.48: illnesses before the one in `health`, oldest first, so Progress can list every finished way back. */
+    public var pastIllness: [RBHealthTaps] = []
+    /* 2.48: the day an "I'm ill" tap replaced an earlier illness, so "by mistake" on that day brings it back. */
+    public var illReplacedOn: String?
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later }
+    /* 2.48: the illness in `old` is about to be replaced by another one: keep its taps (never twice, newest 20). */
+    @discardableResult
+    public mutating func rememberIllness(_ old: RBHealthTaps, replacedBy new: RBHealthTaps) -> Bool {
+        guard let was = old.illSince, let next = new.illSince, was != next,
+              !pastIllness.contains(where: { $0.illSince == was }) else { return false }
+        pastIllness.append(RBHealthTaps(illSince: was, illness: old.illness, symptomFreeSince: old.symptomFreeSince,
+                                        stillNotRight: old.stillNotRight))
+        pastIllness.sort { ($0.illSince ?? "") < ($1.illSince ?? "") }
+        if pastIllness.count > 20 { pastIllness.removeFirst(pastIllness.count - 20) }
+        return true
+    }
+
+    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn }
 
     /*
      * Cards of a trigger that builds before round 28 do not know (the away card, "AW").
@@ -147,6 +163,8 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         try c.encodeIfPresent(plan, forKey: .plan)
         try c.encode(stopStamp, forKey: .stopStamp)
         try c.encode(illStamp, forKey: .illStamp)
+        if !pastIllness.isEmpty { try c.encode(pastIllness, forKey: .pastIllness) }
+        try c.encodeIfPresent(illReplacedOn, forKey: .illReplacedOn)
     }
 
     /* The stop sign and illness taps as they are shared through iCloud. */
@@ -188,6 +206,8 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         plan = try c.decodeIfPresent(Double.self, forKey: .plan)
         stopStamp = try c.decodeIfPresent(PauseStamp.self, forKey: .stopStamp) ?? .never
         illStamp = try c.decodeIfPresent(PauseStamp.self, forKey: .illStamp) ?? .never
+        pastIllness = try c.decodeIfPresent([RBHealthTaps].self, forKey: .pastIllness) ?? []
+        illReplacedOn = try c.decodeIfPresent(String.self, forKey: .illReplacedOn)
     }
 
     /* The notes belong to the plan taken in at `stamp`; a different plan starts a fresh log (his answers and taps stay). */

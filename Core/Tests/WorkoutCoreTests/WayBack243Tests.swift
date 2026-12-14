@@ -110,3 +110,51 @@ final class WayBackLater247Tests: XCTestCase {
         XCTAssertNil(ReturnLadder.lastSummary(health: h, settings: set, sessions: [calm], today: later)?.hardNote)
     }
 }
+
+/* 2.48: a hard session is named while he is still on the easy steps; an earlier illness stays in the list of ways back. */
+final class WayBack248Tests: XCTestCase {
+    let set = RuleBookSettings()
+    func run(_ d: String, rpe: Int?) -> RBSession {
+        var s = RBSession(id: d, day: d, sport: .run, title: "Run", plannedMin: 30, intensity: "easy", originalWeek: 1, status: .done)
+        s.rpe = rpe
+        return s
+    }
+
+    func testHardNowOnlyOnEasySteps() {
+        let h = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        let firstEasy = (0..<20).map { PlanView.addDays("2026-11-01", $0) }.first { ReturnLadder.ladder(h, set, $0) == .easyDays }!
+        let next = PlanView.addDays(firstEasy, 1)
+        XCTAssertNil(ReturnLadder.hardNow(health: h, settings: set, sessions: [run(firstEasy, rpe: 6)], today: next))
+        let hard = ReturnLadder.hardNow(health: h, settings: set, sessions: [run("2026-10-20", rpe: 9), run(firstEasy, rpe: 8)], today: next)
+        XCTAssertEqual(hard, ReturnLadder.HardNow(day: firstEasy, effort: 8))
+        XCTAssertTrue(hard!.words(today: next).hasPrefix("Yesterday an easy session went hard (effort 8)."))
+        // Back on the plan: no note on Today any more (the summary keeps it).
+        var back = next
+        while ReturnLadder.ladder(h, set, back) != .none { back = PlanView.addDays(back, 1) }
+        XCTAssertNil(ReturnLadder.hardNow(health: h, settings: set, sessions: [run(firstEasy, rpe: 8)], today: back))
+    }
+
+    func testSecondIllnessKeepsTheFirstWayBack() throws {
+        var keep = SuggestionKeep()
+        keep.health = RBHealthTaps(illSince: "2026-03-01", illness: .aboveNeck, symptomFreeSince: "2026-03-03")
+        var second = keep.health; second.illSince = "2026-11-01"
+        XCTAssertTrue(keep.rememberIllness(keep.health, replacedBy: second))
+        XCTAssertFalse(keep.rememberIllness(keep.health, replacedBy: second), "never twice")
+        keep.health = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")
+        // Survives the file.
+        let read = try SuggestionKeep.decoded(keep.encoded())
+        XCTAssertEqual(read.pastIllness.map(\.illSince), ["2026-03-01"])
+        let all = ReturnLadder.history(past: read.pastIllness, health: read.health, settings: set, sessions: [], today: "2026-12-31")
+        XCTAssertEqual(all.map(\.illSince), ["2026-11-01", "2026-03-01"], "newest first")
+        // While the second one still runs, only the first is finished.
+        let mid = ReturnLadder.history(past: read.pastIllness, health: read.health, settings: set, sessions: [], today: "2026-11-06")
+        XCTAssertEqual(mid.map(\.illSince), ["2026-03-01"])
+        // Ill again on 10 Nov, in the middle of the way back from 1 Nov: that first one never finished, so it is not listed.
+        let cut = ReturnLadder.history(past: [RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-04")],
+                                       health: RBHealthTaps(illSince: "2026-11-10", illness: .belowNeck, symptomFreeSince: "2026-11-12"),
+                                       settings: set, sessions: [], today: "2027-02-01")
+        XCTAssertEqual(cut.map(\.illSince), ["2026-11-10"])
+        // A file without the new part still reads.
+        XCTAssertEqual(try SuggestionKeep.decoded(SuggestionKeep().encoded()).pastIllness, [])
+    }
+}
