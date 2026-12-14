@@ -44,20 +44,21 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertTrue(log.waitForExistence(timeout: 5), "the kept card is not in the log")
     }
 
-    /* Take it: the card's place says "Changed — Undo"; Undo takes it back. */
+    /* Take it: one line under the card's place says "Changed your plan: … · Undo"; Undo takes it back. */
     func testTakeItShowsChangedUndo() {
         let app = launch()
         XCTAssertTrue(app.buttons["suggestion-take"].waitForExistence(timeout: 15), "no card on Today")
         app.buttons["suggestion-take"].tap()
-        XCTAssertTrue(app.staticTexts["suggestion-changed"].waitForExistence(timeout: 5), "no Changed line")
-        let undo = app.buttons["suggestion-undo"]
+        // 2.49: the taken card is one line of today's actions, "Changed your plan: … · Undo".
+        XCTAssertTrue(app.staticTexts["today-action-0"].waitForExistence(timeout: 5), "no Changed line")
+        let undo = app.buttons["today-action-undo-0"]
         XCTAssertTrue(undo.exists)
         undo.tap()
-        XCTAssertFalse(app.staticTexts["suggestion-changed"].waitForExistence(timeout: 2), "Undo left the Changed line")
+        XCTAssertFalse(app.staticTexts["today-action-0"].waitForExistence(timeout: 2), "Undo left the Changed line")
     }
 
     /* 2.35: Unwell, the first of the six faces at the top of Today, opens the plate (no pill at the foot any more);
-       Stop sign opens the page with its fixed heading; opening it pauses, "Opened by mistake" takes it back. */
+       Stop sign opens the page with its fixed heading; 2.49: only its button pauses, "I tapped this by mistake" takes it back. */
     func testStopSignPageOpens() {
         let app = launch(suggest: nil)
         let pill = app.buttons["feel-0"]
@@ -69,7 +70,10 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "no Stop sign on the plate")
         stop.tap()
         XCTAssertTrue(app.staticTexts["stop-title"].waitForExistence(timeout: 5), "the stop-sign page did not open")
-        XCTAssertTrue(app.staticTexts["stop-paused"].exists, "opening the stop sign pauses")
+        XCTAssertFalse(app.staticTexts["stop-paused"].exists, "2.49: opening the stop sign changes nothing")
+        XCTAssertTrue(app.buttons["stop-pause"].exists, "no Pause suggestions button")
+        app.buttons["stop-pause"].tap()
+        XCTAssertTrue(app.staticTexts["stop-paused"].waitForExistence(timeout: 3), "the button did not pause")
         XCTAssertTrue(app.buttons["stop-mistake"].exists)
         app.buttons["stop-mistake"].tap()
         XCTAssertFalse(app.staticTexts["stop-title"].waitForExistence(timeout: 2))

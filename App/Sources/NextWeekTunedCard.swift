@@ -98,6 +98,13 @@ final class NextWeekTuner: ObservableObject {
         return BodyLoadReader.shared.summary(day: sunday).ratio
     }
 
+    /* 2.49: taken and still in the plan (this device's answer, or the change itself seen in the plan). */
+    func taken(monday: String, store: Store) -> Bool {
+        if let answer = shelf.value(TuneAnswer.self, for: Self.answerKey(monday)), answer.took { return true }
+        if let book = store.book { return NextWeekTune.takenInPlan(book.changes, monday: monday) }
+        return false
+    }
+
     // MARK: his answer
 
     func take(_ card: NextWeekTune.Card, store: Store) {
@@ -131,6 +138,8 @@ final class NextWeekTuner: ObservableObject {
 
     func keep(_ card: NextWeekTune.Card, store: Store) {
         shelf.set(TuneAnswer(took: false, on: store.today), for: Self.answerKey(card.monday))
+        // 2.49: one line on Today, so the tap leaves something behind.
+        TodayActionLog.shared.kept(card: Self.answerKey(card.monday), today: store.today, nextWeek: true)
     }
 
     /* One Undo for the whole card: every change back, or none. The card is open again. */
@@ -230,7 +239,8 @@ final class NextWeekTuner: ObservableObject {
 /* Today, under the Sunday card: next week tuned, then the zones from your sessions. One hook in TodayView. */
 struct TuningTodayCards: View {
     var body: some View {
-        NextWeekTunedArea()
+        // 2.49: the rules' offer and the Coach's check-in card under ONE heading, the rules' first.
+        NextWeekPairArea()
         StrongerZonesArea()
         // Takes no room (the page spaces its rows 14 apart); starts the Garmin read for the zones.
         TuningReader(spacing: 14)
@@ -353,6 +363,8 @@ struct TunedChangedView: View {
             ForEach(Array(answer.lines.enumerated()), id: \.offset) { _, line in
                 Text(line).font(.footnote).foregroundStyle(Theme.secondary)
             }
+            // 2.49: how long the Undo stays here, and where it is afterwards.
+            NextLine(text: TodayNext.changed, id: "tuned-changed-next")
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -485,6 +485,7 @@ final class Store: ObservableObject {
         entry.actualDuration = String(Int((seconds / 60 + 0.5).rounded(.down)))
         queue.append(QueuedEntry(workout: workout, entry: entry))
         saveQueue()
+        TodayActionLog.shared.done(workout, seconds: seconds, today: today)
         syncNow()
     }
 
@@ -510,6 +511,7 @@ final class Store: ObservableObject {
             queue.append(QueuedEntry(workout: workout, entry: entry))
         }
         saveQueue()
+        TodayActionLog.shared.notDone(workout, today: today)
         syncNow()
     }
 
@@ -553,6 +555,7 @@ final class Store: ObservableObject {
         entry.missed = true
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { entry.notes = trimmed }
+        if canLog { TodayActionLog.shared.missed(workout, today: today) }
         log(workout, entry)
     }
 
@@ -570,11 +573,12 @@ final class Store: ObservableObject {
     }()
     var movesSince: Date? { moves.values.map(\.at).min() }
 
-    private func rememberMove(_ workout: Workout, to dayKey: String) {
+    private func rememberMove(_ workout: Workout, to dayKey: String, at: Date = Date()) {
         let existing = moves[workout.key]
         // A session moved twice is one move from where the plan first put it.
         let from = existing?.from ?? workout.dayKey
-        moves[workout.key] = MoveRecord(from: from, to: dayKey, disciplineId: workout.discipline.id, at: Date())
+        // 2.49: back on the day the plan first put it (an Undo of a move): it is not a moved session any more.
+        moves[workout.key] = from == dayKey ? nil : MoveRecord(from: from, to: dayKey, disciplineId: workout.discipline.id, at: at)
         if moves.count > 600 {
             for key in moves.sorted { $0.value.at < $1.value.at }.prefix(moves.count - 600).map(\.key) { moves[key] = nil }
         }
@@ -592,6 +596,7 @@ final class Store: ObservableObject {
         guard dayKey != workout.dayKey, canLog else { return }
         var entry = LogEntry()
         entry.moveTo = dayKey
+        TodayActionLog.shared.moved(workout, to: dayKey, today: today)
         log(workout, entry)
         rememberMove(workout, to: dayKey)
     }
@@ -606,6 +611,7 @@ final class Store: ObservableObject {
         queue.append(QueuedEntry(workout: a, entry: first))
         queue.append(QueuedEntry(workout: b, entry: second))
         saveQueue()
+        TodayActionLog.shared.swapped(a, b, today: today)
         rememberMove(a, to: bDay)
         rememberMove(b, to: aDay)
         syncNow()
@@ -1403,6 +1409,8 @@ final class Store: ObservableObject {
             lastProblem = "The plan from your other devices could not be saved on this \(Device.word) (\(error.localizedDescription)). Nothing was changed."
             return false
         }
+        // 2.49 "Since yesterday": the changes this device did not hold came from another device, now.
+        SinceYesterdayKeeper.shared.arrived(SinceYesterday.arrivedIDs(local: book?.changes ?? [], joined: joined.changes))
         publish(joined)
         // Logging that could not be written before (its session may have come back) is tried again.
         if !queue.isEmpty { writeHere() }
@@ -1597,7 +1605,9 @@ final class Store: ObservableObject {
         do {
             guard let change = try book.change(key, to: draft) else { return nil }
             guard save(book) else { return nil }
-            if draft.dayKey != was.dayKey { rememberMove(was, to: draft.dayKey) }
+            // 2.49: the move carries the change's own moment, so an Undo of this change finds it and takes it out
+            // of the move log (PlanBook.undo looks for `m.at == change.at`; "now" a second time never matched).
+            if draft.dayKey != was.dayKey { rememberMove(was, to: draft.dayKey, at: change.at) }
             return change
         } catch {
             lastProblem = error.localizedDescription

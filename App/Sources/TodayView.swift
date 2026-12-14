@@ -92,6 +92,8 @@ struct TodayView: View {
             header(view, today)
             IllnessStatusArea(open: $wayBackOpen)
             AwayTodayLine()
+            // 2.49: on the first opening each day, what the app did by itself since he last looked.
+            SinceYesterdayCard()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
             // The night's numbers on one line. His own answer is not said there any more (2.36):
             // the framed face in the card below says it. Another app's answer keeps its own line.
@@ -125,6 +127,8 @@ struct TodayView: View {
             }
             // The rule book's one card of the day, right under the morning question.
             SuggestionArea()
+            // 2.49: what he did today, one line each, with Undo where one exists.
+            TodayActionsArea()
             RaceTodayCards()
             if view.plan.isEmpty {
                 // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
@@ -230,7 +234,11 @@ struct TodayView: View {
                     .accessibilityIdentifier("ill-rested-line")
             }
             if !behind.isEmpty, !resting {
-                SectionHeading(text: "Behind you, not recorded")
+                // 2.49: "behind" means one thing (time against the plan, on the week card); this list is of earlier days.
+                SectionHeading(text: "Earlier days, not recorded")
+                if let oldest = behind.map(\.dayKey).min() {
+                    NextLine(text: TodayNext.earlier(oldestDay: oldest), id: "earlier-next").padding(.top, -8).padding(.horizontal, 2)
+                }
                 ForEach(behind) { w in
                     let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
                     ZStack(alignment: .bottomTrailing) {
@@ -604,6 +612,10 @@ struct WeekCard: View {
         // fully done week read "6h 32m of 6h 32m" whatever the watch said.
         let done = days.flatMap(\.training).filter { $0.state == .done }
             .reduce(0.0) { $0 + (Stats.actualSeconds($1, view.mapping) ?? Plan.plannedSeconds($1, view.mapping) ?? 0) }
+        // 2.49: a session planned for today is owed only once it is recorded (or from tomorrow); 2.48: rest days of an illness never.
+        let pace = WeekPace.due(days.flatMap { d in
+            d.training.map { WeekPace.Session(day: d.dayKey, seconds: Plan.plannedSeconds($0, view.mapping) ?? 0, settled: $0.state != .todo) }
+        }, today: today, restDays: rested)
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -626,11 +638,7 @@ struct WeekCard: View {
                         // Extras that count as training: their own time, beside the plan's
                         // and never inside it (his ask, 2026-09-27).
                         let extra = days.flatMap(\.extras).filter(\.isTraining).reduce(0.0) { $0 + $1.seconds }
-                        WeekProgress(done: done, planned: planned,
-                                     // 2.48: rest days of an illness are not owed.
-                                     dueByToday: days.filter { $0.dayKey <= today && !rested.contains($0.dayKey) }
-                                         .reduce(0) { $0 + $1.plannedSeconds },
-                                     extra: extra)
+                        WeekProgress(done: done, planned: planned, dueByToday: pace.due, openToday: pace.openToday, extra: extra)
                     }
                 }
             }
@@ -674,6 +682,10 @@ struct WeekCard: View {
                     }
                 }
             }
+            // 2.49: "behind" ends with what happens next.
+            if planned > 0, WeekPace.isBehind(done: done, dueByToday: pace.due) {
+                NextLine(text: TodayNext.weekBehind(today: today), id: "week-next")
+            }
             if keyOpen { WeekKey(days: days) }
         }
         .padding(16)
@@ -705,7 +717,7 @@ struct WeekKey: View {
                 keyItem(RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(height: 3).frame(maxHeight: .infinity), "Rest day")
             }
             // The words under the bar, which the card's shapes cannot say for themselves.
-            Text("Under the bar: the share of the planned time recorded, and whether you are behind, on track or ahead for today. The grey notch marks where the plan expects you by tonight.")
+            Text("Under the bar: the share of the planned time recorded, and whether you are behind, on track or ahead. A session planned for today counts only once you have recorded it, or from tomorrow. The grey notch marks where the plan expects you now.")
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             Text("+1h extra (amber): time outside the plan that counts as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
@@ -784,6 +796,8 @@ struct WeekProgress: View {
     let done: Double
     let planned: Double
     let dueByToday: Double
+    /* 2.49: planned for today and not recorded yet — said on its own line, never as "behind". */
+    var openToday: Double = 0
     /* Extra activities of this week that count as training. */
     var extra: Double = 0
 
@@ -796,7 +810,7 @@ struct WeekProgress: View {
                     Capsule().fill(Theme.surface2)
                     Capsule().fill(Theme.today).frame(width: max(geo.size.width * share, share > 0 ? 8 : 0))
                     if pace > 0.02, pace < 0.98 {
-                        // Where tonight's session leaves the week, if nothing slips.
+                        // Where the plan expects the week now (2.49: today's open session not counted yet).
                         Capsule().fill(Theme.secondary)
                             .frame(width: 2, height: geo.size.height + 6)
                             .offset(x: geo.size.width * pace - 1)
@@ -810,6 +824,13 @@ struct WeekProgress: View {
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .lineLimit(1).fixedSize()
                 .accessibilityIdentifier("week-pace-words")
+            if let open = WeekPace.todayWords(openToday: openToday) {
+                Text(open)
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Theme.secondary)
+                    .lineLimit(1).fixedSize()
+                    .accessibilityIdentifier("week-today-words")
+            }
             if extra > 0 {
                 Text("+" + WeekPace.duration(extra) + " extra")
                     .font(.caption.weight(.semibold).monospacedDigit())

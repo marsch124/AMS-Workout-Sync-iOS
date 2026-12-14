@@ -1,0 +1,240 @@
+import SwiftUI
+import WorkoutCore
+
+/*
+ * 2.49 "What I did · Undo". After each of his own taps that changes something
+ * (Done, Missed, Move, Take it, Keep my plan, Not done after all) Today and
+ * the session's page show ONE line in one pattern for the rest of that day:
+ * what the app did, then Undo — or, where no real undo exists, where he can
+ * change it. The words and the rules are Core's (TodayActions); this file
+ * keeps the list on this device and draws the line.
+ */
+@MainActor
+final class TodayActionLog: ObservableObject {
+    static let shared = TodayActionLog()
+
+    @Published private(set) var actions: [TodayAction] = []
+    /* An Undo is running: what it does (not done, a move back) is not a new action of his. */
+    private var undoing = false
+    private let key = "todayActions"
+
+    private init() {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_RESET"] != nil { UserDefaults.standard.removeObject(forKey: key) }
+        #endif
+        if let data = UserDefaults.standard.data(forKey: key),
+           let saved = try? JSONDecoder().decode([TodayAction].self, from: data) {
+            actions = saved
+        }
+    }
+
+    private func record(_ a: TodayAction) {
+        guard !undoing else { return }
+        actions = TodayActions.recorded(a, in: actions, today: a.day)
+        save()
+    }
+
+    private func remove(_ id: String) {
+        actions = TodayActions.removed(id, from: actions)
+        save()
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(actions) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    private func name(_ w: Workout) -> String { TodayActions.name(day: w.dayKey, sport: w.discipline.label) }
+
+    // MARK: his taps
+
+    func done(_ w: Workout, seconds: Double?, today: String) {
+        record(TodayAction(day: today, kind: .done, subject: w.key, name: name(w),
+                           minutes: seconds.map { Int(($0 / 60).rounded()) }))
+    }
+
+    func missed(_ w: Workout, today: String) {
+        record(TodayAction(day: today, kind: .missed, subject: w.key, name: name(w)))
+    }
+
+    func notDone(_ w: Workout, today: String) {
+        record(TodayAction(day: today, kind: .notDone, subject: w.key, name: name(w)))
+    }
+
+    func moved(_ w: Workout, to day: String, today: String, changeID: String? = nil) {
+        record(TodayAction(day: today, kind: .moved, subject: w.key, name: name(w), fromDay: w.dayKey, toDay: day, changeID: changeID))
+    }
+
+    func swapped(_ a: Workout, _ b: Workout, today: String) {
+        record(TodayAction(day: today, kind: .swapped, subject: a.key, name: name(a), fromDay: a.dayKey, toDay: b.dayKey,
+                           otherKey: b.key, otherName: name(b)))
+    }
+
+    func took(card id: String, headline: String, today: String) {
+        record(TodayAction(day: today, kind: .took, subject: id, detail: headline))
+    }
+
+    func kept(card id: String, today: String, nextWeek: Bool = false) {
+        record(TodayAction(day: today, kind: .kept, subject: id, detail: nextWeek ? TodayActions.nextWeekDetail : nil))
+    }
+
+    /* A taken card was undone somewhere else on this device (or its line can go): no line left behind. */
+    func forget(subject: String) {
+        guard actions.contains(where: { $0.subject == subject }) else { return }
+        actions.removeAll { $0.subject == subject }
+        save()
+    }
+
+    /* A week-board move taken back with the board's own Undo. */
+    func forget(changeID: String) {
+        guard actions.contains(where: { $0.changeID == changeID }) else { return }
+        actions.removeAll { $0.changeID == changeID }
+        save()
+    }
+
+    // MARK: Undo
+
+    private func now(_ key: String?, _ store: Store) -> TodayActions.SessionNow? {
+        guard let key, let w = store.workout(key) else { return nil }
+        return TodayActions.SessionNow(day: w.dayKey, done: w.logged && !w.missed, missed: w.missed)
+    }
+
+    func canUndo(_ a: TodayAction, store: Store) -> Bool {
+        #if DEBUG
+        if a.subject.hasPrefix("sample-") { return TodayActions.hasUndo(a.kind) }
+        #endif
+        guard TodayActions.hasUndo(a.kind) else { return false }
+        if a.kind == .took { return SuggestionKeeper.shared.changed?.id == a.subject }
+        guard store.canLog else { return false }
+        return TodayActions.canUndo(a, session: now(a.subject, store), other: now(a.otherKey, store))
+    }
+
+    func undo(_ a: TodayAction, store: Store) {
+        guard canUndo(a, store: store) else { return }
+        undoing = true
+        defer { undoing = false }
+        switch a.kind {
+        case .done:
+            guard let w = store.workout(a.subject) else { return }
+            store.notDone(w)
+            remove(a.id)
+        case .moved:
+            guard let w = store.workout(a.subject), let from = a.fromDay else { return }
+            // A move made as a change to the plan goes back as that change; else the same way it came.
+            if let id = a.changeID, store.canUndo(id) { store.undoChange(id) } else { store.move(w, to: from) }
+            remove(a.id)
+        case .swapped:
+            guard let w = store.workout(a.subject), let other = a.otherKey.flatMap({ store.workout($0) }) else { return }
+            store.swap(w, other)
+            remove(a.id)
+        case .took:
+            let keeper = SuggestionKeeper.shared
+            keeper.undo()
+            // Still "Changed": the undo was refused, and the keeper's grey line says why.
+            if keeper.changed?.id != a.subject { remove(a.id) }
+        case .missed, .kept, .notDone:
+            break
+        }
+    }
+
+    // MARK: pictures (DEBUG)
+
+    #if DEBUG
+    /* AMSWS_ACTIONS=1: four invented lines on Today (done, moved, missed, kept), for pictures. */
+    func debugSeed(today: String) {
+        guard ProcessInfo.processInfo.environment["AMSWS_ACTIONS"] != nil, !actions.contains(where: { $0.subject.hasPrefix("sample-") }) else { return }
+        let t = Date()
+        actions = [
+            TodayAction(day: today, kind: .kept, subject: "sample-4", at: t.addingTimeInterval(-40)),
+            TodayAction(day: today, kind: .missed, subject: "sample-3", name: "Mon swim", at: t.addingTimeInterval(-30)),
+            TodayAction(day: today, kind: .moved, subject: "sample-2", name: "Thu swim", fromDay: PlanView.addDays(today, 1),
+                        toDay: PlanView.addDays(today, 2), at: t.addingTimeInterval(-20)),
+            TodayAction(day: today, kind: .done, subject: "sample-1", name: TodayActions.name(day: today, sport: "run"), minutes: 45, at: t)
+        ]
+    }
+    #endif
+}
+
+/* One line: what the app did · Undo (or where to change it). `n` is its place in the list, for the identifiers. */
+struct TodayActionLine: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var log = TodayActionLog.shared
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    let action: TodayAction
+    let n: Int
+
+    var body: some View {
+        let undoable = log.canUndo(action, store: store)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                (Text(TodayActions.what(action)).fontWeight(.semibold).foregroundColor(Theme.text)
+                 + Text(" \u{00B7} " + (TodayActions.instead(action, canUndo: undoable) ?? "")).foregroundColor(Theme.secondary))
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(TodayActions.sentence(action, canUndo: undoable))
+                    .accessibilityIdentifier("today-action-\(n)")
+                if undoable {
+                    Button("Undo") { log.undo(action, store: store) }
+                        .settingsButton(tint: Theme.plan)
+                        .accessibilityIdentifier("today-action-undo-\(n)")
+                }
+                Spacer(minLength: 0)
+            }
+            if action.kind == .took, undoable {
+                NextLine(text: TodayNext.changed, id: "today-action-next-\(n)")
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+    }
+}
+
+/* Today: every line of today, newest first, right under the suggestion's place. One hook in TodayView. */
+struct TodayActionsArea: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var log = TodayActionLog.shared
+
+    var body: some View {
+        let lines = TodayActions.shown(log.actions, today: store.today)
+        if lines.isEmpty {
+            // Nothing to show: no room taken either (the page spaces its rows 14 apart).
+            Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)
+                #if DEBUG
+                .onAppear { log.debugSeed(today: store.today) }
+                #endif
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(lines.enumerated()), id: \.element.id) { i, a in
+                    TodayActionLine(action: a, n: i)
+                }
+            }
+        }
+    }
+}
+
+/* A session's page: the line of the action made on this session today, if any. One hook in SessionView. */
+struct SessionActionLine: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var log = TodayActionLog.shared
+    let key: String
+
+    var body: some View {
+        if let a = TodayActions.line(forSession: key, in: log.actions, today: store.today) {
+            TodayActionLine(action: a, n: 0)
+        }
+    }
+}
+
+/* 2.49 "What happens next": the one sentence that ends a status on Today. Grey, small, never a button. */
+struct NextLine: View {
+    let text: String
+    let id: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption).foregroundStyle(Theme.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier(id)
+    }
+}

@@ -192,6 +192,12 @@ struct LogFormView: View {
             guard extras.apply(to: workout.key, extrasApply) else { problem = notKept; return }
             if usedHealth { HealthMark.remember(workout) }
             let entry = LogForm.entry(from: changes, distanceUnit: distanceUnit)
+            // 2.49: a session logged with details for the first time is "Marked done" on Today, with Undo;
+            // a correction of one already done is not a new action.
+            if store.canLog, !workout.logged || workout.missed {
+                TodayActionLog.shared.done(workout, seconds: parseDuration(values["actualDuration"]) ?? Plan.plannedSeconds(workout, mapping),
+                                           today: store.today)
+            }
             store.log(workout, entry)
             saved = true
             dismiss()

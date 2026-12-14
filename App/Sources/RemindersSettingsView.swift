@@ -187,6 +187,8 @@ struct SundayCardView: View {
                         Spacer(minLength: 0)
                     }
                 }
+                // 2.49: when the card goes by itself.
+                NextLine(text: TodayNext.sundayCard(monday: card.monday), id: "sunday-card-next")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)

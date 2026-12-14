@@ -137,7 +137,7 @@ final class SuggestionKeeper: ObservableObject {
     /* The card waiting for his answer. */
     var card: SuggestionEntry? { cardsOn && !quiet ? keep.openEntry(on: today) : nil }
 
-    /* A card taken today: "Changed — Undo" in its place until the day ends. */
+    /* A card taken today: its line with Undo (TodayActionLine) shows until the day ends. */
     var changed: SuggestionEntry? { cardsOn ? keep.changedEntry(on: today) : nil }
 
     /* The calm line where a card was put away or could not be undone, today only. */
@@ -336,6 +336,7 @@ final class SuggestionKeeper: ObservableObject {
         guard !moves.isEmpty else {
             keep.answer(entry.id, .took(index), on: today)
             save()
+            TodayActionLog.shared.took(card: entry.id, headline: headline(entry, index), today: today)
             return
         }
         let line = headline(entry, index)
@@ -359,6 +360,9 @@ final class SuggestionKeeper: ObservableObject {
             save()
         } else if made?.isEmpty == true {
             putAway(entry)
+        } else if made != nil {
+            // 2.49: "Changed your plan: … · Undo" on Today for the rest of the day.
+            TodayActionLog.shared.took(card: entry.id, headline: line, today: today)
         }
     }
 
@@ -373,6 +377,8 @@ final class SuggestionKeeper: ObservableObject {
         guard readable, let entry = card else { return }
         keep.answer(entry.id, .keptPlan, on: today)
         save()
+        // 2.49: one line where the card was, so the tap leaves something behind.
+        TodayActionLog.shared.kept(card: entry.id, today: today)
     }
 
     func undo() {
@@ -395,6 +401,7 @@ final class SuggestionKeeper: ObservableObject {
         }
         keep.undo(entry.id)
         save()
+        TodayActionLog.shared.forget(subject: entry.id)
     }
 
     func headline(_ e: SuggestionEntry, _ index: Int) -> String {
@@ -417,8 +424,13 @@ final class SuggestionKeeper: ObservableObject {
         return RuleBookWords.ladderStatus(ladder, today: today)
     }
 
-    /* Opening the Stop sign pauses at once, as its words say; any open card is put away. */
-    func openedStopSign() {
+    /*
+     * 2.49: the pause starts only when he taps "Pause suggestions" on the Stop sign page — opening
+     * the page changes nothing. Any open card is put away. The tap writes the same `stopSignSince`
+     * as before, so a pause an older build started by opening the page reads the same and ends the
+     * same way, and pause.json (shared with his other devices) is unchanged.
+     */
+    func pauseForStopSign() {
         guard readable, !paused else { return }
         let was = keep.pause
         keep.health.stopSignSince = today
@@ -427,7 +439,7 @@ final class SuggestionKeeper: ObservableObject {
         tapsChanged(from: was)
     }
 
-    /* "Opened by mistake": only the day it was opened. The cards it put away come back. */
+    /* "I tapped this by mistake": only the day the pause began. The cards it put away come back. */
     var mayUndoStopSign: Bool { readable && paused && keep.health.stopSignSince == today }
 
     func stopSignByMistake() {

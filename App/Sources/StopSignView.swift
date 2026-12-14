@@ -6,9 +6,12 @@ import WorkoutCore
  * book as they are — this page adds no advice of its own and never reads a
  * watch number. The heading alone is in the app's red.
  *
- * The words say the app pauses all suggestions, so opening the page pauses
- * at once (and puts away a card that was open). "Opened by mistake" takes it
- * back the same day; after that only "A doctor has seen me" ends the pause.
+ * 2.49: opening the page changes nothing. The pause starts only when he taps
+ * "Pause suggestions" (which also puts away a card that was open); before the
+ * tap the page says what the tap does and how the pause ends. "I tapped this
+ * by mistake" takes it back the same day; after that only "A doctor has seen
+ * me" ends the pause. A pause an older build started by opening the page is
+ * the same pause: it reads here the same and ends the same way.
  *
  * The illness questions have a page of their own (IllnessView): a cold never
  * has to read "Stop training now".
@@ -28,9 +31,11 @@ struct StopSignView: View {
                             .accessibilityIdentifier("stop-title")
                         Text(RuleBookWords.stopSignSigns).font(.body).foregroundStyle(Theme.text)
                         Text(RuleBookWords.stopSignDoctor).font(.body).foregroundStyle(Theme.text)
-                        Text(RuleBookWords.stopSignPause).font(.subheadline).foregroundStyle(Theme.secondary)
-                        Text(RuleBookWords.stopSignFooter).font(.caption).italic().foregroundStyle(Theme.secondary)
                         if keeper.paused {
+                            // Paused (by the button, or by an older build on opening): since when, and the one way out.
+                            ForEach(TodayNext.whilePaused(since: keeper.ladder.from, today: keeper.today), id: \.self) { line in
+                                Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
+                            }
                             HStack(spacing: 8) {
                                 Text(RuleBookWords.pausedLabel).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                                     .accessibilityIdentifier("stop-paused")
@@ -39,9 +44,21 @@ struct StopSignView: View {
                                     .accessibilityIdentifier("stop-doctor")
                             }
                             .padding(.top, 2)
+                        } else {
+                            // Not paused: what the tap does and how the pause ends, then the tap itself.
+                            ForEach(TodayNext.beforePause, id: \.self) { line in
+                                Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
+                            }
+                            Button { keeper.pauseForStopSign() } label: {
+                                Text(TodayNext.pauseButton).font(.headline).frame(maxWidth: .infinity, minHeight: 40)
+                            }
+                            .buttonStyle(.borderedProminent).tint(Theme.mainButton)
+                            .disabled(!keeper.notesReadable)
+                            .accessibilityIdentifier("stop-pause")
                         }
+                        Text(RuleBookWords.stopSignFooter).font(.caption).italic().foregroundStyle(Theme.secondary)
                         if keeper.mayUndoStopSign {
-                            Button("Opened by mistake") {
+                            Button(TodayNext.pauseByMistake) {
                                 keeper.stopSignByMistake()
                                 dismiss()
                             }
@@ -68,7 +85,6 @@ struct StopSignView: View {
                         .accessibilityIdentifier("stop-close")
                 }
             }
-            .onAppear { keeper.openedStopSign() }
         }
     }
 }
