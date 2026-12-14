@@ -26,9 +26,9 @@ extension RuleBookWords {
     /* Step 3 when the easy week cannot be brought forward: the next three days easy instead. */
     public static let whyTiredLong = "Why: tired signs for over a week."
     public static let whyTwoTiredWeeks = "Why: two tired weeks in a row — your plan\u{2019}s rules say: easy week now."
-    public static let whyMissedKey = "Why: you missed 2 days; your plan\u{2019}s rules keep the hard session and drop an easy one."
+    public static let whyMissedKey = "Why: you missed 2 days; your plan\u{2019}s rules keep the starred main session and drop an easy one."
     public static func whyMissedKey(days: Int) -> String {
-        "Why: you missed \(days) days; your plan\u{2019}s rules keep the hard session and drop an easy one."
+        "Why: you missed \(days) days; your plan\u{2019}s rules keep the starred main session and drop an easy one."
     }
     public static func whyBackShort(days: Int) -> String { "Why: welcome back after \(days) days off; ease in for two days." }
     public static let whyBackLong = "Why: welcome back. Your plan\u{2019}s rules: one easy week for each week off."

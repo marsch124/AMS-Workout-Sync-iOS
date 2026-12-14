@@ -101,7 +101,7 @@ public enum ClaudeAsk {
             "A week never goes over the planned minutes it first had.",
             "A week may grow only up to \(ramp) per cent above the average of the last \(s.rampWeeks) weeks.",
             "A long ride or long run grows a step at a time: about \(step) per cent, at least \(s.longStepMinRide) minutes for a ride and \(s.longStepMinRun) for a run, from the longest of the last \(s.lookBackDays) days.",
-            "Protected sessions (the starred hard sessions, easy weeks and the taper) are never cut, shortened, made easier or moved by a suggestion; easy weeks and the taper only get easier.",
+            "Protected sessions (the starred main sessions, easy weeks and the taper) are never cut, shortened, made easier or moved by a suggestion; easy weeks and the taper only get easier.",
             "A suggestion never makes anything harder or longer and never adds a session.",
             "A missed session is gone for ever: nothing is made up, done later or added elsewhere.",
             "The Monday swim never goes two weeks running.",

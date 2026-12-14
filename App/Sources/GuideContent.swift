@@ -187,7 +187,7 @@ enum GuideContent {
         ]),
         GuideSection(id: "glance", title: "At a glance", picture: "glance",
                      marks: [GuideMark(1, 462, 76), GuideMark(2, 434, 247), GuideMark(3, 965, 267), GuideMark(4, 470, 489), GuideMark(5, 700, 489), GuideMark(6, 1003, 470)], lines: [
-            .n(1, "Six tiles: days to the race, hours done of hours planned so far, hard sessions done, your phase, hours of the season, and your extras."),
+            .n(1, "Six tiles: days to the race, hours done of hours planned so far, starred main sessions done, your phase, hours of the season, and your extras."),
             .n(2, "Hours, week by week: the outline is the planned time, the coloured fill is what you did, in each sport's colour."),
             .n(3, "T is a test week, S a race simulation, the flag the race week; today's week has a green outline."),
             .n(4, "The race and How the plan is built: distances, the course, your rest day, swims and strength a week, and the rhythm."),

@@ -108,7 +108,7 @@ final class RuleBookTriggerTests: XCTestCase {
         XCTAssertEqual(card?.trigger, .t2)
         XCTAssertEqual(card?.moves, [.moveToDay(session: f.id(2, "Trainer tempo"), day: d(2, 3)), .drop(session: f.id(2, "Steady easy run"))])
         XCTAssertEqual(card?.headline, "Tue bike → Thu (instead of the easy run)")
-        XCTAssertEqual(card?.why, "Why: you missed 2 days; your plan\u{2019}s rules keep the hard session and drop an easy one.")
+        XCTAssertEqual(card?.why, "Why: you missed 2 days; your plan\u{2019}s rules keep the starred main session and drop an easy one.")
         XCTAssertEqual(card?.otherChoices.count, 1)
     }
 

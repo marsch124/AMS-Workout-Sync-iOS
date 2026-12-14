@@ -554,7 +554,7 @@ public struct PlanBook: Codable, Equatable {
         if a.intensity != b.intensity { note(a.intensity, b.intensity) }
         if a.title != b.title { note(a.title, b.title) }
         if a.purpose != b.purpose { note(a.purpose, b.purpose) }
-        if a.isKey != b.isKey { note(a.isKey ? "hard session" : "ordinary session", b.isKey ? "hard session" : "ordinary session") }
+        if a.isKey != b.isKey { note(a.isKey ? "main session \u{2605}" : "ordinary session", b.isKey ? "main session \u{2605}" : "ordinary session") }
         return (before.joined(separator: " · "), after.joined(separator: " · "))
     }
 

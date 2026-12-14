@@ -482,7 +482,7 @@ struct GlanceData {
         }
         let keys = Glance.keys(view.plan, today: today)
         let anyKey = view.plan.contains { $0.isKey }
-        tiles.append(Tile(id: "key", figure: anyKey ? "\(keys.done) of \(keys.due)" : "\u{2014}", label: "\u{2605} hard sessions",
+        tiles.append(Tile(id: "key", figure: anyKey ? "\(keys.done) of \(keys.due)" : "\u{2014}", label: "\u{2605} main sessions",
                           note: !anyKey ? "no \u{2605} in this plan" : keys.missed == 0 ? "none missed" : "\(keys.missed) missed"))
         if let i = current {
             let w = weeks[i]
