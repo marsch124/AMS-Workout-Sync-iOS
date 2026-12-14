@@ -467,13 +467,11 @@ final class SuggestionKeeper: ObservableObject {
     func ill(_ kind: RBIllness) {
         guard readable else { return }
         let was = keep.pause
-        var next = keep.health; next.illSince = today
+        // 2.49: an illness on top of a way back counts from the first ill day (RuleBook.fallIll).
+        let next = RuleBook.fallIll(keep.health, kind: kind, today: today, settings: keep.settings)
         // 2.48: an earlier illness stays in the list of ways back (Progress).
         keep.illReplacedOn = keep.rememberIllness(keep.health, replacedBy: next) ? today : nil
-        keep.health.illSince = today
-        keep.health.illness = kind
-        keep.health.symptomFreeSince = nil
-        keep.health.stillNotRight = []
+        keep.health = next
         keep.putAwayOpen(.paused, on: today)
         tapsChanged(from: was)
         check(.morning)
@@ -489,10 +487,13 @@ final class SuggestionKeeper: ObservableObject {
         keep.health.illness = nil
         keep.health.symptomFreeSince = nil
         keep.health.stillNotRight = []
+        keep.health.wayBackFrom = nil
+        keep.health.illBack = []
         // 2.48: the mistaken tap replaced an earlier illness today: that one comes back as it was.
         if keep.illReplacedOn == today, let before = keep.pastIllness.popLast() {
             keep.health.illSince = before.illSince; keep.health.illness = before.illness
             keep.health.symptomFreeSince = before.symptomFreeSince; keep.health.stillNotRight = before.stillNotRight
+            keep.health.wayBackFrom = before.wayBackFrom; keep.health.illBack = before.illBack
         }
         keep.illReplacedOn = nil
         // A card the illness made today goes too; one it put away comes back.
@@ -511,10 +512,19 @@ final class SuggestionKeeper: ObservableObject {
         check(.morning)
     }
 
-    func stillNotRight() {
+    /* 2.49 "Not well after all": what he may answer on the step he is on (empty: no button). */
+    var notWellChoices: [RBNotWell] {
+        readable ? RuleBook.notWellChoices(keep.health, keep.settings, today: today) : []
+    }
+
+    /* 2.49: his answer to "What is it?" — only ever more careful (RuleBook.notWell). An open card is put away; the step offers its own again. */
+    func notWell(_ what: RBNotWell) {
         guard readable else { return }
         let was = keep.pause
-        if !keep.health.stillNotRight.contains(today) { keep.health.stillNotRight.append(today) }
+        let next = RuleBook.notWell(keep.health, what, today: today, settings: keep.settings)
+        guard next != keep.health else { return }
+        keep.health = next
+        keep.putAwayOpen(.paused, on: today)
         tapsChanged(from: was)
         check(.morning)
     }
@@ -546,6 +556,10 @@ final class SuggestionKeeper: ObservableObject {
         // 2.48: a new illness tapped on another device: the one before it stays in the list of ways back.
         keep.rememberIllness(was.health, replacedBy: now.health)
         keep.takePause(now)
+        // 2.49: a new illness tapped on a device still on 2.48 came without its first ill day: counted here, by the same rule.
+        if let ill = now.health.illSince, let before = was.health.illSince, before < ill, now.health.wayBackFrom == nil, let kind = now.health.illness {
+            keep.health.wayBackFrom = RuleBook.fallIll(was.health, kind: kind, today: ill, settings: keep.settings).wayBackFrom
+        }
         if !quietBefore && (quiet || PauseShare.illOn(now.health) && !PauseShare.illOn(was.health)) {
             keep.putAwayOpen(.paused, on: today)
         }
