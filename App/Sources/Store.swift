@@ -497,6 +497,23 @@ final class Store: ObservableObject {
     }
 
     /*
+     * 2.48 "Not done after all": a done session goes back to not done. It travels the way a log does —
+     * queued first, then written (PlanBook.takeBack in the app's plan; emptied result cells in Excel).
+     * A log still waiting on this phone was never written, so it is simply dropped from the waiting list.
+     */
+    func notDone(_ workout: Workout) {
+        guard canLog, workout.logged, !workout.missed else { return }
+        queue.removeAll { $0.extra == nil && $0.workoutKey == workout.key && $0.entry.moveTo == nil }
+        if workout.loggedInSheet {
+            var entry = LogEntry()
+            entry.notDone = true
+            queue.append(QueuedEntry(workout: workout, entry: entry))
+        }
+        saveQueue()
+        syncNow()
+    }
+
+    /*
      * "How hard was it?" — one tap, 1 to 10, into the plan's own Effort
      * column: the same box the log form calls Effort, so nothing new is added
      * to the workbook. Whatever is still waiting for this session travels

@@ -395,6 +395,12 @@ public enum NeighbourRules {
         return (done, planned)
     }
 
+    /* 2.48: he took this session back to not done himself ("Not done after all"). */
+    public static func takenBackByHim(_ w: Workout) -> Bool { w.results[PlanBook.notDoneField] != nil }
+
+    /* 2.48: a session an automatic tick may take: still to do, not missed, and never taken back by him. */
+    public static func openForATick(_ w: Workout) -> Bool { !w.logged && !w.missed && !takenBackByHim(w) }
+
     /* Where a session's tick came from: what is waiting to be written first, else what the plan holds. */
     public static func tickedFrom(_ w: Workout) -> String? {
         if let p = w.pending, !p.missed, let from = p.tickedFrom, !from.isEmpty { return from }

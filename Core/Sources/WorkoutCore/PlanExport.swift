@@ -153,6 +153,15 @@ public enum PlanExport {
         return bytes
     }
 
+    /* 2.48: a session taken back to not done keeps its note; a spreadsheet has no box for "taken back", so there
+       the row with the note reads as logged. Only that case differs, and it is expected. */
+    private static func asASheetReads(_ w: Workout) -> Bool {
+        guard w.results[PlanBook.notDoneField] != nil else { return w.loggedInSheet }
+        var results = w.results
+        results[PlanBook.notDoneField] = nil
+        return Plan.isLogged(results)
+    }
+
     /* The copy read back and held against the book. A session made in the app is found by its day, sport and words. */
     static func mismatches(_ bytes: Data, _ book: PlanBook) throws -> [String] {
         let wb = try Workbook(data: bytes)
@@ -174,12 +183,12 @@ public enum PlanExport {
             let twin = byKey[w.key] ?? read.first { $0.dayKey == w.dayKey && $0.title == w.title && $0.disciplineRaw == w.disciplineRaw }
             guard let o = twin else { out.append("\(w.title) on \(w.dayKey) is not in the copy"); continue }
             if o.dayKey != w.dayKey || o.disciplineRaw != w.disciplineRaw || o.title != w.title
-                || o.planned != w.planned || o.missed != w.missed || o.loggedInSheet != w.loggedInSheet {
+                || o.planned != w.planned || o.missed != w.missed || o.loggedInSheet != asASheetReads(w) {
                 out.append("\(w.title) on \(w.dayKey) reads differently in the copy")
                 continue
             }
             if let star = starred(o), star != w.isKey { out.append("\(w.title) on \(w.dayKey): the key-session star differs in the copy") }
-            for field in Set(w.results.keys).union(o.results.keys) where field != PlanBook.tickedFromField
+            for field in Set(w.results.keys).union(o.results.keys) where field != PlanBook.tickedFromField && field != PlanBook.notDoneField
                 && w.results[field]?.text != o.results[field]?.text {
                 out.append("\(w.title) on \(w.dayKey): \(field) reads differently in the copy")
             }

@@ -143,6 +143,9 @@ public struct PlanBook: Codable, Equatable {
     public static let appSheet = "App"
     /* 2.16: the result box that says which neighbour app ticked a session. It lives in the app only: no column in Excel. */
     public static let tickedFromField = "tickedFrom"
+    /* 2.48: the result box that says he took a done session back himself ("Not done after all"). App only, like tickedFrom:
+       it keeps the session not done although his note stays, and keeps every automatic tick away from it. */
+    public static let notDoneField = "notDone"
 
     public var format: Int = PlanBook.currentFormat
     public var sessions: [Workout]
@@ -294,6 +297,12 @@ public struct PlanBook: Codable, Equatable {
         guard let found, let i = sessions.firstIndex(where: { $0.key == found.key }) else {
             throw BookError.noSession(queued.title)
         }
+        // 2.48 "Not done after all": the log is taken out, by the one function that does it.
+        if queued.entry.notDone {
+            guard takeBack(found.key, now: now) else { return .dropped }
+            remember(queued.id, now: now)
+            return .written
+        }
         var w = sessions[i]
         var entry = queued.entry
         // The weekday is worked out from the date now, not kept beside it.
@@ -316,6 +325,8 @@ public struct PlanBook: Codable, Equatable {
                 wroteLog = true
             }
         }
+        // 2.48: logged (or marked missed) again after "Not done after all": the taken-back mark goes.
+        if wroteLog { w.results[PlanBook.notDoneField] = nil }
         w.loggedInSheet = Plan.isLogged(w.results)
         w.missed = w.results["done"].map { normalise($0.text) == normalise(mapping.missedValue) } ?? false
         // 2.16: where a tick came from travels with the log (never into Excel). An effort or a changed
@@ -337,6 +348,30 @@ public struct PlanBook: Codable, Equatable {
         if wroteLog || !movedDay { stamps["log:" + w.key] = now }
         remember(queued.id, now: now)
         return .written
+    }
+
+    /*
+     * 2.48 "Not done after all": a done session goes back to not done.
+     *
+     * Everything logged is removed (Plan.takenBack); his note stays. The log's mark is set to now, as for
+     * any log, so the newer "nothing logged" wins over the older tick on his other devices. The taken-back
+     * mark in the results (and the log mark) keep Garmin, Workout Companion and Magic Morning from ticking
+     * it again by themselves. A session that is not done, or is marked missed, is left exactly as it is: false.
+     */
+    @discardableResult
+    public mutating func takeBack(_ key: String, now: Date = Date()) -> Bool {
+        guard let i = sessions.firstIndex(where: { $0.key == key }) else { return false }
+        var w = sessions[i]
+        guard Plan.isLogged(w.results), !w.missed else { return false }
+        w.results = Plan.takenBack(w.results)
+        w.loggedInSheet = false
+        w.logged = false
+        w.missed = false
+        w.pending = nil
+        w.pendingMove = nil
+        sessions[i] = w
+        stamps["log:" + key] = now
+        return true
     }
 
     /* The list is oldest first (a merge keeps it so), so the ones trimmed off the front are the oldest. */

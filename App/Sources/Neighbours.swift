@@ -219,7 +219,8 @@ final class Neighbours: ObservableObject {
         let sessions = store.displayed
         func todo(_ sport: String) -> [(key: String, day: String)] {
             sessions.filter {
-                $0.discipline.id == sport && !$0.logged && !$0.missed && !store.isWaiting($0.key)
+                // 2.48: never one he took back himself with "Not done after all".
+                $0.discipline.id == sport && NeighbourRules.openForATick($0) && !store.isWaiting($0.key)
                     && $0.dayKey <= day && $0.dayKey >= oldest
             }.map { (key: $0.key, day: $0.dayKey) }
         }
