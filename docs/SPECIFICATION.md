@@ -4258,6 +4258,10 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.49.2 (133) — 14 December 2026
+
+Guide pictures only. 28 pictures in `App/Resources/Guide` retaken from the 2.49 screens (fixture plan, `tools/guide-pictures.py`); 8 parts that had none now have `picture:` set in `GuideContent.swift`: `notwell`, `waylength`, `illrace`, `undoline`, `sinceyesterday`, `bigweek`, `sore`, `connections`. The `nextweek` part stays words-only (its two cards need a real Sunday with a next week in the plan). Circles moved on `today`, `ill`, `suggest`, `done`, `stop`, `claude`. New picture switch (Debug only): `AMSWS_CLAUDE_SCROLL=key` scrolls Settings › Claude to the key area (`claude-keyarea`). Stop sign guide lines rewritten to match 2.49 (pause starts only on Pause suggestions). The course (`docs/intro`) now teaches 2.49.1 (132): 25 chapters, 475 steps.
+
 ## New in 2.49.1 (132) — 14 December 2026
 
 Rule T2 ("a missed main session in a 2–3 day gap": move it to a later day in place of an easy session) is no longer asked: `RuleBook.evaluate` leaves `t2MissedKey` out of its order. His principle, 14 December 2026: a missed session is gone for ever. The function and the trigger value `.t2` stay so old log entries read. Test: `RuleBookTriggerTests.testAMissedMainSessionIsNeverOfferedOnALaterDay`. Wherever older sections of this document describe T2, it no longer fires.

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01839D19D3FD338A1144F89F /* guide-illrace-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D4C9BD080AA0BA2B2B6CF6BA /* guide-illrace-night.jpg */; };
 		0346AE9A85D1D4E071D72D6E /* guide-icloud-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 88428C8A8004D38697F55697 /* guide-icloud-night.jpg */; };
 		03B2295206446CAAF8612BEA /* guide-reminders-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3708D66082BCB6EEAAD2F8BC /* guide-reminders-day.jpg */; };
 		0472DFF26CE85F3ADE7D8932 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A14825F875D7AF6B7EE715C /* Store.swift */; };
@@ -19,6 +20,7 @@
 		0911A9A46C299D035C2C1DFA /* WideRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1F16D5080FB2389E905D5B /* WideRoot.swift */; };
 		093E4B9C14CE62FF637391D1 /* GlancePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8768396204258E5475E66EF3 /* GlancePage.swift */; };
 		0A0649323AF4AF47F38B69B1 /* guide-coach-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C85E7A0443B5C0BF37F73211 /* guide-coach-night.jpg */; };
+		0A3C7227BD417E68364BB1FF /* guide-undoline-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0E790FC9B6EAF5E4CE67AD65 /* guide-undoline-night.jpg */; };
 		0B8C957EC87FFD91130E22E4 /* DoneTable233UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 659245A28A7F49B74B91F3D1 /* DoneTable233UITests.swift */; };
 		0C88FD9016B514E03610A394 /* GearLimitCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5374ED509DFA72A92B14E34 /* GearLimitCard.swift */; };
 		0E8AF5868880684893F5EAD5 /* guide-coachcard-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F0495EED131DB66F14FB777C /* guide-coachcard-day.jpg */; };
@@ -56,6 +58,7 @@
 		2C53F81FAA4B04B0F30075BB /* MonthReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB465B75555C1C3005BC6FA /* MonthReport.swift */; };
 		2D300B276F9CD592D072EEFB /* ClaudeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94330FB5692E564AA2B91591 /* ClaudeUITests.swift */; };
 		33E9F11BC35EB1170274CFF4 /* PlanMaker30UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD73FBA0AD41800B980E3904 /* PlanMaker30UITests.swift */; };
+		35C59F870A7BAD94679DD2EA /* guide-sinceyesterday-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 70967C55ABAFA0B62FB7EFD1 /* guide-sinceyesterday-day.jpg */; };
 		35CBC167AAA902F4CC75CE7E /* MobilityStrengthUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 319F0549C540A2EDDBB69590 /* MobilityStrengthUITests.swift */; };
 		36ECF1A0224E27A99BE100B9 /* CoachSwimCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = E614B6132D6E5A5C235A1434 /* CoachSwimCheck.swift */; };
 		3702A4225E4FCC7EADCA4E99 /* Body29HealthUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45B07C8CAA3448D16A80CF30 /* Body29HealthUITests.swift */; };
@@ -64,6 +67,7 @@
 		37FA921238EAB765CEADB40C /* ProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8173903887939F8A3DB90D8D /* ProgressView.swift */; };
 		39229293EBBC81D1233ABA89 /* WeekShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AC38687DEEFFC0C4A10C92 /* WeekShapeView.swift */; };
 		397F613B7445E14D20C9656C /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C2CB3C689413A3D9CB97FA7 /* Photos.swift */; };
+		3A4B50CBBA8DD7F7C1356F7E /* guide-illrace-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 544B0C146D4562FE6C219D6D /* guide-illrace-day.jpg */; };
 		3A8F87C53AD72EF415692796 /* BodyGymCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7135BAD6452E97AA2684719C /* BodyGymCard.swift */; };
 		3B18EC3B9D29DE2C27133D11 /* WorkoutCore in Frameworks */ = {isa = PBXBuildFile; productRef = D690C9E09EB79AAE0C30F1A6 /* WorkoutCore */; };
 		3BB8F961867ADC0B0AEEF892 /* guide-suggest-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EA8998533053C0ECF4F9F28F /* guide-suggest-night.jpg */; };
@@ -78,6 +82,7 @@
 		458F12A0700DC79E048C420E /* ReturnLadderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDDFDBF5AAF5A1A45839BE16 /* ReturnLadderCard.swift */; };
 		471B36691DF8E3320B3E1BEB /* guide-claude-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D94CB5D58D4C895E1F4C8087 /* guide-claude-night.jpg */; };
 		477B162DD7A4C7E81617AD35 /* guide-watch-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 81AFE7EAB659ADB47BFAE53A /* guide-watch-day.jpg */; };
+		4831523B64DE32BC77AF96C3 /* guide-bigweek-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9442C637FD734EFF3A906976 /* guide-bigweek-night.jpg */; };
 		48F426EBE5EB49436F5CF356 /* IllnessStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0232086CBA9A3BE7E9C316AF /* IllnessStatusView.swift */; };
 		4A575EF8582C99D1C6D8627F /* guide-coachcard-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 68E49C992127A516841F4C0A /* guide-coachcard-night.jpg */; };
 		4AAA8DDCB6744C9CE66D83BD /* CoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126CD22B8B8C392770D51AB3 /* CoachView.swift */; };
@@ -109,6 +114,7 @@
 		601D5017798DB85BC0123AB3 /* Coach242UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1A624BF49AEE3DA4EEA679 /* Coach242UITests.swift */; };
 		60397047CF301F1DF40A0239 /* KeyCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6090A62F8CCF0EC2AA253E3F /* KeyCommands.swift */; };
 		626D40FACA01AA7EC4D55970 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E3DEEE01504BE66D135FE3 /* Theme.swift */; };
+		6675BA9A4A2ED9A5098B8A99 /* guide-sinceyesterday-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 29C90CD5F3A15A2396F96531 /* guide-sinceyesterday-night.jpg */; };
 		66D43D228DD0E678D8D24C97 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338EA2CFBED1B8532ED07B0A /* Device.swift */; };
 		672F33870D794A985608A0C4 /* guide-garmin-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D17F8BB5959EBB5190F1E565 /* guide-garmin-night.jpg */; };
 		6898B8475F234E9F86A98113 /* guide-ill-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B1F8BE68C407C41357801886 /* guide-ill-night.jpg */; };
@@ -126,6 +132,7 @@
 		74E4C6E06ACBF44CA1AFFB21 /* AwayViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2BD8A70242934CFF875BDF /* AwayViews.swift */; };
 		75EFADD6147E36500D85C13A /* LoadViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F207F8087FE96E561398E475 /* LoadViews.swift */; };
 		75F5CFC5F41B6C17FB4F7DAB /* guide-zones-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 044536F3F63032A1790ED6B0 /* guide-zones-night.jpg */; };
+		762C0728C6405538E075C11D /* guide-connections-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FBFC970CAB82299391C0DBF6 /* guide-connections-night.jpg */; };
 		76F5DE06B07EC381A7F6420E /* WideLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84DA25EDF09C4F7F82CEA2D4 /* WideLayout.swift */; };
 		784B6E81279BB6F8B0B64AAB /* guide-zones-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B2745EF299285D71F85819ED /* guide-zones-day.jpg */; };
 		7869DBA45D80277ABDD9DB33 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70231C046226474A30263864 /* SettingsView.swift */; };
@@ -154,6 +161,7 @@
 		8BCF9314C3090647961302B5 /* GearLimit230UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7F4424E6C28ACF1B6CD0DC /* GearLimit230UITests.swift */; };
 		8C66BAC44DE84DD3BED771DB /* WeekSoFarStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288F229B5D5DF7783E02FC03 /* WeekSoFarStrip.swift */; };
 		8C708378DBFA51487F8EB039 /* Dropbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8818CC51AEF0EDFF1D1E9A41 /* Dropbox.swift */; };
+		8C9F6C20E82493222F2EE179 /* guide-sore-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 31E9740FDD9410D2D66FDE21 /* guide-sore-day.jpg */; };
 		8D9450681E2C632AD96D4DF1 /* guide-todaydown-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 36E70C0095364A3431DF5BBC /* guide-todaydown-day.jpg */; };
 		8E4D8D3B2B649981B2C06B5B /* NigglesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F830082B6724012E7CAB6628 /* NigglesCard.swift */; };
 		8FF24B4D7FD7A80521B702D4 /* SinceYesterdayCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 398C19D0E2CC080B3F3B5B8E /* SinceYesterdayCard.swift */; };
@@ -168,16 +176,19 @@
 		9A480EFD19954AD7F00A97B6 /* guide-coachapplied-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EAE20B2964B2BD703DBFE840 /* guide-coachapplied-day.jpg */; };
 		9B5D2417943ED124065919BD /* TrainingCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACD6E6525EB6220C8644394 /* TrainingCalendar.swift */; };
 		9BB7DB341CF6567250BFDCE1 /* WeekBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D65F7293009826029A454FA /* WeekBoard.swift */; };
+		9CABC3C545DA324E13F225F4 /* guide-waylength-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 771B43BB6EE5ED3E056198B2 /* guide-waylength-night.jpg */; };
 		9CF92676163337455CB62F40 /* guide-safety-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 73667321F6E4DC2356679FB8 /* guide-safety-night.jpg */; };
 		9E1AB35A41CB3311FA06A599 /* guide-year-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A9DE8247DD2277E657D86713 /* guide-year-day.jpg */; };
 		A0D62DC2AF3F5DF276E92881 /* PlanCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38E390EC5399EDD0A3C0D74 /* PlanCloud.swift */; };
 		A2A2929855FB3B40F6912C55 /* Coach30UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B836A1606BBA0196D2883A56 /* Coach30UITests.swift */; };
+		A2ED42083346EA685A5C189A /* guide-notwell-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AC71A5017156525423A856E5 /* guide-notwell-night.jpg */; };
 		A724A259915B71F128F57123 /* SyncStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D0CBE37000D5FCA89C190E2 /* SyncStatus.swift */; };
 		A89FAC644B427582DCAC5B22 /* GarminReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6DE788768DC0B5B5E635B8 /* GarminReader.swift */; };
 		A8D54A1892111BFD679F82AF /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874D363C030B897E786F6F58 /* Guide.swift */; };
 		A9794BE68EFF98EA381A3333 /* RaceplanReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6990E1D4622FF5126B0654A /* RaceplanReader.swift */; };
 		AA30994BA586B2B1CE7CFE27 /* PlanPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B7D72488BA4C064C6365BB /* PlanPage.swift */; };
 		AE4B787B0C3121743BEC221B /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5419017E5E37523852FF0B4F /* TodayView.swift */; };
+		AEA23CF5A724F4129A09EAF0 /* guide-undoline-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ED4312DEBDCD7CA2FBDA6ADC /* guide-undoline-day.jpg */; };
 		AEFF0862782DA869C0A3032B /* ZonesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D4B7A403EF7D24F842CE496 /* ZonesView.swift */; };
 		AF56B73E5EE984647A8F32E3 /* Body29LoadUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6D04E4108EDA362A543F0D /* Body29LoadUITests.swift */; };
 		AF72E6B63B39A76B4CE3FD46 /* MoveInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31BD686DB20769B48D01346 /* MoveInView.swift */; };
@@ -187,6 +198,7 @@
 		B42AEFD786FF0E9255581705 /* plan-done.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 3DD2BBE3B6BF41FAE08429C0 /* plan-done.xlsx */; };
 		B5F2A9FC90530DC225B29C33 /* Score30UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A458B9DC21B3DD4CEC99B536 /* Score30UITests.swift */; };
 		B6AE4161EA0CEB36A6AAC361 /* GearDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = D766DC36D78F83A100E07EC4 /* GearDetail.swift */; };
+		B8485295ACF910910DB428DF /* guide-bigweek-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E2880BE50F983351E29614BB /* guide-bigweek-day.jpg */; };
 		B8ECADD750A7508B54D0DC88 /* GarminActivityReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B823F9DBC61A22A88D87462 /* GarminActivityReader.swift */; };
 		BB179DE37CC85C7E3F846A8A /* StopSignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08CF0A3A8F1A6CC4EFF1DB10 /* StopSignView.swift */; };
 		BE65B74716168B998B6AAD43 /* SafetyCopiesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFB603BAFDFF677E317A068C /* SafetyCopiesUITests.swift */; };
@@ -196,8 +208,10 @@
 		C37B1FFE4E67C10BBF736969 /* guide-progress-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2532CA17391D16690AEEC717 /* guide-progress-night.jpg */; };
 		C4D1F608D0A92E6CB0263B02 /* ProgressNavViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50971D1C06F4E668D8F301AD /* ProgressNavViews.swift */; };
 		C5877BC4EE1B04657140810B /* WaitingForPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD89521CE6E4403841FE2581 /* WaitingForPlanView.swift */; };
+		C5DD8C0C2AEC380F4432F9E3 /* guide-waylength-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 17EC59C4D8AAE0081C1FB7AE /* guide-waylength-day.jpg */; };
 		C8F5F83765BDF4A1FFEAF19F /* ProgressLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = B71A992D42543C308CF9B634 /* ProgressLook.swift */; };
 		C9F6B2BDF5048ECA082BCFC7 /* TestEntryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F26771CF90A03C5E86FB7C /* TestEntryUITests.swift */; };
+		CA880BA33470F71219B1A91A /* guide-connections-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9FF26224A1E9C65B4D76735E /* guide-connections-day.jpg */; };
 		CB080B263FD367CDE72DE2D1 /* ICloudPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85023E759390F5DB87FEF135 /* ICloudPage.swift */; };
 		CB995EEBE9A11B4C75BF0172 /* TodayActionLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B33556ADC991C16279B33860 /* TodayActionLine.swift */; };
 		CCD143B8CF5B477AAD12838F /* NoGymViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE2868B313DCDCED271A6F56 /* NoGymViews.swift */; };
@@ -207,6 +221,7 @@
 		CF2044C1DC2BB66227A6EB49 /* PlanChangeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8489D52D209D180EBB3BED9 /* PlanChangeUITests.swift */; };
 		CFB5629FD0291B55CE501A48 /* WorkoutSyncUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901F20941815D8CBD3B54485 /* WorkoutSyncUITests.swift */; };
 		D104A1252A37F1ACC775AE76 /* RaceplanViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D629C2F6684AC76678CB07EF /* RaceplanViews.swift */; };
+		D171E15835B63110D0786D23 /* guide-notwell-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BCAF4DAC993064C45E056C38 /* guide-notwell-day.jpg */; };
 		D1B3CF6C1C812D872B5308CF /* ICloudUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95682B3A73FFB74EA927FA9E /* ICloudUITests.swift */; };
 		D1E894971B80D8FDD28D6814 /* SessionEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E761F4FA612AABC7C820139 /* SessionEditView.swift */; };
 		D2C4A24A82E2FC951C07096E /* guide-week-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 14A16D0D565230EABC53E6FB /* guide-week-day.jpg */; };
@@ -234,6 +249,7 @@
 		E3CEEE308A9D47632AD0137B /* SuggestionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC4ACA1DEDBF250EB3A08FBD /* SuggestionCard.swift */; };
 		E6616F2B0E7E09FCB8BE1B33 /* ShelfStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F4AA04CF2B243A1D05B6EFB /* ShelfStore.swift */; };
 		E6DCD5C0F0C8AB64D61FEA8F /* Train249Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FB3C1994AAF846DA01D9FA /* Train249Views.swift */; };
+		EB79BABE0AF211687715A264 /* guide-sore-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3519B5C3DF4B4C84554F844C /* guide-sore-night.jpg */; };
 		EC218344B1DB0B9EA70B0888 /* PlanPrint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 981A0439E2063A507ACB6E79 /* PlanPrint.swift */; };
 		ECCB46012BD8C00FDB1D3687 /* NextWeekPairArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D85E8694169DF33E885E1E /* NextWeekPairArea.swift */; };
 		ED50C79F24BDE34CE6449F17 /* guide-coachapplied-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F9F195DB0DD4775A70B9EAA6 /* guide-coachapplied-night.jpg */; };
@@ -292,12 +308,14 @@
 		0C2CB3C689413A3D9CB97FA7 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		0C9C31B2E7FB0FEB19700B65 /* guide-progress-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-progress-day.jpg"; sourceTree = "<group>"; };
 		0DF131A1DDD962D0D72A5038 /* LogExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogExtras.swift; sourceTree = "<group>"; };
+		0E790FC9B6EAF5E4CE67AD65 /* guide-undoline-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-undoline-night.jpg"; sourceTree = "<group>"; };
 		0F4FF6B704045371BDE654BD /* RoutesReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutesReader.swift; sourceTree = "<group>"; };
 		10B7D72488BA4C064C6365BB /* PlanPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanPage.swift; sourceTree = "<group>"; };
 		126CD22B8B8C392770D51AB3 /* CoachView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachView.swift; sourceTree = "<group>"; };
 		13246093438A66D83FB8ED51 /* guide-todaydown-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-todaydown-night.jpg"; sourceTree = "<group>"; };
 		145AD2CD57182DB43079FC8C /* YearView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearView.swift; sourceTree = "<group>"; };
 		14A16D0D565230EABC53E6FB /* guide-week-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-week-day.jpg"; sourceTree = "<group>"; };
+		17EC59C4D8AAE0081C1FB7AE /* guide-waylength-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-waylength-day.jpg"; sourceTree = "<group>"; };
 		18B269BF86B5EE7C8461BD45 /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
 		1B97CB39D70DB8F777BD606C /* Raceweek30UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raceweek30UITests.swift; sourceTree = "<group>"; };
 		1C6110D9A0DF97B6C5DD76DD /* RemindersUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersUITests.swift; sourceTree = "<group>"; };
@@ -313,6 +331,7 @@
 		27F924277D6B05D38CC3CCB1 /* KeptFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptFile.swift; sourceTree = "<group>"; };
 		288F229B5D5DF7783E02FC03 /* WeekSoFarStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekSoFarStrip.swift; sourceTree = "<group>"; };
 		29C8793044EA9500B757D610 /* Diary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diary.swift; sourceTree = "<group>"; };
+		29C90CD5F3A15A2396F96531 /* guide-sinceyesterday-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-sinceyesterday-night.jpg"; sourceTree = "<group>"; };
 		2A87A14F80DE0C328853F7C2 /* RemindersSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersSettingsView.swift; sourceTree = "<group>"; };
 		2D1E3D391049FAECE1C2B053 /* SleepNeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepNeedView.swift; sourceTree = "<group>"; };
 		2D65F7293009826029A454FA /* WeekBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekBoard.swift; sourceTree = "<group>"; };
@@ -320,9 +339,11 @@
 		2FE2F92AF9CB77759C5AB6D2 /* guide-claude-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-claude-day.jpg"; sourceTree = "<group>"; };
 		308540CF5AE126FCBACE2562 /* BodyMoreCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMoreCards.swift; sourceTree = "<group>"; };
 		319F0549C540A2EDDBB69590 /* MobilityStrengthUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobilityStrengthUITests.swift; sourceTree = "<group>"; };
+		31E9740FDD9410D2D66FDE21 /* guide-sore-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-sore-day.jpg"; sourceTree = "<group>"; };
 		338EA2CFBED1B8532ED07B0A /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
 		33984951D7E218F08026A8F1 /* MorningNumbersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorningNumbersView.swift; sourceTree = "<group>"; };
 		3467383EBFE6908BAAB805F7 /* TestEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestEntryView.swift; sourceTree = "<group>"; };
+		3519B5C3DF4B4C84554F844C /* guide-sore-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-sore-night.jpg"; sourceTree = "<group>"; };
 		368A7DFD7E52FBC42C49FD0A /* guide-extra-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-extra-night.jpg"; sourceTree = "<group>"; };
 		36E70C0095364A3431DF5BBC /* guide-todaydown-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-todaydown-day.jpg"; sourceTree = "<group>"; };
 		3708D66082BCB6EEAAD2F8BC /* guide-reminders-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-reminders-day.jpg"; sourceTree = "<group>"; };
@@ -362,6 +383,7 @@
 		50971D1C06F4E668D8F301AD /* ProgressNavViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressNavViews.swift; sourceTree = "<group>"; };
 		535709AAEDB9EE8CFC8599DF /* MobilityStrengthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobilityStrengthView.swift; sourceTree = "<group>"; };
 		5419017E5E37523852FF0B4F /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		544B0C146D4562FE6C219D6D /* guide-illrace-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-illrace-day.jpg"; sourceTree = "<group>"; };
 		55FB6D42E4F80D931071380B /* FuelNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelNotes.swift; sourceTree = "<group>"; };
 		568AC3CF2DBB08F666AE1F48 /* Favourites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Favourites.swift; sourceTree = "<group>"; };
 		570A4A965BFD130E5258C35D /* RoutesMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutesMapView.swift; sourceTree = "<group>"; };
@@ -386,11 +408,13 @@
 		6E9EECF821F9A0C789D085EC /* TodayWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayWeather.swift; sourceTree = "<group>"; };
 		6F4AA04CF2B243A1D05B6EFB /* ShelfStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfStore.swift; sourceTree = "<group>"; };
 		70231C046226474A30263864 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		70967C55ABAFA0B62FB7EFD1 /* guide-sinceyesterday-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-sinceyesterday-day.jpg"; sourceTree = "<group>"; };
 		7135BAD6452E97AA2684719C /* BodyGymCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyGymCard.swift; sourceTree = "<group>"; };
 		727F13AC6FACE0F75894E10A /* plan.xlsx */ = {isa = PBXFileReference; path = plan.xlsx; sourceTree = "<group>"; };
 		731CA5B8E9F2D95B379D98E8 /* WideLayoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WideLayoutUITests.swift; sourceTree = "<group>"; };
 		732B30DD98E3680CB2EE7B37 /* PlanNumbers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanNumbers.swift; sourceTree = "<group>"; };
 		73667321F6E4DC2356679FB8 /* guide-safety-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-safety-night.jpg"; sourceTree = "<group>"; };
+		771B43BB6EE5ED3E056198B2 /* guide-waylength-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-waylength-night.jpg"; sourceTree = "<group>"; };
 		7933967AFACF7110E38A5857 /* guide-table-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-table-day.jpg"; sourceTree = "<group>"; };
 		7D2AA09C75F9CB54FF9E026F /* AMSWorkoutSyncApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AMSWorkoutSyncApp.swift; sourceTree = "<group>"; };
 		7D8F612FBAF810C14222F4FE /* FavouritesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesSettingsView.swift; sourceTree = "<group>"; };
@@ -422,6 +446,7 @@
 		9264FFC724258AA3A8C3B8B5 /* guide-table-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-table-night.jpg"; sourceTree = "<group>"; };
 		9322A1646D1ECEA8833A2D6C /* PlanChangesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanChangesView.swift; sourceTree = "<group>"; };
 		94330FB5692E564AA2B91591 /* ClaudeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUITests.swift; sourceTree = "<group>"; };
+		9442C637FD734EFF3A906976 /* guide-bigweek-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-bigweek-night.jpg"; sourceTree = "<group>"; };
 		95682B3A73FFB74EA927FA9E /* ICloudUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudUITests.swift; sourceTree = "<group>"; };
 		974AFC9248394123B6CD462F /* guide-glance-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-glance-night.jpg"; sourceTree = "<group>"; };
 		97ADC7B21613C425B282F23B /* guide-sessions-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-sessions-night.jpg"; sourceTree = "<group>"; };
@@ -432,6 +457,7 @@
 		9CE01D95D475D745C9C34133 /* guide-gear-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-gear-night.jpg"; sourceTree = "<group>"; };
 		9DE74CF9DA40FD58546C066C /* HeadFills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadFills.swift; sourceTree = "<group>"; };
 		9E4C701D68C6C4FFF04D8F79 /* guide-coach-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-coach-day.jpg"; sourceTree = "<group>"; };
+		9FF26224A1E9C65B4D76735E /* guide-connections-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-connections-day.jpg"; sourceTree = "<group>"; };
 		A20FD9683856CE1A797CA6F3 /* ProgressNav220UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressNav220UITests.swift; sourceTree = "<group>"; };
 		A28C5E55F21779A874F48376 /* guide-today-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-today-night.jpg"; sourceTree = "<group>"; };
 		A30D69ECCF942E04293F875A /* AppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntents.swift; sourceTree = "<group>"; };
@@ -449,6 +475,7 @@
 		A9DE8247DD2277E657D86713 /* guide-year-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-year-day.jpg"; sourceTree = "<group>"; };
 		A9E0BD55A27CE01BB742FCD6 /* PlanTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanTab.swift; sourceTree = "<group>"; };
 		AA1F16D5080FB2389E905D5B /* WideRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WideRoot.swift; sourceTree = "<group>"; };
+		AC71A5017156525423A856E5 /* guide-notwell-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-notwell-night.jpg"; sourceTree = "<group>"; };
 		AD18E54C3FEFA618202370C3 /* MonthGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthGrid.swift; sourceTree = "<group>"; };
 		ADB0B2B072EEF1D3E5B04414 /* BreakIn232UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakIn232UITests.swift; sourceTree = "<group>"; };
 		ADB40EE4205D1E5B3E2587DE /* AMSWorkoutSync.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AMSWorkoutSync.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -469,6 +496,7 @@
 		B976AF5AD0AB85D2218A6C22 /* FeelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelViews.swift; sourceTree = "<group>"; };
 		BB5107E621693DC31B150148 /* BodyLoadCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyLoadCards.swift; sourceTree = "<group>"; };
 		BBDDA160CDB65F23569E3E9B /* Body29WorkoutsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Body29WorkoutsUITests.swift; sourceTree = "<group>"; };
+		BCAF4DAC993064C45E056C38 /* guide-notwell-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-notwell-day.jpg"; sourceTree = "<group>"; };
 		BDF238C5346F3406493BFED5 /* DoneTablePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoneTablePage.swift; sourceTree = "<group>"; };
 		BDF6110621A8DDF016ADA1E8 /* guide-geardetail-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-geardetail-night.jpg"; sourceTree = "<group>"; };
 		BF26FBCCEB1477B7A9B00260 /* Suggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Suggestions.swift; sourceTree = "<group>"; };
@@ -486,6 +514,7 @@
 		D17F8BB5959EBB5190F1E565 /* guide-garmin-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-garmin-night.jpg"; sourceTree = "<group>"; };
 		D2D184AC5B5C261D9D9F2CE1 /* GuideKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideKit.swift; sourceTree = "<group>"; };
 		D3235F1734A34A12D38ACBF0 /* BodyHues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyHues.swift; sourceTree = "<group>"; };
+		D4C9BD080AA0BA2B2B6CF6BA /* guide-illrace-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-illrace-night.jpg"; sourceTree = "<group>"; };
 		D5374ED509DFA72A92B14E34 /* GearLimitCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GearLimitCard.swift; sourceTree = "<group>"; };
 		D629C2F6684AC76678CB07EF /* RaceplanViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceplanViews.swift; sourceTree = "<group>"; };
 		D6E3DEEE01504BE66D135FE3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -505,6 +534,7 @@
 		DF6A6D8735B0A80BC6064ECA /* guide-body-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-body-night.jpg"; sourceTree = "<group>"; };
 		E0829912BA1BB320F240569E /* CommandKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandKey.swift; sourceTree = "<group>"; };
 		E09CD5CEAF7E6D6C4C86DA47 /* guide-icloud-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-icloud-day.jpg"; sourceTree = "<group>"; };
+		E2880BE50F983351E29614BB /* guide-bigweek-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-bigweek-day.jpg"; sourceTree = "<group>"; };
 		E30A622530862215769C87FA /* Neighbours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Neighbours.swift; sourceTree = "<group>"; };
 		E3FFCF1DC05E464FB2ED3970 /* GarminSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminSettingsView.swift; sourceTree = "<group>"; };
 		E4673C7D692452D69755906B /* RaceGearUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceGearUITests.swift; sourceTree = "<group>"; };
@@ -519,6 +549,7 @@
 		EA8998533053C0ECF4F9F28F /* guide-suggest-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-suggest-night.jpg"; sourceTree = "<group>"; };
 		EAE20B2964B2BD703DBFE840 /* guide-coachapplied-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-coachapplied-day.jpg"; sourceTree = "<group>"; };
 		EC45CFB259F22DDFCE067940 /* guide-session-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-session-day.jpg"; sourceTree = "<group>"; };
+		ED4312DEBDCD7CA2FBDA6ADC /* guide-undoline-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-undoline-day.jpg"; sourceTree = "<group>"; };
 		F037AACECD68FCF5D26B2793 /* GarminClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminClient.swift; sourceTree = "<group>"; };
 		F0495EED131DB66F14FB777C /* guide-coachcard-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-coachcard-day.jpg"; sourceTree = "<group>"; };
 		F0A4B71DAF686B2BC02614B1 /* guide-garmin-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-garmin-day.jpg"; sourceTree = "<group>"; };
@@ -528,6 +559,7 @@
 		F7F1BC3EF9EE50E5E5164540 /* PersonalBests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalBests.swift; sourceTree = "<group>"; };
 		F830082B6724012E7CAB6628 /* NigglesCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NigglesCard.swift; sourceTree = "<group>"; };
 		F9F195DB0DD4775A70B9EAA6 /* guide-coachapplied-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-coachapplied-night.jpg"; sourceTree = "<group>"; };
+		FBFC970CAB82299391C0DBF6 /* guide-connections-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-connections-night.jpg"; sourceTree = "<group>"; };
 		FC9FE1BD710D6061C830192E /* RacePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacePage.swift; sourceTree = "<group>"; };
 		FD73FBA0AD41800B980E3904 /* PlanMaker30UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanMaker30UITests.swift; sourceTree = "<group>"; };
 		FD80208B1FE18E2D0BA25612 /* TodayNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayNote.swift; sourceTree = "<group>"; };
@@ -635,6 +667,8 @@
 		AD61CBDF24A80FBE8BADB94E /* Guide */ = {
 			isa = PBXGroup;
 			children = (
+				E2880BE50F983351E29614BB /* guide-bigweek-day.jpg */,
+				9442C637FD734EFF3A906976 /* guide-bigweek-night.jpg */,
 				5BC18B5906D72D7DC74C5920 /* guide-body-day.jpg */,
 				DF6A6D8735B0A80BC6064ECA /* guide-body-night.jpg */,
 				2FE2F92AF9CB77759C5AB6D2 /* guide-claude-day.jpg */,
@@ -645,6 +679,8 @@
 				F9F195DB0DD4775A70B9EAA6 /* guide-coachapplied-night.jpg */,
 				F0495EED131DB66F14FB777C /* guide-coachcard-day.jpg */,
 				68E49C992127A516841F4C0A /* guide-coachcard-night.jpg */,
+				9FF26224A1E9C65B4D76735E /* guide-connections-day.jpg */,
+				FBFC970CAB82299391C0DBF6 /* guide-connections-night.jpg */,
 				40B37299EB7134DDE9381246 /* guide-done-day.jpg */,
 				4C244CC8C48DCBB680FE9D92 /* guide-done-night.jpg */,
 				86D1EDAA88021FDAC0D4D029 /* guide-extra-day.jpg */,
@@ -661,10 +697,14 @@
 				88428C8A8004D38697F55697 /* guide-icloud-night.jpg */,
 				491F1F976B4BA18DF716CD50 /* guide-ill-day.jpg */,
 				B1F8BE68C407C41357801886 /* guide-ill-night.jpg */,
+				544B0C146D4562FE6C219D6D /* guide-illrace-day.jpg */,
+				D4C9BD080AA0BA2B2B6CF6BA /* guide-illrace-night.jpg */,
 				C3679CF89F9F4E485B598D34 /* guide-logform-day.jpg */,
 				CAB6EAECDBCF377243372A10 /* guide-logform-night.jpg */,
 				501FB5948A228ADFA46EB398 /* guide-month-day.jpg */,
 				24D49FECF08A2FA2592F5E66 /* guide-month-night.jpg */,
+				BCAF4DAC993064C45E056C38 /* guide-notwell-day.jpg */,
+				AC71A5017156525423A856E5 /* guide-notwell-night.jpg */,
 				00468025DB04BFE3076B63B1 /* guide-planmaker-day.jpg */,
 				97E66454E5A2161163B17F76 /* guide-planmaker-night.jpg */,
 				0C9C31B2E7FB0FEB19700B65 /* guide-progress-day.jpg */,
@@ -681,6 +721,10 @@
 				97ADC7B21613C425B282F23B /* guide-sessions-night.jpg */,
 				037DA916893707D89FEEF870 /* guide-settings-day.jpg */,
 				42CF11158626BDF05799C40B /* guide-settings-night.jpg */,
+				70967C55ABAFA0B62FB7EFD1 /* guide-sinceyesterday-day.jpg */,
+				29C90CD5F3A15A2396F96531 /* guide-sinceyesterday-night.jpg */,
+				31E9740FDD9410D2D66FDE21 /* guide-sore-day.jpg */,
+				3519B5C3DF4B4C84554F844C /* guide-sore-night.jpg */,
 				58F1B7EDAF4DBAC108D975EB /* guide-stop-day.jpg */,
 				A8F962DA71B97BA14D2E2CF6 /* guide-stop-night.jpg */,
 				6143393D185C1C34B10BB9F0 /* guide-suggest-day.jpg */,
@@ -691,8 +735,12 @@
 				A28C5E55F21779A874F48376 /* guide-today-night.jpg */,
 				36E70C0095364A3431DF5BBC /* guide-todaydown-day.jpg */,
 				13246093438A66D83FB8ED51 /* guide-todaydown-night.jpg */,
+				ED4312DEBDCD7CA2FBDA6ADC /* guide-undoline-day.jpg */,
+				0E790FC9B6EAF5E4CE67AD65 /* guide-undoline-night.jpg */,
 				81AFE7EAB659ADB47BFAE53A /* guide-watch-day.jpg */,
 				D745693883F9851373252007 /* guide-watch-night.jpg */,
+				17EC59C4D8AAE0081C1FB7AE /* guide-waylength-day.jpg */,
+				771B43BB6EE5ED3E056198B2 /* guide-waylength-night.jpg */,
 				14A16D0D565230EABC53E6FB /* guide-week-day.jpg */,
 				990066DFCED4A069C777C3A0 /* guide-week-night.jpg */,
 				A9DE8247DD2277E657D86713 /* guide-year-day.jpg */,
@@ -965,6 +1013,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F2F2BDCD888BD5FA0D0A875A /* Assets.xcassets in Resources */,
+				B8485295ACF910910DB428DF /* guide-bigweek-day.jpg in Resources */,
+				4831523B64DE32BC77AF96C3 /* guide-bigweek-night.jpg in Resources */,
 				F4802E963854830D3F413B9C /* guide-body-day.jpg in Resources */,
 				E0D4B3D3582793AD60751F99 /* guide-body-night.jpg in Resources */,
 				048CF4ED9569AC41C018B85C /* guide-claude-day.jpg in Resources */,
@@ -975,6 +1025,8 @@
 				ED50C79F24BDE34CE6449F17 /* guide-coachapplied-night.jpg in Resources */,
 				0E8AF5868880684893F5EAD5 /* guide-coachcard-day.jpg in Resources */,
 				4A575EF8582C99D1C6D8627F /* guide-coachcard-night.jpg in Resources */,
+				CA880BA33470F71219B1A91A /* guide-connections-day.jpg in Resources */,
+				762C0728C6405538E075C11D /* guide-connections-night.jpg in Resources */,
 				CD567B03CF254D1AED194478 /* guide-done-day.jpg in Resources */,
 				D2EB98DBBC0B05F4CDF583B2 /* guide-done-night.jpg in Resources */,
 				913C5D3E61E1AD4114BE6A9F /* guide-extra-day.jpg in Resources */,
@@ -991,10 +1043,14 @@
 				0346AE9A85D1D4E071D72D6E /* guide-icloud-night.jpg in Resources */,
 				40A52DA3582E572D6BED63FF /* guide-ill-day.jpg in Resources */,
 				6898B8475F234E9F86A98113 /* guide-ill-night.jpg in Resources */,
+				3A4B50CBBA8DD7F7C1356F7E /* guide-illrace-day.jpg in Resources */,
+				01839D19D3FD338A1144F89F /* guide-illrace-night.jpg in Resources */,
 				2771984D5BEB875FC6C71C6A /* guide-logform-day.jpg in Resources */,
 				80DE4E0202B6F4D6B63927AB /* guide-logform-night.jpg in Resources */,
 				1FD1622C4A0E122E70C2C277 /* guide-month-day.jpg in Resources */,
 				F163EF97D62099AFA235769D /* guide-month-night.jpg in Resources */,
+				D171E15835B63110D0786D23 /* guide-notwell-day.jpg in Resources */,
+				A2ED42083346EA685A5C189A /* guide-notwell-night.jpg in Resources */,
 				5145E4A7CB68652785A74A44 /* guide-planmaker-day.jpg in Resources */,
 				F69EE5E43E5821B28FB4FE72 /* guide-planmaker-night.jpg in Resources */,
 				FC8F40FC78C4EA11EC9AC674 /* guide-progress-day.jpg in Resources */,
@@ -1011,6 +1067,10 @@
 				FD54FBE82643EDFEBEEBE9B7 /* guide-sessions-night.jpg in Resources */,
 				6E37BB24282C77D5B743C4F0 /* guide-settings-day.jpg in Resources */,
 				1F046EF93E5D2C2A2195C34A /* guide-settings-night.jpg in Resources */,
+				35C59F870A7BAD94679DD2EA /* guide-sinceyesterday-day.jpg in Resources */,
+				6675BA9A4A2ED9A5098B8A99 /* guide-sinceyesterday-night.jpg in Resources */,
+				8C9F6C20E82493222F2EE179 /* guide-sore-day.jpg in Resources */,
+				EB79BABE0AF211687715A264 /* guide-sore-night.jpg in Resources */,
 				F64D63B8727923A34E7A894E /* guide-stop-day.jpg in Resources */,
 				55E9F36584ED124CC05ACE94 /* guide-stop-night.jpg in Resources */,
 				845F39B2E83888BBCCA6A8E3 /* guide-suggest-day.jpg in Resources */,
@@ -1021,8 +1081,12 @@
 				3F5FAA94C68722A4C67F5D30 /* guide-today-night.jpg in Resources */,
 				8D9450681E2C632AD96D4DF1 /* guide-todaydown-day.jpg in Resources */,
 				788C44BA3089F8705D63952E /* guide-todaydown-night.jpg in Resources */,
+				AEA23CF5A724F4129A09EAF0 /* guide-undoline-day.jpg in Resources */,
+				0A3C7227BD417E68364BB1FF /* guide-undoline-night.jpg in Resources */,
 				477B162DD7A4C7E81617AD35 /* guide-watch-day.jpg in Resources */,
 				187A647600C9E302589010D4 /* guide-watch-night.jpg in Resources */,
+				C5DD8C0C2AEC380F4432F9E3 /* guide-waylength-day.jpg in Resources */,
+				9CABC3C545DA324E13F225F4 /* guide-waylength-night.jpg in Resources */,
 				D2C4A24A82E2FC951C07096E /* guide-week-day.jpg in Resources */,
 				15185E633AEF10FE294C8B5F /* guide-week-night.jpg in Resources */,
 				9E1AB35A41CB3311FA06A599 /* guide-year-day.jpg in Resources */,
@@ -1290,7 +1354,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 133;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1304,7 +1368,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.49.1;
+				MARKETING_VERSION = 2.49.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1350,7 +1414,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 133;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1370,7 +1434,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.49.1;
+				MARKETING_VERSION = 2.49.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

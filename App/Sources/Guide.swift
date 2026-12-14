@@ -60,6 +60,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.49.2 (133)", date: "14 December 2026", headline: "New pictures in How this works", items: [
+            "How this works \u{00B7} Pictures for 8 parts: New. Before: Not well after all, How long the way back lasts, A race during the way back, The Undo line, Since yesterday, A big week ahead, Is it still sore? and Connections had words only. Now: each has a picture of the real screen, by day and by night.",
+            "How this works \u{00B7} Pictures retaken: Changed. Before: Today, Ill, Suggestions, Done, Stop sign, Sessions, Claude and other pictures showed the screens of 2.48. Now: 28 pictures show the screens of 2.49, and the numbered circles sit on the right places again.",
+            "How this works \u{00B7} Claude: Changed. Before: the picture showed explanation text. Now: it shows Key saved, Remove the key, Let Claude choose and the This month line, with circles 1 to 4.",
+            "How this works \u{00B7} Stop sign: Changed. The lines now say that Pause suggestions starts the pause, that opening the page changes nothing, and that I tapped this by mistake takes it back on the same day.",
+            "Nothing else changes in the app.",
+        ]),
         Release(version: "2.49.1 (132)", date: "14 December 2026", headline: "A missed main session is never offered again", items: [
             "Suggestions \u{00B7} Missed main session: Removed. Before: when you had missed two or three days with a starred main session in them, a card offered to do that session on a later day in place of an easy one (for example Tue bike \u{2192} Thu). Now: this card never comes. A missed session is gone for ever.",
             "Nothing else changes: the other suggestion cards work as before, and old entries of this card stay readable in Settings \u{203A} Suggestions.",
