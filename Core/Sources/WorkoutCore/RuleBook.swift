@@ -39,7 +39,9 @@ public enum RuleBook {
 
     public static func evaluate(_ input: RuleBookInput) -> Outcome {
         let order: [(RuleBookInput) -> [Candidate]?] = [
-            section5, cameInBreaking, away, t3BackAfterBreak, t2MissedKey, hurtsOn, hurts, t1Tired, t4LongTooFar, t5BigWeek,
+            // 2.49.1: t2MissedKey is no longer asked (his principle, 14 Dec 2026: a missed session is gone for ever —
+            // the app never offers to do a missed main session on a later day). Old T2 entries in the log still read.
+            section5, cameInBreaking, away, t3BackAfterBreak, hurtsOn, hurts, t1Tired, t4LongTooFar, t5BigWeek,
             weekJump, t6Behind, backToBack
         ]
         // A trigger whose every candidate fails gives the next one its turn,

@@ -100,16 +100,14 @@ final class RuleBookTriggerTests: XCTestCase {
 
     // MARK: T2
 
-    func testT2MissedKeyInATwoDayGapTakesTheEasyRunsDay() {
+    /* 2.49.1, his principle: a missed session is gone for ever — no card offers a missed main session on a later day. */
+    func testAMissedMainSessionIsNeverOfferedOnALaterDay() {
         var f = Fixture.standard()
         f.allDone(before: d(2, 0))
         f.missed(f.id(2, "Drill swim")); f.missed(f.id(2, "Strength A")); f.missed(f.id(2, "Trainer tempo"))
         let card = f.suggest(d(2, 2))
-        XCTAssertEqual(card?.trigger, .t2)
-        XCTAssertEqual(card?.moves, [.moveToDay(session: f.id(2, "Trainer tempo"), day: d(2, 3)), .drop(session: f.id(2, "Steady easy run"))])
-        XCTAssertEqual(card?.headline, "Tue bike → Thu (instead of the easy run)")
-        XCTAssertEqual(card?.why, "Why: you missed 2 days; your plan\u{2019}s rules keep the starred main session and drop an easy one.")
-        XCTAssertEqual(card?.otherChoices.count, 1)
+        XCTAssertNotEqual(card?.trigger, .t2)
+        XCTAssertFalse((card?.moves ?? []).contains(.moveToDay(session: f.id(2, "Trainer tempo"), day: d(2, 3))))
     }
 
     func testT2NeedsTwoDays() {

@@ -60,6 +60,10 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.49.1 (132)", date: "14 December 2026", headline: "A missed main session is never offered again", items: [
+            "Suggestions \u{00B7} Missed main session: Removed. Before: when you had missed two or three days with a starred main session in them, a card offered to do that session on a later day in place of an easy one (for example Tue bike \u{2192} Thu). Now: this card never comes. A missed session is gone for ever.",
+            "Nothing else changes: the other suggestion cards work as before, and old entries of this card stay readable in Settings \u{203A} Suggestions.",
+        ]),
         Release(version: "2.49 (131)", date: "14 December 2026", headline: "A way back that follows your days away, one Undo line, a Connections page and plainer words", items: [
             "Use the same version on all devices: a device still on 2.48 shows the shorter old way back and its own Claude limit. Update each iPhone, iPad and Mac to 2.49.",
             "Today \u{00B7} The way back follows the days you were away: Changed. Before: the two steps after the rest, Week 1 back and Week 2 back, were always 7 days each, and after three weeks away the app said nothing more. Now: the days away count from the first ill day to the day training starts again, and each of the two steps lasts half of them, never under 7 days and never over 21. Under 7 days away: neither step. 7 to 14 days: 7 and 7. 15 or 16: 8 and 8. 19 or 20: 10 and 10. 27 or 28: 14 and 14. 41 or more: 21 and 21. After them come 7 days of Back on your plan, and the way back is over. The rest and the two easy days are as before.",

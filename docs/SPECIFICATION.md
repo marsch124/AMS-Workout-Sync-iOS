@@ -4258,6 +4258,10 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
 
+## New in 2.49.1 (132) — 14 December 2026
+
+Rule T2 ("a missed main session in a 2–3 day gap": move it to a later day in place of an easy session) is no longer asked: `RuleBook.evaluate` leaves `t2MissedKey` out of its order. His principle, 14 December 2026: a missed session is gone for ever. The function and the trigger value `.t2` stay so old log entries read. Test: `RuleBookTriggerTests.testAMissedMainSessionIsNeverOfferedOnALaterDay`. Wherever older sections of this document describe T2, it no longer fires.
+
 ## New in 2.49 (131) — 14 December 2026
 
 Release 2.49 (131), 14 December 2026. Before: a way back always had two steps of 7 days, a missed tick could not be told apart from a forgotten one, the Stop sign paused on opening, each device had its own Claude limit and iCloud said "Same on all devices" too early. Now: the way back follows the days away, there is one "what I did · Undo" line, "Not well after all" works on every step, a Connections page shows every outside source, and the words are one set. Tests: `Ill249Tests` (10), `Train249Tests` (10), `See249Tests` (15), `Conn249Tests` (24), `Words249Tests` (6). All strings below are copied from the code (Core `ReturnLadder.swift`, `RuleBookHealth.swift`, `Train249.swift`, `TodayActions.swift`, `TodayNext.swift`, `SinceYesterday.swift`, `NextWeekPair.swift`, `Connections.swift`, `WeekPace.swift`; App `ConnectionsPage.swift`, `IllnessStatusView.swift`, `StopSignView.swift`, `TodayActionLine.swift`, `SinceYesterdayCard.swift`, `Train249Views.swift`).
