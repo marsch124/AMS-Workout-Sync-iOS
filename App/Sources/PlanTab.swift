@@ -295,27 +295,29 @@ struct PlanTab: View {
         switch range {
         case .upcoming: return "Nothing left in the plan."
         case .done: return "Nothing recorded yet."
-        case .missed: return "Nothing marked missed."
+        case .missed: return "Nothing missed."
         case .all: return "The plan is empty."
         }
     }
 
     /*
-     * The web app's four lists. Upcoming leads with anything from before
-     * today that was never recorded, so it cannot fall between Upcoming and
-     * Done and never be seen again.
+     * The four lists. His principle (14 December 2026): a session he missed is gone for ever, so
+     * Upcoming starts TODAY. What lies before today and was never recorded is missed, whether he
+     * tapped Missed or not, and stands under Missed (newest first) — still there to open and log,
+     * should he have done it after all, so nothing falls between the lists.
      */
     private func list(_ range: Range, _ view: PlanView) -> [Workout] {
         let today = store.today
         switch range {
         case .upcoming:
-            let behind = view.outstanding(before: today)
-            let ahead = view.visible.filter { $0.dayKey >= today && $0.state == .todo }
-            return behind + ahead
+            return view.visible.filter { $0.dayKey >= today && $0.state == .todo }
         case .done:
             return view.plan.filter { $0.state == .done }.reversed()
         case .missed:
-            return view.plan.filter { $0.state == .missed }.reversed()
+            let marked = view.plan.filter { $0.state == .missed }
+            let marks = Set(marked.map(\.key))
+            let never = view.outstanding(before: today).filter { !marks.contains($0.key) }
+            return (marked + never).sorted { $0.dayKey > $1.dayKey }
         case .all:
             return view.visible
         }
