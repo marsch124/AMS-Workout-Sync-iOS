@@ -1,0 +1,21 @@
+2.49 (131): a way back that follows your days away, one Undo line, Connections, plainer words. Put 2.49 on every device first.
+
+iPhone
+1. Settings > Connections. You see every source with a green dot, an orange exclamation circle, a red dot or the word Off, and when it was last read. Tap Read all again; the times change.
+2. Open Settings. The Connections row says All read fine, or how many need you or were not read lately.
+3. Settings > Claude. You see This month: ... of 12 US dollars, all devices, and a line Of that: this iPhone ..., Mac ...
+4. On Today, tap Done on a session. One line says Marked done: ... with a small Undo button. Tap Undo; the session is to do again.
+5. Tap Missed on another session. The line has no Undo and says to open the session and tap Log it after all.
+6. Every status on Today ends with a small grey line that starts Next:.
+7. The week card says 1h less than planned (or more), never behind. A session planned for today shows 1h planned today until you mark it.
+8. Stop sign: open the page from the Unwell face. Nothing is paused. Tap Pause suggestions: now it is paused. Tap I tapped this by mistake to take it back.
+9. Say you are ill and that you feel well again. A small button Not well after all shows. Tap it: it asks What is it? Choose The illness is back; the coral rest card returns.
+10. After a longer illness: the steps are called Half and all easy and Three quarters, and last longer after longer time away (20 days away: 10 + 10).
+11. On an easy step, open a session to do. It says what easy means, and when to stop.
+12. Open a session's Zones sheet or the Zones page. If your last test is older than 12 weeks, a grey line says so.
+
+Mac
+13. Settings > Connections: the same page. Apple Health says From your iPhone. Press Escape; the page closes.
+14. Open Today in the morning (first time that day): the card Since yesterday lists what happened without your tap. Click Close.
+15. On a Sunday or Monday: one heading Next week with two cards. Take one; the other says Withdrawn or No longer fits.
+16. Settings > Claude: the same sum for all devices as on your iPhone, and a line per device.
