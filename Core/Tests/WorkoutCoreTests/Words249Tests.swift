@@ -65,10 +65,11 @@ final class Words249Tests: XCTestCase {
     // MARK: B — one vocabulary for accepting a change
 
     func testTheCoachCardSpeaksLikeEveryOtherCard() {
-        XCTAssertEqual(RuleBookWords.takeIt, "Take it")
-        XCTAssertEqual(RuleBookWords.keepMyPlan, "Keep my plan")
-        XCTAssertTrue(ClaudeCoach.neverChanges.contains("Take it"))
-        XCTAssertTrue(CoachChange.instructions.contains("Keep my plan and Take it"))
+        // 2.49.6: the buttons say what they do.
+        XCTAssertEqual(RuleBookWords.takeIt, "Change my plan")
+        XCTAssertEqual(RuleBookWords.keepMyPlan, "Train as planned")
+        XCTAssertTrue(ClaudeCoach.neverChanges.contains("Change my plan"))
+        XCTAssertTrue(CoachChange.instructions.contains("Train as planned and Change my plan"))
         XCTAssertTrue(TodayNext.changed.contains("Changes to the plan"))
     }
 

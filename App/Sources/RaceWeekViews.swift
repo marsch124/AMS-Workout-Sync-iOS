@@ -263,7 +263,7 @@ struct TuneUpEdit: View {
 
     var body: some View {
         SaveFrame(title: tuneUp == nil ? "Add a tune-up race" : "Tune-up race", idPrefix: "tuneup", ground: RaceLook.ground, canSave: canSave, save: save) {
-            Text("A short rehearsal race. Once it is saved, the plan offers to make room around it. Nothing changes until you tap Take it.")
+            Text("A short rehearsal race. Once it is saved, the plan offers to make room around it. Nothing changes until you tap Change my plan.")
                 .font(.footnote).foregroundStyle(Theme.secondary)
             labelled("Name", ink: RaceLook.ink) { textBox("Tune-up race", $name, id: "tuneup-name") }
             labelled("Date", ink: RaceLook.ink) {

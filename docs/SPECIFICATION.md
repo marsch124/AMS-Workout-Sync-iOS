@@ -1883,7 +1883,7 @@ Three additions and one rule that holds them together: **nothing in the plan cha
 
 **Reads and never reads.** Reads: the morning answers (a "bad signal day" is Bad or Tired, i.e. 2 or less; two such days in a week make a tired week), how hard a session felt against its plan (`feltHarderMargin` 2), minutes planned and done, extras, hikes and walks of 30 minutes or more from the watch (counted as training: `hikesAlwaysCount`), and his own taps. **Never read: sleep, resting pulse (fixed to "shown only", Q5 has no screen), Body Battery, stress, a single HRV value.** HRV has code behind it (`hrvLowDays`, active only from `hrvStartDay` 2027-01-15 with 42 nights, and then only together with a morning answer of 3 or less) but **the app never gives the engine any HRV number**, so it cannot act. A single poor morning, a single hard session, a single missed day, doing more than planned are not triggers.
 
-**Words** (`RuleBookWords.swift`): fixed templates, British, no percentages in reasons ("about a third more than"). The buttons "Take it", "Keep my plan", "Other choice" (the illness card since 2.49.5: "Make it easier", "Train as planned"); the footer "Training suggestion — not medical advice."; the reasons start "Why: …"; "your guide" in a reason means his own training guide.
+**Words** (`RuleBookWords.swift`): fixed templates, British, no percentages in reasons ("about a third more than"). The buttons "Make it easier" or "Change my plan" (2.49.6; "Take it" before), "Train as planned" ("Keep my plan" before), "Other choice"; the footer "Training suggestion — not medical advice."; the reasons start "Why: …"; "your guide" in a reason means his own training guide.
 
 ### V.2 Today: the card, the keeper, what is kept
 
@@ -4257,6 +4257,16 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.41 (121)". How this works: "A change from the Coach" (week line), "Coach" (learns from your choices), "Garmin" and "Claude" (Type the key once: it reaches your other devices through iCloud Keychain; the old "stays on this device" lines go). Signs in this app: no change, the week line is plain grey words.
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
+
+## New in 2.49.6 (137) — 15 December 2026
+
+His pick after 2.49.5: the new button names on every card.
+
+* `RuleBookWords.takeIt` = "Change my plan", `keepMyPlan` = "Train as planned" (were "Take it", "Keep my plan"); `illTake` = "Make it easier", `illKeep` = `keepMyPlan`.
+* `RuleBookWords.easierTriggers` = section5, t1, t3, t4, t5, hurts (Q2), hurtsOn (Q3), weekJump, cameInBreaking: cards whose every choice only shortens, eases, drops, adds a rest day or brings an easy week forward. `takeWord(trigger)` gives "Make it easier" for these, "Change my plan" for the rest (away, backToBack Q1). `keepWord` is always "Train as planned". Per choice, `takeWord(record, choice:)`: a choice holding `swapWithNextEasy` or `moveToDay` says "Change my plan" even on an easier-kind card (t1 step 1 offers a swap). The main button uses choice 0, each "Other choice" row its own choice.
+* "Change my plan" / "Train as planned" also on: Coach change cards (`CoachView`; Claude's `CoachChange.instructions` and `ClaudeCoach` system words name them and forbid Apply, Cancel, Take it, Keep my plan), Next week tuned (`tuned-take/keep`), the tune-up room card (`tuneup-room-take/keep`), Lay out my weeks (`WeekShapeView`). Identifiers unchanged.
+* Lines that named the old button: Settings › Suggestions header, the away page, the race page tune-up note, `ReturnLadder` lines (Make it easier since 2.49.5). Old What's new entries keep the old words (history).
+* Tests: `Words249Tests.testTheCoachCardSpeaksLikeEveryOtherCard` and `Clear2495Tests` updated (t1 → Make it easier, away and backToBack → Change my plan).
 
 ## New in 2.49.5 (136) — 15 December 2026
 

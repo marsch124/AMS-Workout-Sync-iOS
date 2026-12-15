@@ -6,14 +6,30 @@ import Foundation
  * (L13) — no "healthy", "fit", "safe" or "your heart", ever.
  */
 extension RuleBookWords {
-    public static let takeIt = "Take it"
-    public static let keepMyPlan = "Keep my plan"
+    /*
+     * 2.49.6, his pick: every button says what it does. "Change my plan" for a card that may
+     * move a session or make one longer (away, back-to-back, Coach, Next week tuned, Lay out
+     * my weeks); "Make it easier" for a card that can only make things lighter; "Train as
+     * planned" everywhere for the other answer. Before: "Take it" and "Keep my plan".
+     */
+    public static let takeIt = "Change my plan"
+    public static let keepMyPlan = "Train as planned"
     /* 2.49.5, his "I don't understand them": the illness card's buttons say what they do. */
     public static let illTake = "Make it easier"
-    public static let illKeep = "Train as planned"
-    /* The two answers of a card: the illness card's own words, every other card's "Take it" / "Keep my plan". */
-    public static func takeWord(_ trigger: RBTrigger) -> String { trigger == .section5 ? illTake : takeIt }
-    public static func keepWord(_ trigger: RBTrigger) -> String { trigger == .section5 ? illKeep : keepMyPlan }
+    public static let illKeep = keepMyPlan
+    /* The rule book's cards that can only make the plan lighter (shorter, easier, dropped, a rest day, an easy week sooner). */
+    public static let easierTriggers: Set<RBTrigger> = [.section5, .t1, .t3, .t4, .t5, .hurts, .hurtsOn, .weekJump, .cameInBreaking]
+    public static func takeWord(_ trigger: RBTrigger) -> String { easierTriggers.contains(trigger) ? illTake : takeIt }
+    /* The word for one choice: a choice that moves or swaps a session says Change my plan, even on a card of the easier kind. */
+    public static func takeWord(_ trigger: RBTrigger, moves: [Move]) -> String {
+        let moves = moves.contains { if case .swapWithNextEasy = $0 { return true }; if case .moveToDay = $0 { return true }; return false }
+        return moves ? takeIt : takeWord(trigger)
+    }
+    /* The word for choice `i` of a card (0 its own choice). */
+    public static func takeWord(_ record: SuggestionRecord, choice i: Int) -> String {
+        takeWord(record.trigger, moves: i < record.choices.count ? record.choices[i] : [])
+    }
+    public static func keepWord(_ trigger: RBTrigger) -> String { keepMyPlan }
     /* 2.49.5: the small word above every card's heading, so it reads as a proposal, not as a fact. */
     public static let suggestionLabel = "Suggestion"
 

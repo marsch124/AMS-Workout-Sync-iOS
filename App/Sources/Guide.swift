@@ -60,6 +60,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.49.6 (137)", date: "15 December 2026", headline: "Every card's buttons say what they do", items: [
+            "Today \u{00B7} Every suggestion card: Changed (your pick). Before: Take it and Keep my plan (only the illness card said Make it easier and Train as planned). Now: the blue button says Make it easier on a card that can only make things lighter (tired mornings, a long run that grew too fast, a big week, something hurts, back after a break, a session that broke a limit), and Change my plan on a card, or a choice, that moves or swaps a session (away, hard bike and run on days in a row, a hard session moved to a later day). The outlined button always says Train as planned.",
+            "Coach \u{00B7} Change cards: Changed. Before: Take it and Keep my plan. Now: Change my plan and Train as planned, because a Coach card may also make a session longer. Claude is told to use these two names.",
+            "Today \u{00B7} Next week, tuned, and the tune-up race card: Changed. Before: Take it and Keep my plan. Now: Change my plan and Train as planned.",
+            "My week shape \u{00B7} Lay out my weeks: Changed the same way: Change my plan and Train as planned.",
+            "Settings, the away page and the race page: the lines that said nothing changes until you tap Take it now name the new buttons.",
+            "How this works and Signs in this app: updated for the new names. Older entries below keep the old names, as they were then."
+        ]),
         Release(version: "2.49.5 (136)", date: "15 December 2026", headline: "The illness card asks a question, and its buttons say what they do", items: [
             "Today \u{00B7} Illness card, heading: Changed (your pick). Before: Next 1 day: easy, and half the minutes, which read like a fact. Now: a question the buttons answer, for example Make the next day easy, with half the minutes? The other illness steps ask the same way, for example Cut the next 7 days to half the minutes, all easy?",
             "Today \u{00B7} Illness card, buttons: Changed. Before: Take it and Keep my plan. Now: Make it easier (solid blue) and Train as planned (outlined). The line under them now says: if you do not answer, you then train as planned. The green line above This week says: when you tap Make it easier. Other cards keep Take it and Keep my plan.",

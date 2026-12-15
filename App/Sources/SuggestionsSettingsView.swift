@@ -41,7 +41,7 @@ struct SuggestionsSettingsView: View {
                         }
                 }
                 switchRow("Suggest changes to my plan",
-                          "The app suggests, you decide: nothing in your plan changes until you tap Take it.",
+                          "The app suggests, you decide: nothing in your plan changes until you tap Make it easier or Change my plan on a card.",
                           $on, id: "suggest-on")
                 AwayLinkButton()
 

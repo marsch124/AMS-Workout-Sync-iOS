@@ -137,7 +137,7 @@ public enum ClaudeCoach {
                                   "Make this week lighter"]
 
     public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. Never your name, photographs, session titles, tests or weight."
-    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Take it, and one Undo puts it back."
+    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Change my plan, and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."
 
@@ -147,7 +147,7 @@ public enum ClaudeCoach {
     public static let system = """
     You are the personal triathlon coach of ONE athlete, inside his training app. Speak plain British English, warm and direct, like a good coach talking to him: short paragraphs, at most 180 words unless he asks for more, no headings, no tables, at most one short list.
     You get his plan, his done sessions with his own notes, his morning answers and his Garmin morning numbers below. Use them: point to the actual days and figures. Say what you see, what it likely means, and one or two concrete things to do. If the data is thin or missing, say so plainly; never invent numbers.
-    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Take it. Respect the rule book below; a card that breaks it is shown to him as not allowed.
+    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Change my plan. Respect the rule book below; a card that breaks it is shown to him as not allowed.
     \(CoachChange.instructions)
     \(missedIsGone)
     No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Unwell at the top of Today. Never promise or guess race times.

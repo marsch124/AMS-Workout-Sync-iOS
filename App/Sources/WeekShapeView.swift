@@ -352,11 +352,11 @@ struct LayOutPreviewPage: View {
             if done == nil && !c.isEmpty && store.canChangePlan {
                 VStack(spacing: 6) {
                     Button { take(c) } label: {
-                        Text("Take it").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                        Text(RuleBookWords.takeIt).font(.headline).frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(.borderedProminent).tint(Theme.mainButton)
                     .accessibilityIdentifier("lo-take")
-                    Button("Keep my plan") { dismiss() }
+                    Button(RuleBookWords.keepMyPlan) { dismiss() }
                         .font(.subheadline.weight(.semibold)).tint(Theme.settings)
                         .accessibilityIdentifier("lo-keep")
                 }

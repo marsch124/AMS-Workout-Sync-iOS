@@ -76,7 +76,7 @@ struct SuggestionCardView: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
                 if !entry.isReview {
-                    EqualButton(title: RuleBookWords.takeWord(entry.record.trigger), id: "suggestion-take", filled: true) { keeper.take(0) }
+                    EqualButton(title: RuleBookWords.takeWord(entry.record, choice: 0), id: "suggestion-take", filled: true) { keeper.take(0) }
                 }
                 EqualButton(title: RuleBookWords.keepWord(entry.record.trigger), id: "suggestion-keep") { keeper.keepPlan() }
             }
@@ -90,7 +90,7 @@ struct SuggestionCardView: View {
                                 Text(words).font(.subheadline).foregroundStyle(Theme.text)
                                     .multilineTextAlignment(.leading)
                                 Spacer(minLength: 4)
-                                Text(RuleBookWords.takeIt).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.plan)
+                                Text(RuleBookWords.takeWord(entry.record, choice: i + 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.plan)
                             }
                             .padding(.horizontal, 10).padding(.vertical, 7)
                             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2))
