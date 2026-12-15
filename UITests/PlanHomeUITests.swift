@@ -42,6 +42,10 @@ final class PlanHomeUITests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: 10), "the page does not say the move is done")
         done.tap()
 
+        // 2.50: "Lives in this app" sits behind the "Your plan is safe" row.
+        let safe = app.descendants(matching: .any).matching(identifier: "settings-plan-safe").firstMatch
+        XCTAssertTrue(safe.waitForExistence(timeout: 10), "no Your plan is safe row")
+        safe.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "plan-home").firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Lives in this app"].exists, "Settings does not say the plan lives in the app")
 
