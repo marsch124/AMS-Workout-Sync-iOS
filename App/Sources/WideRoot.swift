@@ -1,16 +1,17 @@
 import SwiftUI
 import WorkoutCore
 
-/* The side list's rows, in order (his pick, 25 Nov 2026: one Plan page holds the week, the month and the year). */
+/*
+ * The side list's rows, in order (his pick, 25 Nov 2026: one Plan page holds the week, the month and the year).
+ * 2.50: six rows. Sessions is the List view of Plan (T15) and At a glance is part of Progress (T3).
+ */
 enum SideRow: String, CaseIterable {
-    case today, plan, sessions, glance, body, coach, progress, settings
+    case today, plan, body, coach, progress, settings
 
     var title: String {
         switch self {
         case .today: return "Today"
         case .plan: return "Plan"
-        case .sessions: return "Sessions"
-        case .glance: return "At a glance"
         case .body: return "Body"
         case .coach: return "Coach"
         case .progress: return "Progress"
@@ -18,17 +19,15 @@ enum SideRow: String, CaseIterable {
         }
     }
 
-    /* The same drawn mark as the iPhone's tab (Plan has no tab there: its own plan mark). */
+    /* The same drawn mark as the iPhone's tab (Plan has no tab there: its own plan mark). 2.50: each shows its page (TabMark). */
     var icon: String {
         switch self {
-        case .today: return "icon-swim"
+        case .today: return "icon-today"
         case .plan: return "icon-plan"
-        case .sessions: return "icon-bike"
-        case .glance: return "icon-mobility"
         case .body: return "icon-body"
-        case .coach: return "icon-walk"
-        case .progress: return "icon-run"
-        case .settings: return "icon-strength"
+        case .coach: return TabMark.coach
+        case .progress: return "icon-progress"
+        case .settings: return "control-settings"
         }
     }
 
@@ -37,8 +36,6 @@ enum SideRow: String, CaseIterable {
         switch self {
         case .today: return Theme.today
         case .plan: return Theme.week
-        case .sessions: return Theme.plan
-        case .glance: return Theme.season
         case .body: return Theme.body
         case .coach: return Theme.coach
         case .progress: return Theme.progress
@@ -56,16 +53,24 @@ struct WideRoot: View {
     @EnvironmentObject var store: Store
     @State private var selection: SideRow = {
         #if DEBUG
-        if let name = ProcessInfo.processInfo.environment["AMSWS_SIDE"], let row = SideRow(rawValue: name) { return row }
+        // 2.50: AMSWS_SIDE=sessions opens Plan (on List, below) and =glance opens Progress, so old picture scripts keep working.
+        if let name = ProcessInfo.processInfo.environment["AMSWS_SIDE"],
+           let row = SideRow(rawValue: SystemLink.landing(page: name, wide: true).page) { return row }
         #endif
         return .today
     }()
+    /* 2.50 (T15): the Plan page's view is remembered on this device. */
+    static let planViewKey = "amsws.planView"
+    @AppStorage(WideRoot.planViewKey) private var rememberedPlanView = PlanMode.week.rawValue
     /* The Plan page's view, the week it shows (its Monday's day key) and the month ("2026-11"). */
     @State private var planMode: PlanMode = {
         #if DEBUG
-        if let name = ProcessInfo.processInfo.environment["AMSWS_PLAN"], let mode = PlanMode(rawValue: name) { return mode }
+        // Pictures: AMSWS_PLANVIEW=list|week|month|year (AMSWS_PLAN, the older name, still works); AMSWS_SIDE=sessions is the List.
+        let env = ProcessInfo.processInfo.environment
+        if let name = env["AMSWS_PLANVIEW"] ?? env["AMSWS_PLAN"], let mode = PlanMode(rawValue: name) { return mode }
+        if env["AMSWS_SIDE"] == "sessions" { return .list }
         #endif
-        return .week
+        return PlanMode(rawValue: UserDefaults.standard.string(forKey: WideRoot.planViewKey) ?? "") ?? .week
     }()
     @State private var weekStart: String = ""
     @State private var month: String = ""
@@ -94,6 +99,7 @@ struct WideRoot: View {
             if weekStart.isEmpty { weekStart = PlanView.weekStart(store.today) }
             if month.isEmpty { month = PlanOverview.month(of: store.today) }
         }
+        .onChange(of: planMode) { _, mode in rememberedPlanView = mode.rawValue }
         .background { wideKeys }
         .sheet(isPresented: $showKeys) { KeysPlate() }
         .sheet(item: $newSessionOn) { day in
@@ -112,7 +118,10 @@ struct WideRoot: View {
                 todayPath.append(key)
             case .page(let name):
                 // 2.11: amsworkoutsync://plan and the other pages pick that row of the side list.
-                if let row = SideRow(rawValue: name) { selection = row }
+                // 2.50: …/sessions is Plan on List, …/plan is Plan on the remembered Week, Month or Year, …/glance is Progress.
+                let landing = SystemLink.landing(page: name, wide: true, rememberedPlanView: rememberedPlanView)
+                if let row = SideRow(rawValue: landing.page) { selection = row }
+                if let view = landing.planView.flatMap(PlanMode.init(rawValue:)) { planMode = view }
             }
         }
     }
@@ -128,13 +137,14 @@ struct WideRoot: View {
             step: { direction in
                 guard selection == .plan, planPath.isEmpty, !showKeys, newSessionOn == nil else { return }
                 switch planMode {
+                case .list: break
                 case .week: weekStart = PlanView.addDays(weekStart.isEmpty ? PlanView.weekStart(store.today) : weekStart, 7 * direction)
                 case .month: month = PlanOverview.adding(direction, to: month.isEmpty ? PlanOverview.month(of: store.today) : month)
                 case .year: break
                 }
             },
             today: {
-                if selection == .plan {
+                if selection == .plan, planMode != .list {
                     weekStart = PlanView.weekStart(store.today)
                     month = PlanOverview.month(of: store.today)
                 } else {
@@ -152,12 +162,8 @@ struct WideRoot: View {
             TodayView(path: $todayPath, goToSettings: { selection = .settings })
                 .readableWidth(760)
         case .plan:
-            PlanPage(mode: $planMode, weekStart: $weekStart, month: $month, path: $planPath)
-        case .sessions:
-            PlanTab(path: $sessionsPath)
-                .environment(\.wideReadableLimit, 760)
-        case .glance:
-            GlancePage()
+            // 2.50 (T15): the list of sessions is this page's List view.
+            PlanPage(mode: $planMode, weekStart: $weekStart, month: $month, path: $planPath, listPath: $sessionsPath)
         case .body:
             BodyView()
         case .coach:
@@ -175,10 +181,11 @@ struct WideRoot: View {
     private func backToFirstScreen(_ row: SideRow) {
         switch row {
         case .today: todayPath = NavigationPath()
-        case .plan: planPath = NavigationPath()
-        case .sessions: sessionsPath = NavigationPath()
+        case .plan:
+            planPath = NavigationPath()
+            sessionsPath = NavigationPath()
         case .settings: settingsPath = NavigationPath()
-        case .glance, .body, .coach, .progress: break
+        case .body, .coach, .progress: break
         }
     }
 }
@@ -230,7 +237,7 @@ struct SideList: View {
             if on { again(row) } else { selection = row }
         } label: {
             HStack(spacing: 10) {
-                Glyph(name: row.icon, size: 26)
+                TabMark(name: row.icon, size: 26)
                     .foregroundStyle(row.colour)
                     .frame(width: 32, height: 32)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(row.colour.opacity(on ? 0.18 : 0.10)))

@@ -3,7 +3,7 @@ import XCTest
 
 /*
  * The wide look (iPad, and the iPad app on the Mac): the side list and the
- * Plan page — the season on top, the switch Week · Month · Year, the numbers. Written and compiled; run on an iPad simulator (the
+ * Plan page — the season on top, the switch List · Week · Month · Year (List since 2.50), the numbers. Written and compiled; run on an iPad simulator (the
  * first two) and an iPhone simulator (the third). The same invented fortnight
  * as the other screen tests, on Wednesday 16 September 2026, with the plan
  * living in the app. Everything is found by identifier.
@@ -24,7 +24,7 @@ final class WideLayoutUITests: XCTestCase {
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
         if let side { app.launchEnvironment["AMSWS_SIDE"] = side }
-        if let planView { app.launchEnvironment["AMSWS_PLAN"] = planView }
+        if let planView { app.launchEnvironment["AMSWS_PLANVIEW"] = planView }
         app.launch()
         return app
     }
@@ -33,12 +33,15 @@ final class WideLayoutUITests: XCTestCase {
     func testPlanWeekShowsTheWeek() throws {
         try needsIPad()
         let app = launch(side: "plan", planView: "week")
-        for row in ["today", "plan", "sessions", "progress", "settings"] {
+        for row in ["today", "plan", "body", "coach", "progress", "settings"] {
             XCTAssertTrue(app.buttons["side-\(row)"].waitForExistence(timeout: 15), "side-\(row) is missing")
         }
+        // 2.50: Sessions is the List view of Plan, At a glance is part of Progress.
+        XCTAssertFalse(app.buttons["side-sessions"].exists, "Sessions is no longer a row of its own")
+        XCTAssertFalse(app.buttons["side-glance"].exists, "At a glance is no longer a row of its own")
         XCTAssertFalse(app.buttons["side-week"].exists, "Week is no longer a row of its own")
         XCTAssertTrue(app.descendants(matching: .any)["sync-status"].exists, "the sync dot has no words")
-        XCTAssertTrue(app.descendants(matching: .any)["plan-switch"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["plan-view-switch"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.descendants(matching: .any)["season-view"].exists, "no season on top")
         XCTAssertTrue(app.descendants(matching: .any)["week-board"].waitForExistence(timeout: 10))
         for day in ["2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20"] {
@@ -63,7 +66,7 @@ final class WideLayoutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["month-next"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["season-today"].exists, "no line for today")
 
-        app.buttons["plan-switch-year"].tap()
+        app.buttons["plan-view-year"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["year-view"].waitForExistence(timeout: 5), "no year view")
         let september = app.buttons["year-month-2026-09"]
         XCTAssertTrue(september.waitForExistence(timeout: 5), "no block for September")
@@ -85,13 +88,13 @@ final class WideLayoutUITests: XCTestCase {
                       "Progress is not in two columns on a wide window")
     }
 
-    /* On the iPhone nothing of the wide look appears: the four tabs, no side list. */
+    /* On the iPhone nothing of the wide look appears: the tabs, no side list. */
     func testThePhoneLookIsUnchanged() {
         let app = launch()
         for tab in ["today", "plan", "progress", "settings"] {
             XCTAssertTrue(app.buttons["tab-\(tab)"].waitForExistence(timeout: 15), "tab-\(tab) is missing")
         }
-        for row in ["today", "plan", "sessions", "progress", "settings"] {
+        for row in ["today", "plan", "body", "coach", "progress", "settings"] {
             XCTAssertFalse(app.buttons["side-\(row)"].exists, "side-\(row) showed on the phone")
         }
     }

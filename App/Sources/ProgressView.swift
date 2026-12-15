@@ -4,14 +4,21 @@ import WorkoutCore
 
 /*
  * The Progress screen: the web app's, card for card — the road to the race,
- * is it working, twelve weeks, where the hours went, then what was kept.
+ * is it working, twelve weeks, then what was kept.
  * Every figure comes from Stats, which tools/stats-parity.py checks against
  * the web app's AmsSync.stats() on the same workbooks.
+ *
+ * 2.50 (his picks T3 and T12): At a glance is part of this page. It starts with the season's hours, week by
+ * week (GlanceChart); the season's other parts stand further down (SeasonParts). What both pages said is said
+ * once. A part with nothing to show yet is left out, and one closing line at the foot counts those.
  */
 struct ProgressView: View {
     @EnvironmentObject var store: Store
     /* The morning answers and the workouts Health holds, for the Load card. */
     @ObservedObject private var diary = Diary.shared
+    /* 2.50 (T12): what Garmin has answered decides whether two cards have something to show, so the page watches it. */
+    @ObservedObject private var zoneReader = GarminActivityReader.shared
+    @ObservedObject private var pulseReader = SamePulseReader.shared
 
     /* DEBUG picture switch AMSWS_FORCE_TWO: the two-column layout on a window that is a little too narrow (an iPad held upright). */
     private static var forceTwo: Bool {
@@ -74,6 +81,9 @@ struct ProgressView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Progress").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
                         .accessibilityIdentifier("progress-title")
+                    // 2.50 (T3): the page starts with the season's hours, week by week (it was the At a glance page's chart).
+                    let season = store.progress == nil ? nil : GlanceData.make(store)
+                    if let season { GlanceChart(data: season, compact: !two) }
                     let backs = IllnessNow.history(keeper)
                     if !backs.isEmpty { wayBackRow(backs) }
                     if let p = store.progress, let mapping = store.mapping {
@@ -87,9 +97,23 @@ struct ProgressView: View {
                                 }
                         }
                         if let road = p.road { RoadCard(road: road, today: store.today).progressPart(.race) }
+                        // The season's own figures: the race's legs and simulations, three tiles, the phases.
+                        if let season {
+                            if two && SeasonParts.raceHasMore(season) {
+                                HStack(alignment: .top, spacing: 14) {
+                                    SeasonParts(data: season, part: .race, wide: true).frame(maxWidth: .infinity, alignment: .topLeading)
+                                    SeasonParts(data: season, part: .tiles, wide: true).frame(maxWidth: .infinity, alignment: .topLeading)
+                                }
+                            } else {
+                                SeasonParts(data: season, part: .race, wide: two)
+                                SeasonParts(data: season, part: .tiles, wide: two)
+                            }
+                            // On a wide window the chart above names the phases along its foot.
+                            if !two { SeasonParts(data: season, part: .phases) }
+                        }
                         if !p.summary.any {
-                            EmptyCard(title: "Nothing has happened yet",
-                                      text: "Once some sessions have gone by, this is where the patterns in them show up.")
+                            // 2.50 (T12): the card "Nothing has happened yet" is left out; the closing line counts it.
+                            EmptyView()
                         } else if two {
                             HStack(alignment: .top, spacing: 14) {
                                 VStack(alignment: .leading, spacing: 14) { fitness(p) }
@@ -104,6 +128,13 @@ struct ProgressView: View {
                             counts(p, mapping)
                         }
                         ProgressRound28(wide: two).id("round28")
+                        // How the plan is built, tests and zones, the rules, where the hours went.
+                        if let season { SeasonParts(data: season, part: .reference, wide: two, width: geo.size.width) }
+                        if let line = ProgressHidden.line(count: waitingParts(p, season)) {
+                            Text(line)
+                                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.progress)
+                                .accessibilityIdentifier("progress-hidden-parts")
+                        }
                         Text(store.planLivesHere
                              ? "Worked out from your sessions each time this screen is opened. Nothing here is stored in the plan, and nothing here changes it."
                              : "Worked out from the sessions in your workbook each time this screen is opened. Nothing here is stored in the plan, and nothing here writes to it — the totals and the chart on your Progress sheet remain the ones Excel keeps.")
@@ -136,6 +167,8 @@ struct ProgressView: View {
             .task { await diary.readHealth(today: store.today) }
             // 2.20: the zones are asked for by the page, not by their card (which only asked once it was showing).
             .task { await GarminActivityReader.shared.loadZones(today: store.today) }
+            // 2.50 (T12): asked for by the page, so the Fitter card can appear by itself once there is enough for it.
+            .task { await pulseReader.readIfDue(today: store.today) }
             #if DEBUG
             // AMSWS_SCROLL=load opens Progress at the Load card, for a picture.
             .task {
@@ -158,7 +191,12 @@ struct ProgressView: View {
         if let road = p.road { out.append((.race, ProgressNav.raceFigure(daysToGo: road.daysToGo, weeksToGo: road.weeksToGo))) }
         guard p.summary.any else { return out }
         if fitnessShown(p) {
-            out.append((.fitness, p.form.count >= 14 ? String(Int((p.form.last?.fitness ?? 0).rounded())) : "Not yet"))
+            // Before the fitness figure exists (14 days), the tile carries the first sport's change, as its card does.
+            let change = p.trends.first(where: \.enough).map { t -> String in
+                let c = Int((t.change * 100).rounded())
+                return "\(c > 0 ? "+" : "")\(c)%"
+            }
+            out.append((.fitness, p.form.count >= 14 ? String(Int((p.form.last?.fitness ?? 0).rounded())) : (change ?? "\u{2014}")))
         }
         if LoadBoard.make(store: store, diary: diary) != nil {
             // The same "this week" as Today's week card (the Load weeks only count finished weeks: it read 0m on his Mac).
@@ -169,7 +207,7 @@ struct ProgressView: View {
             }
             out.append((.load, hoursShort(week)))
         }
-        if zonesShown {
+        if zonesShown, !zonesWaiting {
             let z2 = GarminActivityReader.shared.zonesShown.map { "Z2 " + hoursShort($0.thisWeek[1]) }
             out.append((.zones, z2 ?? "—"))
         }
@@ -184,7 +222,29 @@ struct ProgressView: View {
         return out
     }
 
-    private func fitnessShown(_ p: Store.Progress) -> Bool { !p.trends.isEmpty || p.form.count >= 14 }
+    private func fitnessShown(_ p: Store.Progress) -> Bool { p.trends.contains(where: \.enough) || p.form.count >= 14 }
+
+    // MARK: 2.50 (T12) — parts with nothing to show yet
+
+    /* Garmin has answered and holds no time in zones this week: the card would only say so. */
+    private var zonesWaiting: Bool {
+        zonesShown && zoneReader.zonesShown == nil && zoneReader.zones != nil && !zoneReader.zonesReading && !zoneReader.zonesFailed
+    }
+
+    /* How many parts are left out because nothing is logged for them yet; the closing line says it. */
+    private func waitingParts(_ p: Store.Progress, _ season: GlanceData?) -> Int {
+        let any = p.summary.any
+        return ProgressHidden.count([
+            !any,                                                                   // what was done and kept ("Nothing has happened yet")
+            !p.trends.isEmpty && !p.trends.contains(where: \.enough),               // Is it working? ("Not enough logged yet")
+            p.form.count < 14,                                                      // Fitness and freshness ("Not yet")
+            p.load.weeks.filter { $0.planned > 0 || $0.actual > 0 }.count < 3,      // Twelve weeks
+            any && zonesWaiting,                                                    // Time in zones ("No time in zones yet this week")
+            any && FitterCard.waiting(store: store),                                // Fitter at the same pulse ("Not enough steady runs or rides")
+            season.map(SeasonParts.sportsWaiting) ?? false,                         // Where the hours went ("Nothing done yet")
+            season.map { SeasonParts.zonesWaiting($0, store) } ?? false             // Tests and zones ("No zones yet")
+        ])
+    }
 
     private var zonesShown: Bool {
         #if DEBUG
@@ -205,15 +265,15 @@ struct ProgressView: View {
         // Beside the fitness card, never on Today: minutes
         // times how hard, for everything he did.
         if let board = LoadBoard.make(store: store, diary: diary) { LoadCard(board: board).id("load").progressPart(.load) }
-        if zonesShown { ZonesWeekCard().progressPart(.zones) }
+        if zonesShown, !zonesWaiting { ZonesWeekCard().progressPart(.zones) }
         RoutesCard().id("routes").progressPart(.routes)
-        ScoreProgressCards()
+        ScoreProgressCards(showFitter: !FitterCard.waiting(store: store))
     }
 
     /* What was done: the weeks, the mix, the totals. */
     @ViewBuilder private func counts(_ p: Store.Progress, _ mapping: Mapping) -> some View {
         WeeksCard(load: p.load, today: store.today)
-        MixCard(load: p.load)
+        // 2.50 (T3): "Where the hours went" stands once, with the season's parts at the foot (it was here for twelve weeks and on At a glance for the season).
         if p.summary.counted < 12 {
             Note(title: "Too early to read much into this.",
                  text: "\(p.summary.counted) session\(p.summary.counted == 1 ? " has" : "s have") gone by. The figures below are real, but a fortnight of training is a fortnight — the patterns need more weeks to show.")
@@ -484,10 +544,9 @@ struct TrendsCard: View {
         if trends.isEmpty { EmptyView() } else {
             let shown = trends.filter(\.enough)
             let waiting = trends.filter { !$0.enough }
-            if shown.isEmpty, let nearest = waiting.max(by: { $0.have < $1.have }) {
-                let soFar = nearest.have == 0 ? "there are none yet" : (nearest.have == 1 ? "there is one so far" : "there are \(nearest.have) so far")
-                StatCard(title: "Is it working?",
-                         lede: "Not enough logged yet to answer this honestly. It needs \(nearest.need) sessions of one sport carrying a distance, a time and an average heart rate — \(soFar).") { EmptyView() }
+            if shown.isEmpty {
+                // 2.50 (T12): nothing to answer yet (it said "Not enough logged yet…"): left out, counted in the page's closing line.
+                EmptyView()
             } else {
                 StatCard(title: "Is it working?",
                          lede: "How far you travel per heartbeat, then against now. Going faster at the same heart rate moves it; so does the same speed at a lower one. Both are fitness.") {
@@ -683,53 +742,6 @@ struct WeeksCard: View {
                 // Room for the last date, which used to be clipped to "21…".
                 .padding(.trailing, 14)
                 Text("Each column is a week with training in it: the hours you did, with a line across it where the plan asked you to reach. Only weeks that are over are counted — this week is still being lived, so counting it would show its remaining sessions as hours you had missed.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-            }
-        }
-    }
-}
-
-// MARK: - where the hours went
-
-struct MixCard: View {
-    let load: Stats.Load
-
-    private func drift(_ s: Stats.SportLoad) -> Int { Int((s.shareActual * 100).rounded()) - Int((s.sharePlanned * 100).rounded()) }
-    private func label(_ id: String) -> String { (Disciplines.five + Disciplines.compound).first { $0.id == id }?.label ?? id }
-
-    var body: some View {
-        let sports = load.sports.filter { $0.actual > 0 || $0.planned > 0 }
-        if sports.count < 2 { EmptyView() } else {
-            let drifted = sports.filter { abs(drift($0)) >= 5 }
-            StatCard(title: "Where the hours went",
-                     lede: "The same twelve weeks, by sport. Hours rather than sessions — a twenty-minute swim and a three-hour ride count as one apiece further down this screen, and nothing like each other here.") {
-                GeometryReader { geo in
-                    HStack(spacing: 2) {
-                        ForEach(sports.filter { $0.actual > 0 }) { s in
-                            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Theme.sport(s.sport))
-                                .frame(width: max(2, geo.size.width * s.shareActual - 2))
-                        }
-                    }
-                }
-                .frame(height: 12)
-                ForEach(sports) { s in
-                    HStack(spacing: 8) {
-                        Circle().fill(Theme.sport(s.sport)).frame(width: 10, height: 10)
-                        // The figures right beside the name, never at the far edge.
-                        Text(label(s.sport)).font(.subheadline).foregroundStyle(Theme.text).frame(width: 74, alignment: .leading)
-                        Text("\(Int((s.shareActual * 100).rounded()))%").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.text).frame(width: 40, alignment: .leading)
-                        Text(hoursShort(s.actual)).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.secondary).frame(width: 78, alignment: .leading)
-                        if s.sharePlanned > 0 {
-                            Text("plan \(Int((s.sharePlanned * 100).rounded()))%" + (abs(drift(s)) >= 5 ? " \(drift(s) > 0 ? "+" : "")\(drift(s))" : ""))
-                                .font(.caption.monospacedDigit()).foregroundStyle(abs(drift(s)) >= 5 ? Theme.danger : Theme.secondary)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .lineLimit(1)
-                }
-                Text(drifted.isEmpty
-                     ? "The balance is within five points of what the plan asked for on every sport."
-                     : drifted.map { label($0.sport) }.joined(separator: " and ") + (drifted.count == 1 ? " sits" : " sit") + " five points or more from the share the plan asked for. That is worth knowing rather than worth worrying about: a block often leans on purpose.")
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
         }

@@ -69,7 +69,8 @@ struct RootView: View {
     @EnvironmentObject var store: Store
     @State private var tab: String = {
         #if DEBUG
-        return ProcessInfo.processInfo.environment["AMSWS_TAB"] ?? "today"
+        // 2.50: AMSWS_TAB=glance still opens a page (Progress, which holds At a glance now), so old picture scripts keep working.
+        return SystemLink.landing(page: ProcessInfo.processInfo.environment["AMSWS_TAB"] ?? "today", wide: false).page
         #else
         return "today"
         #endif
@@ -107,7 +108,6 @@ struct RootView: View {
                       goToSettings: { withAnimation(.easeInOut(duration: 0.2)) { tab = "settings" } })
                 .tag("today")
             PlanTab(path: $planPath).tag("plan")
-            GlancePage().tag("glance")
             BodyView().tag("body")
             CoachView().tag("coach")
             ProgressView().tag("progress")
@@ -150,8 +150,8 @@ struct RootView: View {
                 todayPath = NavigationPath()
                 todayPath.append(key)
             case .page(let name):
-                // 2.11: the page's tab; the iPhone has no Sessions tab, so "sessions" opens Plan.
-                tab = name == "sessions" ? "plan" : name
+                // 2.11: the page's tab; the Sessions tab is named "plan" here. 2.50: "glance" opens Progress.
+                tab = SystemLink.landing(page: name, wide: false).page
             case .today:
                 break   // the .onOpenURL above already opened Today
             }
@@ -269,7 +269,6 @@ struct RootView: View {
         switch tab {
         case "plan": return Theme.plan
         case "body": return Theme.body
-        case "glance": return Theme.season
         case "coach": return Theme.coach
         case "progress": return Theme.progress
         case "settings": return Theme.settings
@@ -287,19 +286,17 @@ struct BottomBar: View {
     var again: (String) -> Void = { _ in }
 
     /*
-     * The four disciplines across the bar — his idea: swim, bike, run,
-     * strength. The words carry the meaning, so the glyphs are free to say
-     * what the app is about. Each still takes its page's colour.
+     * 2.50 (his pick T2): each mark shows its page — today, a list, the heart with a pulse line, a person for
+     * the Coach, bars, a gear (see TabMark). They were the sports until then (swimmer, bike, runner, dumbbell).
+     * Each still takes its page's colour. Six tabs: At a glance is part of Progress now (T3).
      */
     private let items: [(id: String, label: String, icon: String, colour: Color)] = [
-        ("today", "Today", "icon-swim", Theme.today), ("plan", "Sessions", "icon-bike", Theme.plan),
-        // 2.25: At a glance, the whole season on one page (his pick, 30 Nov 2026).
-        ("glance", "Glance", "icon-mobility", Theme.season),
-        // Body sits in the middle with a mark of its own, the heart with a pulse line (his yes to the picture, 25 Nov 2026).
+        ("today", "Today", "icon-today", Theme.today), ("plan", "Sessions", "control-list", Theme.plan),
+        // Body keeps its own mark, the heart with a pulse line (his yes to the picture, 25 Nov 2026).
         ("body", "Body", "icon-body", Theme.body),
         // 2.38: the Coach, a chat with Claude.
-        ("coach", "Coach", "icon-walk", Theme.coach),
-        ("progress", "Progress", "icon-run", Theme.progress), ("settings", "Settings", "icon-strength", Theme.settings)
+        ("coach", "Coach", TabMark.coach, Theme.coach),
+        ("progress", "Progress", "icon-progress", Theme.progress), ("settings", "Settings", "control-settings", Theme.settings)
     ]
 
     var body: some View {
@@ -320,7 +317,7 @@ struct BottomBar: View {
                     // this (2 October 2026).
                     let chosen = tab == item.id
                     VStack(spacing: 3) {
-                        Glyph(name: item.icon, size: 24).foregroundStyle(item.colour)
+                        TabMark(name: item.icon, size: 24).foregroundStyle(item.colour)
                             .overlay(alignment: .topTrailing) {
                                 // 2.42: a Sunday check-in he has not read yet. The dot means only that.
                                 if item.id == "coach", coach.doc.unreadCheckin != nil { CheckinDot().offset(x: 5, y: -3) }

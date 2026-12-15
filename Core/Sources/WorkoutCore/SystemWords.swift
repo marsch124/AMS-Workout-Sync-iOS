@@ -179,8 +179,44 @@ public enum SystemLink {
     }
 
     /* 2.11 — the pages a link opens (AMS Deck Mate's page group "Triathlon"): amsworkoutsync://plan, …/sessions,
-       …/body, …/progress, …/settings. amsworkoutsync://today stays as it was. */
-    public static let pages = ["plan", "sessions", "body", "progress", "settings"]
+       …/body, …/progress, …/settings. amsworkoutsync://today stays as it was. 2.50: …/glance is kept and opens Progress. */
+    public static let pages = ["plan", "sessions", "body", "progress", "settings", "glance"]
+
+    /* 2.50 — where a page link lands. At a glance is part of Progress now; on the iPad and the Mac Sessions is the
+       List view of the one Plan page. `planView` is nil where the page has no views to choose (the iPhone, every other page). */
+    public struct Landing: Equatable {
+        public let page: String
+        public let planView: String?
+        public init(page: String, planView: String? = nil) {
+            self.page = page
+            self.planView = planView
+        }
+    }
+
+    /* The views of the wide Plan page, in the order of its switch. */
+    public static let planViews = ["list", "week", "month", "year"]
+
+    /*
+     * `page` is a name from `pages` (or a picture switch's value). `wide` = iPad and Mac (the side list).
+     * `rememberedPlanView` = the view the Plan page was last left on, on this device.
+     *   glance   → progress, everywhere
+     *   sessions → wide: plan on List; iPhone: its Sessions tab (named "plan" there, as before)
+     *   plan     → wide: plan on the remembered Week / Month / Year (Week when List was remembered); iPhone: as before
+     */
+    public static func landing(page: String, wide: Bool, rememberedPlanView: String = "week") -> Landing {
+        switch page {
+        case "glance":
+            return Landing(page: "progress")
+        case "sessions":
+            return wide ? Landing(page: "plan", planView: "list") : Landing(page: "plan")
+        case "plan":
+            guard wide else { return Landing(page: "plan") }
+            let kept = planViews.contains(rememberedPlanView) && rememberedPlanView != "list" ? rememberedPlanView : "week"
+            return Landing(page: "plan", planView: kept)
+        default:
+            return Landing(page: page)
+        }
+    }
 
     /* The page a link names in its host, or nil when it names none of `pages`. */
     public static func page(host: String?) -> String? {
