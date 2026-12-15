@@ -216,6 +216,8 @@ struct LadderLine: View {
  * nothing; its button pauses suggestions) and "I'm ill", which opens only the illness questions — a cold
  * never has to read the stop sign's words. The plate and both pages are one
  * sheet whose content changes, so nothing is dismissed and presented twice.
+ * 2.50 (T10): every door says "Not well" (NotWellWords); the plate is titled "Not well",
+ * its rows are "Stop sign" (red, first) and "Illness" (was "I'm ill").
  */
 struct NotWellPill: View {
     enum Page: String, Identifiable {
@@ -227,7 +229,7 @@ struct NotWellPill: View {
     var body: some View {
         // Grey and at the foot of the page (2.4.2): there when it is needed, never the
         // first thing the eye meets ("very prominent … does not feel positive", 25 Nov 2026).
-        Button("Not well?") { page = .plate }
+        Button(NotWellWords.door) { page = .plate }
             .font(.caption)
             .buttonStyle(.bordered).controlSize(.mini).tint(Theme.secondary)
             .accessibilityIdentifier("not-well")
@@ -256,17 +258,18 @@ struct NotWellPlate: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                row("Stop sign",
+                // 2.50 (T10): Stop sign first, its word in red (red = danger, as everywhere).
+                row(NotWellWords.stopSignChoice,
                     "Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign; nothing is paused until you tap its button.",
-                    id: "stop-sign", page: .stop)
-                row("I\u{2019}m ill",
+                    id: "stop-sign", page: .stop, tint: Theme.danger)
+                row(NotWellWords.illnessChoice,
                     "A cold, fever or stomach bug. Opens the illness questions and the steps back.",
                     id: "ill-button", page: .ill)
                 Spacer(minLength: 0)
             }
             .padding(16)
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("Not well?")
+            .navigationTitle(NotWellWords.pageTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -278,16 +281,18 @@ struct NotWellPlate: View {
         }
     }
 
-    private func row(_ title: String, _ line: String, id: String, page: NotWellPill.Page) -> some View {
+    private func row(_ title: String, _ line: String, id: String, page: NotWellPill.Page, tint: Color = Theme.text) -> some View {
         Button { pick(page) } label: {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline).foregroundStyle(Theme.text)
+                Text(title).font(.headline).foregroundStyle(tint)
                 Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(tint == Theme.danger ? Theme.danger : .clear, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

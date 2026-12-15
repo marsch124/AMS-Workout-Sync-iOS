@@ -132,7 +132,7 @@ struct ICloudPage: View {
             return "Last met iCloud " + (at.map(WaitingForPlanView.when) ?? "just now") + "."
         case .problem:
             if cloud.otherPlan != nil {
-                return "Your iCloud holds a plan from another move into the app. Look at both below and choose the one to keep — the other is kept in Settings › Safety copies, where it can be put back."
+                return "Your iCloud holds a plan from another move into the app. Look at both below and choose the one to keep — the other is kept in Settings › Your plan is safe › Safety copies, where it can be put back."
             }
             return "Nothing on this \(Device.word) was changed. " + (cloud.lastMet.map { "Last met iCloud " + WaitingForPlanView.when($0) + "." } ?? "")
         }
@@ -173,7 +173,7 @@ struct TwoPlansView: View {
             if confirming {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Use that plan here?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                    Text("On this \(Device.word): \(Self.words(mine)).\nIn iCloud, from \(theirsFrom): \(Self.words(theirs)).\nThe plan on this \(Device.word) is replaced by the one from \(theirsFrom). It is kept in Settings › Safety copies, where it can be put back.")
+                    Text("On this \(Device.word): \(Self.words(mine)).\nIn iCloud, from \(theirsFrom): \(Self.words(theirs)).\nThe plan on this \(Device.word) is replaced by the one from \(theirsFrom). It is kept in Settings › Your plan is safe › Safety copies, where it can be put back.")
                         .font(.footnote).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("two-plans-words")

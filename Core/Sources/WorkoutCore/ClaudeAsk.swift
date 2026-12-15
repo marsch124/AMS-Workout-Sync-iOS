@@ -60,12 +60,12 @@ public enum ClaudeAsk {
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let noChange = "Claude explains only. To change something, use Move or Change on a session, or the suggestion card on Today."
     /* Illness and pain are never put to Claude. */
-    public static let doctorLine = "That is a question for a doctor. The app\u{2019}s Stop sign page is under Unwell, the first face at the top of Today."
+    public static let doctorLine = "That is a question for a doctor. The app\u{2019}s Stop sign page is under Not well, the first face at the top of Today."
 
     public static let system = """
     You explain ONE athlete's training plan and the app's rule book, in plain British English, in at most 120 words. Answer only from the plan and rules you are given, inside them. You never change the plan.
     If he wants a change, say what the rule book allows and point to the app's own buttons: Move or Change on a session, or the suggestion card on Today. Never offer a button or a step of your own.
-    No medical advice: for illness or pain say only "That is a question for a doctor; the app's Stop sign page is under Unwell at the top of Today". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
+    No medical advice: for illness or pain say only "That is a question for a doctor; the app's Stop sign page is under Not well at the top of Today". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
     Reply with the JSON only: {"answer": "<text>"}.
     """
 
@@ -80,6 +80,7 @@ public enum ClaudeAsk {
     public static func isAboutIllness(_ question: String) -> Bool {
         let words = question.lowercased().split(whereSeparator: { !($0.isLetter || $0 == "\u{2019}" || $0 == "'") }).map(String.init)
         return words.contains { illWords.contains($0) || illPrefixes.contains(where: $0.hasPrefix) }
+            || NotWellWords.saysNotWell(question)   // 2.50 (T10): "unwell" and "not well", old and new word
     }
 
     /* The question as it is sent: one line, control marks gone, not too long; nil when nothing is left. */
@@ -105,7 +106,7 @@ public enum ClaudeAsk {
             "A suggestion never makes anything harder or longer and never adds a session.",
             "A missed session is gone for ever: nothing is made up, done later or added elsewhere.",
             "The Monday swim never goes two weeks running.",
-            "After a fever nothing is suggested for \(s.feverRestHours) hours; the Stop sign and I\u{2019}m ill steps are his own taps.",
+            "After a fever nothing is suggested for \(s.feverRestHours) hours; the Stop sign and illness steps are his own taps.",
             "Calm: one open suggestion, one a day, \(s.cardsPerSevenDays) a week, none in race week (week \(s.raceWeek)); a change he took is left alone for a week.",
             "A suggestion comes only from a fixed menu of moves, and nothing in the plan moves without his own tap. He can always change a session himself with Move or Change; the app then shows one calm grey line if that breaks a rule, and lets him go on.",
         ].map { "- " + $0 }.joined(separator: "\n")

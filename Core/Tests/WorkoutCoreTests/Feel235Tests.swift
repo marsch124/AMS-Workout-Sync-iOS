@@ -4,7 +4,7 @@ import XCTest
 /* 2.35: Unwell, the sixth answer to "How do you feel?". */
 final class Feel235Tests: XCTestCase {
     func testUnwellIsASixthAnswerAndTheNeighboursStillGetOneOfFive() {
-        XCTAssertEqual(Feel.allCases.map(\.word), ["Unwell", "Bad", "Tired", "OK", "Good", "Great"])
+        XCTAssertEqual(Feel.allCases.map(\.word), ["Not well", "Bad", "Tired", "OK", "Good", "Great"])   // 2.50 (T10): was "Unwell"
         XCTAssertEqual(Feel.moods.count, 5)
         XCTAssertEqual(Feel.unwell.rawValue, 0)
         XCTAssertEqual(Feel.good.rawValue, 4, "the five keep their numbers: older answers read as before")

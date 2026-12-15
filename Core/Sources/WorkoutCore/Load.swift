@@ -259,7 +259,7 @@ public enum Feel: Int, CaseIterable, Codable, Identifiable, Sendable {
     public var neighbourValue: Int { max(1, rawValue) }
     public var word: String {
         switch self {
-        case .unwell: return "Unwell"
+        case .unwell: return NotWellWords.door   // 2.50 (T10): was "Unwell"; stored as 0 as before
         case .bad: return "Bad"
         case .tired: return "Tired"
         case .ok: return "OK"

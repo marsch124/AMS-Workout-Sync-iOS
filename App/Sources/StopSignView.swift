@@ -106,7 +106,7 @@ struct IllnessView: View {
                 .padding(16)
             }
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("I\u{2019}m ill")
+            .navigationTitle(NotWellWords.illnessChoice)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

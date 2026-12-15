@@ -390,7 +390,7 @@ struct TodayView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("feel-from-neighbour-note")
                         if let unwell {
-                            Button("Unwell") { unwell() }
+                            Button(NotWellWords.door) { unwell() }
                                 .font(.caption)
                                 .buttonStyle(.bordered).controlSize(.mini).tint(Theme.secondary)
                                 .accessibilityIdentifier("feel-unwell-here")

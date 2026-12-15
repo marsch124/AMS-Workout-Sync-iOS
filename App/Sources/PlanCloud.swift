@@ -592,7 +592,7 @@ final class PlanCloud: ObservableObject {
                 otherPlanBytes = outcome.otherPlanBytes
                 otherPlanIsConflict = outcome.otherPlanIsConflict
                 cloudMainBook = outcome.otherPlanIsConflict ? outcome.cloudBook : nil
-                problem = "Two different plans — choose one in Settings › iCloud"
+                problem = "Two different plans — choose one in Settings › Your plan is safe › iCloud"
             case nil:
                 otherPlan = nil
                 if join.changesLocal {

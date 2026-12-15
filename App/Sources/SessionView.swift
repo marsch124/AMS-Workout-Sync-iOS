@@ -488,7 +488,7 @@ struct SessionView: View {
             }
         }
         Section {
-            Button("Not well?") { notWell = .plate }
+            Button(NotWellWords.door) { notWell = .plate }
                 .accessibilityIdentifier("not-well")
         }
         if store.canLog, sport != "rest", w.state == .done {

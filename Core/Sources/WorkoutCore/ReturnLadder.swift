@@ -346,7 +346,7 @@ public enum ReturnLadder {
 
 extension ReturnLadder {
 
-    public static let notWellButton = "Not well after all"
+    public static let notWellButton = NotWellWords.door   // 2.50 (T10): was "Not well after all"
     public static let notWellQuestion = "What is it?"
     /* Shown once, right after "I said it too early". */
     public static let tookBackWords = "Taken back. You are resting. Tap I feel well again when you do."

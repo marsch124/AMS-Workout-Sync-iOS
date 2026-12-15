@@ -224,7 +224,7 @@ final class Coach242Tests: XCTestCase {
                                        nextMonday: next, lighter: true)
         XCTAssertNotNil(longer.broken)
         XCTAssertTrue(CoachCheckin.problem([.lengthen(session: ride, minutes: 120)], input: input, nextMonday: next, lighter: true)?
-            .contains("unwell or sore") ?? false)
+            .contains("not well or sore") ?? false)
         XCTAssertFalse(longer.canApply)
         XCTAssertNil(CoachCheckin.problem([.shorten(session: ride, minutes: 60)], input: input, nextMonday: next, lighter: true))
         XCTAssertTrue(CoachCheckin.question(nextMonday: next, cardAllowed: true, lighter: true).contains("lighter only"))

@@ -480,7 +480,7 @@ struct CoachView: View {
             Text("The Coach needs your Claude key and the Claude switch on.")
                 .font(.subheadline).foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Open Settings \u{203A} Claude") { showClaude = true }
+            Button("Open Settings \u{203A} Connections \u{203A} Claude") { showClaude = true }
                 .buttonStyle(.borderedProminent).tint(Theme.coachFill)
                 .accessibilityIdentifier("coach-open-claude")
         }

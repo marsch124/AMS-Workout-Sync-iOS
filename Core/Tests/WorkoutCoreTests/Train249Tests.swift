@@ -10,7 +10,7 @@ final class Train249Tests: XCTestCase {
     func testEasyMeansOnlyOnAnEasyOnlyStepAndASessionStillToDo() {
         let on = EasyMeans.lines(sport: "run", easyOnly: true, done: false, missed: false, day: "2030-03-05", today: "2030-03-05", stepEnds: "2030-03-06")
         XCTAssertEqual(on, ["Easy = you can speak in full sentences the whole time.",
-                            "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Unwell on Today."])
+                            "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well on Today."])
         XCTAssertNil(RuleBook.l13Words(on + [EasyMeans.easyLine(sport: "swim"), EasyMeans.easyLine(sport: "strength")]))
         func lines(easyOnly: Bool = true, sport: String = "run", done: Bool = false, missed: Bool = false, day: String = "2030-03-05", ends: String? = "2030-03-06") -> [String] {
             EasyMeans.lines(sport: sport, easyOnly: easyOnly, done: done, missed: missed, day: day, today: "2030-03-05", stepEnds: ends)

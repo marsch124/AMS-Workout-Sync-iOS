@@ -21,7 +21,7 @@ public enum EasyMeans {
         }
     }
 
-    public static let stopLine = "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Unwell on Today."
+    public static let stopLine = "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well on Today."
 
     /*
      * The two lines on a session's page, or none. Shown only while he is on an

@@ -89,7 +89,7 @@ struct RoutesCard: View {
     private var noKey: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("ROUTES").font(.caption.weight(.bold)).foregroundStyle(Theme.progress)
-            Text("Routes come from Garmin. Add your Garmin key in Settings \u{203A} Garmin.")
+            Text("Routes come from Garmin. Add your Garmin key in Settings \u{203A} Connections \u{203A} Garmin.")
                 .font(.subheadline).foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -162,7 +162,7 @@ struct RoutesPage: View {
         VStack(spacing: 0) {
             header
             if !GarminKey.isSaved {
-                note("Routes come from Garmin. Add your Garmin key in Settings › Garmin.")
+                note("Routes come from Garmin. Add your Garmin key in Settings › Connections › Garmin.")
             } else if all.isEmpty {
                 note(RoutesLook.emptyLine(reader, month))
             } else {

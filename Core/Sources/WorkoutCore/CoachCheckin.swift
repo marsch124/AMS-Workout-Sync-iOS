@@ -77,7 +77,7 @@ public enum CoachCheckin {
         if !cardAllowed {
             s += " Next week is a race or taper week: give no change card."
         } else if lighter {
-            s += " He is unwell or sore: if a change helps, make next week lighter only (drop, shorten, easier, a rest day), never longer, harder or a new session, and say that pain or illness is a question for a doctor."
+            s += " He is not well or sore: if a change helps, make next week lighter only (drop, shorten, easier, a rest day), never longer, harder or a new session, and say that pain or illness is a question for a doctor."
         } else {
             s += " If one change to next week would clearly help, add ONE change card for sessions from \(nextMonday) to \(PlanView.addDays(nextMonday, 6)) only; otherwise no card."
         }
@@ -88,7 +88,7 @@ public enum CoachCheckin {
     public static func problem(_ moves: [Move], input: RuleBookInput, nextMonday: String, lighter: Bool) -> String? {
         let last = PlanView.addDays(nextMonday, 6)
         if lighter, moves.contains(where: \.isHeavier) {
-            return "while you are unwell or sore, the check-in only makes next week lighter."
+            return "while you are not well or sore, the check-in only makes next week lighter."
         }
         let byID = Dictionary(input.sessions.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for m in moves {

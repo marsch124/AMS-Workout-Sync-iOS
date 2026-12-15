@@ -150,7 +150,7 @@ public enum ClaudeCoach {
     You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Change my plan. Respect the rule book below; a card that breaks it is shown to him as not allowed.
     \(CoachChange.instructions)
     \(missedIsGone)
-    No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Unwell at the top of Today. Never promise or guess race times.
+    No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Not well at the top of Today. Never promise or guess race times.
     """
 
     // MARK: the gate
