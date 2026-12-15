@@ -335,7 +335,11 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(skip.waitForExistence(timeout: 5), "no Skip on the card after the face")
         skip.tap()
         XCTAssertTrue(skip.waitForNonExistence(timeout: 5), "the few words stay open after Skip")
-        XCTAssertTrue(question.exists, "the question went away after it was answered")
+        // 2.49.5: answered, the card is one folded line; Change opens the small faces again.
+        let folded = app.buttons["feel-folded"]
+        XCTAssertTrue(folded.waitForExistence(timeout: 5), "the answered card does not fold")
+        folded.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 5), "the faces do not open from the folded line")
         XCTAssertTrue(app.buttons["feel-4"].isSelected, "the small Good face is not the chosen one")
         // Unwell is not offered here: this test's plan lives in Dropbox, not in the app (SuggestionUITests covers it).
         XCTAssertTrue(app.buttons["feel-5"].exists, "the other small faces are not there after the answer")

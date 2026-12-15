@@ -20,6 +20,10 @@ final class FeelNote210UITests: XCTestCase {
         field.typeText("sore legs")
         app.buttons["feel-note-save"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 5), "the field stays after Save")
+        // 2.49.5: the answered card folds to one line; it shows the start of the words and opens on a tap.
+        let folded = app.buttons["feel-folded"]
+        XCTAssertTrue(folded.waitForExistence(timeout: 5), "the card does not fold after Save")
+        folded.tap()
         let line = app.descendants(matching: .any).matching(identifier: "feel-note-line").firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 5), "the comment is not shown under the faces")
         XCTAssertTrue(line.label.contains("sore legs"), "the line reads: \(line.label)")

@@ -60,6 +60,15 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.49.5 (136)", date: "15 December 2026", headline: "The illness card asks a question, and its buttons say what they do", items: [
+            "Today \u{00B7} Illness card, heading: Changed (your pick). Before: Next 1 day: easy, and half the minutes, which read like a fact. Now: a question the buttons answer, for example Make the next day easy, with half the minutes? The other illness steps ask the same way, for example Cut the next 7 days to half the minutes, all easy?",
+            "Today \u{00B7} Illness card, buttons: Changed. Before: Take it and Keep my plan. Now: Make it easier (solid blue) and Train as planned (outlined). The line under them now says: if you do not answer, you then train as planned. The green line above This week says: when you tap Make it easier. Other cards keep Take it and Keep my plan.",
+            "Today \u{00B7} Every suggestion card: New. A small blue word SUGGESTION above the heading, so a card reads as a proposal.",
+            "Today \u{00B7} Back from illness band: New line. Before: it said Two easy days \u{00B7} day 2 of 2 and nothing about what comes next, so it looked stuck when a step lasts two days. Now: a small line says when the next step starts, for example Tomorrow step 3 starts by itself: Half and all easy. Nothing to tap: it moves on by the date.",
+            "Today \u{00B7} Not well after all: Changed. Before: words only, on the left. Now: a thermometer in front of the words, and the button sits on the right.",
+            "Today \u{00B7} How do you feel?: Changed (your pick). Before: once answered it stayed as a row of six small faces with your words under it. Now: it folds to one thin line, your face, its word, the start of your words and Change; Change opens the small faces again.",
+            "How this works and Signs in this app: updated for all of the above (the thermometer is a new sign)."
+        ]),
         Release(version: "2.49.4 (135)", date: "14 December 2026", headline: "A picture for Next week, new iPad pictures, tidied inside", items: [
             "How this works \u{00B7} Next week, on Sunday and Monday: New picture. Before: this part had words only, because its two cards appear only on a Sunday. Now: a picture by day and by night shows the heading Next week with Next week, tuned first and the change card from the Coach\u{2019}s Sunday check-in under it, with circles 1 to 3 that match the lines.",
             "How this works \u{00B7} Plan on iPad and Mac (Week, Month, Year) and At a glance: Pictures retaken. Before: they showed older screens (the side list without Coach and its signs, and a faded Year picture by day). Now: 8 pictures, day and night, show today\u{2019}s screens.",

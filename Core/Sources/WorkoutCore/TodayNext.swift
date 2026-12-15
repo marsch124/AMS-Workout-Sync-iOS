@@ -20,8 +20,10 @@ public enum TodayNext {
     }
 
     /* An open suggestion card: it closes after `closesOn` (SuggestionKeep.closeStale), as "Keep my plan". */
-    public static func card(closesOn: String, today: String) -> String {
+    public static func card(closesOn: String, today: String, illness: Bool = false) -> String {
         let when = closesOn <= today ? "tonight" : "on \(RuleBookWords.day(closesOn)) night"
+        // 2.49.5: the illness card's line uses its own button's words.
+        if illness { return "Next: the card closes \(when) if you do not answer; you then \(RuleBookWords.illKeep.lowercased())." }
         return "Next: the card closes \(when) if you do not answer; your plan then stays as it is."
     }
 

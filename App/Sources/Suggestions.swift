@@ -687,6 +687,12 @@ final class SuggestionKeeper: ObservableObject {
                 choices: [[], [], []], tried: [], sessions: [], closesOn: today),
                 otherHeadlines: ["Sat run: 100 \u{2192} 80 min", "Sun bike: 150 \u{2192} 120 min"])
         }
+        // AMSWS_SUGGEST=ill: the illness card of the two easy days, invented (2.49.5 pictures).
+        if mode == "ill" {
+            entry = SuggestionEntry(record: SuggestionRecord(day: today, trigger: .section5, step: 0, key: "sample-ill",
+                headline: "Next 1 day: easy, and half the minutes", why: RuleBookWords.ladderText(.easyDays),
+                choices: [[]], tried: [], sessions: [], closesOn: today))
+        }
         let card = entry ?? Self.sample(today)
         keep.add(card, today: today)
         save()

@@ -120,7 +120,7 @@ def make_season(fixture, path):
 
 # name: the cut-out in points of the whole screen (left, top, right, bottom); None = the whole screen.
 CUTS = {
-    "today": (0, 50, 390, 720), "ill": (0, 50, 390, 600), "todaydown": (0, 322, 390, 562), "suggest": (0, 50, 390, 470), "stop": (0, 100, 390, 560),
+    "today": (0, 50, 390, 720), "ill": (0, 50, 390, 600), "todaydown": (0, 322, 390, 562), "suggest": (0, 50, 390, 525), "stop": (0, 100, 390, 560),
     "session": (0, 50, 390, 540), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 740), "watch": (0, 50, 390, 735),
     "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760),

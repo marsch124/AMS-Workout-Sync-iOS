@@ -121,6 +121,8 @@ struct FeelCard: View {
 
     @State private var text = ""
     @FocusState private var focused: Bool
+    /* 2.49.5, his pick: once answered, the card folds to one thin line; Change opens the faces again. */
+    @State private var unfolded = false
 
     private var faces: [Feel] {
         // An Unwell answer that came from another device stays in view even where it cannot be given.
@@ -129,7 +131,7 @@ struct FeelCard: View {
 
     var body: some View {
         Group {
-            if slim { slimRow } else { whole }
+            if slim, let current, !unfolded { foldedRow(current) } else if slim { slimRow } else { whole }
         }
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .onAppear {
@@ -142,8 +144,34 @@ struct FeelCard: View {
         }
         .onChange(of: slim) { _, small in
             // The card opens again for a few words: the saved ones are in the field.
-            if small { focused = false } else { text = note; if current != nil, current != .unwell { focused = true } }
+            if small { focused = false; unfolded = false } else { text = note; if current != nil, current != .unwell { focused = true } }
         }
+    }
+
+    /*
+     * 2.49.5: the answered card folded — today's face, its word, the start of his words,
+     * and Change on the right. A tap anywhere on the line opens the six faces again.
+     */
+    private func foldedRow(_ feel: Feel) -> some View {
+        Button { withAnimation(.easeInOut(duration: 0.15)) { unfolded = true } } label: {
+            HStack(spacing: 8) {
+                FaceMark(feel: feel, size: 18).foregroundStyle(Theme.feel(feel))
+                Text(feel.spoken)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    .lineLimit(1).fixedSize()
+                if !note.isEmpty {
+                    Text("\u{201C}" + note + "\u{201D}")
+                        .font(.footnote).foregroundStyle(Theme.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Text("Change").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.today)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("feel-folded")
+        .accessibilityLabel("Today: \(feel.spoken)" + (note.isEmpty ? "" : ", \(note)") + ". Change")
     }
 
     /* The whole day after the answer: the question and six small faces on one row. */
@@ -157,7 +185,7 @@ struct FeelCard: View {
                 HStack(spacing: 4) {
                     ForEach(faces) { f in
                         let hue = Theme.feel(f)
-                        Button { pick(f) } label: {
+                        Button { pick(f); unfolded = false } label: {
                             FaceMark(feel: f, size: 19).foregroundStyle(hue)
                                 .frame(width: 28, height: 28)
                                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous)

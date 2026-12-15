@@ -68,7 +68,7 @@ public enum ReturnLadder {
         switch s {
         case .rest: return "Today: no training, also not the sessions shown on this page. The app leaves your plan as it is while you rest."
         case .easyDays, .cold, .week1, .week2:
-            return "Today: the app offers a card that makes the coming days lighter. Your plan changes only when you tap Take it on that card."
+            return "Today: the app offers a card that makes the coming days lighter. Your plan changes only when you tap \(RuleBookWords.illTake) on that card."
         case .back: return "Today: train as your plan says."
         default: return ""
         }
@@ -91,6 +91,8 @@ public enum ReturnLadder {
         public var backOn: String? = nil
         /* 2.45: the step itself, for its picture on the card and the band. */
         public var step: RBLadder = .none
+        /* 2.49.5: when the next step starts, by itself ("Tomorrow step 3 starts by itself: …"); nil on the last step or while not known. */
+        public var next: String? = nil
     }
 
     /* 2.45: the way back ended yesterday — today alone the band becomes a "Back on your plan" note. */
@@ -193,7 +195,7 @@ public enum ReturnLadder {
             return "Your plan is not changed yet. A card to make these days lighter comes here on Today."
         }
         switch e.record.answer {
-        case nil: return "Your plan is not changed yet. The card below makes these days lighter when you tap Take it."
+        case nil: return "Your plan is not changed yet. The card below makes these days lighter when you tap \(RuleBookWords.illTake)."
         case .took where !e.undone: return "Your plan is made lighter for these days."
         default: return "You kept your plan as it was. Train easy anyway: easy pace and shorter."
         }
@@ -282,7 +284,21 @@ public enum ReturnLadder {
                       title: now.step == .cold ? "You have a cold \u{00B7} step \(now.number) of \(n)"
                                                : "Back from illness \u{00B7} step \(now.number) of \(n)", line: line,
                       easyOnly: [.easyDays, .cold, .week1].contains(now.step),
-                      lighter: [.easyDays, .cold, .week1, .week2].contains(now.step), step: now.step)
+                      lighter: [.easyDays, .cold, .week1, .week2].contains(now.step), step: now.step,
+                      next: nextLine(stairs, today: today))
+    }
+
+    /*
+     * 2.49.5, his "I had step 2 yesterday as well, it should have moved on": a step can last
+     * several days, and the next one starts by itself on its first day — nothing to tap.
+     * The band says when: "Tomorrow step 3 starts by itself: Half and all easy".
+     */
+    public static func nextLine(_ stairs: [Stair], today: String) -> String? {
+        guard let now = stairs.first(where: { $0.state == .current }),
+              let next = stairs.first(where: { $0.number == now.number + 1 }), !next.from.isEmpty, next.from > today else { return nil }
+        let gap = RuleBook.daysBetween(today, next.from)
+        let when = gap == 1 ? "Tomorrow" : "\(CoachChange.dayName(next.from)) \(CoachChange.shortDay(next.from))"
+        return "\(when) step \(next.number) starts by itself: \(next.title)"
     }
 
     static let shown: Set<RBLadder> = [.rest, .easyDays, .cold, .week1, .week2, .back]

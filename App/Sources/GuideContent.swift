@@ -19,7 +19,7 @@ enum GuideContent {
         ]),
         GuideSection(id: "today", title: "Today", picture: "today",
                      marks: [GuideMark(1, 365, 135), GuideMark(2, 135, 78), GuideMark(3, 200, 300), GuideMark(4, 310, 533), GuideMark(5, 320, 642)], lines: [
-            .n(1, "Tap one of six faces to say how you feel; afterwards the card shrinks to one slim row of small faces, today's answer is framed, and a tap on another face changes it."),
+            .n(1, "Tap one of six faces to say how you feel; afterwards the card folds to one line with your face, its word and Change; Change opens the small faces again."),
             .n(2, "The Garmin line gives HRV, sleep, resting pulse and Body Battery; a bracket says how far each sits from your own normal."),
             .n(3, "The week card has a column a day: solid is done, light is to do, hatched is missed, dotted is an extra; under its bar two short lines give your share and your extras; Key explains it."),
             .n(4, "Today's session: tap it to open it; Why: says what it is for."),
@@ -53,6 +53,7 @@ enum GuideContent {
             .plain("The Today tab (iPhone) or the Today row (iPad, Mac) carries a coral Rest, or on the way back a green mark with the picture of your step."),
             .plain("The coral card and the green band carry the picture of the step you are on, at the left: a moon, a walk, breathing, a runner, rising bars or the plan."),
             .plain("Coming back, a green band at the top says the step, for example step 2 of 5; Show steps opens The way back."),
+            .plain("A step can last several days; a small line on the band says when the next one starts, for example Tomorrow step 3 starts by itself. Nothing to tap."),
             .plain("The day after the last step, a small green note says Back on your plan for that one day; it shows a small line, See how it went, and goes by itself."),
             .plain("Tap the note to open Your way back: only figures, each with its name, for the illness, the days away and the sessions trained."),
             .plain("If an easy session was rated effort 7 or more, the page adds one gentle orange line with the day or the number of days; the same page opens from Progress later."),
@@ -64,7 +65,7 @@ enum GuideContent {
             .plain("While you are ill or coming back, the Coach may make things lighter, never longer, harder or add a session; its card says why."),
             .plain("The way back card says how many steps you come back in, which one you are on, and in bold what it means for today."),
             .plain("Saying you are ill changes nothing in your plan; it changes only through a suggestion you take."),
-            .plain("Not well after all, a small button on the status, is explained in its own part below."),
+            .plain("Not well after all, a small button with a thermometer on the right under the status, is explained in its own part below."),
         ]),
         GuideSection(id: "notwell", title: "Not well after all", picture: "notwell", lines: [
             .plain("Not well after all is a small button on the illness status on Today; it shows once you have said you feel well."),
@@ -99,15 +100,16 @@ enum GuideContent {
             .plain("It always ends: Whether you start is a decision for a doctor, never for this app."),
         ]),
         GuideSection(id: "suggest", title: "Suggestions and away", picture: "suggest",
-                     marks: [GuideMark(1, 372, 55), GuideMark(2, 165, 128), GuideMark(3, 165, 287), GuideMark(4, 14, 371), GuideMark(5, 375, 371), GuideMark(6, 135, 406)], lines: [
+                     marks: [GuideMark(1, 372, 55), GuideMark(2, 165, 128), GuideMark(3, 165, 287), GuideMark(4, 14, 408), GuideMark(5, 375, 408), GuideMark(6, 135, 445)], lines: [
             .n(1, "When you are away, a grey line says so; tap it to change what you have there."),
-            .n(2, "How do you feel?: tap one of six faces, one answer a day; afterwards they stay as small faces, and a tap on one opens the card again."),
-            .n(3, "A suggestion card shows one change, and Why: under it."),
+            .n(2, "How do you feel?: tap one of six faces, one answer a day; afterwards it folds to one line, and Change opens the faces again."),
+            .n(3, "A suggestion card, marked SUGGESTION, shows one change, and Why: under it."),
             .n(4, "Take it, the solid blue button, makes that change in your plan."),
             .n(5, "Keep my plan, the outlined button, leaves everything as it is."),
             .n(6, "Other choice shows up to two more ways to answer."),
             .plain("Nothing changes until you tap; after Take it, Undo stays until the end of the day."),
             .plain("Every card, also the Coach's, answers with the same two buttons: Take it and Keep my plan."),
+            .plain("The illness card asks its change as a question, for example Make the next day easy, with half the minutes?, and its buttons say what they do: Make it easier and Train as planned."),
             .plain("A card you leave unanswered closes after its day and your plan stays as it is; Since yesterday tells you."),
         ]),
         GuideSection(id: "undoline", title: "The line that says what you just did", picture: "undoline", lines: [
@@ -541,6 +543,7 @@ enum GuideContent {
             .plain("Pale blue ground: tomorrow."),
             .plain("Red face: Unwell, which also opens Stop sign and I'm ill; orange is Bad, amber Tired, slate grey OK, light green Good, green Great."),
             .plain("A face framed in its colour: today's answer."),
+            .plain("Thermometer: Not well after all, for when the illness comes back on the way back."),
             .head("Pages"),
             .plain("Each page has its own colour: Today green, Sessions and Plan blue, At a glance amber, Body raspberry, Coach indigo, Progress purple, Settings slate."),
             .plain("The tab you are on fills its seventh of the bar; on iPad and Mac a pale box marks the row in the side list."),

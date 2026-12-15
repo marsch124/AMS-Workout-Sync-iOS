@@ -49,7 +49,11 @@ struct SuggestionCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(entry.headline)
+            /* 2.49.5: a small "Suggestion" above, and the illness card asks its heading as a question. */
+            Text(RuleBookWords.suggestionLabel.uppercased())
+                .font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.plan)
+                .accessibilityIdentifier("suggestion-label")
+            Text(entry.record.trigger == .section5 ? RuleBookWords.illProposal(entry.headline) : entry.headline)
                 .font(.headline).foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("suggestion-headline")
@@ -72,9 +76,9 @@ struct SuggestionCardView: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
                 if !entry.isReview {
-                    EqualButton(title: RuleBookWords.takeIt, id: "suggestion-take", filled: true) { keeper.take(0) }
+                    EqualButton(title: RuleBookWords.takeWord(entry.record.trigger), id: "suggestion-take", filled: true) { keeper.take(0) }
                 }
-                EqualButton(title: RuleBookWords.keepMyPlan, id: "suggestion-keep") { keeper.keepPlan() }
+                EqualButton(title: RuleBookWords.keepWord(entry.record.trigger), id: "suggestion-keep") { keeper.keepPlan() }
             }
             .padding(.top, 2)
 
@@ -107,7 +111,7 @@ struct SuggestionCardView: View {
             }
 
             // 2.49: what happens if he does not answer, and when.
-            NextLine(text: TodayNext.card(closesOn: entry.record.closesOn, today: keeper.today), id: "suggestion-next")
+            NextLine(text: TodayNext.card(closesOn: entry.record.closesOn, today: keeper.today, illness: entry.record.trigger == .section5), id: "suggestion-next")
             Text(RuleBookWords.footer)
                 .font(.caption2).foregroundStyle(Theme.secondary)
         }

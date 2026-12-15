@@ -8,6 +8,34 @@ import Foundation
 extension RuleBookWords {
     public static let takeIt = "Take it"
     public static let keepMyPlan = "Keep my plan"
+    /* 2.49.5, his "I don't understand them": the illness card's buttons say what they do. */
+    public static let illTake = "Make it easier"
+    public static let illKeep = "Train as planned"
+    /* The two answers of a card: the illness card's own words, every other card's "Take it" / "Keep my plan". */
+    public static func takeWord(_ trigger: RBTrigger) -> String { trigger == .section5 ? illTake : takeIt }
+    public static func keepWord(_ trigger: RBTrigger) -> String { trigger == .section5 ? illKeep : keepMyPlan }
+    /* 2.49.5: the small word above every card's heading, so it reads as a proposal, not as a fact. */
+    public static let suggestionLabel = "Suggestion"
+
+    /*
+     * 2.49.5, his "I do not feel the buttons belong to the heading": the illness card's heading
+     * asked as a question the two buttons answer. "Next 1 day: easy, and half the minutes" →
+     * "Make the next day easy, with half the minutes?" Read when shown, so a card already
+     * saved with the old words reads the new way too. Any other heading is left as it is.
+     */
+    public static func illProposal(_ headline: String) -> String {
+        let parts = headline.components(separatedBy: ": ")
+        guard parts.count == 2, parts[0].hasPrefix("Next "),
+              let n = Int(parts[0].dropFirst(5).split(separator: " ").first ?? "") else { return headline }
+        let span = n == 1 ? "the next day" : "the next \(n) days"
+        switch parts[1] {
+        case "easy, and half the minutes": return "Make \(span) easy, with half the minutes?"
+        case "easy and shorter, no hard sessions": return "Make \(span) easy and shorter, with no hard sessions?"
+        case "half the minutes, all easy": return "Cut \(span) to half the minutes, all easy?"
+        case "three quarters of the minutes, one hard session": return "Cut \(span) to three quarters of the minutes, with one hard session?"
+        default: return headline
+        }
+    }
     public static let otherChoice = "Other choice"
     public static let showMe = "Show me"
     public static let footer = "Training suggestion — not medical advice."

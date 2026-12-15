@@ -313,7 +313,10 @@ struct IllnessStatusArea: View {
                 }
                 if !s.resting {
                     /* 2.49: on every step of the way back — the rest card carries its own. */
-                    if !notWellChoices.isEmpty { notWellButton(minHeight: 32, small: true) }   // a small button, not a strip (his rule)
+                    if !notWellChoices.isEmpty {
+                        // a small button, not a strip (his rule); 2.49.5: on the right, his pick
+                        HStack { Spacer(minLength: 0); notWellButton(minHeight: 32, small: true) }
+                    }
                     notWellLine
                 }
                 if let long = IllnessNow.longAwayWords(keeper) {
@@ -351,7 +354,8 @@ struct IllnessStatusArea: View {
     /* 2.49: "Not well after all" — asks first, then the card says what changed. Pale coral: it is about being ill. */
     private func notWellButton(minHeight: CGFloat, small: Bool = false) -> some View {
         Button { askingNotWell = true } label: {
-            Text(ReturnLadder.notWellButton)
+            /* 2.49.5: a thermometer says "feeling ill" at a glance. */
+            Label(ReturnLadder.notWellButton, systemImage: "thermometer.medium")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.illInk)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, small ? 14 : 0)
@@ -513,6 +517,12 @@ struct IllnessStatusArea: View {
                         Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
                             .lineLimit(1).minimumScaleFactor(0.8)
                         Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                        if let next = s.next {
+                            /* 2.49.5: a step can last days; this says when the next one starts, by itself. */
+                            Text(next).font(.caption).foregroundStyle(Theme.text.opacity(0.8))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("ill-next-step")
+                        }
                     }
                     Spacer(minLength: 2)
                     Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.today)
