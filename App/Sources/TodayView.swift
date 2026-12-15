@@ -90,11 +90,94 @@ struct TodayView: View {
 
         VStack(alignment: .leading, spacing: 14) {
             header(view, today)
+            // Health first, by its own rules (2.44): the illness card or the way-back band, never folded.
             IllnessStatusArea(open: $wayBackOpen)
             AwayTodayLine()
-            // 2.49: on the first opening each day, what the app did by itself since he last looked.
-            SinceYesterdayCard()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
+
+            // 2.50 (T1): today's session comes first, right under the title, each with its own Done.
+            // 2.44: while resting, today's sessions wait folded ("on hold"), with the week and tomorrow hidden.
+            if resting, !view.plan.isEmpty, sessions.contains(where: { $0.discipline.id != "rest" }) {
+                let n = sessions.filter { $0.discipline.id != "rest" }.count
+                Button { withAnimation(.easeInOut(duration: 0.15)) { heldOpen.toggle() } } label: {
+                    HStack {
+                        Text("Planned today, skipped while you rest \u{00B7} \(n) \(n == 1 ? "session" : "sessions")")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
+                        Spacer()
+                        Text(heldOpen ? "Hide" : "Show").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Theme.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ill-on-hold")
+            }
+
+            if view.plan.isEmpty {
+                // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
+                Text("No plan yet — Settings → Your plan brings it in.")
+                    .font(.subheadline).foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 2)
+                    .accessibilityIdentifier("today-no-plan")
+            } else if resting && !heldOpen {
+            } else if sessions.isEmpty {
+                RestCard(text: "Nothing planned today")
+            } else if sessions.allSatisfy({ $0.discipline.id == "rest" }) {
+                RestCard(text: sessions[0].title)
+            } else {
+                ForEach(sessions) { w in
+                    // The pictures themselves in the corner, as in the Sessions
+                    // list — a camera and a number said nothing about the day
+                    // ("just the symbol of a camera. Not cool", 2026-09-30).
+                    let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
+                    ZStack(alignment: .bottomTrailing) {
+                        NavigationLink(value: w.key) {
+                            SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
+                                        cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                                .overlay(alignment: .topTrailing) {
+                                    if ill?.easyOnly == true { EasyOnlyTag().padding(10) }
+                                }
+                        }
+                        .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
+                        .buttonStyle(.plain)
+                        if !shots.isEmpty {
+                            HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
+                                .padding(14)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                    // 2.50 (T1): its own Done, the same one tap as on the session's page.
+                    if !resting { TodayDoneButton250(workout: w, mapping: view.mapping) }
+                    TodayWeatherLine(workout: w, mapping: view.mapping)
+                    if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
+                }
+            }
+
+            let todaysExtras = view.extras(on: today)
+            if !todaysExtras.isEmpty {
+                SectionHeading(text: "Extra, outside the plan")
+                ForEach(todaysExtras) { x in
+                    let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
+                    ZStack(alignment: .bottomTrailing) {
+                        Button { openExtra = x } label: {
+                            ExtraCard(extra: x, cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                        }
+                        .buttonStyle(.plain)
+                        if !shots.isEmpty {
+                            HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
+                                .padding(14)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                }
+            }
+            // 2.49: what he did today, one line each, with Undo where one exists ("Marked done … · Undo").
+            TodayActionsArea()
+
+            // 2.50 (T1): then the night's figures, the morning question, and the week.
             // The night's numbers on one line. His own answer is not said there any more (2.36):
             // the framed face in the card below says it. Another app's answer keeps its own line.
             let answer = diary.feel.answer(on: today)
@@ -125,21 +208,18 @@ struct TodayView: View {
                          skip: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false } },
                          editNote: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } })
             }
-            // 2.49: "Is your … still sore?" on the two mornings after a "Something hurts" tap.
-            HurtFollowUpArea()
-            // The rule book's one card of the day, right under the morning question.
-            SuggestionArea()
-            // 2.49: what he did today, one line each, with Undo where one exists.
-            TodayActionsArea()
-            RaceTodayCards()
-            if view.plan.isEmpty {
-                // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
-                Text("No plan yet — Settings → Your plan brings it in.")
-                    .font(.subheadline).foregroundStyle(Theme.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 2)
-                    .accessibilityIdentifier("today-no-plan")
-            } else if !resting {
+
+            // 2.19, his ask: the Extra workout pill on its own line, right above the week
+            // (2.50: the week so far is inside the one week card).
+            if store.canLog {
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    extraButton
+                }
+                .padding(.bottom, -6)
+            }
+            // 2.50 (T4, T5): ONE week card; the sports of "Week so far" unfold inside it.
+            if !view.plan.isEmpty, !resting {
                 if let s = ill, s.lighter, let words = IllnessNow.cardWords(keeper, step: s.step) {
                     /* 2.48: says whether the plan WAS made lighter — "lighter" is never claimed of an unchanged plan. */
                     Text(words)
@@ -150,84 +230,34 @@ struct TodayView: View {
                 }
                 WeekCard(view: view, today: today)
             }
-
-            // 2.44: while resting, today's sessions wait folded ("on hold"), with the week and tomorrow hidden.
-            if resting, !view.plan.isEmpty, sessions.contains(where: { $0.discipline.id != "rest" }) {
-                let n = sessions.filter { $0.discipline.id != "rest" }.count
-                Button { withAnimation(.easeInOut(duration: 0.15)) { heldOpen.toggle() } } label: {
-                    HStack {
-                        Text("Planned today, skipped while you rest \u{00B7} \(n) \(n == 1 ? "session" : "sessions")")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
-                        Spacer()
-                        Text(heldOpen ? "Hide" : "Show").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+            // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
+            TodayNotes250 {
+                if !behind.isEmpty, !resting {
+                    // 2.49: "behind" means one thing (time against the plan, on the week card); this list is of earlier days.
+                    SectionHeading(text: "Earlier days, not marked")
+                    if let oldest = behind.map(\.dayKey).min() {
+                        NextLine(text: TodayNext.earlier(oldestDay: oldest), id: "earlier-next").padding(.top, -8).padding(.horizontal, 2)
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Theme.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("ill-on-hold")
-            }
-
-            if view.plan.isEmpty {
-            } else if resting && !heldOpen {
-            } else if sessions.isEmpty {
-                RestCard(text: "Nothing planned today")
-            } else if sessions.allSatisfy({ $0.discipline.id == "rest" }) {
-                RestCard(text: sessions[0].title)
-            } else {
-                ForEach(sessions) { w in
-                    // The pictures themselves in the corner, as in the Sessions
-                    // list — a camera and a number said nothing about the day
-                    // ("just the symbol of a camera. Not cool", 2026-09-30).
-                    let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                    ZStack(alignment: .bottomTrailing) {
-                        NavigationLink(value: w.key) {
-                            SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
-                                        cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
-                                .overlay(alignment: .topTrailing) {
-                                    if ill?.easyOnly == true { EasyOnlyTag().padding(10) }
-                                }
-                        }
-                        .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
-                        .buttonStyle(.plain)
-                        if !shots.isEmpty {
-                            HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
-                                .padding(14)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    TodayWeatherLine(workout: w, mapping: view.mapping)
-                    if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
-                }
-            }
-
-            let todaysExtras = view.extras(on: today)
-            if !todaysExtras.isEmpty {
-                SectionHeading(text: "Extra, outside the plan")
-                ForEach(todaysExtras) { x in
-                    let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
-                    ZStack(alignment: .bottomTrailing) {
-                        Button { openExtra = x } label: {
-                            ExtraCard(extra: x, cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
-                        }
-                        .buttonStyle(.plain)
-                        if !shots.isEmpty {
-                            HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
-                                .padding(14)
-                                .allowsHitTesting(false)
+                    ForEach(behind) { w in
+                        let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
+                        ZStack(alignment: .bottomTrailing) {
+                            NavigationLink(value: w.key) {
+                                SessionCard(workout: w, mapping: view.mapping, showDay: true,
+                                            cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                            }
+                            .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
+                            .buttonStyle(.plain)
+                            if !shots.isEmpty {
+                                HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
+                                    .padding(14)
+                                    .allowsHitTesting(false)
+                            }
                         }
                     }
                 }
             }
-            // Round 28: the new cards sit under today's session, so today stays near the top.
-            SundayCardArea()
-            TuningTodayCards()
-            // 2.44: The way back opens from the status at the top of Today.
-            BlockIntroCard()
-            ClaudeReviewCard()
-            GearLimitCard()
+            // Takes no room; starts the Garmin read for the zones card (was inside TuningTodayCards).
+            TuningReader(spacing: 14)
             if rested > 0, !resting {
                 Text("\(rested) \(rested == 1 ? "session" : "sessions") fell in your rest days. \(rested == 1 ? "It is" : "They are") skipped, and gone for good.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
@@ -235,40 +265,6 @@ struct TodayView: View {
                     .padding(.horizontal, 2)
                     .accessibilityIdentifier("ill-rested-line")
             }
-            if !behind.isEmpty, !resting {
-                // 2.49: "behind" means one thing (time against the plan, on the week card); this list is of earlier days.
-                SectionHeading(text: "Earlier days, not marked")
-                if let oldest = behind.map(\.dayKey).min() {
-                    NextLine(text: TodayNext.earlier(oldestDay: oldest), id: "earlier-next").padding(.top, -8).padding(.horizontal, 2)
-                }
-                ForEach(behind) { w in
-                    let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                    ZStack(alignment: .bottomTrailing) {
-                        NavigationLink(value: w.key) {
-                            SessionCard(workout: w, mapping: view.mapping, showDay: true,
-                                        cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
-                        }
-                        .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
-                        .buttonStyle(.plain)
-                        if !shots.isEmpty {
-                            HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
-                                .padding(14)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                }
-            }
-
-            // 2.19, his ask: the Extra workout pill on its own line, right above WEEK SO FAR
-            // (before, it sat at the end of the TOMORROW line, or alone higher up when there was no tomorrow).
-            if store.canLog {
-                HStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    extraButton
-                }
-                .padding(.bottom, -6)
-            }
-            if !view.plan.isEmpty, !resting { WeekSoFarStrip(view: view, today: today) }
             // Only tomorrow, as he asked: what to think about tonight, not the
             // week — and on its own pale blue ground, so the eye knows at once
             // that everything below the line is no longer today.
@@ -367,9 +363,6 @@ struct TodayView: View {
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 2)
-                    // The page spaces its rows 14 apart, which left this one
-                    // floating well below its heading; it belongs to it.
-                    .padding(.top, -9)
                     .accessibilityElement(children: .ignore)
                     .accessibilityIdentifier("morning-line")
                     .accessibilityLabel(spoken(m))
@@ -387,8 +380,7 @@ struct TodayView: View {
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 2)
-                        .padding(.top, healthLine ? 0 : -9)
-                        .accessibilityElement(children: .ignore)
+                                                .accessibilityElement(children: .ignore)
                         .accessibilityIdentifier("feel-from-neighbour")
                         .accessibilityLabel(feel.spoken + " — from " + source)
                     // Not his answer to change here: the app that wrote it is the one to change it.
@@ -407,12 +399,13 @@ struct TodayView: View {
                     .padding(.horizontal, 2)
                 }
                 GarminMorningRow(today: today, alone: !healthLine && (feel == nil || feelFrom == nil))
-                GarminOldLine()   // 2.49: "Garmin not read since Thursday. Tap to see why." (ConnectionsPage.swift)
+                // 2.50: "Garmin not read since …" is one of Today's notes now (TodayNotes250).
                 }
                 .task { await health.readMorning() }
                 .task { await garmin.readIfDue(today: today) }
             } else {
-                Color.clear.frame(height: 0).task { await health.readMorning() }
+                // Nothing to show: no room taken either (the page spaces its rows 14 apart).
+                Color.clear.frame(height: 0).padding(.top, -14).task { await health.readMorning() }
                     .task { await garmin.readIfDue(today: today) }
             }
         }
@@ -594,13 +587,32 @@ struct RestCard: View {
     }
 }
 
-/* The week drawn rather than described: a column a day, a bar a session. */
+/*
+ * The week drawn rather than described: a column a day, a bar a session.
+ *
+ * 2.50 (T4, T5): ONE week card with ONE figure. Under the name stands one line,
+ * "1h 15m of 3h 40m · 5m less than planned" (WeekLine250, on WeekPace's rule);
+ * the per cent and the small notch bar are gone. The sports of the old "Week
+ * so far" card unfold inside this one behind "Show sports", together with the
+ * two small lines that do not fit the one line ("1h planned today", "+1h extra").
+ */
 struct WeekCard: View {
     @EnvironmentObject var store: Store
     let view: PlanView
     let today: String
-    /* Tap the card and the week explains its own drawing — a shape carries no label. */
+    /* The Key button: the week explains its own drawing — a shape carries no label. */
     @State private var keyOpen = false
+    /* Folded or not, kept on this device. */
+    @AppStorage("today250.sportsOpen") private var sportsOpen = false
+
+    /* DEBUG only: AMSWS_WEEK_SPORTS=1 shows the card unfolded, for a picture. */
+    private var forcedOpen: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_WEEK_SPORTS"] != nil
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
         let days = view.week(of: today, today: today)
@@ -619,31 +631,28 @@ struct WeekCard: View {
         let pace = WeekPace.due(days.flatMap { d in
             d.training.map { WeekPace.Session(day: d.dayKey, seconds: Plan.plannedSeconds($0, view.mapping) ?? 0, settled: $0.state != .todo) }
         }, today: today, restDays: rested)
+        // Extras that count as training: their own time, beside the plan's and never inside it (his ask, 2026-09-27).
+        let extra = days.flatMap(\.extras).filter(\.isTraining).reduce(0.0) { $0 + $1.seconds }
+        let sums = WeekSoFar.sums(plan: view.plan, extras: view.extras, mapping: view.mapping, today: today)
+        let openToday = planned > 0 ? WeekPace.todayWords(openToday: pace.openToday) : nil
+        let hasMore = !sums.isEmpty || openToday != nil || extra > 0
+        let unfolded = hasMore && (sportsOpen || forcedOpen)
 
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                // The figure stands right under its name, on the left; the bar keeps its place at the right.
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack {
-                        Text("This week").font(.headline).foregroundStyle(Theme.text)
-                        Button(keyOpen ? "Hide key" : "Key") { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } }
-                            .font(.caption.weight(.semibold)).buttonStyle(.bordered).controlSize(.mini).tint(Theme.today)
-                    }
-                    Text(done > 0 ? "\(formatDuration(done)) of \(formatDuration(planned))" : "\(formatDuration(planned)) planned")
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(Theme.secondary)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+            // The figure stands right under its name.
+            VStack(alignment: .leading, spacing: 1) {
+                HStack {
+                    Text("This week").font(.headline).foregroundStyle(Theme.text)
+                    Button(keyOpen ? "Hide key" : "Key") { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } }
+                        .font(.caption.weight(.semibold)).buttonStyle(.bordered).controlSize(.mini).tint(Theme.today)
+                        .accessibilityIdentifier("week-key")
+                    Spacer(minLength: 0)
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 5) {
-                    if planned > 0 {
-                        // Extras that count as training: their own time, beside the plan's
-                        // and never inside it (his ask, 2026-09-27).
-                        let extra = days.flatMap(\.extras).filter(\.isTraining).reduce(0.0) { $0 + $1.seconds }
-                        WeekProgress(done: done, planned: planned, dueByToday: pace.due, openToday: pace.openToday, extra: extra)
-                    }
-                }
+                Text(WeekLine250.words(done: done, planned: planned, paceDelta: done - pace.due))
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("week-line")
             }
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(days) { day in
@@ -689,12 +698,44 @@ struct WeekCard: View {
             if planned > 0, WeekPace.isBehind(done: done, dueByToday: pace.due) {
                 NextLine(text: TodayNext.weekBehind(today: today), id: "week-next")
             }
+            if unfolded {
+                VStack(alignment: .leading, spacing: 8) {
+                    Divider()
+                    if let openToday {
+                        Text(openToday)
+                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Theme.secondary)
+                            .accessibilityIdentifier("week-today-words")
+                    }
+                    if extra > 0 {
+                        Text("+" + WeekPace.duration(extra) + " extra")
+                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Theme.extraHour)
+                            .accessibilityIdentifier("week-extra-words")
+                    }
+                    if !sums.isEmpty { WeekSoFarStrip(sums: sums) }
+                }
+            }
+            if hasMore {
+                // A tap unfolds the sports, and the card says so: a chevron and a word.
+                Button { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: unfolded ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
+                        Text(WeekLine250.foldWord(open: unfolded)).font(.footnote.weight(.semibold))
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(Theme.today)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("week-sports-toggle")
+            }
             if keyOpen { WeekKey(days: days) }
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } }
+        .onTapGesture { if hasMore { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } }
     }
 }
 
@@ -719,10 +760,10 @@ struct WeekKey: View {
                 keyItem(DottedFill(colorId: "walk"), "Extra, outside the plan")
                 keyItem(RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(height: 3).frame(maxHeight: .infinity), "Rest day")
             }
-            // The words under the bar, which the card's shapes cannot say for themselves.
-            Text("Under the bar: the share of the planned time done, and whether that is less than planned so far, on track, or more. A session planned for today counts only once you have marked it done, or from tomorrow. The grey notch marks where the plan expects you now.")
+            // The one line under the name, which the card's shapes cannot say for themselves.
+            Text("Under \u{201C}This week\u{201D}: the time done of the time planned, and whether that is less than planned so far, as planned, or more. A session planned for today counts only once you have marked it done, or from tomorrow.")
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-            Text("+1h extra (amber): time outside the plan that counts as training.")
+            Text("+1h extra (amber), under Show sports: time outside the plan that counts as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(sports, id: \.0) { id, label in
@@ -784,64 +825,6 @@ struct EmptyWorkbook: View {
         }
         .padding(24)
         .workbookPicker(isPresented: $picking)
-    }
-}
-
-
-/*
- * The week's bar, readable (2.29, his pick 1): twice the old hairline's
- * thickness, a taller notch where the week should stand by the end of today,
- * and words under it — the share recorded and how that stands against the
- * plan, then any extra time that counts as training, in amber words. The
- * wordless quarter-hour blocks it had before were too small to read.
- */
-struct WeekProgress: View {
-    let done: Double
-    let planned: Double
-    let dueByToday: Double
-    /* 2.49: planned for today and not recorded yet — said on its own line, never as "behind". */
-    var openToday: Double = 0
-    /* Extra activities of this week that count as training. */
-    var extra: Double = 0
-
-    var body: some View {
-        let share = planned > 0 ? min(max(done / planned, 0), 1) : 0
-        let pace = planned > 0 ? min(max(dueByToday / planned, 0), 1) : 0
-        VStack(alignment: .trailing, spacing: 4) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.surface2)
-                    Capsule().fill(Theme.today).frame(width: max(geo.size.width * share, share > 0 ? 8 : 0))
-                    if pace > 0.02, pace < 0.98 {
-                        // Where the plan expects the week now (2.49: today's open session not counted yet).
-                        Capsule().fill(Theme.secondary)
-                            .frame(width: 2, height: geo.size.height + 6)
-                            .offset(x: geo.size.width * pace - 1)
-                    }
-                }
-            }
-            .frame(width: 96, height: 8)
-            .padding(.top, 3)
-            (Text(WeekPace.share(done: done, planned: planned)).foregroundStyle(Theme.today)
-             + Text(" \u{00B7} " + WeekPace.words(done: done, dueByToday: dueByToday)).foregroundStyle(Theme.secondary))
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .lineLimit(1).fixedSize()
-                .accessibilityIdentifier("week-pace-words")
-            if let open = WeekPace.todayWords(openToday: openToday) {
-                Text(open)
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(Theme.secondary)
-                    .lineLimit(1).fixedSize()
-                    .accessibilityIdentifier("week-today-words")
-            }
-            if extra > 0 {
-                Text("+" + WeekPace.duration(extra) + " extra")
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(Theme.extraHour)
-                    .lineLimit(1).fixedSize()
-                    .accessibilityIdentifier("week-extra-words")
-            }
-        }
     }
 }
 

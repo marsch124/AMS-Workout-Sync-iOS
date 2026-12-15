@@ -14,6 +14,7 @@
 		048CF4ED9569AC41C018B85C /* guide-claude-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2FE2F92AF9CB77759C5AB6D2 /* guide-claude-day.jpg */; };
 		068842FBE891613A61743D7E /* MorningNumbersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33984951D7E218F08026A8F1 /* MorningNumbersView.swift */; };
 		0728E2D176D07D3C4A98A7AB /* PlanMakerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846054E3CD0AC937ADBEC198 /* PlanMakerView.swift */; };
+		07D58434B0A761F960746582 /* Today250.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BD8121B19D6DB8746ADFD84 /* Today250.swift */; };
 		080DD764DF4938C6AE0E6476 /* RemindersSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A87A14F80DE0C328853F7C2 /* RemindersSettingsView.swift */; };
 		08486B1938E0901D724E0C7B /* SideKeys226UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8404EED76A23B836CD5F7517 /* SideKeys226UITests.swift */; };
 		08D64E247764D1BB5959211E /* NotDone248UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925726DFFC4F170E183130DF /* NotDone248UITests.swift */; };
@@ -170,6 +171,7 @@
 		913C5D3E61E1AD4114BE6A9F /* guide-extra-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 86D1EDAA88021FDAC0D4D029 /* guide-extra-day.jpg */; };
 		91C1FADA2BAC3DCB8681900D /* SpotlightIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4050A7154CFB8357CC22F817 /* SpotlightIndex.swift */; };
 		929E29944EDB996C9A11F6F2 /* guide-garmin-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F0A4B71DAF686B2BC02614B1 /* guide-garmin-day.jpg */; };
+		92D73BFF6B5FF57ED6DFDEE7 /* Today250UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 034777118ED097148FB4F319 /* Today250UITests.swift */; };
 		9340669904E7DB477DE5D179 /* NeighbourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E63B9B271B07D3FEA0FDBE0 /* NeighbourUITests.swift */; };
 		9477C521B688676A93433C2C /* guide-safety-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 49BF21BFAF88B656393256F0 /* guide-safety-day.jpg */; };
 		96281F2345714344CD97A77A /* guide-geardetail-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B96F3A001E627F6960F95BF6 /* guide-geardetail-day.jpg */; };
@@ -296,6 +298,7 @@
 		00468025DB04BFE3076B63B1 /* guide-planmaker-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-planmaker-day.jpg"; sourceTree = "<group>"; };
 		0232086CBA9A3BE7E9C316AF /* IllnessStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IllnessStatusView.swift; sourceTree = "<group>"; };
 		027895096FE128DA39ABE57A /* GarminStrengthTick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminStrengthTick.swift; sourceTree = "<group>"; };
+		034777118ED097148FB4F319 /* Today250UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Today250UITests.swift; sourceTree = "<group>"; };
 		037DA916893707D89FEEF870 /* guide-settings-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-settings-day.jpg"; sourceTree = "<group>"; };
 		040AF69A87C90BB3DE36FE34 /* guide-sessions-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-sessions-day.jpg"; sourceTree = "<group>"; };
 		044536F3F63032A1790ED6B0 /* guide-zones-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-zones-night.jpg"; sourceTree = "<group>"; };
@@ -320,6 +323,7 @@
 		17EC59C4D8AAE0081C1FB7AE /* guide-waylength-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-waylength-day.jpg"; sourceTree = "<group>"; };
 		18B269BF86B5EE7C8461BD45 /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
 		1B97CB39D70DB8F777BD606C /* Raceweek30UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raceweek30UITests.swift; sourceTree = "<group>"; };
+		1BD8121B19D6DB8746ADFD84 /* Today250.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Today250.swift; sourceTree = "<group>"; };
 		1C6110D9A0DF97B6C5DD76DD /* RemindersUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersUITests.swift; sourceTree = "<group>"; };
 		1D3CC34F667C36A7082D55B3 /* guide-race-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-race-day.jpg"; sourceTree = "<group>"; };
 		1EACB3A2A679B2C639D87E78 /* guide-year-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-year-night.jpg"; sourceTree = "<group>"; };
@@ -640,6 +644,7 @@
 				81F82737EB09C31978F68C91 /* SleepNeed219UITests.swift */,
 				0760C47168862B5BDA6F9875 /* SuggestionUITests.swift */,
 				41F26771CF90A03C5E86FB7C /* TestEntryUITests.swift */,
+				034777118ED097148FB4F319 /* Today250UITests.swift */,
 				06267858A9B21CACC9D413D3 /* TodayRound28UITests.swift */,
 				EA7FBF4B4C4866732BE4242B /* Tuning30UITests.swift */,
 				731CA5B8E9F2D95B379D98E8 /* WideLayoutUITests.swift */,
@@ -898,6 +903,7 @@
 				3467383EBFE6908BAAB805F7 /* TestEntryView.swift */,
 				A500418BE406E5EED0261B44 /* TestHistory.swift */,
 				D6E3DEEE01504BE66D135FE3 /* Theme.swift */,
+				1BD8121B19D6DB8746ADFD84 /* Today250.swift */,
 				B33556ADC991C16279B33860 /* TodayActionLine.swift */,
 				FD80208B1FE18E2D0BA25612 /* TodayNote.swift */,
 				5419017E5E37523852FF0B4F /* TodayView.swift */,
@@ -1241,6 +1247,7 @@
 				2637CE330B0A7644AD7FF6FE /* TestEntryView.swift in Sources */,
 				54AE55B92F2529F788232282 /* TestHistory.swift in Sources */,
 				626D40FACA01AA7EC4D55970 /* Theme.swift in Sources */,
+				07D58434B0A761F960746582 /* Today250.swift in Sources */,
 				CB995EEBE9A11B4C75BF0172 /* TodayActionLine.swift in Sources */,
 				24B17177DC92C39F31BBDEEF /* TodayNote.swift in Sources */,
 				AE4B787B0C3121743BEC221B /* TodayView.swift in Sources */,
@@ -1309,6 +1316,7 @@
 				593D2A6E21A792BDD409D767 /* SleepNeed219UITests.swift in Sources */,
 				7A1B933F0920090EB9B0EBBD /* SuggestionUITests.swift in Sources */,
 				C9F6B2BDF5048ECA082BCFC7 /* TestEntryUITests.swift in Sources */,
+				92D73BFF6B5FF57ED6DFDEE7 /* Today250UITests.swift in Sources */,
 				3C2714F6269EFFC4071F2934 /* TodayRound28UITests.swift in Sources */,
 				4E5CBBAC4B5317C185B6AB23 /* Tuning30UITests.swift in Sources */,
 				84D79550D19088FAF9EC39B9 /* WideLayoutUITests.swift in Sources */,

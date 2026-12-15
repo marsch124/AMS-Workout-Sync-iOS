@@ -22,7 +22,12 @@ final class TodayRound28UITests: XCTestCase {
         app.launchEnvironment["AMSWS_LADDER"] = "1"
         app.launch()
 
-        XCTAssertTrue(any(app, "week-so-far").waitForExistence(timeout: 15), "no week so far strip")
+        // 2.50: the week so far is the unfolded part of the one week card.
+        let sports = app.buttons["week-sports-toggle"]
+        for _ in 0..<6 where !(sports.exists && sports.isHittable) { app.swipeUp() }
+        XCTAssertTrue(sports.waitForExistence(timeout: 15), "the week card has no Show sports")
+        sports.tap()
+        XCTAssertTrue(any(app, "week-so-far").waitForExistence(timeout: 5), "no week so far lines")
         XCTAssertTrue(any(app, "today-weather").waitForExistence(timeout: 5), "no weather line")
         XCTAssertTrue(any(app, "today-daylight").exists, "no daylight line")
         XCTAssertTrue(any(app, "return-ladder").exists, "no staircase")

@@ -11,6 +11,7 @@ struct AMSWorkoutSyncApp: App {
     init() {
         #if DEBUG
         Self.fakeSunday()
+        Today250Debug.apply()   // 2.50: AMSWS_NOTES=<n>, invented notes on Today (Today250.swift)
         #endif
         ReminderCentre.shared.start()
     }

@@ -136,8 +136,12 @@ final class WorkoutSyncUITests: XCTestCase {
         app.buttons["extra-counts-yes"].tap()
         app.buttons["extra-save"].tap()
 
+        // 2.50: the extra time stands in the week card's unfolded part ("Show sports").
+        let sports = app.buttons["week-sports-toggle"]
+        XCTAssertTrue(sports.waitForExistence(timeout: 5), "the week card has no Show sports")
+        sports.tap()
         let words = app.staticTexts["week-extra-words"]
-        XCTAssertTrue(words.waitForExistence(timeout: 5), "yesterday's extra is not under this week's bar")
+        XCTAssertTrue(words.waitForExistence(timeout: 5), "yesterday's extra is not in this week's card")
         XCTAssertTrue(words.label.contains("40m"), "the week does not count it: \(words.label)")
 
         app.buttons["tab-plan"].tap()
