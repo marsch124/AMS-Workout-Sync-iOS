@@ -36,6 +36,10 @@ struct GuideSection: Identifiable {
     var picture: String? = nil
     var marks: [GuideMark] = []
     let lines: [GuideLine]
+    /// 2.50 (T13): lines that wait behind one row with a chevron (Signs in this app: the signs off Today).
+    var more: [GuideLine] = []
+    /// The word on that row, before its count, e.g. "Signs on the other pages · 84".
+    var moreWord: String = "More"
 
     /// Each part's heading in the colour of the part of the app it is about.
     var hue: Color {
@@ -45,9 +49,9 @@ struct GuideSection: Identifiable {
         case "signs": return Theme.progress
         case "session", "logform", "done", "sessions", "extra", "week", "month", "year": return Theme.plan
         case "body": return Theme.body
-        case "progress", "zones": return Theme.progress
+        case "progress", "zones", "glance": return Theme.progress
         case "race", "gear", "geardetail": return Theme.danger
-        case "planmaker", "glance": return Theme.season
+        case "planmaker": return Theme.season
         default: return Theme.settings
         }
     }
@@ -156,6 +160,8 @@ struct GuidePartView: View {
     let section: GuideSection
     let open: (GuideSection) -> Void
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// 2.50 (T13): the folded lines of the part (`more`) are open. Folded again each time the guide opens.
+    @State private var moreOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -173,6 +179,13 @@ struct GuidePartView: View {
                 }
             } else {
                 GuideLines(lines: section.lines)
+            }
+            if !section.more.isEmpty {
+                GuideFoldRow(word: "\(section.moreWord) \u{00B7} \(GuideContent.count(section.more))", open: moreOpen, hue: section.hue) {
+                    withAnimation(.easeInOut(duration: 0.2)) { moreOpen.toggle() }
+                }
+                .accessibilityIdentifier("guide-\(section.id)-rest")
+                if moreOpen { GuideLines(lines: section.more) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,6 +218,32 @@ struct GuidePartView: View {
     }
 }
 
+/// 2.50 (T13): one row that unfolds in place — a chevron that turns down when open, and its words.
+/// The sign "chevron + word = unfolds" is the same as Show sports and "3 more notes" on Today.
+struct GuideFoldRow: View {
+    let word: String
+    let open: Bool
+    let hue: Color
+    let tap: () -> Void
+
+    var body: some View {
+        Button(action: tap) {
+            HStack(spacing: 8) {
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                Text(word).font(.subheadline.weight(.semibold))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(hue)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(open ? "Open" : "Folded")
+    }
+}
+
 /// A part on its own: on iPhone a sheet, on iPad and Mac the whole screen (a sheet there is no bigger than the guide).
 /// The picture as wide as there is room for (up to 1.5 times the real screen), pinch or double-tap to go closer,
 /// its circles, and its lines under it — or beside it when a phone picture leaves room. Done (Escape with a keyboard).
@@ -229,12 +268,12 @@ struct GuideViewerView: View {
                         if beside {
                             HStack(alignment: .top, spacing: 24) {
                                 picture(fit: fit, room: room - 340)
-                                GuideLines(lines: section.lines).frame(maxWidth: 460, alignment: .leading)
+                                GuideLines(lines: section.lines + section.more).frame(maxWidth: 460, alignment: .leading)
                             }
                         } else {
                             VStack(alignment: .leading, spacing: 14) {
                                 picture(fit: fit, room: room)
-                                GuideLines(lines: section.lines)
+                                GuideLines(lines: section.lines + section.more)
                             }
                         }
                     }

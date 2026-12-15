@@ -14,7 +14,7 @@ saved as App/Resources/Guide/guide-<name>-day.jpg / -night.jpg at 2 pixels a poi
        python3 tools/guide-pictures.py shoot pad <pad id> <raw folder> [name ...]
     3. python3 tools/guide-pictures.py cut <raw folder> [name ...]
     4. Delete the simulators you made.
-Look at every picture before you ship it; when a screen changed, move its circles (GuideMark in Guide.swift) too.
+Look at every picture before you ship it; when a screen changed, move its circles (GuideMark in GuideContent.swift) too.
 """
 import os, shutil, subprocess, sys, tempfile, time
 from PIL import Image
@@ -27,13 +27,17 @@ PIXELS_PER_POINT = 2
 
 # name: the picture switches for that part (on top of the invented plan, its day and AMSWS_HOME=app).
 PHONE = {
-    "today":     "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4",
+    # 2.50: session first with its Done button (look that today's session is still to do), week line, one note open.
+    "today":     "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4 AMSWS_NOTES=3",
     "wayback":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=2 AMSWS_LADDER_OPEN=1",
     "ill":       "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4 AMSWS_LADDER=rest",
-    "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_TODAY_OFFSET=380",
-    "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card",
+    # 2.50: the week card unfolded (Show sports) and the notes folded behind "3 more notes"; check the offset in the picture.
+    "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_WEEK_SPORTS=1 AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=380",
+    # 2.50: the suggestion is the open note under the week card, with "3 more notes" under it.
+    "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card AMSWS_NOTES=3",
     "stop":      "AMSWS_STOP=1",
-    "session":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1",
+    # 2.50: Done / Log details / Missed / More, and More's entries laid out on the page (a menu cannot be opened by a switch).
+    "session":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_SESSION_MORE=1",
     "logform":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_LOGFORM=1 AMSWS_GEAR_PAGE=1",
     "done":      "AMSWS_DONE=run AMSWS_FAKE_GARMIN=1 AMSWS_FAKE_PATH=/tmp AMSWS_FILE={done}",
     "sessions":  "AMSWS_TAB=plan",
@@ -41,12 +45,16 @@ PHONE = {
     "table":     "AMSWS_TAB=plan AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_TABLE=1",
     "extra":     "AMSWS_EXTRAFORM=1",
     "body":      "AMSWS_TAB=body AMSWS_FAKE_GARMIN=1",
-    "progress":  "AMSWS_TAB=progress AMSWS_FAKE_DONE=1 AMSWS_FILE={done}",
+    # 2.50: one Progress that starts with the hours chart (At a glance folded in): the invented season, some weeks in.
+    "progress":  "AMSWS_TAB=progress AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
     "zones":     "AMSWS_ZONES=1",
     "race":      "AMSWS_RACE_PAGE=1",
     "gear":      "AMSWS_GEAR_PAGE=1",
     "geardetail": "AMSWS_GEAR_PAGE=1 AMSWS_GEAR_OPEN=detail",
-    "settings":  "AMSWS_TAB=settings",
+    # 2.50: Away, My week shape, Reminders, Connections, Your plan is safe (green tick) first.
+    "settings":  "AMSWS_TAB=settings AMSWS_SAFE=safe",
+    # 2.50: Settings › Your plan is safe › Where your plan is kept.
+    "plansafe":  "AMSWS_TAB=settings AMSWS_SAFE_PAGE=1 AMSWS_SAFE=safe AMSWS_FAKE_CLOUD={cloud}",
     "garmin":    "AMSWS_GARMIN_PAGE=1 AMSWS_FAKE_GARMIN=1",
     "claude":    "AMSWS_CLAUDE_PAGE=1 AMSWS_FAKE_CLAUDE=1 AMSWS_CLAUDE_SCROLL=key",
     "watch":     "AMSWS_DONE=run AMSWS_FAKE_GARMIN=1 AMSWS_FAKE_PATH=/tmp AMSWS_FILE={done} AMSWS_SESSION_SCROLL=end",
@@ -57,7 +65,7 @@ PHONE = {
     "coach":     "AMSWS_TAB=coach AMSWS_COACH=checkin AMSWS_COACH_FOCUS=open AMSWS_FAKE_CLAUDE=1 AMSWS_TODAY=2026-09-13",
     "coachcard": "AMSWS_TAB=coach AMSWS_COACH=card AMSWS_FAKE_CLAUDE=1",
     "coachapplied": "AMSWS_TAB=coach AMSWS_COACH=applied AMSWS_FAKE_CLAUDE=1",
-    "glancephone": "AMSWS_TAB=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
+    # 2.50: "glancephone" is gone — the Glance tab is part of Progress ("progress" above).
     # 2.49: the new parts.
     "notwell":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=notright",
     "waylength": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=long",
@@ -66,17 +74,22 @@ PHONE = {
     "sinceyesterday": "AMSWS_TAB=today AMSWS_SINCE=1",
     "bigweek":   "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_SUGGEST=jump",
     "sore":      "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_HURT_FOLLOW=ask",
+    # 2.50: rows with › open their pages.
     "connections": "AMSWS_TAB=settings AMSWS_CONNECTIONS_PAGE=1 AMSWS_CONNECTIONS=mixed",
     # 2.49.4: a faked Sunday (Thu 10 Sep becomes the invented plan's Sun 13 Sep) with both Next week offers.
     "nextweek":  "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_TODAY=2026-09-10 AMSWS_SUNDAY=1 AMSWS_TODAY_OFFSET=820",
 }
 PAD = {
+    # 2.50: AMSWS_SIDE=sessions opens Plan on List.
     "tablewide": "AMSWS_SIDE=sessions AMSWS_FAKE_DONE=1 AMSWS_FILE={done} AMSWS_TABLE=1",
-    "week":  "AMSWS_SIDE=plan AMSWS_PLAN=week AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
-    "month": "AMSWS_SIDE=plan AMSWS_PLAN=month AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
-    "year":  "AMSWS_SIDE=plan AMSWS_PLAN=year AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
-    # 2.25: At a glance, some weeks into the invented season so the bars have colour.
-    "glance": "AMSWS_SIDE=glance AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
+    # 2.50: Plan with its switch List · Week · Month · Year (AMSWS_PLANVIEW; AMSWS_PLAN still works).
+    "week":  "AMSWS_SIDE=plan AMSWS_PLANVIEW=week AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
+    "month": "AMSWS_SIDE=plan AMSWS_PLANVIEW=month AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
+    "year":  "AMSWS_SIDE=plan AMSWS_PLANVIEW=year AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
+    # 2.50: Plan on List (the Sessions list beside the side list). No guide part uses it yet.
+    "planlist": "AMSWS_SIDE=plan AMSWS_PLANVIEW=list AMSWS_FILE={season} AMSWS_FAKE_DONE=1",
+    # 2.50: the guide part "glance" is now "Progress on iPad and Mac" — Progress, some weeks into the invented season.
+    "glance": "AMSWS_SIDE=progress AMSWS_FILE={season} AMSWS_FAKE_DONE=1 AMSWS_TODAY=2026-11-30",
 }
 
 
@@ -121,16 +134,16 @@ def make_season(fixture, path):
 # name: the cut-out in points of the whole screen (left, top, right, bottom); None = the whole screen.
 CUTS = {
     "today": (0, 50, 390, 720), "ill": (0, 50, 390, 600), "todaydown": (0, 322, 390, 562), "suggest": (0, 50, 390, 525), "stop": (0, 100, 390, 560),
-    "session": (0, 50, 390, 540), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 740), "watch": (0, 50, 390, 735),
-    "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 640),
-    "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760),
+    "session": (0, 50, 390, 800), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 740), "watch": (0, 50, 390, 735),
+    "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 760),
+    "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760), "plansafe": (0, 50, 390, 700),
     "garmin": (0, 95, 390, 430), "claude": (0, 95, 390, 490), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
     "coach": (0, 50, 390, 780), "coachcard": (0, 50, 390, 780), "coachapplied": (0, 50, 390, 780),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
     "notwell": (0, 92, 390, 280), "waylength": (0, 92, 390, 318), "illrace": (0, 92, 390, 380), "undoline": (0, 205, 390, 420),
     "sinceyesterday": (0, 100, 390, 395), "bigweek": (0, 195, 390, 452), "sore": (0, 125, 390, 280), "connections": (0, 50, 390, 780),
     "nextweek": (0, 48, 390, 672),
-    "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070),
+    "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070), "planlist": (0, 24, 1032, 990),
 }
 
 
