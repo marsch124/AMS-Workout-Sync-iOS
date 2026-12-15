@@ -75,7 +75,8 @@ public enum PlanSafety250 {
 
         var proof: [String] = []
         if f.cloud == .same { proof.append("In iCloud") }
-        if case .saved(let at) = f.dropbox { proof.append("copy in Dropbox from " + day(at, now: now, calendar: calendar)) }
+        // A Dropbox copy older than a week is no proof: the plan may have changed since (reviewer, 2.50).
+        if case .saved(let at) = f.dropbox, now.timeIntervalSince(at) <= Double(oldCopyDays) * 86_400 { proof.append("copy in Dropbox from " + day(at, now: now, calendar: calendar)) }
         let safety = safetyWords(f, now: now, calendar: calendar)
 
         if !proof.isEmpty {

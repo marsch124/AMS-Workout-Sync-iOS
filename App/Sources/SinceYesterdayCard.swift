@@ -74,6 +74,7 @@ struct SinceYesterdayCard: View {
     @ObservedObject private var suggestions = SuggestionKeeper.shared
     @ObservedObject private var coach = CoachModel.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.noteShown250) private var noteShown
 
     private var debug: Bool {
         #if DEBUG
@@ -165,7 +166,8 @@ struct SinceYesterdayCard: View {
                 Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)
             }
         }
-        .task(id: today) { keeper.looked(today: today) }
-        .onChange(of: scenePhase) { _, phase in keeper.looked(today: store.today) }   // also on leaving: what he watched happen is not news tomorrow
+        // 2.50: only a card he could see counts as looked at (folded behind "more notes" it does not).
+        .task(id: "\(today)-\(noteShown)") { if noteShown { keeper.looked(today: today) } }
+        .onChange(of: scenePhase) { _, phase in if noteShown { keeper.looked(today: store.today) } }   // also on leaving: what he watched happen is not news tomorrow
     }
 }

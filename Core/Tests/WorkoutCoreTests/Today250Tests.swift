@@ -37,11 +37,11 @@ final class Today250Tests: XCTestCase {
 
     func testTheOrderOfTodaysNotes() {
         XCTAssertEqual(TodayCard250.allCases, [.health, .stillSore, .suggestion, .race, .sinceYesterday, .coachCheckin, .nextWeek,
-                                               .weekReview, .newBlock, .zones, .garminOld, .gear, .earlierDays])
+                                               .weekReview, .newBlock, .earlierDays, .zones, .garminOld, .gear])
         let there: [TodayCard250] = [.earlierDays, .gear, .sinceYesterday, .suggestion, .gear, .stillSore]
-        XCTAssertEqual(TodayCard250.order(there), [.stillSore, .suggestion, .sinceYesterday, .gear, .earlierDays])
+        XCTAssertEqual(TodayCard250.order(there), [.stillSore, .suggestion, .sinceYesterday, .earlierDays, .gear])
         XCTAssertEqual(TodayCard250.first(there), .stillSore)
-        XCTAssertEqual(TodayCard250.waiting(there), [.suggestion, .sinceYesterday, .gear, .earlierDays])
+        XCTAssertEqual(TodayCard250.waiting(there), [.suggestion, .sinceYesterday, .earlierDays, .gear])
         XCTAssertEqual(TodayCard250.first([.gear, .suggestion]), .suggestion)
         XCTAssertNil(TodayCard250.first([]))
     }

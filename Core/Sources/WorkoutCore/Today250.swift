@@ -56,14 +56,14 @@ public enum TodayCard250: Int, CaseIterable, Comparable, Hashable, Sendable {
     case weekReview
     /* "New block", its first three days. */
     case newBlock
+    /* "Earlier days, not marked": sessions still waiting for his mark, so above the plain notes (reviewer, 2.50). */
+    case earlierDays
     /* "Zones from your sessions". */
     case zones
     /* "Garmin not read since …". */
     case garminOld
     /* Shoes or a bike past the limit. */
     case gear
-    /* "Earlier days, not marked". */
-    case earlierDays
 
     public static func < (a: TodayCard250, b: TodayCard250) -> Bool { a.rawValue < b.rawValue }
 

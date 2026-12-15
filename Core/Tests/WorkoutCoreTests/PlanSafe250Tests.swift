@@ -34,6 +34,12 @@ final class PlanSafe250Tests: XCTestCase {
         XCTAssertEqual(PlanSafety250.line(s), "In iCloud · safety copy from today")
     }
 
+    /* Reviewer, 2.50: a Dropbox copy older than a week proves nothing about today's plan. */
+    func testAnOldDropboxCopyIsNoProof() {
+        let s = state(facts(cloud: .off, dropbox: .saved(daysAgo(30))))
+        XCTAssertFalse(s.isSafe)
+    }
+
     func testDropboxCopyAloneIsProofWhenICloudIsOff() {
         let s = state(facts(cloud: .off, newest: "2026-12-14", dropbox: .saved(daysAgo(3))))
         XCTAssertEqual(s, .safe(["copy in Dropbox from 12 Dec", "safety copy from yesterday"]))

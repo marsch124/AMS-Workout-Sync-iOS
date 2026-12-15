@@ -114,7 +114,9 @@ struct TodayNotes250<Earlier: View>: View {
             .frame(height: shown ? nil : 0, alignment: .top)
             .opacity(shown ? 1 : 0)
             .allowsHitTesting(shown)
+            .disabled(!shown)                     // nor reached with the Tab key (reviewer, 2.50)
             .accessibilityHidden(!shown)
+            .environment(\.noteShown250, shown)
     }
 
     @ViewBuilder
@@ -170,3 +172,12 @@ enum Today250Debug {
     }
 }
 #endif
+
+/* 2.50: whether a note on Today is open or waits folded — a folded "Since yesterday" must not count as looked at. */
+private struct NoteShown250Key: EnvironmentKey { static let defaultValue = true }
+extension EnvironmentValues {
+    var noteShown250: Bool {
+        get { self[NoteShown250Key.self] }
+        set { self[NoteShown250Key.self] = newValue }
+    }
+}
