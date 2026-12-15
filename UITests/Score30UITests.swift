@@ -20,13 +20,16 @@ final class Score30UITests: XCTestCase {
         return app
     }
 
-    func testADoneSessionShowsItsWord() {
-        for (mode, word) in [("on", "On target"), ("hard", "A bit hard"), ("too", "Too hard")] {
+    /* 2.50 (T14): the done session's watch line is "Pulse: … min in zone …"; the word "hard" is only his own answer's. */
+    func testADoneSessionShowsItsPulseLine() {
+        for mode in ["on", "hard", "too"] {
             let app = launch(["AMSWS_DONE": "run", "AMSWS_SCORE": mode])
-            let w = app.descendants(matching: .any)["session-score-word"]
-            XCTAssertTrue(w.waitForExistence(timeout: 20), "no score word for \(mode)")
-            XCTAssertEqual(w.label, word)
-            XCTAssertTrue(app.descendants(matching: .any)["session-score-line"].label.contains("min in zone"))
+            let line = app.descendants(matching: .any)["session-pulse-line"]
+            XCTAssertTrue(line.waitForExistence(timeout: 20), "no pulse line for \(mode)")
+            XCTAssertTrue(line.label.hasPrefix("Pulse: "), line.label)
+            XCTAssertTrue(line.label.contains("min in zone"), line.label)
+            XCTAssertFalse(line.label.lowercased().contains("hard"), line.label)
+            XCTAssertFalse(app.descendants(matching: .any)["session-score-word"].exists, "the old score word is still shown")
             app.terminate()
         }
     }
