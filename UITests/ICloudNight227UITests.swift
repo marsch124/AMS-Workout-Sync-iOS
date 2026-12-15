@@ -15,6 +15,10 @@ final class ICloudNight227UITests: XCTestCase {
         app.launchEnvironment["AMSWS_RESET"] = "1"
         app.launchEnvironment["AMSWS_TAB"] = "settings"
         app.launch()
+        // 2.50: the iCloud row sits behind the "Your plan is safe" row.
+        let safe = app.descendants(matching: .any)["settings-plan-safe"]
+        XCTAssertTrue(safe.waitForExistence(timeout: 15))
+        safe.tap()
         let row = app.descendants(matching: .any)["settings-icloud"]
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         row.tap()

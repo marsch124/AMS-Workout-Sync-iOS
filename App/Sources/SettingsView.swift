@@ -20,11 +20,18 @@ struct SettingsView: View {
     @State private var connecting = false
     @State private var problem: String?
     @State private var movingIn = false
-    @State private var copyURL: URL?
     @State private var confirmGoBack = false
     @State private var openICloud: Bool = {
         #if DEBUG
         return ProcessInfo.processInfo.environment["AMSWS_CLOUD_PAGE"] != nil
+        #else
+        return false
+        #endif
+    }()
+    /* DEBUG: AMSWS_SAFE_PAGE=1 opens the "Your plan is safe" page (2.50). */
+    @State private var openSafe: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_SAFE_PAGE"] != nil
         #else
         return false
         #endif
@@ -38,11 +45,23 @@ struct SettingsView: View {
                     Text("Settings").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
                         .accessibilityIdentifier("settings-title")
 
+                    // 2.50 (T8): first what he changes most — Away, My week shape, Reminders.
+                    if store.planLivesHere {
+                        AwaySettingsRow()
+                        WeekShapeSettingsRow()
+                    }
+                    NavigationLink { RemindersSettingsView() } label: {
+                        SettingsRow(title: "Reminders", sub: ReminderCentre.shared.settings.anyOn ? "On \u{2014} evening, Sunday, missed session" : "Off \u{2014} evening, Sunday, missed session", chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-reminders-row")
+
+                    // 2.50 (T9): Garmin, Claude, Apple Health, Calendar and Dropbox are set up from here — a tap on a row opens its page.
+                    ConnectionsSettingsEntry()
+                    // 2.50 (T8): iCloud, Lives in this app, Safety copies, Spreadsheet copy and Copy in Dropbox, behind one row.
+                    PlanSafeRow()
+
                     SectionHeading(text: "Your plan")
-                    // First: whether the plan is the same on all his devices.
-                    NavigationLink { ICloudPage() } label: { ICloudRow() }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("settings-icloud")
                     if store.planLivesHere {
                         appHomeRows
                     } else if !Device.isPhone {
@@ -121,14 +140,8 @@ struct SettingsView: View {
                         SettingsRow(title: zonesTitle, sub: zonesSub, chevron: true)
                     }
                     .buttonStyle(.plain)
-
-                    SectionHeading(text: "Colours and shapes")
-                    VStack(alignment: .leading, spacing: 10) {
-                        WeekKey(days: [])
-                        Text("Also one tap away: tap the This week card on Today.").font(.caption).foregroundStyle(Theme.secondary)
-                    }
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+                    // 2.50: Sleep need stays on Settings (it is his setting, not a link); it sat under the Garmin row before.
+                    SleepNeedEntry()
 
                     SectionHeading(text: "Extra workouts")
                     NavigationLink { ExtrasListView() } label: {
@@ -152,63 +165,17 @@ struct SettingsView: View {
                     SectionHeading(text: "Photos").id("photos")
                     PhotoSettings()
 
-                    SectionHeading(text: "Apple Health")
-                    HealthSettings()
-
-                    SectionHeading(text: "Garmin")
-                    GarminSettingsEntry()
-                    SleepNeedEntry()
-
-                    SectionHeading(text: "Claude")
-                    ClaudeSettingsEntry()
-
-                    // 2.49: every outside source on one page — when each was last read, and why not.
-                    SectionHeading(text: "Connections")
-                    ConnectionsSettingsEntry()
+                    WeatherSettingsSection()
 
                     TodayNoteSettingsRow()
 
-                    SectionHeading(text: "Reminders")
-                    NavigationLink { RemindersSettingsView() } label: {
-                        SettingsRow(title: "Reminders", sub: ReminderCentre.shared.settings.anyOn ? "On \u{2014} evening, Sunday, missed session" : "Off \u{2014} evening, Sunday, missed session", chevron: true)
+                    SectionHeading(text: "Colours and shapes")
+                    VStack(alignment: .leading, spacing: 10) {
+                        WeekKey(days: [])
+                        Text("Also one tap away: tap the This week card on Today.").font(.caption).foregroundStyle(Theme.secondary)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("settings-reminders-row")
-
-                    WeatherSettingsSection()
-
-                    SectionHeading(text: "Calendar").id("calendar")
-                    if Device.isPhone {
-                        CalendarSettings()
-                    } else {
-                        // Written by the iPhone alone, into iCloud's calendars: it shows here already.
-                        SettingsRow(title: "Kept by your iPhone",
-                                    sub: "The Training calendar is written by your iPhone and appears in Calendar on this \(Device.word) through iCloud.")
-                            .accessibilityIdentifier("calendar-on-iphone")
-                    }
-
-                    if Device.isPhone {
-                    SectionHeading(text: "Dropbox")
-                    if Dropbox.shared.isConnected {
-                        // Disconnecting strands anything still waiting: it is kept
-                        // on the phone, but nothing can be sent until he connects
-                        // and picks the plan again. Say so before he presses it.
-                        let waiting = store.queue.count
-                        SettingsRow(title: Dropbox.shared.account.isEmpty ? "Connected" : Dropbox.shared.account,
-                                    sub: store.planLivesHere ? "Only needed for going back to Excel." : waiting == 0
-                                        ? "The app can read and write only the files you point it at."
-                                        : "The app can read and write only the files you point it at. \(waiting) entr\(waiting == 1 ? "y is" : "ies are") still waiting to be sent — disconnecting keeps them on this phone, but nothing goes to Dropbox until you connect and choose the plan again.",
-                                    action: ("Disconnect", {
-                                        Dropbox.shared.disconnect()
-                                        store.dropboxPath = nil
-                                    }))
-                    } else if store.planLivesHere {
-                        SettingsRow(title: "Not connected", sub: "Only needed for going back to Excel.",
-                                    action: ("Connect", { Task { await connect() } }))
-                    } else {
-                        SettingsRow(title: "Not connected", sub: "Use Connect Dropbox above.")
-                    }
-                    }
+                    .padding(14)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
 
                     SectionHeading(text: "This app")
                     NavigationLink { GuideView() } label: {
@@ -234,6 +201,7 @@ struct SettingsView: View {
             .background(Theme.bg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $openICloud) { ICloudPage() }
+            .navigationDestination(isPresented: $openSafe) { PlanSafePage() }
             #if DEBUG
             .onAppear {
                 DebugScrollOffset.applyFromEnvironment()
@@ -246,7 +214,6 @@ struct SettingsView: View {
             }
         }
         .workbookPicker(isPresented: $picking)
-        .sheet(item: $copyURL) { url in ShareSheet(items: [url]) }
         .sheet(isPresented: $movingIn) {
             NavigationStack { MoveInView() }.environmentObject(store)
         }
@@ -262,31 +229,13 @@ struct SettingsView: View {
         }
     }
 
-    /* The "Your plan" section once the plan lives in this app: nothing about the workbook. */
+    /*
+     * The "Your plan" section once the plan lives in this app: nothing about the workbook.
+     * 2.50: the five places the plan is kept moved to the "Your plan is safe" page; Away and
+     * My week shape moved to the top of Settings.
+     */
     @ViewBuilder
     private var appHomeRows: some View {
-        let copies = store.safetyCopies
-        SettingsRow(title: Device.isPhone ? "Lives in this app" : (store.cloud.status == .off ? "Lives in this app — iCloud is off" : "Lives in this app and in iCloud"), sub: homeSub)
-            .accessibilityIdentifier("plan-home")
-        NavigationLink { SafetyCopiesView() } label: {
-            SettingsRow(title: "Safety copies",
-                        sub: copies.count == 0 ? "none yet \u{2014} the first is made the next time the plan changes"
-                            : "\(copies.count) day\(copies.count == 1 ? "" : "s"), newest " + (copies.newest.map(Self.dayKeyShort) ?? ""),
-                        chevron: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("plan-safety")
-        SettingsRow(title: "Spreadsheet copy",
-                    sub: store.lastSpreadsheetCopy.map { "last " + Self.dayMonth($0) } ?? "none yet — the first is made with the next change",
-                    action: ("Save a copy now", { copyURL = store.spreadsheetCopy() }), actionID: "plan-copy")
-        Text("A copy is also saved every week in Files › On My \(Device.word) › Triathlon.")
-            .font(.caption).foregroundStyle(Theme.secondary).padding(.horizontal, 2)
-        if Device.isPhone {
-            SettingsRow(title: "Copy in Dropbox", sub: dropboxCopyLine)
-                .accessibilityIdentifier("plan-dropbox-copy")
-            Text("A spreadsheet named \u{201C}Triathlon plan from the app\u{201D}, saved beside your Excel file. It is a copy outside this phone.")
-                .font(.caption).foregroundStyle(Theme.secondary).padding(.horizontal, 2)
-        }
         if store.canChangePlan {
             // 2.19, his pick: the Thursday rides row and its page are gone — the 29 rides are in the plan,
             // and their one Undo stays in Changes to the plan (Core's ThursdayRides keeps their fixed keys).
@@ -318,8 +267,6 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings-suggestions")
         }
-        AwaySettingsRow()
-        WeekShapeSettingsRow()
         PlanMakerRow()
         if store.canGoBack, let until = store.canGoBackUntil {
             SettingsRow(title: "Go back to Excel",
@@ -339,29 +286,6 @@ struct SettingsView: View {
         if let why = store.homeProblem {
             Text(why).font(.footnote).foregroundStyle(Theme.danger).accessibilityIdentifier("plan-problem")
         }
-    }
-
-    /* "since 25 Nov 2026 · 310 training sessions · 40 rest days · 12 extra workouts", counted from the book. */
-    private var homeSub: String {
-        var parts: [String] = []
-        if let at = store.switchedAt { parts.append("since " + Self.dayMonthYear(at)) }
-        if let book = store.book {
-            let rest = book.sessions.filter { $0.discipline.id == "rest" }.count
-            parts.append("\(book.sessions.count - rest) training sessions")
-            parts.append("\(rest) rest days")
-            parts.append("\(book.extras.count) extra workouts")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    /* When the copy outside this phone was last written, or why there is none. */
-    private var dropboxCopyLine: String {
-        guard Dropbox.shared.isConnected, store.dropboxCopyPath != nil else {
-            return "Dropbox is not connected, so there is no copy outside this phone"
-        }
-        if let why = store.dropboxCopyProblem { return "Could not be saved just now (\(why)). It will try again when you next open the app." }
-        guard let at = store.copiedToDropboxAt else { return "The first comes soon after the plan next changes" }
-        return "last " + Self.dayMonth(at) + ", " + at.formatted(date: .omitted, time: .shortened)
     }
 
     private static func format(_ pattern: String) -> DateFormatter {

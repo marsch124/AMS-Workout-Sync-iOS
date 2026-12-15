@@ -61,6 +61,13 @@ final class WorkoutSyncUITests: XCTestCase {
         let app = launch(garmin: true)
         XCTAssertTrue(app.buttons["tab-settings"].waitForExistence(timeout: 15))
         app.buttons["tab-settings"].tap()
+        // 2.50: Apple Health is set up from Settings › Connections.
+        let connections = app.descendants(matching: .any)["settings-connections"]
+        XCTAssertTrue(connections.waitForExistence(timeout: 10))
+        connections.tap()
+        let healthRow = app.descendants(matching: .any)["connection-health"]
+        XCTAssertTrue(healthRow.waitForExistence(timeout: 10))
+        healthRow.tap()
 
         // A disclosure row since build 60 — a switch would say it turns
         // Health on, which it does not.

@@ -57,9 +57,11 @@ struct ConnectionRows {
         var rows = [garminRow, claudeRow, iCloudRow, healthRow, weatherRow, gymRow]
         if Device.isPhone {
             rows.append(notesRow)
-            if Dropbox.shared.isConnected, store.dropboxPath != nil { rows.append(dropboxRow) }
-            rows.append(calendarRow)
+            // 2.50 (T9): always listed on the iPhone — its row is the only way to the Dropbox page now.
+            rows.append(dropboxRow)
         }
+        // 2.50 (T9): on the iPad and Mac too, so the Calendar page ("Kept by your iPhone") stays reachable.
+        rows.append(calendarRow)
         rows.append(remindersRow)
         return rows
     }
@@ -69,13 +71,13 @@ struct ConnectionRows {
     private var garminRow: ConnectionRow {
         let problem: ConnectionState.Problem?
         switch garmin.failure {
-        case .keyRefused?: problem = .needsYou("Garmin did not accept your key. Type a new one in Settings › Garmin.")
-        case .noKey?: problem = .needsYou("No Garmin key is saved on this \(Device.word). Type it in Settings › Garmin.")
+        case .keyRefused?: problem = .needsYou("Garmin did not accept your key. Tap this row to type a new one.")
+        case .noKey?: problem = .needsYou("No Garmin key is saved on this \(Device.word). Tap this row to type it.")
         case .offline?: problem = .passing("Garmin could not be reached. The app tries again by itself.")
         case .busy?, .other?: problem = .passing("Garmin did not answer. The app tries again by itself.")
         case nil: problem = nil
         }
-        let state = ConnectionState(isOn: garmin.keySaved, offHint: "Switch it on in Settings › Garmin.",
+        let state = ConnectionState(isOn: garmin.keySaved, offHint: "Tap this row to switch it on.",
                                     lastGood: garmin.lastGoodRead, problem: problem,
                                     neverWords: "Not read yet. The app reads when you open Today.",
                                     staleWords: "Not read for over a day. The app reads again when you open Today.")
@@ -89,7 +91,7 @@ struct ConnectionRows {
     private var claudeRow: ConnectionRow {
         let problem: ConnectionState.Problem?
         switch claude.trouble {
-        case .keyRefused?: problem = .needsYou("Anthropic no longer accepts your key. Type a new one in Settings › Claude.")
+        case .keyRefused?: problem = .needsYou("Anthropic no longer accepts your key. Tap this row to type a new one.")
         case .noCredit?: problem = .needsYou("Your Anthropic account has no credit left. Add credit at Anthropic.")
         case .notUnderstood?: problem = .needsYou("Claude no longer answers this version of the app. Update the app.")
         case .capReached?: problem = .passing("This month\u{2019}s 12 US dollars are used. Claude answers again next month.")
@@ -99,7 +101,7 @@ struct ConnectionRows {
         }
         // Claude is asked only when there is something to ask: no answer for a week is not a fault.
         let state = ConnectionState(isOn: claude.isOn,
-                                    offHint: claude.keySaved ? "Switch it on in Settings › Claude." : "Type your key in Settings › Claude.",
+                                    offHint: claude.keySaved ? "Tap this row to switch it on." : "Tap this row to type your key.",
                                     lastGood: claude.lastAnswered, problem: problem, lastWord: "Last answered",
                                     staleAfter: .infinity, timeless: true)
         return ConnectionRow(id: "claude", name: "Claude", icon: "icon-walk", colour: Theme.coach, state: state,
@@ -121,7 +123,7 @@ struct ConnectionRows {
         case .working:
             problem = .passing(cloud.waitingWhy ?? "On its way between your devices. Nothing to do.")
         case .problem(let why):
-            problem = .needsYou(why + (why.hasSuffix(".") ? "" : ".") + " See Settings › iCloud.")
+            problem = .needsYou(why + (why.hasSuffix(".") ? "" : ".") + " Tap this row to see more.")
         case .waiting(let words, let needsYou):
             // 2.49: joined here, but not yet taken by iCloud — what waits, since when, and what he can do.
             let text = words + ". " + CloudUpload.detail(cloud.upload, since: cloud.uploadSince, now: Date(), device: Device.word)
@@ -159,7 +161,7 @@ struct ConnectionRows {
                                  read: when(true) { await Self.meetICloud(cloud) })
         }
         var on = health.inUse
-        var hint = "Switch it on in Settings › Apple Health."
+        var hint = "Tap this row to switch it on."
         var problem: ConnectionState.Problem?
         switch health.status {
         case .unavailable:
@@ -221,7 +223,7 @@ struct ConnectionRows {
             }
         }
         // The file changes only when he trains at the gym: a week without a read is its ordinary rhythm.
-        let state = ConnectionState(isOn: gym.hasFolder, offHint: "Choose its folder in Settings › Garmin.", lastGood: gym.lastGood,
+        let state = ConnectionState(isOn: gym.hasFolder, offHint: "Tap this row to choose its folder on the Garmin page.", lastGood: gym.lastGood,
                                     problem: problem, staleAfter: 7 * 86400,
                                     neverWords: "Not read yet. The app reads when you open Body.",
                                     staleWords: "Not read for over a week. The app reads again when you open Body.")
@@ -249,6 +251,14 @@ struct ConnectionRows {
 
     private var dropboxRow: ConnectionRow {
         let name = "Dropbox"
+        guard Dropbox.shared.isConnected, store.dropboxPath != nil else {
+            // 2.50: not in use — said as Off, with where it is set up.
+            let hint = Dropbox.shared.isConnected ? "No file in Dropbox is chosen yet."
+                : store.planLivesHere ? "Only needed for a copy outside this iPhone. Tap this row to connect."
+                : "Connect it in Settings, under Your plan."
+            return ConnectionRow(id: "dropbox", name: name, icon: "icon-share", colour: Theme.plan,
+                                 state: ConnectionState(isOn: false, offHint: hint), read: nil)
+        }
         if store.planLivesHere {
             // The plan lives in the app: Dropbox only holds the spreadsheet copy, written after the plan changes.
             let problem: ConnectionState.Problem? = store.dropboxCopyProblem == nil ? nil
@@ -280,13 +290,18 @@ struct ConnectionRows {
     // MARK: Calendar and reminders
 
     private var calendarRow: ConnectionRow {
+        if !Device.isPhone {
+            // Written by the iPhone alone, into iCloud's calendars: nothing to switch on here.
+            return ConnectionRow(id: "calendar", name: "Calendar · your Training calendar", icon: "icon-plan", colour: Theme.today,
+                                 state: ConnectionState(isOn: false, offHint: "Kept by your iPhone; it shows here through iCloud."), read: nil)
+        }
         var problem: ConnectionState.Problem?
         if calendar.enabled, calendar.status == .denied {
             problem = .needsYou("iOS is not letting the app write to your calendar. Allow it in the Settings app › Triathlon › Calendars.")
         } else if calendar.problem != nil {
             problem = .passing("The Training calendar could not be written just now. The app writes again when the plan next changes.")
         }
-        let state = ConnectionState(isOn: calendar.enabled, offHint: "Switch it on in Settings › Calendar.", lastGood: calendar.lastSync,
+        let state = ConnectionState(isOn: calendar.enabled, offHint: "Tap this row to switch it on.", lastGood: calendar.lastSync,
                                     problem: problem, lastWord: "Last written", staleAfter: .infinity,
                                     neverWords: "Not written yet. The app writes when the plan next changes.")
         return ConnectionRow(id: "calendar", name: "Calendar · your Training calendar", icon: "icon-plan", colour: Theme.today, state: state,
@@ -301,7 +316,7 @@ struct ConnectionRows {
         let on = reminders.settings.anyOn
         let problem: ConnectionState.Problem? = on && reminders.refused
             ? .needsYou("iOS does not let the app send reminders. Allow it in \(settingsApp) › Triathlon › Notifications.") : nil
-        let state = ConnectionState(isOn: on, offHint: "Switch them on in Settings › Reminders.", problem: problem, timeless: true)
+        let state = ConnectionState(isOn: on, offHint: "Tap this row to switch them on.", problem: problem, timeless: true)
         return ConnectionRow(id: "reminders", name: "Reminders", icon: "icon-clock", colour: Theme.settings, state: state,
                              read: when(on) { await ReminderCentre.shared.refreshStatus() })
     }
@@ -383,12 +398,21 @@ struct ConnectionsPage: View {
         let rows = ConnectionRows(store: store).all
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Everything the app reads from outside, and when it last did.")
+                Text("Everything the app reads from outside, and when it last did. Tap a row with › to set it up.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
                 ForEach(rows) { row in
-                    ConnectionRowView(row: row, now: now, reading: reading.contains(row.id))
+                    // 2.50 (T9): a row with a settings page of its own opens it; its chevron says so.
+                    if ConnectionPages.opens(row.id) {
+                        NavigationLink { ConnectionPages.page(row.id) } label: {
+                            ConnectionRowView(row: row, now: now, reading: reading.contains(row.id), opens: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("connection-" + row.id)
+                    } else {
+                        ConnectionRowView(row: row, now: now, reading: reading.contains(row.id))
+                    }
                 }
                 Button { readAll(rows) } label: {
                     Text(reading.isEmpty ? "Read all again" : "Reading…").font(.headline).frame(maxWidth: .infinity, minHeight: 40)
@@ -475,6 +499,7 @@ private struct ConnectionRowView: View {
     let row: ConnectionRow
     let now: Date
     let reading: Bool
+    var opens = false
 
     var body: some View {
         let mark = row.state.mark(now: now)
@@ -501,8 +526,12 @@ private struct ConnectionRowView: View {
                 }
             }
             Spacer(minLength: 0)
+            if opens {
+                Text("›").font(.title2).foregroundStyle(Theme.secondary).accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, 12).padding(.vertical, 9)
+        .contentShape(Rectangle())
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .accessibilityElement(children: .combine)
