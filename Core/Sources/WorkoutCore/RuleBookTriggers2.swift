@@ -33,7 +33,8 @@ extension RuleBook {
             guard l.plannedMin > limit else { continue }
             // OPEN: when the step lies below his guide's 70 % floor, the floor wins (B22).
             let floor = percent(l.plannedMin, s.longFloorPercent)
-            let target = max(roundTo5(Double(limit)), floor)
+            // 2.50: "shorten" never lengthens — the limit is rounded DOWN to five, and no card when nothing shorter is left.
+            guard let target = shortenTarget(planned: l.plannedMin, limit: limit, floor: floor) else { continue }
             let aboveZ2 = (zones(l.intensity).top ?? 0) > 2
             let why = RuleBookWords.whyLong(sport: l.sport, longest: ref)
             var first: [Move] = [.shorten(session: l.id, minutes: target)]

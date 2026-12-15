@@ -246,4 +246,15 @@ extension RuleBookInput {
 extension RuleBook {
     /* To the nearest 5 (7 → 5, 8 → 10). */
     public static func roundTo5(_ x: Double) -> Int { Int((x / 5).rounded()) * 5 }
+
+    /*
+     * 2.50: the length a "shorten" card offers for a long session. The limit is rounded DOWN to five
+     * minutes (rounding to the nearest five could land above the planned length), the guide's floor
+     * may lift it, and the answer is always below the planned length — otherwise there is no card.
+     */
+    public static func shortenTarget(planned: Int, limit: Int, floor: Int) -> Int? {
+        let down = (limit / 5) * 5
+        let target = max(down, min(floor, planned))
+        return target < planned && target > 0 ? target : nil
+    }
 }
