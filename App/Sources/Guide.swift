@@ -12,6 +12,8 @@ struct GuideView: View {
     /// Picture switch AMSWS_GUIDE=<part>: the page opens with that part's bigger view.
     var openFirst: String? = nil
     @State private var shown: GuideSection?
+    /// 2.50 (T13): "Everything else" is open. Folded each time the guide opens, unless a link or switch asks for a part in it.
+    @State private var restOpen = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     /* iPhone: a sheet; iPad and Mac: the whole screen, since a sheet there is no bigger than the picture on the page. */
     private var asSheet: Binding<GuideSection?> { Binding(get: { sizeClass == .regular ? nil : shown }, set: { shown = $0 }) }
@@ -30,8 +32,25 @@ struct GuideView: View {
                 .accessibilityIdentifier("guide-course")
                 Text("Every part of the app in one picture and a few lines. A number on a picture belongs to the line with the same number.")
                     .font(.subheadline).foregroundStyle(Theme.secondary)
-                ForEach(Self.sections) { section in
-                    GuidePartView(section: section) { shown = $0 }
+                // 2.50 (T13): two layers — the six basics open, everything else folded behind one row.
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("The basics").font(.title2.weight(.bold)).foregroundStyle(Theme.today)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(GuideContent.basics) { section in
+                        GuidePartView(section: section) { shown = $0 }
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("guide-basics")
+                GuideFoldRow(word: "Everything else \u{00B7} \(GuideContent.rest.count) parts", open: restOpen, hue: Theme.today) {
+                    withAnimation(.easeInOut(duration: 0.2)) { restOpen.toggle() }
+                }
+                .font(.title3)
+                .accessibilityIdentifier("guide-everything-else")
+                if restOpen {
+                    ForEach(GuideContent.rest) { section in
+                        GuidePartView(section: section) { shown = $0 }
+                    }
                 }
             }
             .padding(16).padding(.bottom, 32)
@@ -45,7 +64,11 @@ struct GuideView: View {
         .sheet(item: asSheet) { GuideViewerView(section: $0).presentationDetents([.large]) }
         .fullScreenCover(item: asCover) { GuideViewerView(section: $0) }
         .onAppear {
-            if let name = openFirst, shown == nil { shown = Self.sections.first { $0.id == name } }
+            if let name = openFirst, shown == nil {
+                // A part asked for by a link or a switch opens its layer too.
+                if GuideContent.layer(of: name) == .everythingElse { restOpen = true }
+                shown = Self.sections.first { $0.id == name }
+            }
         }
     }
 }
@@ -60,6 +83,32 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.50 (138)", date: "15 December 2026", headline: "Simpler everywhere: six tabs, your session first, one week line, one note at a time, and More for the rest", items: [
+            "Fifteen simplifications you picked (T1 to T15), plus one fix. Nothing was deleted: everything that moved still has a place, and each item below says where.",
+            "Today \u{00B7} Your session first (T1): Changed (your pick). Before: today's session stood below the morning figures, How do you feel?, the suggestion, the race card and the week card, and you had to open it to tick it. Now: today's session is the first card under the title, with its own green Done button, for example Done \u{00B7} 45m. One tap marks it done exactly as planned, the same as Done on the session's page, and the line Marked done: \u{2026} \u{00B7} Undo follows. The button is not there when the session is done or missed, has no planned length, or while you rest after an illness; a tap on the card still opens the session.",
+            "Today \u{00B7} The order of the page: Changed. Before: about 20 things in this order: status, Since yesterday, morning figures, How do you feel?, Still sore?, suggestion, action lines, race, week card, sessions, extras, eight more cards, earlier days, + Extra workout, Week so far, Tomorrow. Now: 10 steps: illness card (when ill), away line, today's sessions, today's extras, the Marked done lines, morning figures, How do you feel?, + Extra workout, This week, notes, Tomorrow.",
+            "Today \u{00B7} One week figure (T4): Changed (your pick). Before: four figures for the week: hours done of planned, a per cent, a small bar with a grey notch for where you should be by tonight, and a line less than planned or on track. Now: one line, for example 1h 15m of 3h 40m \u{00B7} 5m less than planned, or \u{2026} \u{00B7} 10m more than planned, or \u{2026} \u{00B7} as planned (within 5 minutes; this used to say on track). With nothing planned: Nothing planned this week. The per cent and the bar are gone.",
+            "Today \u{00B7} One week card (T5): Changed (your pick). Before: two cards, This week (columns a day) and, lower down, Week so far (each sport's time). Now: one card, This week. At its foot a chevron and Show sports unfolds, in place, the line 1h planned today, the amber +1h extra and each sport's time; Hide sports folds it again. Your iPhone remembers whether it is open. The Key button stays at the top of the card; before, a tap anywhere on the card opened the key, now only Key does. The Next: line stays when you are under plan.",
+            "Today \u{00B7} One note at a time (T6): Changed (your pick). Before: up to 13 cards could stand on Today at once (Still sore?, the suggestion, the race cards, Since yesterday, Next week, Your week with Claude, New block, new zones, Garmin not read, shoes past the limit, Earlier days, not marked, and more). Now: they all stand under the week card, and only the most important one is open; the others wait behind a chevron and, for example, 3 more notes. A tap opens them in place; Show fewer folds them. The order, most important first: Still sore?, the suggestion, the race, Since yesterday, Next week (Sunday), next week's sessions, Your week with Claude, New block, new zones, Garmin not read, shoes or bike past the limit, Earlier days, not marked. The illness card is never folded and stays at the top.",
+            "Today \u{00B7} Garmin not read since \u{2026}: Moved. Before: a grey line inside the morning figures, shown only when there were figures. Now: one of the notes under the week card, also shown when there are no morning figures; a tap still opens Connections.",
+            "Tabs \u{00B7} Marks that read as the page (T2): Changed (your pick). Before: the six marks on the tab bar were sports (swimmer, bike, runner, mobility figure, walker, dumbbell), which said nothing about the page. Now: Today the today mark, Sessions a list, Body the heart with a pulse line, Coach a person in a ring, Progress rising bars, Settings a gear; on iPad and Mac the Plan row has the plan mark. Each in its page colour, with its word under it.",
+            "Tabs \u{00B7} One Progress (T3): Changed (your pick). Before: seven tabs on iPhone (Today, Sessions, Glance, Body, Coach, Progress, Settings). Now: six (Today, Sessions, Body, Coach, Progress, Settings). At a glance is now the top half of Progress: the page starts with Hours, week by week, then Your way back, the jump tiles, the race card with its legs and simulations, three season tiles (main sessions, phase, extras), the phases, and further down How the plan is built, Tests and zones, Rules for bending the plan and Where the hours went. Three Glance tiles said the same as the race card (days to the race, hours done, the whole season) and are gone; the twelve-week Where the hours went of Progress is gone, the season one stays. The link amsworkoutsync://glance now opens Progress.",
+            "Progress \u{00B7} Empty parts hidden (T12): Changed (your pick). Before: parts with nothing yet showed a card saying Not yet, Not enough logged yet or Nothing done yet (up to 8 such cards). Now: they are left out, and one purple line at the foot says, for example, 2 parts appear once more is logged. With nothing hidden there is no line.",
+            "iPad and Mac \u{00B7} Plan and Sessions as one (T15): Changed (your pick). Before: two rows in the side list, Plan (Week, Month, Year) and Sessions (the list). Now: one row, Plan, with the switch List \u{00B7} Week \u{00B7} Month \u{00B7} Year; List is the Sessions list. Your iPad or Mac remembers the view you chose. The side list is now Today, Plan, Body, Coach, Progress, Settings (before: Today, Plan, Sessions, At a glance, Body, Coach, Progress, Settings). Links: amsworkoutsync://sessions opens Plan on List.",
+            "iPad and Mac \u{00B7} Keys: Changed. Before: \u{2318}1 to \u{2318}7 (and the Keys list was already out of step). Now: \u{2318}1 Today, \u{2318}2 Plan, \u{2318}3 Body, \u{2318}4 Coach, \u{2318}5 Progress, \u{2318}6 Settings; holding \u{2318} shows them in the side list as before.",
+            "Session page \u{00B7} Three buttons and More (T7): Changed (your pick). Before: about ten buttons spread over the page: Done, Log details, Missed, Move, Change, Pool card, drill cards, Swim video check, This block, Save as favourite, Repeat\u{2026}, Open Workout Companion, No-gym version, Ask the Coach, Not well? and Send at the top. Now: Done \u{00B7} 45m (full green), then Log details and Missed side by side, then More. More holds, in words: Move to another day, Change, Repeat\u{2026}, Save as favourite, Send it to somebody\u{2026}; Pool card, drill cards, Swim video check, This block, No-gym version, Open Workout Companion, Ask the Coach; Not well; and on a done session Not done after all, in red, last. A missed session shows Done, Log it after all and More. A done session shows Fill from Garmin (until the watch's numbers are in), the pen, and More. Away without a gym, the No-gym version card still stands on the page.",
+            "Session page \u{00B7} One Why line (T15): Changed (your pick). Before: a grey Why: line and, separately, a PURPOSE block from your plan, often saying the same. Now: one line, Why: the plan's purpose \u{00B7} the app's reason, and only once when both say the same.",
+            "Done session \u{00B7} The watch line says what it measured (T14): Changed (your pick). Before: A bit hard, Too hard or On target, with 38 of 45 min in zone 2. Now: one grey line, for example Pulse: 32 of 45 min in zone 2, adding \u{00B7} 11 min above it, or \u{00B7} most of it below zone 2. Without a planned zone: Pulse: most in zone 3, 28 of 45 min. Without zones: Pulse: average 128. Nothing measured: no line. The word hard is now only in your own answer, How hard was it?",
+            "Sessions \u{00B7} Two choices and More (T11): Changed (your pick). Before: four boxes, Upcoming, Done, Missed and All, with a striped bar of the whole plan under them. Now: Upcoming and Done with their counts, and a third box More \u{25BE}, a menu with Missed \u{00B7} 3 and All \u{00B7} 40 (your own numbers). While Missed or All is on, that box is filled and reads Missed \u{25BE} or All \u{25BE}. The striped bar is gone from Sessions; the whole season still shows on Progress (Hours, week by week).",
+            "Settings \u{00B7} What you change most comes first (T8): Changed (your pick). Before: Settings started with Your plan and five storage rows (iCloud, Lives in this app, Safety copies, Spreadsheet copy, Copy in Dropbox); Away and My week shape stood in the middle and Reminders far down. Now: Away, My week shape, Reminders, Connections, then one row Your plan is safe, then Your plan and the rest.",
+            "Settings \u{00B7} Your plan is safe (T8): New. Before: five rows you had to read to know whether your plan was safe. Now: one row. A green tick and Your plan is safe only with proof, for example In iCloud \u{00B7} safety copy from today: iCloud says Same on all devices, or the copy in Dropbox was really saved. Otherwise an orange ! and Your plan needs a look with the reason, for example iCloud is off and the newest safety copy is 9 days old; or Not checked yet while iCloud is still sending. Safety copies on this device alone never count as safe. A tap opens Where your plan is kept, with the five rows as they were (iCloud, Lives in this app, Safety copies, Spreadsheet copy, Copy in Dropbox).",
+            "Settings \u{00B7} Outside connections only in Connections (T9): Changed (your pick). Before: five more rows on Settings for Apple Health, Garmin, Claude, Calendar and Dropbox, besides Connections. Now: they are gone from Settings; each row in Settings \u{203A} Connections opens its page: Garmin, Gym sessions, Claude, iCloud, Apple Health, Calendar, Dropbox and Reminders. Apple Health, Calendar and Dropbox have their own pages now. Sleep need moved under Your zones on Settings.",
+            "Not well (T10): Changed (your pick). Before: four names for one door: the Unwell face, Not well? on a session, I\u{2019}m ill, and Not well after all on the illness status. Now: one name, Not well, on every screen: the sixth face of How do you feel?, the entry in More on a session's page, and the button on the illness status. The page it opens is called Not well and has two rows: Stop sign first, in red, and Illness (before: I\u{2019}m ill), which opens the illness questions as before. Nothing else about being ill changed.",
+            "Words that pointed to old places: Fixed. Before: Body, Routes, Coach and iCloud said Settings \u{203A} Garmin, Settings \u{203A} Claude or Settings \u{203A} Safety copies. Now: Settings \u{203A} Connections \u{203A} Garmin, Settings \u{203A} Connections \u{203A} Claude, Settings \u{203A} Your plan is safe \u{203A} Safety copies, and Sleep need under Settings \u{203A} Your zones.",
+            "How this works \u{00B7} Two layers (T13): Changed (your pick). Before: 47 parts one under the other. Now: The basics, six parts open: Today, A session, Logging, Suggestions, Not well, and Signs in this app; under them one row, Everything else \u{00B7} 42 parts, opens the rest in place (one part is new: Where your plan is kept). Signs in this app shows the signs on Today first; Signs on the other pages opens the rest. A link to a part opens its layer by itself.",
+            "Suggestions \u{00B7} Shorten never lengthens: Fixed. Before: a card that shortens a long session rounded its new length to the nearest five minutes, so it could offer, for example, 60 minutes for a 59-minute session. Now: it rounds down to five minutes (55), and when nothing shorter is left there is no card.",
+            "How this works, Signs in this app and the specification: every changed part rewritten for the new screens. Older entries below keep the old names, as they were then."
+        ]),
         Release(version: "2.49.6 (137)", date: "15 December 2026", headline: "Every card's buttons say what they do", items: [
             "Today \u{00B7} Every suggestion card: Changed (your pick). Before: Take it and Keep my plan (only the illness card said Make it easier and Train as planned). Now: the blue button says Make it easier on a card that can only make things lighter (tired mornings, a long run that grew too fast, a big week, something hurts, back after a break, a session that broke a limit), and Change my plan on a card, or a choice, that moves or swaps a session (away, hard bike and run on days in a row, a hard session moved to a later day). The outlined button always says Train as planned.",
             "Coach \u{00B7} Change cards: Changed. Before: Take it and Keep my plan. Now: Change my plan and Train as planned, because a Coach card may also make a session longer. Claude is told to use these two names.",

@@ -83,6 +83,8 @@ Source: `AMSWorkoutSyncApp.swift`.
 
 ### 2.2 The bottom bar
 
+> **2.50:** six tabs (Today, Sessions, Body, Coach, Progress, Settings) with marks of their pages; the side list on iPad and Mac is Today, Plan, Body, Coach, Progress, Settings, ⌘1…⌘6. See "New in 2.50 (138)" › 2.50.2. The table below is the 1.x bar.
+
 Four equal cells, left to right:
 
 | Id | Word | Glyph | Colour |
@@ -354,6 +356,8 @@ Source: `TodayView.swift`. Page colour: Today green. No navigation bar. Pull to 
 
 ### 5.1 Order of things, top to bottom (when a plan is loaded)
 
+> **2.50:** the order is now session first (with its own Done), then morning figures, feel, the one week card and the notes, one open at a time. See "New in 2.50 (138)" › 2.50.1; the list below is the old order, kept as history.
+
 1. **Header row.** Left: the phase title — the plan's phase for today (the phase of today's session, else the nearest earlier session with a phase, else the first phase in the plan), in bold green; if there is none the word "Today". Right: if `canLog`, the **plan chip**; otherwise the **Dropbox chip**.
    * *Plan chip* shows only when something is to say: "Sending…" while syncing; "N waiting" when the queue has N entries; "TEST COPY" (white on orange) when the file name contains "test" (any case) and nothing is waiting. Otherwise nothing.
    * *Dropbox chip* is a small bordered button: "Connect Dropbox" or, if Dropbox is connected but no plan is chosen, "Choose your plan". It switches to the Settings page. Identifier `today-connect-dropbox`.
@@ -401,6 +405,8 @@ The line is read again every time the app comes to the front and when Today appe
 
 ### 5.4 The "This week" card
 
+> **2.50:** the figures at the right, the per cent and the week hairline with its notch are replaced by ONE line `1h 15m of 3h 40m · 5m less than planned` (`week-line`); Week so far is inside this card behind Show sports; only Key toggles the key. See 2.50.1.
+
 * Title "This week" and a small **Key** button (becomes **Hide key**); tapping anywhere on the card also toggles the key.
 * At the right, top: if anything is done: `<done> of <planned>` else `<planned> planned`, in semibold digits (`formatDuration`).
   * *planned* = the sum of the planned seconds of the week's training sessions (Monday to Sunday of today's week).
@@ -440,6 +446,8 @@ Source: `PlanTab.swift`. Page colour: Plan blue. No navigation bar.
 
 ### 6.1 Layout
 
+> **2.50:** the filters are Upcoming, Done and More ▾ (Missed, All); the plan bar is gone. See 2.50.3. On iPad and Mac this list is Plan on List.
+
 * Large title "Sessions" (identifier `sessions-title`).
 * A **pinned header** that stays while the list scrolls: four filter buttons and the plan bar.
 * The list, grouped by day.
@@ -463,6 +471,8 @@ Rows are grouped under a day heading (long date, capital letters). Extras come a
 
 ### 6.3 The plan bar
 
+> **2.50: removed from Sessions** (the season bars on Progress stay).
+
 One 10-point capsule under the four counts, from the same three lists: solid blue for done, hatched blue for missed, light blue (34 %) for upcoming, widths in proportion to their counts with 1.5-point gaps; invisible if all three are zero. Identifier `sessions-bar`, label "The plan so far", value "N done, N missed, N to do".
 
 ### 6.4 Rows
@@ -475,6 +485,8 @@ One 10-point capsule under the four counts, from the same three lists: solid blu
 ## 7. Session detail, log form, move and swap
 
 ### 7.1 Session detail (`SessionView.swift`)
+
+> **2.50:** the action row is Done · Log details · Missed · More; Move, Change, Repeat, favourite, Send (no longer in the top bar), the pool/drill/swim/block/no-gym/Workout Companion/Coach entries, Not well and Not done after all are in More; one Why line; the watch line reads `Pulse: …`. See 2.50.3.
 
 Reached by tapping a session card; navigation bar inline; a share glyph at top-right (accessibility label "Send it to somebody"). If the session no longer exists: "This session is no longer in the plan."
 
@@ -927,6 +939,8 @@ Done — <actual length>   |   Done.   |   Marked missed.     (after a blank lin
 
 ## 10. Progress
 
+> **2.50:** At a glance is the top of Progress (hours chart first), empty parts are left out with one closing line, and Progress's twelve-week Where the hours went is gone. See 2.50.2.
+
 Source: `ProgressView.swift`. Page colour: Progress violet. Large title "Progress" (identifier `progress-title`). No navigation bar. Cards in this order:
 
 1. **Road card** (always, if there is a plan).
@@ -1029,6 +1043,8 @@ A fixed ramp of eight stops, from cool to warm: `#4F87F8`, `#18A5B8`, `#14A37A`,
 
 ### 11.5 Marks (what each shape means)
 
+> **2.50:** the week hairline and its notch, the per cent and the striped plan bar on Sessions are gone; new: chevron + word = unfolds, More = a menu of words, ▾ = a menu opens, green tick / orange ! on Your plan is safe, the six page marks on the tabs. See 2.50.8.
+
 | Mark | Where | Meaning |
 |---|---|---|
 | **Solid block** (sport colour) | week strip, key | recorded (done) |
@@ -1077,6 +1093,8 @@ Sources: `SettingsView.swift`, `DropboxViews.swift`, `Guide.swift`, `PhotoViews.
 
 ### 12.1 Settings, top to bottom
 
+> **2.50:** Settings starts with Away, My week shape, Reminders, Connections and Your plan is safe; Apple Health, Garmin, Claude, Calendar and Dropbox are only in Connections (each row opens its page); the five storage rows are on Where your plan is kept. See 2.50.4. The list below is the 1.x Settings.
+
 Large title "Settings" (identifier `settings-title`).
 
 1. **YOUR PLAN**
@@ -1101,6 +1119,8 @@ The Dropbox browser (sheet): a navigation stack titled "Dropbox" listing folders
 
 ### 12.2 Apple Health section
 
+> **2.50:** now its own page, Settings › Connections › Apple Health (same contents).
+
 | State | Row | Buttons |
 |---|---|---|
 | unavailable | "Not available on this device — Apple Health is iPhone only." | |
@@ -1113,12 +1133,16 @@ When in use, a disclosure **What Health hands over** (identifier `health-what`, 
 
 ### 12.3 Calendar section
 
+> **2.50:** now its own page, Settings › Connections › Calendar (same contents).
+
 * On and allowed: a row "N sessions and rest days in your Training calendar" with "Updating…" / "Not written yet" / "Updated just now · from today to the end of the plan" / "Updated <relative> · from today to the end of the plan" and a red **Take them out**; a segmented control **At a time | All day** (identifier `calendar-kind`); in "At a time" a time picker "The day’s first session starts at"; an explanation text (two variants).
 * Denied: "Not allowed — iOS is not letting the app write to your calendar. Settings → Apps → Workout Sync → Calendars → Full Access." and **Open Settings**.
 * Not asked / off: "Not in your calendar — Put every session from today onwards into a Training calendar at 06:00, each as long as it is planned, and keep them right when sessions move." with a green **Put them in**.
 * Any calendar problem in red.
 
 ### 12.4 How this works
+
+> **2.50:** two layers — The basics (six parts) and Everything else (42 parts, folded); see 2.50.6. Since 2.22 the parts are pictures and short lines (GuideContent.swift).
 
 A scrolling page of cards, one per part, in this order: What this app is; Today; Logging a session; The Sessions tab; Missed, Move, Swap; Extra workouts; How syncing keeps your plan safe; Photographs; Before you train; Progress; Your zones; In your calendar; Sending a session; Speaking instead of typing. Each card has a headline and one or more paragraphs. **Since 2.8 the parts also include (in page order) Notes that travel beside the plan; Reminders; Notes beside a log; The pool card; From your watch on a done session; Favourite sessions and repeating; Search and print; Keys, Spotlight and Siri; Away; Your race page; Shoes and bikes (see D.16).** **Since 2.1 there is also the part "On a session's page" (after "Logging a session"). Since 1.2 there is also "Signs in this app", and since 2.0 two more parts, "Where the plan lives" (after "What this app is") and "Changing the plan" (after "Missed, Move, Swap"); "How syncing keeps your plan safe" became "How your plan is kept safe" and every part says what is true before and after the switch.**
 
@@ -4257,6 +4281,184 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **Words in the app.** What's new has "2.41 (121)". How this works: "A change from the Coach" (week line), "Coach" (learns from your choices), "Garmin" and "Claude" (Type the key once: it reaches your other devices through iCloud Keychain; the old "stays on this device" lines go). Signs in this app: no change, the week line is plain grey words.
 - **Course.** The Coach chapter (`071-coa.js`) teaches the week line, the learning from past choices and keys reaching all devices.
 - **Current state, in short.** Everything else is as in 2.40 (120).
+
+## New in 2.50 (138) — 15 December 2026: simpler everywhere (his picks T1–T15) and shorten never lengthens
+
+His ask (15 Dec 2026): make the app more understandable, simple and efficient. He ticked all fifteen ideas T1–T15. Rule for every pick: nothing loses data and every folded or moved thing stays reachable. Lanes: today (T1, T4, T5, T6), nav (T2, T3, T12, T15 Plan + Sessions), sessions (T7, T11, T14, T15 Why), settings (T8, T9), words (T10 + Settings pointers), texts (T13 + every text). This section is the current truth; older sections that describe the same screens carry a "2.50:" pointer here.
+
+### 2.50.1 Today (T1, T4, T5, T6) — `TodayView.swift`, Core `Today250.swift`
+
+**Page order, top to bottom:** title · illness card or way-back band (own rules, never folded) · away line · today's session cards (or the "on hold" fold / rest card / "No plan yet") · today's extras · "Marked done … · Undo" action lines · morning figures · "How do you feel?" · "+ Extra workout" pill · This week card · notes · "N planned sessions fell in your rest days" line · Tomorrow. *Before:* status, Since yesterday, morning figures, feel, sore question, suggestion, action lines, race, week card, sessions, extras, eight more cards, earlier days, Extra pill, Week so far, Tomorrow.
+
+**T1 Done on Today.** Under each of today's session cards still to do, right-aligned, full `Theme.today`, tick + "Done · 45m". Same words and same one tap as the session page (`Store.logAsPlanned`), so the "Marked done: … · Undo" line follows. Id `today-done-<day>-<sport>`. No button when the session is done or missed, has no planned length, cannot be logged on this device, or while resting after illness; the card still opens the session page.
+
+**T4 week line.** Under "This week" one line, id `week-line`, from `WeekLine250.words(done:planned:paceDelta:)`:
+
+| Case | Words |
+|---|---|
+| planned ≥ 1 min, \|paceDelta\| < 5 min | `1h 15m of 3h 40m · as planned` (before: "on track") |
+| paceDelta < −5 min | `1h 15m of 3h 40m · 5m less than planned` |
+| paceDelta > +5 min | `1h 15m of 3h 40m · 10m more than planned` |
+| nothing done yet | `0m of 3h 40m · as planned` (or less than planned) |
+| planned < 1 min, done ≥ 1 min | `45m done · nothing planned` |
+| nothing planned, nothing done | `Nothing planned this week` |
+
+paceDelta = done − `WeekPace.due` (unchanged rule: a session planned for today is owed only once it is recorded). Gone: the per cent, the notch bar (`WeekProgress` removed), id `week-pace-words` (merged into `week-line`).
+
+**T5 one week card.** "This week" keeps its Key button (new id `week-key`; before, a tap anywhere on the card toggled the key — now only Key does), the day-column drawing and the "Next: …" line when under plan (`week-next`). At its foot a chevron + "Show sports" / "Hide sports" (`week-sports-toggle`, `WeekLine250.foldWord`; a tap anywhere on the card does the same). Kept per device: `@AppStorage today250.sportsOpen`. Unfolded: "1h planned today" (`week-today-words`), "+1h extra" amber (`week-extra-words`), then the per-sport lines (`week-so-far`, `week-so-far-<sport>`). The separate WEEK SO FAR card and its heading are gone.
+
+**T6 one note open.** All note-like cards stand under the week card. The first one that has something to show is open; the rest wait behind a chevron + "1 more note" / "3 more notes" (`today-more-notes`, `TodayCard250.moreWords`). A tap opens them in place (container id `today-notes-open`, otherwise `today-notes`); "Show fewer" (`today-notes-fewer`) folds them. Opened state is not kept (folded at the next start). The count is real: each card still decides by its own rules whether it shows; the page measures which do. **Priority order** (`TodayCard250`, rank = raw value):
+
+1. health — the illness card / way-back band; outside the notes, never folded, never counted
+2. Still sore? (the hurt follow-up question and its reply)
+3. suggestion — today's suggestion card, also the week-jump card and the "paused" line
+4. race — the tune-up question, race week, the race report
+5. Since yesterday
+6. "Next week" — the rules' offer and the Coach's Sunday check-in card, under their one 2.49 heading
+7. Sunday "Next week" sessions card
+8. Your week with Claude
+9. New block (its first three days)
+10. Zones from your sessions
+11. Garmin not read since …
+12. shoes or bike past the limit
+13. Earlier days, not marked
+
+The old-zones note is on the Zones page only, so it is not in the list. **Never notes, never folded:** session cards, extras, action lines, feel, week card, Extra pill, Tomorrow, away line, the red "Logging has not reached Dropbox" warning, "fell in your rest days". **Moved:** "Garmin not read since …" left the morning figures and is note 11 (it now also shows when there are no morning figures). `TuningTodayCards` is no longer called from Today (its three parts are used directly).
+
+### 2.50.2 Tabs, Progress and the wide layout (T2, T3, T12, T15) — `TabMark.swift`, `AMSWorkoutSyncApp.swift`, `WideRoot.swift`, `ProgressView.swift`, Core `ProgressHidden`, `SystemLink`
+
+**T2 tab marks.** iPhone tab bar (24 pt) and side list (26 pt), each in its page colour, the word under / beside it:
+
+| Page | Mark | Name |
+|---|---|---|
+| Today | the today mark | `icon-today` |
+| Sessions | a list | library `ControlMark.list` (`control-list`) |
+| Body | heart with a pulse line (unchanged) | `icon-body` |
+| Coach | a person in a ring (stands in for a chat bubble, which the pinned AMSIcons revision 2c5c095 does not hold; one line `TabMark.coach` switches it) | library `AppMark.person` |
+| Progress | rising bars | `icon-progress` |
+| Settings | a gear | library `ControlMark.settings` |
+| Plan (side list only) | the plan mark | `icon-plan` |
+
+Before: sports (swimmer, bike, mobility figure, walker, runner, dumbbell). The illness "Rest"/step mark on the Today tab and the Coach dot are unchanged.
+
+**T3 tabs.** iPhone: Today, Sessions, Body, Coach, Progress, Settings (ids `tab-today`, `tab-plan`, `tab-body`, `tab-coach`, `tab-progress`, `tab-settings`; `tab-glance` gone). Side list: Today, Plan, Body, Coach, Progress, Settings (`side-glance` and `side-sessions` gone). The open tab fills its sixth of the bar.
+
+**⌘ keys (iPad with a keyboard, Mac):**
+
+| Key | Page |
+|---|---|
+| ⌘1 | Today |
+| ⌘2 | Plan |
+| ⌘3 | Body |
+| ⌘4 | Coach |
+| ⌘5 | Progress |
+| ⌘6 | Settings |
+
+Hold-⌘ hints follow; the Keys plate row reads "⌘1 … ⌘6 Open Today, Plan, Body, Coach, Progress, Settings" (before ⌘1…⌘7, already out of step). ⌘N new session as before. On Plan › List, ⌘T goes to the Today page and ← → do nothing.
+
+**One Progress page, in order:** title → "Hours, week by week" chart (`glance-chart`) → Your way back row → jump tiles → race card → race legs / simulations card (`glance-race`) → three season tiles (★ main sessions, phase "now · week n of m", extras) → Phases (`glance-phases`, narrow windows only) → fitness / counts cards → month, steady weeks, bests, tests → How the plan is built (`glance-built`), Tests and zones (`glance-zones`), Rules for bending the plan (`glance-rules`), Where the hours went (`glance-sports`) → closing line → footnote. Wide: race card and tiles side by side, the last four in three columns. Page colour purple; the season cards keep amber headings. **Dropped as duplicates:** the Glance tiles race (days to go), done (hours done of planned, "% done") and season (the whole build) — the race card says them; the race card's own date line; Progress's twelve-week `MixCard` ("Where the hours went", with its ±5-point drift note) — the season one stays. Removed ids: `glance-page`, `glance-title`, `glance-empty`, `glance-tile-race`, `glance-tile-done`, `glance-tile-season`.
+
+**T12 hidden parts.** Left out while empty (Core `ProgressHidden`): "Nothing has happened yet" card; Is it working? (was "Not enough logged yet…"); Fitness and freshness (its tile shows the first sport's change or is absent); Twelve weeks (fewer than 3 weeks); Time in zones (was "No time in zones yet this week"; its Reading… / try-again states stay); Fitter at the same pulse (was "Not enough steady runs or rides…"); Where the hours went (was "Nothing done yet."); Tests and zones (only when there are neither test weeks nor zones). At the foot one purple line, id `progress-hidden-parts`: "1 part appears once more is logged" / "N parts appear once more is logged"; no line when none is hidden. Kept: the Routes card with its "add your Garmin key" words (set-up, not logging), Your way back, the "Too early to read much into this" note.
+
+**T15 Plan + Sessions as one (iPad, Mac).** One side-list row "Plan" (`side-plan`). The capsule switch "List · Week · Month · Year", plan blue (`plan-view-switch`, `plan-view-list|week|month|year`; was `plan-switch`, `plan-switch-…`). List = the Sessions list (PlanTab, its own title "Sessions" and filters) under the season bars and the switch (`plan-list`); bars and switch step aside while a session opened from the list shows; a tap on a season bar goes to that Week. Remembered per device: `@AppStorage amsws.planView`. iPhone unchanged.
+
+**Links (`SystemLink.landing(page:wide:rememberedPlanView:)`):**
+
+| Link | iPhone | iPad / Mac |
+|---|---|---|
+| `amsworkoutsync://glance` | Progress (was not a working link before; added to `SystemLink.pages`) | Progress |
+| `amsworkoutsync://sessions` | Sessions tab | Plan on List |
+| `amsworkoutsync://plan` | Sessions tab, as before | Plan on the remembered Week / Month / Year (Week when List was remembered) |
+| every other page | unchanged | unchanged |
+
+Home Screen actions and Spotlight unchanged.
+
+### 2.50.3 The session page, the Sessions list, the watch line, Why (T7, T11, T14, T15) — `SessionView.swift`, `PlanTab.swift`, `SessionPulseLine.swift`, Core `Sessions250.swift`
+
+**T7 action row.** Open session: "Done · 45m" (main button, full green, `session-done-as-planned`) · then "Log details" (`session-log-details`) and "Missed" (`session-missed`), equally wide · then **More** (`session-more`). Missed session: "Done · 45m", "Log it after all", More. Done session: "Fill from Garmin" (only until the watch's numbers are in), the pen (only when there are no figures yet), More. The share glyph left the top bar.
+
+**More, in four groups (words only):**
+
+| Group | Entries (id) | When |
+|---|---|---|
+| 1 | Move to another day (`session-move`) | open sessions only, never missed or done |
+| 1 | Change (`session-change`) · Repeat… (`session-repeat`) · Save as favourite / In your favourites (`favourite-save`) · Send it to somebody… (icon-share, new `session-more-send`) | always |
+| 2 | Pool card (`pool-card-open`) · drill cards (`session-drill-cards`) · Swim video check (`session-swim-check`) · This block: … (`session-block-intro`) · No-gym version (`nogym-open`) · Open Workout Companion (`open-workouts`) · Ask the Coach (icon-walk, `session-ask-coach`) | each when it fits, as before |
+| 3 | Not well (`not-well`) | as before |
+| 4 | Not done after all (`session-not-done`, red, last; still asks first) | done sessions only |
+
+Nothing removed. Still on the page: zone pill, Garmin "Show the steps" card, How hard was it?, Something hurts?, the day's action line with its Undo, What you did + pen, notes, photos (Add photo), the watch section, the way-back step label (`session-ladder`). Away without a gym: the filled "No-gym version" card stays on the page as the first choice. `SessionFavouriteRow`, `PoolCardButton`, `CoachSessionRows`, `StopSignButton`, `SessionScoreBlock` still exist, unused.
+
+**T11 Sessions filters.** Chips "Upcoming" and "Done" with counts, and a third chip "More ▾" (menu `sessions-more`: "Missed · 3" `sessions-more-missed`, "All · 40" `sessions-more-all`). While Missed or All is on, the chip is filled and reads "Missed ▾" / "All ▾" with its count; a tap on Upcoming or Done goes back. The lists themselves (6.2) are unchanged. The plan bar (6.3, `sessions-bar`) is gone from Sessions; the whole season shows on Progress. Removed ids: `sessions-filter-missed`, `sessions-filter-all`, `sessions-bar`.
+
+**T14 the watch's pulse line** (`session-pulse-line`, Core `SessionPulse.line(zoneSeconds:plannedZone:averageHr:)`), one grey line on a done session:
+
+| Case | Line |
+|---|---|
+| zones and a planned zone, on target | `Pulse: 32 of 45 min in zone 2` |
+| … more than a little above (where the old word said A bit hard / Too hard) | `Pulse: 32 of 45 min in zone 2 · 11 min above it` |
+| … mostly below | `Pulse: 20 of 45 min in zone 2 · most of it below zone 2` |
+| zones, no planned zone, enough time | `Pulse: most in zone 3, 28 of 45 min` |
+| no zones, an average pulse | `Pulse: average 128` |
+| nothing measured | no line |
+
+Removed from the screen: `session-score`, `session-score-word`, `session-score-line`. `SessionScore.Word.text` ("A bit hard" / "Too hard" / "On target") is shown nowhere now. The word "hard" stays only in his own answer (How hard was it? 1–10) and in plan words.
+
+**T15 one Why line** (`session-why`, Core `SessionWhy.line(purpose:reason:)`): "Why: <plan purpose> · <app reason>". Either alone stands alone; when both say the same, or one contains the other (compared lower-case, letters and digits only), only the longer is said; a "Why:" already in front is never doubled. The plan's Purpose / Why / Zweck section (`SessionWhy.isWhyHeading`) is no longer drawn as a section card. Today's card is unchanged.
+
+### 2.50.4 Settings and Connections (T8, T9) — `SettingsView.swift`, `PlanSafePage.swift`, `ConnectionPages250.swift`, Core `PlanSafety250.swift`
+
+**Settings, top to bottom:** title · Away* · My week shape* · Reminders · Connections · Your plan is safe · heading "Your plan" (Excel/iPad rows as before, or*: Mobility and strength, Drill cards, Favourite sessions, Changes to the plan, Suggestions, Make a new plan, Go back to Excel) · Waiting to sync (iPhone, Dropbox only) · Your zones + Sleep need (`garmin-sleep-need`) · Extra workouts · Race and kit (Race, Shoes and bikes) · Photos · Weather · Your two neighbour apps · Colours and shapes · This app (How this works, course, What's new + version). (* = only when the plan lives in the app.) Gone from Settings: the rows Apple Health, Garmin, Claude, Calendar, Dropbox, and the five storage rows.
+
+**Your plan is safe row** (`settings-plan-safe`; Core `PlanSafety250.state(_:now:)`). Proof = iCloud "Same on all devices" (the plan really went up), or the spreadsheet copy in Dropbox really saved with no failure after it. Safety copies and the weekly spreadsheet copy sit on this device: named in the proof line, never proof alone.
+
+| Facts | Title | Mark | Line |
+|---|---|---|---|
+| plan in the app, iCloud same | Your plan is safe | green tick | `In iCloud · safety copy from today` (then the Dropbox copy day, the newest safety copy or else the spreadsheet copy) |
+| plan in the app, Dropbox copy saved | Your plan is safe | green tick | `copy in Dropbox from yesterday · …` |
+| no proof, iCloud still sending, Dropbox not failed | Not checked yet | orange ! | `Not checked yet — iCloud is still sending your plan` |
+| no proof otherwise | Your plan needs a look | orange ! | `Your plan needs a look — ` + reasons joined "a, b and c": iCloud is off / iCloud has a problem / iCloud has not finished sending; the copy in Dropbox could not be saved; there is no safety copy yet / the newest safety copy is N days old (older than 7) / your copies are only on this device |
+| plan still in Excel (iPhone) | Not checked yet | orange ! | `Your plan lives in the Excel file in Dropbox, so the app cannot check its copies` |
+| iPad / Mac waiting for the plan | Not checked yet | orange ! | `Your plan has not arrived on this device yet` |
+
+Days read "today", "yesterday" or "12 Dec". A tap opens **Where your plan is kept** (`plan-safe-page` on its title, state `plan-safe-state`): iCloud (`settings-icloud` → ICloudPage), Lives in this app (`plan-home`), Safety copies (`plan-safety`), Spreadsheet copy (`plan-copy`, Save a copy now + Files caption), Copy in Dropbox (`plan-dropbox-copy`, iPhone) — words and controls unchanged.
+
+**Connections (T9).** Every row with › opens a page: Garmin → Garmin page; Gym sessions → Garmin page (its folder); Claude → Claude page; iCloud → iCloud page; Apple Health → new page "Apple Health" (the old Health section, ids kept, title `health-page-title`); Calendar → new page "Calendar" (CalendarSettings, or "Kept by your iPhone" `calendar-on-iphone`; title `calendar-page-title`); Dropbox → new page "Dropbox" (Connect / Disconnect + the Dropbox browser; title `dropbox-page-title`, buttons `dropbox-connect` / `dropbox-disconnect`, were `settings-row-action`); Reminders → Reminders page. Weather and Notes have no ›; the Weather switch stays on Settings. Row ids `connection-<id>` are on the tappable link. Dropbox is always listed on iPhone (Off + hint when unused); Calendar now also on iPad / Mac (Off · "Kept by your iPhone…"). Off / needs-you hints say "Tap this row to …" instead of "Settings › Garmin". The Mac's Escape on the new pages is the normal Back.
+
+**Pointers fixed in other screens (words lane):** Body "Settings › Your zones › Sleep need" and "Settings › Connections › Garmin"; Routes "Settings › Connections › Garmin"; Coach "Open Settings › Connections › Claude"; Claude review "Settings → Connections → Claude"; iCloud "Settings › Your plan is safe › iCloud" and "… › Safety copies".
+
+### 2.50.5 Not well (T10) — Core `NotWell250.swift` (`NotWellWords`)
+
+One name for the door, everywhere: the sixth face of How do you feel? ("Unwell" → "Not well"; stored value stays `.unwell`; the neighbour line reads "Feeling not well"), Today's "feel answered in another app" button, the entry in a session's More, the pill ("Not well?" → "Not well"), the plate title ("Not well?" → "Not well"), the way-back button on the illness status ("Not well after all" → "Not well", same question "What is it?" and answers; id `ill-not-well`). The plate: row 1 "Stop sign" — word in red with a thin red outline, first (`stop-sign`); row 2 "Illness" (was "I'm ill"; `ill-button`), same line under it, same behaviour; the illness page title is "Illness". Claude prompts and the doctor line say "under Not well"; the illness gate also catches "unwell" and "not well" (careful side: "not well prepared" counts too).
+
+### 2.50.6 How this works in two layers (T13) — `Guide.swift`, `GuideContent.swift`, `GuideKit.swift`
+
+* **The basics** (group id `guide-basics`, heading "The basics"), six parts open, in order (`GuideContent.basicIds`): `today` Today, `session` A session's page, `logform` Logging a session, `suggest` Suggestions and away, `stop` Not well (was "Stop sign, I'm ill, Something hurts"), `signs` Signs in this app.
+* **Everything else** (`guide-everything-else`): one row, chevron + "Everything else · 42 parts", folded each time the guide opens; a tap opens the other 42 parts in place, in their old order (What this app is first).
+* **Signs in this app** shows the heading "On Today" and the signs on Today; one row "Signs on the other pages · N" (`guide-signs-rest`, N = lines without headings) unfolds the rest in place. The big viewer of a part shows all its lines.
+* A part asked for by a link or switch (`AMSWS_GUIDE=<part id>`) opens its layer (`GuideContent.layer(of:)`); any other word, e.g. `AMSWS_GUIDE=everything`, opens Everything else.
+* Parts: 48 (was 47): new `plansafe` "Where your plan is kept" (picture `plansafe`); `glance` is now "Progress on iPad and Mac" (purple); `notwell` is "Not well, on the way back"; `logform` "Logging a session".
+* Screen test `UITests/Guide250UITests.swift`.
+
+### 2.50.7 Shorten never lengthens (fix) — Core `RuleBook.shortenTarget(planned:limit:floor:)`
+
+The "long session grew too fast" card (t4) shortens to: the limit rounded **down** to five minutes (was: to the nearest five, so 58 could become 60 — above a 59-minute plan), lifted to the guide's floor (70 % of planned) when the step lies below it but never above the planned length; when the answer is not below the planned length there is no card. Test `Shorten250Tests` (every planned length 20–200).
+
+### 2.50.8 Signs
+
+New in meaning: none beyond these, all listed in Signs in this app: chevron + word = unfolds in place (Show sports, N more notes, Everything else, Signs on the other pages); "More" = a menu of words; "▾" on the Sessions More chip = a menu opens; green tick on Your plan is safe = proven safe; orange ! on it = needs a look or not checked yet; the six tab marks. Removed: the week bar and its grey notch, the per cent, the striped plan bar on Sessions (the outline/fill season bars on Progress stay), "A bit hard / Too hard / On target". Possible clashes found in the sign check: (a) green tick = done everywhere, and now also "proven safe" on one Settings row; (b) orange ! = gentle note (Today, Your way back), not read lately (Connections) and needs a look (Your plan is safe) — all "look, nothing broken now"; (c) rising bars = Progress tab and the step Three quarters; the plan mark = Plan row and Back on your plan; (d) a small heart on Log details / Fill from Garmin = Apple Health, near the heart with a pulse line = Body.
+
+### 2.50.9 Picture switches (DEBUG)
+
+`AMSWS_NOTES=1…4` (invented notes in order Since yesterday, Sunday card, shoes past limit, Garmin old — the 4th only with Garmin on), `AMSWS_NOTES_OPEN=1`, `AMSWS_WEEK_SPORTS=1`; `AMSWS_TAB=progress` / `AMSWS_SIDE=progress` (`glance` also opens Progress); `AMSWS_SIDE=plan AMSWS_PLANVIEW=list|week|month|year` (`AMSWS_PLAN` still works; `AMSWS_SIDE=sessions` = Plan on List); `AMSWS_CMDHELD=1`, `AMSWS_KEYS=1`; `AMSWS_SESSION_MORE=1` (with `AMSWS_PLANNED` or `AMSWS_DONE`: More's entries laid out on the page, `session-more-picture`); `AMSWS_LIST=Missed`; `AMSWS_SAFE_PAGE=1`, `AMSWS_SAFE=safe|attention|unknown`; `AMSWS_CONNECTIONS_PAGE=1 [AMSWS_CONNECTIONS=mixed]`; `AMSWS_GUIDE=<part>|everything|1`. `AMSWS_SCROLL=calendar` no longer has a target.
+
+### 2.50.10 Tests
+
+Core: Today250Tests (6), Links250Tests (5), ProgressHidden250Tests (1), Sessions250Tests (2), PlanSafe250Tests (10), NotWell250Tests (3), Shorten250Tests. Screen tests (compiled, run by the lead): Today250UITests, Nav250UITests, PlanSwitch250UITests, Session250UITests, Settings250UITests, Guide250UITests; older tests fixed for moved ids.
+
+### 2.50.11 Known limits
+
+Nothing of 2.50 was seen on a screen by the lanes; the lead's picture round checks it. The folded notes are kept alive at zero height and hidden from touch and VoiceOver. The Coach tab mark is a stand-in person until the icon package has the chat bubble. Progress works out the season data on every redraw (as At a glance did). The hurt follow-up, the list of ways back, the action lines, the sports fold and the Plan view are per device. A device still on 2.49 shows the old seven tabs and words; use the same version on all devices. Nothing offers to make a missed session up (unchanged since 2.49.1).
 
 ## New in 2.49.6 (137) — 15 December 2026
 
