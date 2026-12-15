@@ -1,12 +1,13 @@
 import SwiftUI
 import WorkoutCore
 
-/* What the Plan page shows under the season: a week, a month, or the whole season. */
+/* What the Plan page shows under the season: the list of sessions (2.50, T15), a week, a month, or the whole season. */
 enum PlanMode: String, CaseIterable {
-    case week, month, year
+    case list, week, month, year
 
     var title: String {
         switch self {
+        case .list: return "List"
         case .week: return "Week"
         case .month: return "Month"
         case .year: return "Year"
@@ -30,6 +31,8 @@ struct PlanPage: View {
     /* The month shown, "2026-11". */
     @Binding var month: String
     @Binding var path: NavigationPath
+    /* 2.50 (T15): the List view is the Sessions list (PlanTab), with its own stack of opened sessions. */
+    @Binding var listPath: NavigationPath
 
     /* The numbers stand beside the view only when the view keeps room for seven readable day columns. */
     static let numbersWidth: CGFloat = 290
@@ -42,6 +45,34 @@ struct PlanPage: View {
     private var shownMonth: String { month.isEmpty ? PlanOverview.month(of: store.today) : month }
 
     var body: some View {
+        if mode == .list { listPage } else { planPage }
+    }
+
+    /*
+     * 2.50 (T15): List — what the Sessions row showed. The season and the switch stay in their places on top, so
+     * the switch does not jump when the view changes; they step aside while a session opened from the list is on show.
+     */
+    private var listPage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if listPath.isEmpty, store.view != nil {
+                VStack(alignment: .leading, spacing: 10) {
+                    SeasonView(weekStart: $weekStart, chosenWeeks: [], pick: { picked in
+                        weekStart = picked
+                        mode = .week
+                    })
+                    PlanSwitch(mode: $mode)
+                }
+                .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
+            }
+            PlanTab(path: $listPath)
+                .environment(\.wideReadableLimit, 760)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("plan-list")
+    }
+
+    private var planPage: some View {
         NavigationStack(path: $path) {
             GeometryReader { geo in
                 ScrollViewReader { proxy in
@@ -112,7 +143,7 @@ struct PlanPage: View {
         switch mode {
         case .week: return [monday]
         case .month: return PlanOverview.grid(shownMonth).compactMap(\.first)
-        case .year: return []
+        case .list, .year: return []
         }
     }
 
@@ -128,7 +159,7 @@ struct PlanPage: View {
         switch mode {
         case .week: return (monday, PlanView.addDays(monday, 6))
         case .month: return (PlanOverview.firstDay(shownMonth), PlanOverview.lastDay(shownMonth))
-        case .year:
+        case .list, .year:
             let days = view.plan.map(\.dayKey)
             return (days.min() ?? store.today, days.max() ?? store.today)
         }
@@ -140,7 +171,7 @@ struct PlanPage: View {
         switch mode {
         case .week: return WeekBoard.headline(store.book, monday)
         case .month: return MonthGrid.title(shownMonth)
-        case .year:
+        case .list, .year:
             let (from, to) = range(view)
             let a = String(from.prefix(4)), b = String(to.prefix(4))
             return a == b ? "Season \(a)" : "Season \(a)\u{2013}\(b.suffix(2))"
@@ -191,7 +222,7 @@ struct PlanPage: View {
             StepButton(words: "Previous month", id: "month-prev") { month = PlanOverview.adding(-1, to: shownMonth) }
             StepButton(words: "This month", id: "month-this") { month = PlanOverview.month(of: store.today) }
             StepButton(words: "Next month", id: "month-next") { month = PlanOverview.adding(1, to: shownMonth) }
-        case .year:
+        case .list, .year:
             EmptyView()
         }
     }
@@ -208,6 +239,8 @@ struct PlanPage: View {
                 weekStart = PlanView.weekStart(day)
                 mode = .week
             })
+        case .list:
+            EmptyView()   // the List has its own page (listPage)
         case .year:
             YearView(openMonth: { m in
                 month = m
@@ -229,12 +262,12 @@ struct PlanPage: View {
         switch mode {
         case .week: return monday == PlanView.weekStart(store.today) ? "This week" : "Week of " + Dates.short(monday)
         case .month: return MonthGrid.title(shownMonth)
-        case .year: return "The season"
+        case .list, .year: return "The season"
         }
     }
 }
 
-/* Week · Month · Year: three words in one switch, the chosen one filled in the plan's blue. */
+/* List · Week · Month · Year: four words in one switch, the chosen one filled in the plan's blue (List since 2.50, T15). */
 struct PlanSwitch: View {
     @Binding var mode: PlanMode
 
@@ -253,12 +286,12 @@ struct PlanSwitch: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("plan-switch-\(m.rawValue)")
+                .accessibilityIdentifier("plan-view-\(m.rawValue)")
             }
         }
         .padding(2)
         .overlay(Capsule().strokeBorder(Theme.plan.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("plan-switch")
+        .accessibilityIdentifier("plan-view-switch")
     }
 }

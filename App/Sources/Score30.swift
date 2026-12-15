@@ -134,6 +134,8 @@ struct SessionScoreBlock: View {
 
 struct ScoreProgressCards: View {
     @EnvironmentObject var store: Store
+    /* 2.50 (T12): Progress leaves the Fitter card out while it has nothing to show yet. */
+    var showFitter = true
     @ObservedObject private var score = SessionScoreReader.shared
 
     private var items: [(w: Workout, zone: Int)] {
@@ -156,7 +158,7 @@ struct ScoreProgressCards: View {
                 Text(line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.plan)
                     .accessibilityIdentifier("score-week-line")
             }
-            FitterCard()
+            if showFitter { FitterCard() }
         }
         .task {
             guard let mapping = store.mapping else { return }
@@ -325,6 +327,16 @@ struct FitterCard: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var reader = SamePulseReader.shared
     @State private var open = false
+
+    /* 2.50 (T12): true while the card would only say that there are not enough steady runs or rides yet (or no zones). */
+    @MainActor static func waiting(store: Store) -> Bool {
+        let reader = SamePulseReader.shared
+        guard GarminKey.isSaved else { return false }
+        if reader.reading && reader.list.isEmpty && !GarminKey.isFake { return false }   // "Reading…" is shown
+        if reader.failed && reader.list.isEmpty && !GarminKey.isFake { return false }    // "Tap to try again" is shown
+        let data = FitterData.make(list: reader.shown(today: store.today), zones: store.zones, today: store.today)
+        return !(data?.any ?? false)
+    }
 
     var body: some View {
         Group {

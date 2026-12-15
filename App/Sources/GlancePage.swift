@@ -2,70 +2,64 @@ import SwiftUI
 import WorkoutCore
 
 /*
- * At a glance (2.25, his pick 30 Nov 2026, option 3 of the picture): the whole
- * season on one page, the way his plan workbook's Overview, Progress, Tests
- * and Adjustment Guide tabs showed it. Six number tiles, the season's hours as
- * bars (outline = planned, colour = done by sport), then the race, how the
- * plan is built, tests and zones, the rules for bending the plan and where the
- * hours went. Nothing here can be changed; it only gathers.
+ * The season's parts (2.25, "At a glance", his pick 30 Nov 2026: the whole season the way his plan workbook's
+ * Overview, Progress, Tests and Adjustment Guide tabs showed it).
+ *
+ * 2.50 (his pick T3): At a glance is no page of its own any more. Its parts stand on the one Progress page,
+ * which draws them from here: the hours chart first (GlanceChart), then, further down, the tiles, the race's
+ * legs and simulations, the phases, how the plan is built, tests and zones, the rules for bending the plan and
+ * where the hours went. What Progress already said is not said twice (see `uniqueTiles`). The parts keep their
+ * amber and their identifiers. Nothing here can be changed; it only gathers.
  */
-struct GlancePage: View {
+struct SeasonParts: View {
+    enum Part { case tiles, race, phases, reference }
+
     @EnvironmentObject var store: Store
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    private var wide: Bool { sizeClass == .regular && UIDevice.current.userInterfaceIdiom != .phone }
-    /* The page's own width: six tiles across only where they fit without breaking their words. */
-    @State private var width: CGFloat = 0
+    let data: GlanceData
+    let part: Part
+    /* A wide window (Progress stands in two columns there). */
+    var wide = false
+    /* The page's own width: the zone tables stand side by side only where they fit. */
+    var width: CGFloat = 0
+
+    /*
+     * The tiles Progress does not already show. Days to the race, hours done of planned and the whole season's
+     * hours stand on the race card at the top of Progress (they were the tiles race, done and season).
+     */
+    static let uniqueTiles = ["key", "phase", "extras"]
+
+    /* 2.50 (T12): parts with nothing to show yet are left out; Progress counts them in its closing line. */
+    static func sportsWaiting(_ d: GlanceData) -> Bool { !d.shares.contains { $0.done > 0 } }
+    @MainActor static func zonesWaiting(_ d: GlanceData, _ store: Store) -> Bool { d.tests.isEmpty && store.zones == nil }
+    static func raceHasMore(_ d: GlanceData) -> Bool { !d.race.legs.isEmpty || !d.race.course.isEmpty || !d.race.sims.isEmpty }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                header
-                if let data = GlanceData.make(store) {
-                    tiles(data)
-                    GlanceChart(data: data, compact: !wide)
-                    if wide {
-                        HStack(alignment: .top, spacing: 8) {
-                            // Three equal columns: no card is narrower than the one above it.
-                            VStack(spacing: 8) { raceCard(data); builtCard(data) }.frame(maxWidth: .infinity, alignment: .top)
-                            VStack(spacing: 8) { zonesCard(data) }.frame(maxWidth: .infinity, alignment: .top)
-                            VStack(spacing: 8) { rulesCard(data); sportsCard(data) }.frame(maxWidth: .infinity, alignment: .top)
-                        }
-                    } else {
-                        phasesCard(data)
-                        raceCard(data)
-                        zonesCard(data)
+        switch part {
+        case .tiles:
+            tiles(data)
+        case .race:
+            if Self.raceHasMore(data) { raceCard(data) }
+        case .phases:
+            phasesCard(data)
+        case .reference:
+            if wide {
+                HStack(alignment: .top, spacing: 14) {
+                    // Three equal columns: no card is narrower than the one above it.
+                    VStack(spacing: 14) { builtCard(data) }.frame(maxWidth: .infinity, alignment: .top)
+                    if !Self.zonesWaiting(data, store) {
+                        VStack(spacing: 14) { zonesCard(data) }.frame(maxWidth: .infinity, alignment: .top)
+                    }
+                    VStack(spacing: 14) {
                         rulesCard(data)
-                        sportsCard(data)
-                        builtCard(data)
+                        if !Self.sportsWaiting(data) { sportsCard(data) }
                     }
-                } else {
-                    GlanceCard(title: "Nothing loaded", id: "glance-empty") {
-                        Text("Once a plan is in the app, its whole season shows here.")
-                            .font(.subheadline).foregroundStyle(Theme.secondary)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .top)
                 }
-            }
-            .padding(.horizontal, wide ? 16 : 12)
-            .padding(.top, wide ? 14 : 4)
-            .padding(.bottom, 24)
-            .background(GeometryReader { geo in
-                Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, w in width = w }
-            })
-        }
-        .background(Theme.bg.ignoresSafeArea())
-        .accessibilityIdentifier("glance-page")
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("At a glance")
-                .font(wide ? .title.weight(.bold) : .largeTitle.weight(.bold))
-                .foregroundStyle(Theme.season)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("glance-title")
-            if wide, let first = store.view?.visible.first?.dayKey {
-                Text("Season from " + Dates.short(first) + " \u{00B7} today " + Dates.short(store.today))
-                    .font(.subheadline).foregroundStyle(Theme.secondary)
+            } else {
+                if !Self.zonesWaiting(data, store) { zonesCard(data) }
+                rulesCard(data)
+                if !Self.sportsWaiting(data) { sportsCard(data) }
+                builtCard(data)
             }
         }
     }
@@ -73,13 +67,14 @@ struct GlancePage: View {
     // MARK: tiles
 
     private func tiles(_ d: GlanceData) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: wide ? (width >= 1050 ? 6 : 3) : 2)
+        let shown = d.tiles.filter { Self.uniqueTiles.contains($0.id) }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: max(1, shown.count))
         return LazyVGrid(columns: columns, spacing: 8) {
-            ForEach(d.tiles) { t in
+            ForEach(shown) { t in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(t.figure)
                         .font(.title3.weight(.bold).monospacedDigit())
-                        .foregroundStyle(t.id == "race" ? Theme.season : Theme.text)
+                        .foregroundStyle(Theme.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Text(t.label).font(.caption).foregroundStyle(Theme.text).lineLimit(2)
                     if !t.note.isEmpty {
@@ -123,9 +118,7 @@ struct GlancePage: View {
 
     private func raceCard(_ d: GlanceData) -> some View {
         GlanceCard(title: d.race.title, id: "glance-race", colour: Theme.sport("race")) {
-            if !d.race.day.isEmpty {
-                Text(d.race.day).font(.subheadline).foregroundStyle(Theme.text)
-            }
+            // The race's day stands on the race card at the top of Progress.
             if !d.race.legs.isEmpty {
                 HStack(spacing: 14) {
                     ForEach(d.race.legs, id: \.self) { leg in
@@ -200,6 +193,7 @@ struct GlancePage: View {
                     }
                 }
             } else {
+                // Only beside the test weeks: with neither, the whole card waits (T12).
                 Text("No zones yet: enter a test result under Settings \u{203A} Your zones.")
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
@@ -220,7 +214,8 @@ struct GlancePage: View {
 
     private func sportsCard(_ d: GlanceData) -> some View {
         GlanceCard(title: "Where the hours went", id: "glance-sports") {
-            if d.shares.contains(where: { $0.done > 0 }) {
+                Text("The whole season so far, by sport: the hours done, their share, and the share the plan asked for.")
+                    .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                 GeometryReader { geo in
                     HStack(spacing: 1) {
                         ForEach(d.shares.filter { $0.donePart > 0 }) { s in
@@ -240,9 +235,6 @@ struct GlancePage: View {
                             .font(.caption).foregroundStyle(Theme.secondary).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
-            } else {
-                Text("Nothing done yet.").font(.caption).foregroundStyle(Theme.secondary)
-            }
         }
     }
 

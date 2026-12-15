@@ -1,6 +1,6 @@
 import XCTest
 
-/* 2.26: on the iPad, holding ⌘ shows each side-list row's key (⌘1 … ⌘7); let go and it is gone. Found by identifier only. */
+/* 2.26: on the iPad, holding ⌘ shows each side-list row's key (⌘1 … ⌘6 since 2.50: six rows); let go and it is gone. Found by identifier only. */
 final class SideKeys226UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
@@ -25,7 +25,7 @@ final class SideKeys226UITests: XCTestCase {
             let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "command-held"; shot.lifetime = .keepAlways; add(shot)
         }
         XCTAssertEqual(held.0, "\u{2318}1")
-        XCTAssertEqual(held.1, "\u{2318}7")
+        XCTAssertEqual(held.1, "\u{2318}6")
         // Let go: gone. A key without ⌘ also clears it, in case the release itself never arrived.
         app.typeKey(XCUIKeyboardKey.rightArrow, modifierFlags: [])
         Thread.sleep(forTimeInterval: 1)
