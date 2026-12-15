@@ -31,7 +31,8 @@ final class Guide250UITests: XCTestCase {
             XCTAssertTrue(app.descendants(matching: .any)["guide-part-\(id)"].exists, "basics part \(id) missing")
         }
         // A part of Everything else is not there until the row is tapped.
-        let body = app.descendants(matching: .any)["guide-part-body"]
+        // The first part of Everything else, right under its row (the guide is lazy: far parts are built only when scrolled to).
+        let body = app.descendants(matching: .any)["guide-part-intro"]
         XCTAssertFalse(body.exists, "Everything else is open before the tap")
         let row = app.buttons["guide-everything-else"]
         scrollTo(row, in: app)
@@ -57,12 +58,19 @@ final class Guide250UITests: XCTestCase {
     }
 
     func testAPartAskedForOpensItsLayer() {
-        let app = launch("connections")
+        // A part near the top of Everything else: the guide is lazy, so a part far down is only built when scrolled to.
+        let app = launch("todaydown")
         let viewer = app.descendants(matching: .any)["guideViewer"]
         XCTAssertTrue(viewer.waitForExistence(timeout: 15), "the asked-for part did not open big")
         app.buttons["guideViewerDone"].tap()
-        let part = app.descendants(matching: .any)["guide-part-connections"]
-        scrollTo(part, in: app)
-        XCTAssertTrue(part.exists, "Everything else stayed folded for a part asked for")
+        // Wait until the bigger view has gone, or the swipes below move it instead of the guide.
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: viewer)
+        waitForExpectations(timeout: 10)
+        // Any part of Everything else built on the way down proves the layer is open (the guide is lazy and long:
+        // a part is only built near the screen, and big swipes may pass a small row between two looks).
+        let basics = ["today", "session", "logform", "suggest", "stop", "signs"].map { "guide-part-\($0)" }
+        let restPart = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'guide-part-' AND NOT (identifier IN %@)", basics)).firstMatch
+        for _ in 0..<40 where !restPart.exists { app.swipeUp() }
+        XCTAssertTrue(restPart.exists, "Everything else stayed folded for a part asked for")
     }
 }

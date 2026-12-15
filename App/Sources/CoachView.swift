@@ -693,11 +693,11 @@ struct CoachCardView: View {
         switch card.state {
         case .open:
             HStack(spacing: 10) {
-                Button(action: cancel) { Text(card.broken == nil ? RuleBookWords.keepMyPlan : "Close").frame(maxWidth: .infinity) }
+                Button(action: cancel) { Text(card.broken == nil ? RuleBookWords.keepMyPlan : "Close").lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).tint(Theme.coach)
                     .accessibilityIdentifier("coach-card-cancel")
                 if card.broken == nil {
-                    Button(action: apply) { Text(RuleBookWords.takeIt).fontWeight(.semibold).frame(maxWidth: .infinity) }
+                    Button(action: apply) { Text(RuleBookWords.takeIt).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).tint(Theme.coachFill)
                         .accessibilityIdentifier("coach-card-apply")
                 }

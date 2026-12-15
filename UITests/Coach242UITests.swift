@@ -26,7 +26,7 @@ final class Coach242UITests: XCTestCase {
         let more = find(app, "session-more")
         XCTAssertTrue(more.waitForExistence(timeout: 20), "no More on the session page")
         more.tap()
-        XCTAssertTrue(find(app, "session-ask-coach").waitForExistence(timeout: 5), "no Ask the Coach in More")
+        XCTAssertTrue(find(app, "Ask the Coach").waitForExistence(timeout: 5), "no Ask the Coach in More")
     }
 
     func testSessionChipsAskAboutThatSession() {

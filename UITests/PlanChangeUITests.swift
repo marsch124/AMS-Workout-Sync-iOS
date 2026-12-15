@@ -36,7 +36,7 @@ final class PlanChangeUITests: XCTestCase {
         XCTAssertTrue(length.label.contains("35"), "unexpected starting length: \(length.label)")
 
         app.buttons["session-more"].tap()
-        app.buttons["session-change"].tap()
+        app.buttons["Change"].tap()
         let minutes = app.textFields["edit-minutes"]
         XCTAssertTrue(minutes.waitForExistence(timeout: 5), "the change page did not open")
         minutes.tap()
@@ -65,7 +65,7 @@ final class PlanChangeUITests: XCTestCase {
         app.buttons["tab-today"].tap()
         openRun(app)
         app.buttons["session-more"].tap()
-        app.buttons["session-change"].tap()
+        app.buttons["Change"].tap()
         let remove = app.buttons["edit-remove"]
         XCTAssertTrue(remove.waitForExistence(timeout: 5))
         remove.tap()

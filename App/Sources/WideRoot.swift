@@ -272,10 +272,11 @@ struct SideList: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
-        .accessibilityValue(command.held ? (SideKeyHint.label(row: index) ?? "") : "")
+        // 2.50: ONE value — a second .accessibilityValue (the check-in, 2.42) wiped the ⌘ key while it was held.
+        .accessibilityValue(command.held ? (SideKeyHint.label(row: index) ?? "")
+                            : (row == .coach && coach.doc.unreadCheckin != nil ? "New Sunday check-in" : ""))
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("side-" + row.rawValue)
-        .accessibilityValue(row == .coach && coach.doc.unreadCheckin != nil ? "New Sunday check-in" : "")
     }
 
     /* The sync dot is always with its words: the dot alone never carries the meaning. */

@@ -166,6 +166,8 @@ struct TodayNotes250<Earlier: View>: View {
 enum Today250Debug {
     static func apply() {
         let env = ProcessInfo.processInfo.environment
+        // A fresh start (screen tests, pictures) begins with the week card folded, whatever the last run left.
+        if env["AMSWS_RESET"] != nil { UserDefaults.standard.removeObject(forKey: "today250.sportsOpen") }
         guard let n = env["AMSWS_NOTES"].flatMap({ Int($0) }), n > 0 else { return }
         let on = [("AMSWS_SINCE", "1"), ("AMSWS_SUNDAY_CARD", "1"), ("AMSWS_GEAR_LIMIT", "1"), ("AMSWS_GARMIN_OLD", "30")]
         for (key, value) in on.prefix(n) where env[key] == nil { setenv(key, value, 1) }

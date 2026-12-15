@@ -36,7 +36,7 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake (1 Done button, 2 session card, 3 Garmin line, 4 faces, 5 week line).
         GuideSection(id: "today", title: "Today", picture: "today",
-                     marks: [GuideMark(1, 365, 135), GuideMark(2, 135, 78), GuideMark(3, 200, 300), GuideMark(4, 310, 533), GuideMark(5, 320, 642)], lines: [
+                     marks: [GuideMark(1, 232, 210), GuideMark(2, 355, 68), GuideMark(3, 220, 330), GuideMark(4, 230, 367), GuideMark(5, 350, 481)], lines: [
             .n(1, "Today's session comes first; its green Done · 45m marks it done exactly as planned, in one tap."),
             .n(2, "Tap the card to open the session; Why: says what it is for, and a grey line gives the weather for an outdoor session."),
             .n(3, "The Garmin line gives HRV, sleep, resting pulse and Body Battery; a bracket says how far each sits from your own normal."),
@@ -50,7 +50,7 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake (1 + Extra workout, 2 the unfolded sports of the week card).
         GuideSection(id: "todaydown", title: "Today, further down", picture: "todaydown",
-                     marks: [GuideMark(1, 247, 31), GuideMark(2, 140, 68)], lines: [
+                     marks: [GuideMark(1, 250, 19), GuideMark(2, 200, 333)], lines: [
             .n(1, "+ Extra workout adds something you did outside the plan."),
             .n(2, "Show sports unfolds the week card: 1h planned today, the amber +1h extra, and each sport's time done of planned."),
             .plain("A session planned for today counts in the week line once you have marked it done or missed, otherwise from tomorrow."),
@@ -63,7 +63,7 @@ enum GuideContent {
             .plain("Tomorrow's sessions stand at the foot on a pale blue ground."),
         ]),
         GuideSection(id: "ill", title: "When you are ill", picture: "ill",
-                     marks: [GuideMark(1, 340, 72), GuideMark(2, 290, 213), GuideMark(3, 270, 262), GuideMark(4, 10, 496)], lines: [
+                     marks: [GuideMark(1, 340, 72), GuideMark(2, 290, 213), GuideMark(3, 270, 262), GuideMark(4, 10, 302)], lines: [
             .n(1, "A coral card at the top says Resting after illness and, in bold, No training today."),
             .n(2, "I feel well again asks since when (today, yesterday or 2 days ago); a green tick line then says the day easy training starts again."),
             .n(3, "Five small bars: filled is done or now, a ring is still to come."),
@@ -118,13 +118,13 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake — the suggestion card now stands under the week card (same six spots).
         GuideSection(id: "suggest", title: "Suggestions and away", picture: "suggest",
-                     marks: [GuideMark(1, 372, 55), GuideMark(2, 165, 128), GuideMark(3, 165, 287), GuideMark(4, 14, 408), GuideMark(5, 375, 408), GuideMark(6, 135, 445)], lines: [
-            .n(1, "When you are away, a grey line at the top says so; tap it to change what you have there."),
-            .n(2, "How do you feel?: tap one of six faces, one answer a day; afterwards it folds to one line, and Change opens the faces again."),
-            .n(3, "A suggestion card, marked SUGGESTION, shows one change, and Why: under it."),
-            .n(4, "The solid blue button makes that change: Make it easier when it only makes things lighter, Change my plan when it moves or changes a session."),
-            .n(5, "Train as planned, the outlined button, leaves everything as it is."),
-            .n(6, "Other choice shows up to two more ways to answer."),
+                     marks: [GuideMark(1, 175, 21), GuideMark(2, 372, 429), GuideMark(3, 24, 560), GuideMark(4, 368, 560), GuideMark(5, 140, 596)], lines: [
+            .plain("When you are away, a grey line at the top says so; tap it to change what you have there."),
+            .n(1, "How do you feel?: tap one of six faces, one answer a day; afterwards it folds to one line, and Change opens the faces again."),
+            .n(2, "A suggestion card, marked SUGGESTION, shows one change, and Why: under it."),
+            .n(3, "The solid blue button makes that change: Make it easier when it only makes things lighter, Change my plan when it moves or changes a session."),
+            .n(4, "Train as planned, the outlined button, leaves everything as it is."),
+            .n(5, "Other choice shows up to two more ways to answer."),
             .plain("The card stands under the week card as the open note, unless Is your knee still sore? comes before it."),
             .plain("Nothing changes until you tap; after Make it easier or Change my plan, Undo stays until the end of the day."),
             .plain("Every card, also the Coach's, answers with two buttons that say what they do; the other answer is always Train as planned."),
@@ -151,7 +151,7 @@ enum GuideContent {
             .plain("Close puts it away; with nothing to list there is no note."),
         ]),
         GuideSection(id: "nextweek", title: "Next week, on Sunday and Monday", picture: "nextweek",
-                     marks: [GuideMark(1, 368, 62), GuideMark(2, 368, 405), GuideMark(3, 372, 603)], lines: [
+                     marks: [GuideMark(1, 368, 52), GuideMark(2, 368, 400), GuideMark(3, 370, 600)], lines: [
             .n(1, "From Sunday one heading, Next week, holds the rules' card first: Next week, tuned."),
             .n(2, "Under it comes the change card from the Coach's Sunday check-in; Read it in Coach opens the whole message."),
             .plain("Take one and the other says so: Withdrawn: you changed next week with the Coach."),
@@ -193,7 +193,7 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake (1 Done, 2 Log details, 3 Missed, 4 More with its first group, 5 its second group, 6 zone pill).
         GuideSection(id: "session", title: "A session's page", picture: "session",
-                     marks: [GuideMark(1, 333, 143), GuideMark(2, 18, 233), GuideMark(3, 128, 285), GuideMark(4, 18, 389), GuideMark(5, 128, 389), GuideMark(6, 218, 389)], lines: [
+                     marks: [GuideMark(1, 16, 210), GuideMark(2, 120, 210), GuideMark(3, 223, 210), GuideMark(4, 326, 210), GuideMark(5, 185, 463), GuideMark(6, 125, 188)], lines: [
             .n(1, "Done · 45m, in full green, logs it exactly as planned; then 1 to 10 asks how hard it was."),
             .n(2, "Log details opens the form for time, distance, pulse and notes."),
             .n(3, "Missed marks it missed; a missed session is gone for good."),
@@ -221,7 +221,7 @@ enum GuideContent {
         ]),
         // 2.50: circle 2 to re-place after the picture retake (now the Pulse line).
         GuideSection(id: "done", title: "A done session", picture: "done",
-                     marks: [GuideMark(1, 318, 45), GuideMark(2, 110, 300), GuideMark(3, 165, 490), GuideMark(4, 325, 603)], lines: [
+                     marks: [GuideMark(1, 318, 45), GuideMark(2, 312, 256), GuideMark(3, 170, 343), GuideMark(4, 325, 456)], lines: [
             .n(1, "The green tick: the session is done."),
             .n(2, "Pulse: 32 of 45 min in zone 2 says what your watch measured; · 11 min above it or · most of it below zone 2 may follow."),
             .n(3, "How hard was it?: 1 very easy, 7 hard, 10 all out; one tap saves it."),
@@ -243,7 +243,7 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake (5 Upcoming and Done, 6 the More ▾ box, 7 a session).
         GuideSection(id: "sessions", title: "The Sessions tab", picture: "sessions",
-                     marks: [GuideMark(1, 14, 56), GuideMark(2, 74, 56), GuideMark(3, 159, 56), GuideMark(4, 358, 118), GuideMark(5, 10, 178), GuideMark(6, 10, 217), GuideMark(7, 362, 293)], lines: [
+                     marks: [GuideMark(1, 14, 56), GuideMark(2, 74, 56), GuideMark(3, 159, 56), GuideMark(4, 358, 118), GuideMark(5, 10, 178), GuideMark(6, 365, 160), GuideMark(7, 362, 293)], lines: [
             .n(1, "Print makes an A4 page or a PDF of a week or a month."),
             .n(2, "Table opens Done sessions: every done session and extra in one table."),
             .n(3, "+ Session makes a new session; your favourites stand as tiles at the top."),
@@ -279,7 +279,7 @@ enum GuideContent {
         ]),
         // 2.50: circles 1 and 3 to re-place after the picture retake (the side list has six rows; the switch now starts with List).
         GuideSection(id: "week", title: "Plan on iPad and Mac: Week", picture: "week",
-                     marks: [GuideMark(1, 80, 113), GuideMark(2, 220, 96), GuideMark(3, 442, 234), GuideMark(4, 672, 234), GuideMark(5, 424, 300), GuideMark(6, 437, 348), GuideMark(7, 437, 395), GuideMark(8, 775, 167)], lines: [
+                     marks: [GuideMark(1, 190, 105), GuideMark(2, 220, 96), GuideMark(3, 488, 233), GuideMark(4, 672, 234), GuideMark(5, 424, 300), GuideMark(6, 437, 348), GuideMark(7, 437, 395), GuideMark(8, 775, 167)], lines: [
             .n(1, "The side list: Today, Plan, Body, Coach, Progress and Settings; the sync dot sits at its foot."),
             .plain("Hold ⌘ on iPad or Mac and each row of the side list shows its key, ⌘1 … ⌘6."),
             .n(2, "Season bars: a bar a week, taller is more planned time, the colour is the phase; tap a bar to see its week."),
@@ -291,7 +291,7 @@ enum GuideContent {
             .n(8, "When the season crosses a new year, a thin strip under the block names shows where 1 January falls."),
         ]),
         GuideSection(id: "month", title: "Plan: Month", picture: "month",
-                     marks: [GuideMark(1, 442, 234), GuideMark(2, 652, 234), GuideMark(3, 418, 358), GuideMark(4, 716, 365), GuideMark(5, 222, 463), GuideMark(6, 596, 560)], lines: [
+                     marks: [GuideMark(1, 488, 233), GuideMark(2, 652, 234), GuideMark(3, 418, 358), GuideMark(4, 716, 365), GuideMark(5, 222, 463), GuideMark(6, 596, 560)], lines: [
             .n(1, "Month: the whole month, a row a week."),
             .n(2, "Previous month, This month and Next month move along."),
             .n(3, "A chip: the sport's colour, a short name and the length, with a tick once done."),
@@ -301,7 +301,7 @@ enum GuideContent {
             .plain("Drag a chip to another day, as on Week; when a day is full, +2 more opens its week."),
         ]),
         GuideSection(id: "year", title: "Plan: Year", picture: "year",
-                     marks: [GuideMark(1, 232, 51), GuideMark(2, 1008, 71), GuideMark(3, 442, 234), GuideMark(4, 588, 342), GuideMark(5, 222, 672), GuideMark(6, 300, 792)], lines: [
+                     marks: [GuideMark(1, 232, 51), GuideMark(2, 1008, 71), GuideMark(3, 488, 233), GuideMark(4, 588, 342), GuideMark(5, 222, 672), GuideMark(6, 300, 792)], lines: [
             .n(1, "On Year, one outline stands round every bar of the season."),
             .n(2, "No right side: the plan goes on after race week, so the year goes on past the bars."),
             .n(3, "Year: the whole season, month by month."),
@@ -312,13 +312,13 @@ enum GuideContent {
         ]),
         // 2.50: At a glance is now the top of Progress. Circles to re-place after the picture retake (1 chart, 2 T/S/flag marks, 3 race card, 4 season tiles, 5 built + tests, 6 rules + where the hours went).
         GuideSection(id: "glance", title: "Progress on iPad and Mac", picture: "glance",
-                     marks: [GuideMark(1, 462, 76), GuideMark(2, 434, 247), GuideMark(3, 965, 267), GuideMark(4, 470, 489), GuideMark(5, 700, 489), GuideMark(6, 1003, 470)], lines: [
+                     marks: [GuideMark(1, 440, 95), GuideMark(2, 965, 115), GuideMark(3, 420, 579), GuideMark(4, 236, 860)], lines: [
             .n(1, "Hours, week by week, opens the page: the outline is the planned time, the coloured fill is what you did, in each sport's colour."),
             .n(2, "T is a test week, S a race simulation, the flag the race week; today's week has a green outline."),
             .n(3, "The race card: days to go, hours done of planned so far, and the race's legs and simulations."),
             .n(4, "Three season tiles: starred main sessions done, your phase and week, and your extras."),
-            .n(5, "How the plan is built, and Tests and zones: a dot for each test week, the numbers in use and your zone tables."),
-            .n(6, "Rules for bending the plan, and Where the hours went: your share per sport beside the plan's share."),
+            .plain("Further down, How the plan is built, and Tests and zones: a dot for each test week, the numbers in use and your zone tables."),
+            .plain("Rules for bending the plan, and Where the hours went: your share per sport beside the plan's share."),
             .plain("On a wide screen the race card and the tiles stand side by side, and the last four parts in three columns."),
             .plain("Nothing here can be changed; it only gathers what is already in the app."),
         ]),
@@ -334,12 +334,12 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake (1 hours chart, 2 jump tiles, 3 race card, 4 season tiles, 5 Is it working?).
         GuideSection(id: "progress", title: "Progress", picture: "progress",
-                     marks: [GuideMark(1, 10, 87), GuideMark(2, 372, 272), GuideMark(3, 165, 318), GuideMark(4, 266, 296), GuideMark(5, 150, 482)], lines: [
+                     marks: [GuideMark(1, 10, 87), GuideMark(2, 372, 257), GuideMark(3, 200, 565)], lines: [
             .n(1, "Progress starts with Hours, week by week: the whole season, planned as an outline and done as a coloured fill."),
             .n(2, "Each colour tile is one part of Progress with its own figure; tap it to jump there."),
             .n(3, "The race card: days or weeks to go, and the hours done of planned so far."),
-            .n(4, "Three season tiles: starred main sessions, your phase and week, and your extras."),
-            .n(5, "Is it working? compares you with yourself once enough sessions carry distance, time and pulse."),
+            .plain("Further on, three season tiles: starred main sessions, your phase and week, and your extras."),
+            .plain("Is it working? compares you with yourself once enough sessions carry distance, time and pulse."),
             .plain("Further down: phases, fitness, month, steady weeks, bests, tests, How the plan is built, Tests and zones, Rules for bending the plan and Where the hours went."),
             .plain("A part with nothing to show yet is left out; one purple line at the foot says, for example, 2 parts appear once more is logged."),
             .plain("Once the tiles scroll away, a slim row of chips stays at the top to jump between parts."),
@@ -397,7 +397,7 @@ enum GuideContent {
         ]),
         // 2.50: circles to re-place after the picture retake (1 Away + My week shape, 2 Connections, 3 Your plan is safe, 4 its line, 5 Reminders, 6 Your plan).
         GuideSection(id: "settings", title: "Settings", picture: "settings",
-                     marks: [GuideMark(1, 98, 120), GuideMark(2, 272, 200), GuideMark(3, 252, 296), GuideMark(4, 232, 395), GuideMark(5, 276, 532), GuideMark(6, 312, 672)], lines: [
+                     marks: [GuideMark(1, 100, 86), GuideMark(2, 150, 341), GuideMark(3, 212, 420), GuideMark(4, 290, 441), GuideMark(5, 135, 262), GuideMark(6, 112, 490)], lines: [
             .n(1, "Away and My week shape come first, the things you change most."),
             .n(2, "Connections: everything the app reads from outside; a tap on a row there opens its page."),
             .n(3, "Your plan is safe, with a green tick, only with proof, for example In iCloud · safety copy from today."),
@@ -462,7 +462,7 @@ enum GuideContent {
             .plain("It learns from your choices: it sees your last 12 answers to its cards and suggests more like the ones you kept.")
         ]),
         GuideSection(id: "coachcard", title: "A change from the Coach", picture: "coachcard",
-                     marks: [GuideMark(1, 372, 548), GuideMark(2, 372, 595)], lines: [
+                     marks: [GuideMark(1, 300, 528), GuideMark(2, 22, 584)], lines: [
             .n(1, "One row for each session it would change: before, an arrow, after, with the zone when it is not easy. Rest means the session is dropped."),
             .plain("The rule line: if the rule book does not allow the change, one orange line says Not allowed and why, and you can only Close."),
             .n(2, "Train as planned leaves your plan as it is; Change my plan makes the changes."),

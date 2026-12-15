@@ -75,7 +75,9 @@ final class Today250UITests: XCTestCase {
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no more-notes line")
         XCTAssertTrue(more.label.contains("more note"), "the line does not count the notes: \(more.label)")
         XCTAssertTrue(any(app, "suggestion-headline").exists, "the suggestion is not the open note")
-        XCTAssertFalse(any(app, "since-yesterday").exists, "a waiting note is open")
+        // A folded note is still built at no height (the page measures which notes have something); it is disabled.
+        let since = any(app, "since-yesterday")
+        XCTAssertFalse(since.exists && since.isEnabled, "a waiting note is open")
         XCTAssertFalse(any(app, "today-notes-open").exists)
 
         more.tap()

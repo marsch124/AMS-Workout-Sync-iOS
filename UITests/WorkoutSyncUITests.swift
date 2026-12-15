@@ -146,7 +146,8 @@ final class WorkoutSyncUITests: XCTestCase {
         // 2.50: the extra time stands in the week card's unfolded part ("Show sports").
         let sports = app.buttons["week-sports-toggle"]
         XCTAssertTrue(sports.waitForExistence(timeout: 5), "the week card has no Show sports")
-        sports.tap()
+        // The fold is remembered on the device: tap only while it is folded.
+        if sports.label.contains("Show") { sports.tap() }
         let words = app.staticTexts["week-extra-words"]
         XCTAssertTrue(words.waitForExistence(timeout: 5), "yesterday's extra is not in this week's card")
         XCTAssertTrue(words.label.contains("40m"), "the week does not count it: \(words.label)")
@@ -295,7 +296,7 @@ final class WorkoutSyncUITests: XCTestCase {
         today.tap()
 
         app.buttons["session-more"].tap()
-        app.buttons["session-move"].tap()
+        app.buttons["Move to another day"].tap()
         let plusOne = app.buttons["move-tomorrow"]
         XCTAssertTrue(plusOne.waitForExistence(timeout: 10), "the Move sheet offers no +1")
         plusOne.tap()
@@ -326,8 +327,8 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertFalse(app.buttons["session-missed"].exists, "Missed makes no sense on a logged session")
         XCTAssertFalse(app.buttons["session-done-as-planned"].exists)
         app.buttons["session-more"].tap()
-        XCTAssertTrue(app.buttons["session-not-done"].waitForExistence(timeout: 5), "More holds the way back")
-        XCTAssertFalse(app.buttons["session-move"].exists, "Move makes no sense on a logged session")
+        XCTAssertTrue(app.buttons["Not done after all"].waitForExistence(timeout: 5), "More holds the way back")
+        XCTAssertFalse(app.buttons["Move to another day"].exists, "Move makes no sense on a logged session")
     }
 
     /* 19. The two questions take one tap each, and the load on Progress

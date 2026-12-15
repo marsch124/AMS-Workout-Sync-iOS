@@ -32,12 +32,12 @@ PHONE = {
     "wayback":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=2 AMSWS_LADDER_OPEN=1",
     "ill":       "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4 AMSWS_LADDER=rest",
     # 2.50: the week card unfolded (Show sports) and the notes folded behind "3 more notes"; check the offset in the picture.
-    "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_WEEK_SPORTS=1 AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=380",
+    "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_WEEK_SPORTS=1 AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=340",
     # 2.50: the suggestion is the open note under the week card, with "3 more notes" under it.
-    "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card AMSWS_NOTES=3",
+    "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=370",
     "stop":      "AMSWS_STOP=1",
     # 2.50: Done / Log details / Missed / More, and More's entries laid out on the page (a menu cannot be opened by a switch).
-    "session":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_SESSION_MORE=1",
+    "session":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_SESSION_MORE=1 AMSWS_FAKE_CLAUDE=1",
     "logform":   "AMSWS_PLANNED=run AMSWS_FAKE_DONE=1 AMSWS_LOGFORM=1 AMSWS_GEAR_PAGE=1",
     "done":      "AMSWS_DONE=run AMSWS_FAKE_GARMIN=1 AMSWS_FAKE_PATH=/tmp AMSWS_FILE={done}",
     "sessions":  "AMSWS_TAB=plan",
@@ -71,13 +71,13 @@ PHONE = {
     "waylength": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=long",
     "illrace":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=2 AMSWS_ILL_RACE=8",
     "undoline":  "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_ACTIONS=1",
-    "sinceyesterday": "AMSWS_TAB=today AMSWS_SINCE=1",
-    "bigweek":   "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_SUGGEST=jump",
-    "sore":      "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_HURT_FOLLOW=ask",
+    "sinceyesterday": "AMSWS_TAB=today AMSWS_SINCE=1 AMSWS_TODAY_OFFSET=700",
+    "bigweek":   "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_SUGGEST=jump AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=600",
+    "sore":      "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_HURT_FOLLOW=ask AMSWS_TODAY_OFFSET=640",
     # 2.50: rows with › open their pages.
     "connections": "AMSWS_TAB=settings AMSWS_CONNECTIONS_PAGE=1 AMSWS_CONNECTIONS=mixed",
     # 2.49.4: a faked Sunday (Thu 10 Sep becomes the invented plan's Sun 13 Sep) with both Next week offers.
-    "nextweek":  "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_TODAY=2026-09-10 AMSWS_SUNDAY=1 AMSWS_TODAY_OFFSET=820",
+    "nextweek":  "AMSWS_TAB=today AMSWS_FEEL=4 AMSWS_TODAY=2026-09-10 AMSWS_SUNDAY=1 AMSWS_TODAY_OFFSET=870",
 }
 PAD = {
     # 2.50: AMSWS_SIDE=sessions opens Plan on List.
@@ -133,16 +133,16 @@ def make_season(fixture, path):
 
 # name: the cut-out in points of the whole screen (left, top, right, bottom); None = the whole screen.
 CUTS = {
-    "today": (0, 50, 390, 720), "ill": (0, 50, 390, 600), "todaydown": (0, 322, 390, 562), "suggest": (0, 50, 390, 525), "stop": (0, 100, 390, 560),
-    "session": (0, 50, 390, 800), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 740), "watch": (0, 50, 390, 735),
+    "today": (0, 50, 390, 752), "ill": (0, 50, 390, 600), "todaydown": (0, 62, 390, 512), "suggest": (0, 48, 390, 752), "stop": (0, 100, 390, 560),
+    "session": (0, 50, 390, 590), "logform": (0, 48, 390, 800), "done": (0, 100, 390, 740), "watch": (0, 50, 390, 735),
     "sessions": (0, 50, 390, 560), "table": (0, 50, 390, 560), "extra": (0, 48, 390, 800), "body": (0, 50, 390, 750), "progress": (0, 50, 390, 760),
     "zones": (0, 50, 390, 820), "race": (0, 50, 390, 820), "gear": (0, 50, 390, 800), "geardetail": (0, 50, 390, 844), "settings": (0, 50, 390, 760), "plansafe": (0, 50, 390, 700),
     "garmin": (0, 95, 390, 430), "claude": (0, 95, 390, 490), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
-    "coach": (0, 50, 390, 780), "coachcard": (0, 50, 390, 780), "coachapplied": (0, 50, 390, 780),
+    "coach": (0, 50, 390, 752), "coachcard": (0, 50, 390, 752), "coachapplied": (0, 50, 390, 752),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
-    "notwell": (0, 92, 390, 280), "waylength": (0, 92, 390, 318), "illrace": (0, 92, 390, 380), "undoline": (0, 205, 390, 420),
-    "sinceyesterday": (0, 100, 390, 395), "bigweek": (0, 195, 390, 452), "sore": (0, 125, 390, 280), "connections": (0, 50, 390, 780),
-    "nextweek": (0, 48, 390, 672),
+    "notwell": (0, 92, 390, 305), "waylength": (0, 92, 390, 342), "illrace": (0, 92, 390, 400), "undoline": (0, 325, 390, 530),
+    "sinceyesterday": (0, 115, 390, 435), "bigweek": (0, 135, 390, 440), "sore": (0, 90, 390, 220), "connections": (0, 50, 390, 752),
+    "nextweek": (0, 95, 390, 715),
     "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070), "planlist": (0, 24, 1032, 990),
 }
 

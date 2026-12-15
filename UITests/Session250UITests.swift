@@ -26,12 +26,12 @@ final class Session250UITests: XCTestCase {
         XCTAssertTrue(app.buttons["session-log-details"].exists, "no Log details")
         XCTAssertTrue(app.buttons["session-missed"].exists, "no Missed")
         // Folded away: none of these stands on the page by itself any more.
-        XCTAssertFalse(app.buttons["session-move"].exists, "Move still stands on the page")
-        XCTAssertFalse(app.buttons["session-change"].exists, "Change still stands on the page")
+        XCTAssertFalse(app.buttons["Move to another day"].exists, "Move still stands on the page")
+        XCTAssertFalse(app.buttons["Change"].exists, "Change still stands on the page")
         let more = app.buttons["session-more"]
         XCTAssertTrue(more.exists, "no More")
         more.tap()
-        for id in ["session-move", "session-change", "session-repeat", "favourite-save", "session-more-send", "not-well"] {
+        for id in ["Move to another day", "Change", "Repeat\u{2026}", "Save as favourite", "Send it to somebody\u{2026}", "Not well"] {
             XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 5), "More holds no \(id)")
         }
         XCTAssertFalse(app.buttons["session-not-done"].exists, "an open session offers Not done after all")

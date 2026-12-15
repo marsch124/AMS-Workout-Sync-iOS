@@ -60,7 +60,7 @@ final class Coach30UITests: XCTestCase {
         // 2.50: both are entries of the page's More.
         XCTAssertTrue(app.buttons["session-more"].waitForExistence(timeout: 15))
         app.buttons["session-more"].tap()
-        XCTAssertTrue(app.buttons["session-swim-check"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["session-drill-cards"].exists)
+        XCTAssertTrue(app.buttons["Swim video check"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Drill cards")).firstMatch.exists)
     }
 }

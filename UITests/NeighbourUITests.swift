@@ -46,7 +46,7 @@ final class NeighbourUITests: XCTestCase {
         XCTAssertEqual(after.label, "Ticked from Workout Companion")
         // 2.50: an entry of the page's More.
         app.buttons["session-more"].tap()
-        XCTAssertTrue(app.buttons["open-workouts"].waitForExistence(timeout: 5), "no Open Workout Companion although the app is there")
-        XCTAssertEqual(app.buttons["open-workouts"].label, "Open Workout Companion")
+        XCTAssertTrue(app.buttons["Open Workout Companion"].waitForExistence(timeout: 5), "no Open Workout Companion although the app is there")
+        XCTAssertEqual(app.buttons["Open Workout Companion"].label, "Open Workout Companion")
     }
 }
