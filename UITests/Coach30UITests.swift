@@ -57,7 +57,10 @@ final class Coach30UITests: XCTestCase {
 
     func testASwimSessionOffersTheDrillCardsAndTheCheck() {
         let app = launch(["AMSWS_PLANNED": "swim"])
-        XCTAssertTrue(app.buttons["session-swim-check"].waitForExistence(timeout: 15))
+        // 2.50: both are entries of the page's More.
+        XCTAssertTrue(app.buttons["session-more"].waitForExistence(timeout: 15))
+        app.buttons["session-more"].tap()
+        XCTAssertTrue(app.buttons["session-swim-check"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["session-drill-cards"].exists)
     }
 }

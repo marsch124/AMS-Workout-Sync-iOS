@@ -42,6 +42,9 @@ final class AwayUITests: XCTestCase {
         let app = launch(["AMSWS_NOGYM": "1"])
         XCTAssertTrue(app.descendants(matching: .any)["nogym-card"].waitForExistence(timeout: 15), "the card did not open")
         app.buttons["nogym-done"].tap()
+        // 2.50: away from home without a gym it stays on the page; otherwise it is an entry of More.
+        XCTAssertTrue(app.buttons["session-more"].waitForExistence(timeout: 5))
+        app.buttons["session-more"].tap()
         XCTAssertTrue(app.buttons["nogym-open"].waitForExistence(timeout: 5))
     }
 }

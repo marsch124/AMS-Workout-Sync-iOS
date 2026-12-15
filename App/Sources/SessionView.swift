@@ -17,8 +17,16 @@ struct SessionView: View {
     @State private var zoneAsk: ZoneAsk?
     @State private var sharing = false
     @State private var payload: SharePayload?
+    /* 2.50 (T7): what the More menu opens. */
+    @State private var moreSheet: MoreSheet?
+    @State private var poolOpen = false
+    @State private var notWell: NotWellPill.Page?
+    @State private var favouriteFull = false
+    @ObservedObject private var shelf = ShelfStore.shared
+    @ObservedObject private var coachClient = ClaudeClient.shared
     /* Round 28 safety: the Space key on "Done" only while no sheet, alert or dialog of this page is up. */
-    private var spaceLogs: Bool { !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil }
+    private var spaceLogs: Bool { !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil
+        && moreSheet == nil && !poolOpen && notWell == nil }
     @ObservedObject private var neighbours = Neighbours.shared
 
     var body: some View {
@@ -38,25 +46,18 @@ struct SessionView: View {
                         if w.state == .done { DoneTick() }
                     }
 
-                    // The word "Change", never a mark: the pen already means
-                    // "adjust what was logged". It sits beside the words it changes.
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(w.title).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
-                            .accessibilityIdentifier("session-title")
-                        if store.canChangePlan {
-                            Spacer(minLength: 0)
-                            Button("Change") { changing = true }
-                                .settingsButton(tint: Theme.plan)
-                                .accessibilityIdentifier("session-change")
-                        }
-                    }
+                    // 2.50 (T7): "Change" moved into More, with the page's other actions.
+                    Text(w.title).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
+                        .accessibilityIdentifier("session-title")
                     // 2.49: on an easy-only step of the way back, what easy means and when to stop.
                     EasyMeansLines(workout: w)
-                    SessionWhyLine(workout: w)
-                    if w.discipline.id == "swim" { PoolCardButton(workout: w) }
-                    CoachSessionRows(workout: w)
-
-                    SessionFavouriteRow(key: key)
+                    // 2.50 (T15): ONE "Why:" line — the plan's own purpose joined with the app's reason.
+                    SessionWhyLine(workout: w, purpose: Self.purposeText(w))
+                    if favouriteFull {
+                        Text("Your favourites are full (\(Favourites.limit)). Remove one in Settings first.")
+                            .font(.footnote).foregroundStyle(Theme.danger)
+                            .accessibilityIdentifier("favourite-full")
+                    }
 
                     FlowRow(spacing: 6) {
                         if let s = Plan.plannedSeconds(w, mapping), s > 0 {
@@ -80,23 +81,23 @@ struct SessionView: View {
                         AwayChip(workout: w)
                     }
 
-                    if w.state == .done { SessionScoreBlock(workout: w, mapping: mapping) }
+                    // 2.50 (T14): the watch's line in minutes and zones ("Pulse: 32 of 45 min in zone 2"), never "hard".
+                    if w.state == .done { SessionPulseLine(workout: w, mapping: mapping) }
                     // Strength done in Workouts: one line, and one button that logs it.
                     if let s = neighbours.strength(for: w, among: store.view?.forDay(w.dayKey) ?? []) {
                         NeighbourDoneLine(workout: w, state: s)
                     }
-                    if w.discipline.id == "strength", neighbours.workoutsInstalled {
-                        Button("Open Workout Companion") { neighbours.openWorkouts() }
-                            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondary)
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("open-workouts")
-                    }
                     if w.discipline.id == "strength" {
-                        NoGymEntry(workout: w, minutes: Int(((Plan.plannedSeconds(w, mapping) ?? 0) / 60).rounded()))
+                        // 2.50: "Open Workout Companion" and "No-gym version" sit in More; while away
+                        // without a gym the no-gym card stays here, as the first choice.
+                        if noGymFirstChoice(w) {
+                            NoGymEntry(workout: w, minutes: Int(((Plan.plannedSeconds(w, mapping) ?? 0) / 60).rounded()))
+                        }
                         GymDayBlock(day: w.dayKey, today: store.today)
                     }
 
-                    ForEach(Array(w.sections.enumerated()), id: \.offset) { _, section in
+                    // The plan's "Purpose" block is in the Why line above (T15), so it is not said twice.
+                    ForEach(Array(w.sections.filter { !SessionWhy.isWhyHeading($0.label) }.enumerated()), id: \.offset) { _, section in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(section.label.uppercased()).font(.caption.weight(.bold)).tracking(0.6)
                                 .foregroundStyle(Theme.secondary)
@@ -143,17 +144,14 @@ struct SessionView: View {
                                     .accessibilityIdentifier("session-fill-from-garmin")
                                 }
                                 Spacer(minLength: 0)
-                                // 2.48: the way back from a tick made by mistake (or by Garmin, Workout Companion,
-                                // Magic Morning). Words, in the Missed button's red outline; it asks before it acts.
-                                Button("Not done after all") { askingNotDone = true }
-                                    .settingsButton(tint: Theme.danger)
-                                    .accessibilityIdentifier("session-not-done")
                                 // A button that looks like one, in the quiet grey:
                                 // it is a correction, not the day's work (his ask, 2026-09-23).
                                 // The pen lives on the What you did line (his pick). A session
                                 // logged a moment ago has no figures yet — nothing to sit on —
                                 // so there it stays here, and is never out of reach.
                                 if Self.figures(w, mapping).isEmpty { penButton }
+                                // 2.50 (T7): "Not done after all" (2.48, asks first) is the last, red entry of More.
+                                moreMenu(w, mapping)
                             }
                         } else {
                             /*
@@ -188,31 +186,45 @@ struct SessionView: View {
                                     .keyboardShortcut(spaceLogs ? KeyboardShortcut(.space, modifiers: []) : nil)
                                     .accessibilityIdentifier("session-done-as-planned")
                                 }
+                                // 2.50 (T7): Done is the main button; Log details and Missed are
+                                // equally wide beside it; everything else is in More.
                                 Button { logging = true } label: {
                                     HStack(spacing: 5) {
                                         if !healthMatches.isEmpty { Glyph(name: "icon-heart", size: 13) }
                                         Text(w.missed ? "Log it after all" : "Log details")
                                     }
+                                    .frame(maxWidth: .infinity)
                                 }
                                 .settingsButton(tint: Theme.today)
                                 .accessibilityIdentifier("session-log-details")
                                 if !w.missed {
-                                    Button("Missed") {
+                                    Button {
                                         missedNote = ""
                                         askingMissed = true
-                                    }
+                                    } label: { Text("Missed").frame(maxWidth: .infinity) }
                                     .settingsButton(tint: Theme.danger)
                                     .accessibilityIdentifier("session-missed")
                                 }
-                                Button("Move") { moving = true }
-                                    .settingsButton(tint: Theme.plan)
-                                    .accessibilityIdentifier("session-move")
-                                Spacer(minLength: 0)
+                                moreMenu(w, mapping)
                             }
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                         }
+                    } else {
+                        // A rest day, or a plan that cannot be logged from here: More alone.
+                        HStack { Spacer(minLength: 0); moreMenu(w, mapping) }
                     }
+                    #if DEBUG
+                    // Picture: AMSWS_SESSION_MORE=1 lays More's entries out on the page (a menu cannot be opened by a switch).
+                    if ProcessInfo.processInfo.environment["AMSWS_SESSION_MORE"] != nil {
+                        VStack(alignment: .leading, spacing: 8) { moreEntries(w, mapping) }
+                            .buttonStyle(.bordered).controlSize(.small).tint(Theme.plan)
+                            .padding(12)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+                            .accessibilityElement(children: .contain)
+                            .accessibilityIdentifier("session-more-picture")
+                    }
+                    #endif
 
                     // 2.49: what he did to this session today, and its Undo (the same line as on Today).
                     SessionActionLine(key: key)
@@ -225,7 +237,6 @@ struct SessionView: View {
                         HowHardCard { store.setEffort(w, $0) }
                     }
                     HurtsAsk(workout: w)
-                    AskCoachButton(workout: w, mapping: mapping)
 
                     if w.missed {
                         Text("Marked missed").font(.headline).foregroundStyle(Theme.danger)
@@ -269,7 +280,8 @@ struct SessionView: View {
                     if w.state == .done, w.discipline.id != "rest" { SessionNotesBlock(workout: w, mapping: mapping).id("notes-block") }
                     if w.state == .done, w.discipline.id != "rest" { DoneSessionGarmin(workout: w, mapping: mapping) }
                     PhotoStrip(owner: PhotoOwner(w))
-                    StopSignButton(showsState: w.dayKey >= store.today)
+                    // 2.50 (T7): "Not well?" is in More; the step of the way back stays shown here.
+                    SessionLadderLabel(showsState: w.dayKey >= store.today)
                     Color.clear.frame(height: 1).id("page-end")
                 }
                 .padding(16)
@@ -288,16 +300,14 @@ struct SessionView: View {
         #endif
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if store.workout(key) != nil {
-                    Button { sharing = true } label: {
-                        HStack(spacing: 4) { Glyph(name: "icon-share", size: 22); Text("Send").font(.caption.weight(.semibold)) }
-                    }
-                        .accessibilityLabel("Send it to somebody")
-                }
+        // 2.50 (T7): "Send" left the top bar for More ("Send…"); the same question follows.
+        .sheet(item: $moreSheet) { sheet in moreSheetView(sheet) }
+        .fullScreenCover(isPresented: $poolOpen) {
+            if let w = store.workout(key) {
+                PoolCardView(title: w.title, set: w.swimSet, close: { poolOpen = false })
             }
         }
+        .notWellSheet($notWell)
         .confirmationDialog("Send it to somebody", isPresented: $sharing, titleVisibility: .visible) {
             if let w = store.workout(key), let mapping = store.mapping {
                 if w.state == .done {
@@ -363,8 +373,176 @@ struct SessionView: View {
             if ProcessInfo.processInfo.environment["AMSWS_EDIT"] == "1" { changing = true }
             if ProcessInfo.processInfo.environment["AMSWS_ZONE"] != nil, let w = store.workout(key) { zoneAsk = ZoneAsk(intensity: w.planned.intensity, sport: w.discipline.id) }
             if ProcessInfo.processInfo.environment["AMSWS_SHARE"] != nil { sharing = true }
+            // Was NoGymEntry's own switch; the entry now lives in More unless away without a gym.
+            if ProcessInfo.processInfo.environment["AMSWS_NOGYM"] != nil, let w = store.workout(key), w.discipline.id == "strength",
+               !noGymFirstChoice(w) { moreSheet = .noGym }
         }
         #endif
+    }
+
+    // MARK: - 2.50 (T7): More
+
+    /* What an entry of More opens as a sheet. */
+    enum MoreSheet: Identifiable {
+        case repeatIt, drills([DrillCard]), drillsAll, swimCheck, block(BlockSpan), noGym
+        var id: String {
+            switch self {
+            case .repeatIt: return "repeat"
+            case .drills: return "drills"
+            case .drillsAll: return "drills-all"
+            case .swimCheck: return "swim-check"
+            case .block(let b): return "block-" + b.id
+            case .noGym: return "nogym"
+            }
+        }
+    }
+
+    /* The plan's own purpose words (its "Purpose" / "Why" blocks), for the one Why line. */
+    static func purposeText(_ w: Workout) -> String? {
+        let words = w.sections.filter { SessionWhy.isWhyHeading($0.label) }.map(\.text)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        return words.isEmpty ? nil : words.joined(separator: " ")
+    }
+
+    /* Away without a gym on this day: the no-gym card is the first choice and stays on the page (as NoGymEntry decides). */
+    private func noGymFirstChoice(_ w: Workout) -> Bool {
+        guard let p = AwayStore.current(today: store.today), p.contains(w.dayKey) else { return false }
+        return Away.lacking(Away.need(sport: .strength, text: w.title), in: p) != nil
+    }
+
+    private func noGymMinutes(_ w: Workout, _ mapping: Mapping) -> Int {
+        #if DEBUG
+        if let v = ProcessInfo.processInfo.environment["AMSWS_NOGYM_MIN"], let n = Int(v) { return n }
+        #endif
+        return Int(((Plan.plannedSeconds(w, mapping) ?? 0) / 60).rounded())
+    }
+
+    /* ONE button with a word: every action of the page that is not Done, Log details or Missed. */
+    private func moreMenu(_ w: Workout, _ mapping: Mapping) -> some View {
+        Menu {
+            moreEntries(w, mapping)
+        } label: {
+            Text("More")
+        }
+        .settingsButton(tint: Theme.plan)
+        .fixedSize()
+        .accessibilityIdentifier("session-more")
+    }
+
+    /*
+     * The entries, in words, each with its old identifier. A missed session is gone for ever:
+     * no Move. Destructive last, in red: "Not done after all" (it still asks first).
+     */
+    @ViewBuilder private func moreEntries(_ w: Workout, _ mapping: Mapping) -> some View {
+        let open = w.state != .done && !w.missed
+        let sport = w.discipline.id
+        Section {
+            if store.canLog, sport != "rest", open {
+                Button("Move to another day") { moving = true }
+                    .accessibilityIdentifier("session-move")
+            }
+            if store.canChangePlan {
+                Button("Change") { changing = true }
+                    .accessibilityIdentifier("session-change")
+                Button("Repeat\u{2026}") { moreSheet = .repeatIt }
+                    .accessibilityIdentifier("session-repeat")
+            }
+            if let d = store.draft(of: key) {
+                if Favourites.isFavourite(sport: d.sport, title: d.title, in: FavouritesShelf.list) {
+                    Button("In your favourites") {}
+                        .disabled(true)
+                        .accessibilityIdentifier("favourite-save")
+                } else {
+                    Button("Save as favourite") { saveFavourite(d) }
+                        .accessibilityIdentifier("favourite-save")
+                }
+            }
+            Button { sharing = true } label: {
+                Label { Text("Send it to somebody\u{2026}") } icon: { Glyph(name: "icon-share", size: 18) }
+            }
+            .accessibilityIdentifier("session-more-send")
+        }
+        Section {
+            if sport == "swim" {
+                Button("Pool card") { poolOpen = true }
+                    .accessibilityIdentifier("pool-card-open")
+            }
+            coachEntries(w)
+            if sport == "strength" {
+                if !noGymFirstChoice(w) {
+                    Button("No-gym version") { moreSheet = .noGym }
+                        .accessibilityIdentifier("nogym-open")
+                }
+                if neighbours.workoutsInstalled {
+                    Button("Open Workout Companion") { neighbours.openWorkouts() }
+                        .accessibilityIdentifier("open-workouts")
+                }
+            }
+            if sport != "rest", coachClient.isOn || ClaudeKey.isFake {
+                Button {
+                    CoachModel.shared.open(focus: AskCoachButton.focus(w, mapping, today: store.today))
+                } label: {
+                    Label { Text("Ask the Coach") } icon: { Glyph(name: "icon-walk", size: 18) }
+                }
+                .accessibilityIdentifier("session-ask-coach")
+            }
+        }
+        Section {
+            Button("Not well?") { notWell = .plate }
+                .accessibilityIdentifier("not-well")
+        }
+        if store.canLog, sport != "rest", w.state == .done {
+            Section {
+                Button("Not done after all", role: .destructive) { askingNotDone = true }
+                    .accessibilityIdentifier("session-not-done")
+            }
+        }
+    }
+
+    /* The drill cards its words name, the swim video check, and the block it belongs to (were CoachSessionRows). */
+    @ViewBuilder private func coachEntries(_ w: Workout) -> some View {
+        let sport = w.discipline.id
+        let text = ([w.title] + w.sections.map(\.text)).joined(separator: " \n ")
+        let found = DrillCards.matches(in: text, discipline: sport)
+        if !found.isEmpty {
+            Button(DrillCards.rowWords(found)) { moreSheet = .drills(found) }
+                .accessibilityIdentifier("session-drill-cards")
+        } else if sport == "swim" && DrillCards.mentionsDrillsInGeneral(text) {
+            Button("Drill cards: swim drills") { moreSheet = .drillsAll }
+                .accessibilityIdentifier("session-drill-cards")
+        }
+        if sport == "swim" {
+            Button("Swim video check") { moreSheet = .swimCheck }
+                .accessibilityIdentifier("session-swim-check")
+        }
+        if sport != "rest", let block = CoachBlocks.block(store, on: w.dayKey) {
+            Button("This block: " + block.name + " \u{2014} what it is for") { moreSheet = .block(block) }
+                .accessibilityIdentifier("session-block-intro")
+        }
+    }
+
+    @ViewBuilder private func moreSheetView(_ sheet: MoreSheet) -> some View {
+        switch sheet {
+        case .repeatIt: RepeatSheet(key: key).environmentObject(store)
+        case .drills(let cards): DrillCardsSheet(cards: cards)
+        case .drillsAll: DrillCardsSheet(cards: DrillCards.cards(of: .swim))
+        case .swimCheck: NavigationStack { SwimCheckPage(inSheet: true) }.environmentObject(store)
+        case .block(let b): BlockIntroSheet(block: b)
+        case .noGym:
+            if let w = store.workout(key), let mapping = store.mapping {
+                NoGymCard(minutes: noGymMinutes(w, mapping))
+            }
+        }
+    }
+
+    /* As the favourites row did: add it, or say the shelf is full. */
+    private func saveFavourite(_ d: SessionDraft) {
+        var list = FavouritesShelf.list
+        guard Favourites.add(Favourites.template(from: d), to: &list), FavouritesShelf.save(list) else {
+            favouriteFull = list.count >= Favourites.limit
+            return
+        }
+        favouriteFull = false
     }
 
     /* The pen: one button, wherever it is shown. */
@@ -510,5 +688,18 @@ struct AskCoachButton: View {
         let about = CoachAsk.about(key: w.key, day: w.dayKey, sport: w.discipline.label, plannedMinutes: minutes,
                                    zone: w.planned.intensity, state: state, figures: SessionView.figures(w, mapping))
         return CoachFocus(key: w.key, label: CoachAsk.label(sport: w.discipline.label, day: w.dayKey), about: about, state: state)
+    }
+}
+
+/* 2.50 (T7): the step of the way back, as the stop-sign row showed it; "Not well?" itself is in More. */
+struct SessionLadderLabel: View {
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    var showsState = false
+
+    var body: some View {
+        if showsState, let label = LadderLine.label(keeper.ladder.step) {
+            Text(label).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                .accessibilityIdentifier("session-ladder")
+        }
     }
 }

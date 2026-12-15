@@ -20,13 +20,19 @@ extension Store {
     }
 }
 
-/* The line itself: grey, footnote size, under the title. Nothing when the rules cannot name the session. */
+/*
+ * The line itself: grey, footnote size, under the title. Nothing when the rules cannot name the session
+ * and the plan gives no purpose. 2.50 (T15): on a session's page the plan's own "Purpose" joins it, so the
+ * page shows ONE "Why:" line instead of a Why line and a Purpose block (`SessionWhy.line`).
+ */
 struct SessionWhyLine: View {
     @EnvironmentObject var store: Store
     let workout: Workout
+    /* The plan's own purpose words (its "Purpose" or "Why" blocks), when the page folds them in. */
+    var purpose: String? = nil
 
     var body: some View {
-        if let line = store.purposeLine(for: workout) {
+        if let line = SessionWhy.line(purpose: purpose, reason: store.purposeLine(for: workout)) {
             Text(line)
                 .font(.footnote).foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)

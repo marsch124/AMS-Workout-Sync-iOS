@@ -22,7 +22,11 @@ final class Coach242UITests: XCTestCase {
 
     func testASessionPageOffersAskTheCoach() {
         let app = app(["AMSWS_PLANNED": "run"])
-        XCTAssertTrue(find(app, "session-ask-coach").waitForExistence(timeout: 20), "no Ask the Coach on the session page")
+        // 2.50: Ask the Coach is an entry of the page's More.
+        let more = find(app, "session-more")
+        XCTAssertTrue(more.waitForExistence(timeout: 20), "no More on the session page")
+        more.tap()
+        XCTAssertTrue(find(app, "session-ask-coach").waitForExistence(timeout: 5), "no Ask the Coach in More")
     }
 
     func testSessionChipsAskAboutThatSession() {

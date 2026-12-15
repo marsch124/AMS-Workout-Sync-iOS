@@ -60,6 +60,7 @@ final class NotDone248UITests: XCTestCase {
         XCTAssertFalse(app.buttons["session-done-as-planned"].exists, "the session is still offered as not done")
 
         // 2.48: take it back. The button asks first; after the yes, Done is offered again and the button is gone.
+        app.buttons["session-more"].tap()   // 2.50: the way back is the last entry of More
         let back = app.buttons["session-not-done"]
         XCTAssertTrue(back.waitForExistence(timeout: 10), "a done session offers no way back")
         back.tap()
