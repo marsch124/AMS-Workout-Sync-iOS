@@ -21,6 +21,8 @@ struct TodayView: View {
     @ObservedObject private var neighbours = Neighbours.shared
     /* A face was just tapped, or the saved words: the card is whole, with "Anything to add?". */
     @State private var changingFeel = TodayView.feelNoteSwitch
+    /* 2.50.1: at the largest text sizes Done keeps its own row under the card (reviewer). */
+    @Environment(\.dynamicTypeSize) private var typeSize
     /* The "Not well?" plate and its pages, opened by the Unwell face (2.35). */
     @State private var notWell: NotWellPill.Page?
     /* 2.44: the illness status at the top; The way back opens under it. */
@@ -89,9 +91,9 @@ struct TodayView: View {
         let resting = ill?.resting == true
 
         VStack(alignment: .leading, spacing: 14) {
-            header(view, today)
             // Health first, by its own rules (2.44): the illness card or the way-back band, never folded.
-            IllnessStatusArea(open: $wayBackOpen)
+            // 2.50.1: the area draws the title row too, so "Not well after all" sits beside the title, not on a row of its own.
+            IllnessStatusArea(open: $wayBackOpen) { header(view, today) }
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 
@@ -133,10 +135,12 @@ struct TodayView: View {
                     // list — a camera and a number said nothing about the day
                     // ("just the symbol of a camera. Not cool", 2026-09-30).
                     let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
+                    // 2.50.1: Done sits in the card's own corner, beside the pills — no row of its own.
+                    let doneInCard = shots.isEmpty && !resting && !typeSize.isAccessibilitySize && TodayDoneButton250.shows(store, w, view.mapping)
                     ZStack(alignment: .bottomTrailing) {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
-                                        cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                                        cornerRoom: doneInCard ? 140 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
                                 .overlay(alignment: .topTrailing) {
                                     if ill?.easyOnly == true { EasyOnlyTag().padding(10) }
                                 }
@@ -148,9 +152,10 @@ struct TodayView: View {
                                 .padding(14)
                                 .allowsHitTesting(false)
                         }
+                        if doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping, inCard: true).padding(12) }
                     }
-                    // 2.50 (T1): its own Done, the same one tap as on the session's page.
-                    if !resting { TodayDoneButton250(workout: w, mapping: view.mapping) }
+                    // 2.50 (T1): its own Done, the same one tap as on the session's page (under the card only when photos fill its corner).
+                    if !resting && !doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping) }
                     TodayWeatherLine(workout: w, mapping: view.mapping)
                     if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
                 }
@@ -211,7 +216,10 @@ struct TodayView: View {
 
             // 2.19, his ask: the Extra workout pill on its own line, right above the week
             // (2.50: the week so far is inside the one week card).
-            if store.canLog {
+            // 2.50.1: the Extra workout pill sits in the week card's title row (still right at the week, his 2.19 place);
+            // on its own line only when there is no week card.
+            let weekShown = !view.plan.isEmpty && !resting
+            if store.canLog && !weekShown {
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
                     extraButton
@@ -219,7 +227,7 @@ struct TodayView: View {
                 .padding(.bottom, -6)
             }
             // 2.50 (T4, T5): ONE week card; the sports of "Week so far" unfold inside it.
-            if !view.plan.isEmpty, !resting {
+            if weekShown {
                 if let s = ill, s.lighter, let words = IllnessNow.cardWords(keeper, step: s.step) {
                     /* 2.48: says whether the plan WAS made lighter — "lighter" is never claimed of an unchanged plan. */
                     Text(words)
@@ -228,7 +236,7 @@ struct TodayView: View {
                         .padding(.horizontal, 2).padding(.bottom, -8)
                         .accessibilityIdentifier("ill-lighter-line")
                 }
-                WeekCard(view: view, today: today)
+                WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil)
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
             TodayNotes250 {
@@ -600,6 +608,8 @@ struct WeekCard: View {
     @EnvironmentObject var store: Store
     let view: PlanView
     let today: String
+    /* 2.50.1: "+ Extra workout" at the right of the title row. */
+    var extraButton: AnyView? = nil
     /* The Key button: the week explains its own drawing — a shape carries no label. */
     @State private var keyOpen = false
     /* Folded or not, kept on this device. */
@@ -647,6 +657,7 @@ struct WeekCard: View {
                         .font(.caption.weight(.semibold)).buttonStyle(.bordered).controlSize(.mini).tint(Theme.today)
                         .accessibilityIdentifier("week-key")
                     Spacer(minLength: 0)
+                    if let extraButton { extraButton }
                 }
                 Text(WeekLine250.words(done: done, planned: planned, paceDelta: done - pace.due))
                     .font(.subheadline.weight(.semibold).monospacedDigit())
@@ -708,7 +719,7 @@ struct WeekCard: View {
                             .accessibilityIdentifier("week-today-words")
                     }
                     if extra > 0 {
-                        Text("+" + WeekPace.duration(extra) + " extra")
+                        Text("+" + WeekPace.duration(extra) + " in extra workouts, outside the plan")
                             .font(.footnote.weight(.semibold).monospacedDigit())
                             .foregroundStyle(Theme.extraHour)
                             .accessibilityIdentifier("week-extra-words")

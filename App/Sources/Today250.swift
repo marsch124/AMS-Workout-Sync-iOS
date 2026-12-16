@@ -20,10 +20,17 @@ struct TodayDoneButton250: View {
     @EnvironmentObject var store: Store
     let workout: Workout
     let mapping: Mapping
+    /* 2.50.1: in the session card's bottom corner, a little smaller, no row of its own. */
+    var inCard = false
+
+    static func shows(_ store: Store, _ workout: Workout, _ mapping: Mapping) -> Bool {
+        guard store.canLog, workout.state == .todo, workout.discipline.id != "rest", !store.isWaiting(workout.key),
+              let planned = Plan.plannedSeconds(workout, mapping) else { return false }
+        return planned > 0
+    }
 
     var body: some View {
-        if store.canLog, workout.state == .todo, workout.discipline.id != "rest", !store.isWaiting(workout.key),
-           let planned = Plan.plannedSeconds(workout, mapping), planned > 0 {
+        if Self.shows(store, workout, mapping), let planned = Plan.plannedSeconds(workout, mapping) {
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
                 Button { store.logAsPlanned(workout) } label: {
@@ -33,8 +40,8 @@ struct TodayDoneButton250: View {
                         Text("Done \u{00B7} \(formatDuration(planned))")
                     }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 38)
+                    .padding(.horizontal, inCard ? 14 : 18)
+                    .frame(minHeight: inCard ? 34 : 38)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.today))
                     .contentShape(Rectangle())
                 }
@@ -42,7 +49,7 @@ struct TodayDoneButton250: View {
                 .accessibilityIdentifier("today-done-\(workout.dayKey)-\(workout.discipline.id)")
             }
             // It belongs to the card above it (the page spaces its rows 14 apart).
-            .padding(.top, -8)
+            .padding(.top, inCard ? 0 : -8)
         }
     }
 }

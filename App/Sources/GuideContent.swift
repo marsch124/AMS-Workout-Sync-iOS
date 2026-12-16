@@ -34,10 +34,10 @@ enum GuideContent {
             .plain("Swipe between the tabs or tap one; tapping the tab you are on brings you back to its first screen."),
             .plain("On iPad and Mac the tabs are a list down the left: Today, Plan, Body, Coach, Progress and Settings; Plan holds the Sessions list."),
         ]),
-        // 2.50: circles to re-place after the picture retake (1 Done button, 2 session card, 3 Garmin line, 4 faces, 5 week line).
+        // 2.50.1: circles placed on the retaken picture (1 Done button, 2 session card, 3 Garmin line, 4 faces, 5 week line).
         GuideSection(id: "today", title: "Today", picture: "today",
-                     marks: [GuideMark(1, 232, 210), GuideMark(2, 355, 68), GuideMark(3, 220, 330), GuideMark(4, 230, 367), GuideMark(5, 350, 481)], lines: [
-            .n(1, "Today's session comes first; its green Done · 45m marks it done exactly as planned, in one tap."),
+                     marks: [GuideMark(1, 212, 156), GuideMark(2, 355, 65), GuideMark(3, 170, 270), GuideMark(4, 215, 323), GuideMark(5, 190, 382)], lines: [
+            .n(1, "Today's session comes first; its green Done · 45m, in the card's corner, marks it done exactly as planned, in one tap."),
             .n(2, "Tap the card to open the session; Why: says what it is for, and a grey line gives the weather for an outdoor session."),
             .n(3, "The Garmin line gives HRV, sleep, resting pulse and Body Battery; a bracket says how far each sits from your own normal."),
             .n(4, "Tap one of six faces to say how you feel; afterwards it folds to one line, and Change opens the faces again."),
@@ -48,11 +48,11 @@ enum GuideContent {
             .plain("A past session with no mark counts as missed; a missed session is gone for good, nothing is made up."),
             .plain("The plan comes first: nothing here changes it unless you tap."),
         ]),
-        // 2.50: circles to re-place after the picture retake (1 + Extra workout, 2 the unfolded sports of the week card).
+        // 2.50.1: circles placed on the retaken picture (1 + Extra workout, 2 the unfolded sports of the week card).
         GuideSection(id: "todaydown", title: "Today, further down", picture: "todaydown",
-                     marks: [GuideMark(1, 250, 19), GuideMark(2, 200, 333)], lines: [
-            .n(1, "+ Extra workout adds something you did outside the plan."),
-            .n(2, "Show sports unfolds the week card: 1h planned today, the amber +1h extra, and each sport's time done of planned."),
+                     marks: [GuideMark(1, 205, 41), GuideMark(2, 300, 340)], lines: [
+            .n(1, "+ Extra workout, at the right of the week card's title, adds something you did outside the plan."),
+            .n(2, "Show sports unfolds the week card: 1h planned today, the amber +1h in extra workouts, outside the plan, and each sport's time done of planned."),
             .plain("A session planned for today counts in the week line once you have marked it done or missed, otherwise from tomorrow."),
             .plain("When the week line says less than planned, a Next: line says what to do."),
             .plain("The notes, most important first: Still sore?, a suggestion, the race, Since yesterday, Next week, Your week with Claude, a new block, new zones, Garmin not read, shoes past the limit, Earlier days, not marked."),
@@ -83,10 +83,10 @@ enum GuideContent {
             .plain("While you are ill or coming back, the Coach may make things lighter, never longer, harder or add a session; its card says why."),
             .plain("The way back card says how many steps you come back in, which one you are on, and in bold what it means for today."),
             .plain("Saying you are ill changes nothing in your plan; it changes only through a suggestion you take."),
-            .plain("Not well, a small button with a thermometer on the right under the status, is explained in its own part below."),
+            .plain("Not well, a small button with a thermometer at the right of the title, is explained in its own part below."),
         ]),
         GuideSection(id: "notwell", title: "Not well, on the way back", picture: "notwell", lines: [
-            .plain("Not well is a small button with a thermometer on the illness status on Today; it shows once you have said you feel well."),
+            .plain("Not well is a small button with a thermometer at the right of the Today title while you are on the way back; it shows once you have said you feel well."),
             .plain("It asks What is it? and offers only the answers that fit your step."),
             .plain("On the rest card the answers are The illness is back and I said it too early; both take your tap back."),
             .plain("After I said it too early the card says: Taken back. You are resting. Tap I feel well again when you do."),

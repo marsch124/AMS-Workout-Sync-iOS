@@ -4687,3 +4687,12 @@ His asks: "how could I see in the main app that I'm getting back from an illness
 - **Words in the app.** What's new has "2.42 (122)". How this works: Coach, A change from the Coach, A session's page, Today further down, Claude; Signs in this app has one new line: "Small indigo dot on Coach: a Sunday check-in you have not read yet."
 - **Course.** The Coach chapter (`071-coa.js`) teaches the chat on every device, the Sunday check-in with its dot, Open in Coach and the switch, and Ask the Coach.
 - **Current state, in short.** Everything else is as in 2.41 (121).
+
+
+## 2.50.1 (139) — Today tighter (16 Dec 2026)
+
+* **Done in the card.** `TodayDoneButton250(inCard: true)` sits in the session card's bottom-right corner (padding 12, height 34, sides 14) when the card has no photos and the button shows (`TodayDoneButton250.shows`: canLog, state todo, not rest, not waiting, planned > 0); the card keeps `cornerRoom` 140; at accessibility text sizes the button stays under the card so the pills never run under it. With photos the button stays under the card (2.50 layout). Identifier unchanged: `today-done-<day>-<sport>`.
+* **Not well on the title row.** `IllnessStatusArea` now draws the page's title row (`title` closure from `TodayView.header`) and puts `ill-not-well` (height 30, fixed size, layout priority 1) at its right while a way back runs (not resting, choices not empty). The row under the band is gone; `ill-not-well-line` stays under the band.
+* **+ Extra workout in the week card.** `WeekCard(extraButton:)` shows `today-add-extra` at the right of the title row (after Key). With no week card (empty plan or resting) it keeps its own row above where the card would be. This replaces item 8 of the Today list (2.19 placement: still directly at the week).
+* **Extra words.** Under Show sports: "+<time> in extra workouts, outside the plan" (`week-extra-words`, amber).
+* **Gap fix.** `SuggestionArea` counts the ladder line only when `LadderLine` draws it (ladderStatus set and no illness status); otherwise the empty branch (height 0, top −14) is used, so no empty VStack takes two row gaps.

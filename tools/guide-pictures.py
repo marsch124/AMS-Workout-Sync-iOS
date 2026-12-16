@@ -32,7 +32,7 @@ PHONE = {
     "wayback":   "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_LADDER=2 AMSWS_LADDER_OPEN=1",
     "ill":       "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FAKE_GARMIN=1 AMSWS_FEEL=4 AMSWS_LADDER=rest",
     # 2.50: the week card unfolded (Show sports) and the notes folded behind "3 more notes"; check the offset in the picture.
-    "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_WEEK_SPORTS=1 AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=340",
+    "todaydown": "AMSWS_TAB=today AMSWS_FAKE_DONE=1 AMSWS_FEEL=4 AMSWS_WEEK_SPORTS=1 AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=290",
     # 2.50: the suggestion is the open note under the week card, with "3 more notes" under it.
     "suggest":   "AMSWS_TAB=today AMSWS_TODAY=2026-09-14 AMSWS_AWAY=nopool AMSWS_SUGGEST=card AMSWS_NOTES=3 AMSWS_TODAY_OFFSET=370",
     "stop":      "AMSWS_STOP=1",
@@ -140,7 +140,7 @@ CUTS = {
     "garmin": (0, 95, 390, 430), "claude": (0, 95, 390, 490), "icloud": (0, 95, 390, 560), "safety": (0, 50, 390, 345),
     "coach": (0, 50, 390, 752), "coachcard": (0, 50, 390, 752), "coachapplied": (0, 50, 390, 752),
     "planmaker": (0, 50, 390, 600), "reminders": (0, 50, 390, 800),
-    "notwell": (0, 92, 390, 305), "waylength": (0, 92, 390, 342), "illrace": (0, 92, 390, 400), "undoline": (0, 325, 390, 530),
+    "notwell": (0, 50, 390, 262), "waylength": (0, 50, 390, 300), "illrace": (0, 50, 390, 358), "undoline": (0, 325, 390, 530),
     "sinceyesterday": (0, 115, 390, 435), "bigweek": (0, 135, 390, 440), "sore": (0, 90, 390, 220), "connections": (0, 50, 390, 752),
     "nextweek": (0, 95, 390, 715),
     "week": (0, 24, 1032, 990), "month": (0, 24, 1032, 905), "year": (0, 24, 1032, 915), "glance": (0, 24, 1032, 1070), "planlist": (0, 24, 1032, 990),

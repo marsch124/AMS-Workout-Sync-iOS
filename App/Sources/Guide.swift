@@ -83,6 +83,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.50.1 (139)", date: "16 December 2026", headline: "Today is tighter: four rows that held one button each are gone, and the empty gap is fixed", items: [
+            "Today \u{00B7} Done: Changed (your ask, too much free space). Before: the green Done \u{00B7} 35m stood on its own row under today's session card. Now: it sits inside the card, in the bottom right corner beside 35m and Z2. When photos fill that corner, it stays under the card as before. Same one tap.",
+            "Today \u{00B7} Not well: Changed. Before: on the way back from an illness, the small Not well button with the thermometer had its own row under the illness band. Now: it sits on the title row, at the right of Today. Same button, same question.",
+            "Today \u{00B7} + Extra workout: Changed. Before: on its own row right above the week card. Now: at the right of the week card's title row, beside This week and Key \u{2014} still right at the week. With no week card (no plan yet, or resting) it keeps its own row.",
+            "Today \u{00B7} The week card: Changed. Before: on a way-back day it started at the very bottom of the first screen. Now: about four rows higher, so its drawing shows without scrolling.",
+            "Today \u{00B7} Extra minutes: Changed (your question, what does +31m extra mean). Before: +31m extra under Show sports. Now: +31m in extra workouts, outside the plan \u{2014} the time of the extra workouts you added this week.",
+            "Today \u{00B7} Empty gap: Fixed. Before: on the way back from an illness an empty suggestion box took room under How do you feel?, a gap of about two rows. Now: it takes no room when it has nothing to say.",
+        ]),
         Release(version: "2.50 (138)", date: "15 December 2026", headline: "Simpler everywhere: six tabs, your session first, one week line, one note at a time, and More for the rest", items: [
             "Fifteen simplifications you picked (T1 to T15), plus one fix. Nothing was deleted: everything that moved still has a place, and each item below says where.",
             "Today \u{00B7} Your session first (T1): Changed (your pick). Before: today's session stood below the morning figures, How do you feel?, the suggestion, the race card and the week card, and you had to open it to tick it. Now: today's session is the first card under the title, with its own green Done button, for example Done \u{00B7} 45m. One tap marks it done exactly as planned, the same as Done on the session's page, and the line Marked done: \u{2026} \u{00B7} Undo follows. The button is not there when the session is done or missed, has no planned length, or while you rest after an illness; a tap on the card still opens the session.",

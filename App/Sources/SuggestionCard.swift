@@ -16,7 +16,9 @@ struct SuggestionArea: View {
 
     var body: some View {
         // 2.49: a taken card ("Changed … · Undo") and a kept one are lines of TodayActionsArea, right below.
-        if keeper.ladderStatus != nil || keeper.card != nil || keeper.todaysNotice != nil {
+        // 2.50.1: the ladder line counts only when it is drawn (during a way back the band says it) — else an empty card took room.
+        let ladderShown = keeper.ladderStatus != nil && IllnessNow.status(keeper) == nil
+        if ladderShown || keeper.card != nil || keeper.todaysNotice != nil {
             VStack(alignment: .leading, spacing: 10) {
                 LadderLine()
                 if let entry = keeper.card {

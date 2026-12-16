@@ -271,9 +271,11 @@ struct WayBackHistoryPage: View {
 }
 
 /* The card or the band, and The way back under it when opened. */
-struct IllnessStatusArea: View {
+struct IllnessStatusArea<Title: View>: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @Binding var open: Bool
+    /* 2.50.1: the page's title row; "Not well after all" sits at its right while a way back runs. */
+    @ViewBuilder var title: () -> Title
     @EnvironmentObject var store: Store
     @State private var askingSince = false
     /* 2.49: "Not well after all" asks "What is it?" first. */
@@ -290,6 +292,19 @@ struct IllnessStatusArea: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom, spacing: 8) {
+                title()
+                if let (s, _) = IllnessNow.status(keeper), !s.resting, !notWellChoices.isEmpty {
+                    notWellButton(minHeight: 30, small: true).fixedSize().layoutPriority(1)
+                }
+            }
+            area
+        }
+    }
+
+    @ViewBuilder
+    private var area: some View {
         let race = IllnessNow.raceNote(keeper, raceDay: RaceInfo.current(store)?.day)
         if let (s, stairs) = IllnessNow.status(keeper) {
             VStack(alignment: .leading, spacing: 10) {
@@ -313,10 +328,7 @@ struct IllnessStatusArea: View {
                 }
                 if !s.resting {
                     /* 2.49: on every step of the way back — the rest card carries its own. */
-                    if !notWellChoices.isEmpty {
-                        // a small button, not a strip (his rule); 2.49.5: on the right, his pick
-                        HStack { Spacer(minLength: 0); notWellButton(minHeight: 32, small: true) }
-                    }
+                    // The button itself is at the right of the title row (2.50.1); its answer line stays here.
                     notWellLine
                 }
                 if let long = IllnessNow.longAwayWords(keeper) {

@@ -1,0 +1,6 @@
+2.50.1 — Today is tighter
+1. Today: Done sits inside today's session card, bottom right. Tap it once: the session is marked done.
+2. On the way back from an illness: Not well is at the right of the Today title, no longer on its own row.
+3. + Extra workout is at the right of the week card's title row.
+4. Show sports: extra time reads "+31m in extra workouts, outside the plan".
+5. No empty gap under How do you feel?.
