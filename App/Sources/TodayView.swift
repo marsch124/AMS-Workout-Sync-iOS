@@ -156,7 +156,6 @@ struct TodayView: View {
                     }
                     // 2.50 (T1): its own Done, the same one tap as on the session's page (under the card only when photos fill its corner).
                     if !resting && !doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping) }
-                    TodayWeatherLine(workout: w, mapping: view.mapping)
                     if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
                 }
             }
@@ -187,8 +186,11 @@ struct TodayView: View {
             // the framed face in the card below says it. Another app's answer keeps its own line.
             let answer = diary.feel.answer(on: today)
             let feelFrom = neighbours.feelSource(today: today, answer: answer)
+            // 2.51: one morning strip — the weather of today's first outdoor session, then the night's figures.
             MorningLine(today: today, feel: changingFeel || feelFrom == nil ? nil : answer,
                         feelFrom: changingFeel ? nil : feelFrom,
+                        weather: resting ? nil : sessions.first(where: { OutdoorSession.isOutdoor(disciplineId: $0.discipline.id, text: $0.title + " " + $0.planned.description) }),
+                        mapping: view.mapping,
                         unwell: store.planLivesHere ? { diary.setFeel(.unwell, on: today); notWell = .plate } : nil)
             // The morning question stays all day (2.36): whole until it is answered and while a few
             // words are added, then one slim row of small faces. Nothing else on this screen reacts
@@ -281,50 +283,8 @@ struct TodayView: View {
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
             } else if !tomorrow.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    // TOMORROW on a blue tab (the Extra workout pill moved above WEEK SO FAR in 2.19).
-                    HStack(alignment: .center, spacing: 8) {
-                        Text("TOMORROW")
-                            .font(.caption.weight(.bold)).tracking(0.8)
-                            .foregroundStyle(Theme.secondary)
-                            .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 8)
-                            .background(UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 12, style: .continuous)
-                                .fill(Theme.tomorrow))
-                        Spacer(minLength: 8)
-                    }
-                    VStack(alignment: .leading, spacing: 14) {
-                        if tomorrow.allSatisfy({ $0.discipline.id == "rest" }) {
-                            RestCard(text: tomorrow[0].title)
-                        } else {
-                            ForEach(tomorrow.filter { $0.discipline.id != "rest" }) { w in
-                                // Tomorrow's cards carry their pictures too. They
-                                // were the one list on this screen that did not,
-                                // so a session done early and photographed showed
-                                // none of them (13 October 2026).
-                                let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                                ZStack(alignment: .bottomTrailing) {
-                                    NavigationLink(value: w.key) {
-                                        SessionCard(workout: w, mapping: view.mapping,
-                                                    cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
-                                    }
-                                    .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
-                                    .buttonStyle(.plain)
-                                    if !shots.isEmpty {
-                                        HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
-                                            .padding(14)
-                                            .allowsHitTesting(false)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 16,
-                                                       bottomTrailingRadius: 16, topTrailingRadius: 16, style: .continuous)
-                        .fill(Theme.tomorrow))
-                }
-                .padding(.horizontal, -12)
+                // 2.51: Tomorrow is one line on its pale blue ground; a tap unfolds the cards in place.
+                TomorrowLine251(tomorrow: tomorrow, mapping: view.mapping)
             }
             // 2.35, his ask: no second question at the foot. "Not well?" is the Unwell face of the
             // morning question at the top (before, a small grey pill here, the last thing on the page).
@@ -345,11 +305,17 @@ struct TodayView: View {
     private struct MorningLine: View {
         @ObservedObject private var health = HealthImport.shared
         @ObservedObject private var garmin = GarminReader.shared
+        /* 2.51: whether the strip's weather rows have words yet (reviewer: no gap while they load or are off). */
+        @ObservedObject private var weatherModel = TodayWeatherModel.shared
+        @AppStorage(WeatherSwitch.key) private var weatherOn = true
         let today: String
         /* This morning's answer, only when another app gave it (his own stands framed in the card). */
         var feel: Feel? = nil
         /* "Magic Morning" when that app gave the answer: then it has a line of its own. */
         var feelFrom: String? = nil
+        /* 2.51: today's first outdoor session: its weather is the strip's first line. */
+        var weather: Workout? = nil
+        var mapping: Mapping? = nil
         /* Another app gave today's answer, so the faces are not shown: Unwell stays one tap away, here. */
         var unwell: (() -> Void)? = nil
         var body: some View {
@@ -358,8 +324,11 @@ struct TodayView: View {
             // Garmin's numbers take the place of Health's for the same thing: never two numbers side by side.
             let m = garmin.withoutDuplicates(of: shown.morning)
             let healthLine = !m.isEmpty
-            if healthLine || garmin.shown != nil || feelFrom != nil {
-                VStack(alignment: .leading, spacing: 1) {
+            let wantsWeather = weather != nil && weatherOn
+            let weatherReady = wantsWeather && weatherModel.snapshot?.day == today
+            if healthLine || garmin.shown != nil || feelFrom != nil || weatherReady {
+                VStack(alignment: .leading, spacing: 2) {
+                if weatherReady, let weather, let mapping { TodayWeatherLine(workout: weather, mapping: mapping, inStrip: true) }
                 if healthLine {
                 // One row, not three stacked readings: the figure, and beside it
                 // in brackets how far it sits from his own fortnight — always,
@@ -406,15 +375,17 @@ struct TodayView: View {
                     }
                     .padding(.horizontal, 2)
                 }
-                GarminMorningRow(today: today, alone: !healthLine && (feel == nil || feelFrom == nil))
+                GarminMorningRow(today: today, alone: !weatherReady && !healthLine && (feel == nil || feelFrom == nil))
                 // 2.50: "Garmin not read since …" is one of Today's notes now (TodayNotes250).
                 }
                 .task { await health.readMorning() }
                 .task { await garmin.readIfDue(today: today) }
+                .task(id: wantsWeather) { if wantsWeather { await weatherModel.refresh(day: today) } }
             } else {
                 // Nothing to show: no room taken either (the page spaces its rows 14 apart).
                 Color.clear.frame(height: 0).padding(.top, -14).task { await health.readMorning() }
                     .task { await garmin.readIfDue(today: today) }
+                    .task(id: wantsWeather) { if wantsWeather { await weatherModel.refresh(day: today) } }
             }
         }
 
@@ -706,7 +677,8 @@ struct WeekCard: View {
                 }
             }
             // 2.49: "behind" ends with what happens next.
-            if planned > 0, WeekPace.isBehind(done: done, dueByToday: pace.due) {
+            // 2.51: only from 30 minutes behind (before: from 5 minutes).
+            if planned > 0, WeekPace.showsNextLine(done: done, dueByToday: pace.due) {
                 NextLine(text: TodayNext.weekBehind(today: today), id: "week-next")
             }
             if unfolded {
@@ -866,5 +838,72 @@ struct DoneMarkView: View {
         .padding(1.2)
         .background(Circle().fill(Theme.surface))
         .accessibilityHidden(true)
+    }
+}
+
+/*
+ * 2.51: Tomorrow in one line — "Tomorrow  Strength 30m · Run 45m" (or the rest day's name),
+ * folded by default and remembered on this device; a tap shows the cards as before.
+ */
+struct TomorrowLine251: View {
+    let tomorrow: [Workout]
+    let mapping: Mapping
+    @AppStorage("today251.tomorrowOpen") private var open = false
+
+    private var forcedOpen: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_TOMORROW_OPEN"] != nil
+        #else
+        return false
+        #endif
+    }
+
+    var body: some View {
+        let shown = open || forcedOpen
+        let training = tomorrow.filter { $0.discipline.id != "rest" }
+        VStack(alignment: .leading, spacing: 12) {
+            Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Tomorrow").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                    Text(TomorrowWords251.summary(training.map { (sport: $0.discipline.label, seconds: Plan.plannedSeconds($0, mapping)) },
+                                                  restTitle: tomorrow.first?.title ?? ""))
+                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    Image(systemName: shown ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("tomorrow-line")
+            .accessibilityHint(shown ? "Hides tomorrow's sessions" : "Shows tomorrow's sessions")
+            if shown {
+                if training.isEmpty {
+                    RestCard(text: tomorrow[0].title)
+                } else {
+                    ForEach(training) { w in
+                        let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
+                        ZStack(alignment: .bottomTrailing) {
+                            NavigationLink(value: w.key) {
+                                SessionCard(workout: w, mapping: mapping,
+                                            cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                            }
+                            .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
+                            .buttonStyle(.plain)
+                            if !shots.isEmpty {
+                                HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
+                                    .padding(14)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tomorrow))
     }
 }

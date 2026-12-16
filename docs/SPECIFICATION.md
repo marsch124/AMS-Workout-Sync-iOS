@@ -4696,3 +4696,11 @@ His asks: "how could I see in the main app that I'm getting back from an illness
 * **+ Extra workout in the week card.** `WeekCard(extraButton:)` shows `today-add-extra` at the right of the title row (after Key). With no week card (empty plan or resting) it keeps its own row above where the card would be. This replaces item 8 of the Today list (2.19 placement: still directly at the week).
 * **Extra words.** Under Show sports: "+<time> in extra workouts, outside the plan" (`week-extra-words`, amber).
 * **Gap fix.** `SuggestionArea` counts the ladder line only when `LadderLine` draws it (ladderStatus set and no illness status); otherwise the empty branch (height 0, top −14) is used, so no empty VStack takes two row gaps.
+
+
+## 2.51 (140) — morning strip, Tomorrow line, Next: from 30 minutes (16 Dec 2026)
+
+* **Morning strip.** `MorningLine(weather:mapping:)` takes today's first outdoor session (not while resting) and draws `TodayWeatherLine(inStrip: true)` as its first rows (no top gap, no room when empty); the per-session weather line under each session card is gone. Then the Health line or `GarminMorningRow` (`alone` only without weather). Garmin names: HRV · Sleep · Pulse · Battery (before: Resting pulse, Body Battery). `morning-dot` (dot + caption) only when the numbers are not from this morning; a tap on `morning-garmin` opens the full numbers as before.
+* **Tomorrow line.** `TomorrowLine251`: one row on `Theme.tomorrow`, radius 14, padding 14/12: "Tomorrow" (subheadline bold) + `TomorrowWords251.summary` ("Strength 30m · Run 45m"; no training → the rest row's title, else "Rest day") + chevron; identifier `tomorrow-line`; folded by default, `@AppStorage today251.tomorrowOpen`; unfolded it shows the session cards (identifiers unchanged) or the rest card. DEBUG `AMSWS_TOMORROW_OPEN=1`. The TOMORROW tab is gone.
+* **Next: line.** `WeekPace.showsNextLine` = 30 minutes (1800 s) or more behind (`nextLineFrom`); before `isBehind` (5 minutes), which still decides the week line's words. `TodayNext.weekBehind`: "Next: mark done what you did; missed time is gone, and a new week starts on <Mon 21 Sep>."
+* Tests: `Today251Tests` (data), `Today250UITests.testTomorrowIsOneLineThatUnfolds` (screen).

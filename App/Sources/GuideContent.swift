@@ -34,12 +34,12 @@ enum GuideContent {
             .plain("Swipe between the tabs or tap one; tapping the tab you are on brings you back to its first screen."),
             .plain("On iPad and Mac the tabs are a list down the left: Today, Plan, Body, Coach, Progress and Settings; Plan holds the Sessions list."),
         ]),
-        // 2.50.1: circles placed on the retaken picture (1 Done button, 2 session card, 3 Garmin line, 4 faces, 5 week line).
+        // 2.51: circles placed on the retaken picture (1 Done button, 2 session card, 3 morning strip, 4 faces, 5 week line).
         GuideSection(id: "today", title: "Today", picture: "today",
-                     marks: [GuideMark(1, 212, 156), GuideMark(2, 355, 65), GuideMark(3, 170, 270), GuideMark(4, 215, 323), GuideMark(5, 190, 382)], lines: [
+                     marks: [GuideMark(1, 222, 156), GuideMark(2, 355, 65), GuideMark(3, 345, 232), GuideMark(4, 215, 306), GuideMark(5, 205, 368)], lines: [
             .n(1, "Today's session comes first; its green Done · 45m, in the card's corner, marks it done exactly as planned, in one tap."),
-            .n(2, "Tap the card to open the session; Why: says what it is for, and a grey line gives the weather for an outdoor session."),
-            .n(3, "The Garmin line gives HRV, sleep, resting pulse and Body Battery; a bracket says how far each sits from your own normal."),
+            .n(2, "Tap the card to open the session; Why: says what it is for."),
+            .n(3, "The morning strip: the weather for an outdoor session, then HRV, sleep, pulse and Battery from Garmin; a bracket says how far each sits from your own normal, and a tap shows more."),
             .n(4, "Tap one of six faces to say how you feel; afterwards it folds to one line, and Change opens the faces again."),
             .n(5, "This week says it in one line, for example 1h 15m of 3h 40m · 5m less than planned; a column a day shows done, to do and missed."),
             .plain("Show sports, at the foot of the week card, unfolds each sport's time; Hide sports folds it again, and Key explains the colours."),
@@ -54,13 +54,13 @@ enum GuideContent {
             .n(1, "+ Extra workout, at the right of the week card's title, adds something you did outside the plan."),
             .n(2, "Show sports unfolds the week card: 1h planned today, the amber +1h in extra workouts, outside the plan, and each sport's time done of planned."),
             .plain("A session planned for today counts in the week line once you have marked it done or missed, otherwise from tomorrow."),
-            .plain("When the week line says less than planned, a Next: line says what to do."),
+            .plain("When you are 30 minutes or more behind, a Next: line says what to do."),
             .plain("The notes, most important first: Still sore?, a suggestion, the race, Since yesterday, Next week, Your week with Claude, a new block, new zones, Garmin not read, shoes past the limit, Earlier days, not marked."),
             .plain("Earlier days, not marked lists sessions of the last 7 days with no answer; open one and tap Done if you did it, Missed if not."),
             .plain("Garmin not read since Thursday is a note when Garmin was not read for over a day; a tap opens Connections."),
             .plain("A slate note says shoes or a bike in use have passed your limit; Add to PARAGON puts a task about it in PARAGON's Inbox."),
             .plain("A small slate pill, New shoes · 2 of 3, sits beside the time and the zone while a pair is new; tap it to read why."),
-            .plain("Tomorrow's sessions stand at the foot on a pale blue ground."),
+            .plain("Tomorrow is one line at the foot on a pale blue ground, for example Tomorrow Run 35m; a tap unfolds its cards."),
         ]),
         GuideSection(id: "ill", title: "When you are ill", picture: "ill",
                      marks: [GuideMark(1, 340, 72), GuideMark(2, 290, 213), GuideMark(3, 270, 262), GuideMark(4, 10, 302)], lines: [
@@ -586,7 +586,7 @@ enum GuideContent {
             .plain("Chevron with a word, such as Show sports or 3 more notes: it unfolds more in place; the chevron turns down while it is open."),
             .plain("Amber words +… extra, under Show sports: extra time that counts as training."),
             .plain("Green, red or grey bracket after a morning figure: better than, worse than, or as your own normal."),
-            .plain("Green dot beside Garmin: this morning's numbers; a grey dot: older ones."),
+            .plain("Grey dot beside Garmin: the numbers are older, not from this morning (this morning's numbers need no mark)."),
             .plain("Faces: red Not well, which also opens the Stop sign; orange Bad, amber Tired, slate grey OK, light green Good, green Great."),
             .plain("A face framed in its colour: today's answer."),
             .plain("Green frame with a white tick on a card: done; red frame and Missed: marked missed; no frame: still to come."),

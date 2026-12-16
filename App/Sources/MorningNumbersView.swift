@@ -58,13 +58,16 @@ struct GarminMorningRow: View {
                     .accessibilityIdentifier("morning-garmin")
                     .accessibilityLabel(spoken(g))
                     .accessibilityAddTraits(.isButton)
-                HStack(spacing: 5) {
-                    GarminDot(fresh: fresh)
-                    Text(GarminWords.caption(g, fresh: fresh)).font(.caption2).foregroundStyle(Theme.secondary)
+                // 2.51: this morning's numbers are the normal case and need no line; older ones say so.
+                if !fresh {
+                    HStack(spacing: 5) {
+                        GarminDot(fresh: fresh)
+                        Text(GarminWords.caption(g, fresh: fresh)).font(.caption2).foregroundStyle(Theme.secondary)
+                    }
+                    .padding(.horizontal, 2)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("morning-dot")
                 }
-                .padding(.horizontal, 2)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("morning-dot")
             }
             .padding(.top, alone ? -9 : 0)
             .contentShape(Rectangle())
@@ -107,8 +110,8 @@ struct GarminMorningRow: View {
         var parts: [Text] = []
         if let f = g.hrv { parts.append(name("HRV\u{00A0}") + value(GarminWords.whole(f.value)) + bracket(f, lowerIsBetter: false)) }
         if let f = g.sleepHours { parts.append(name("Sleep\u{00A0}") + value(GarminWords.sleep(f.value).replacingOccurrences(of: " ", with: "\u{00A0}"))) }
-        if let f = g.resting { parts.append(name("Resting\u{00A0}pulse\u{00A0}") + value(GarminWords.whole(f.value)) + bracket(f, lowerIsBetter: true)) }
-        if let f = g.bodyBattery { parts.append(name("Body\u{00A0}Battery\u{00A0}") + value(GarminWords.whole(f.value))) }
+        if let f = g.resting { parts.append(name("Pulse\u{00A0}") + value(GarminWords.whole(f.value)) + bracket(f, lowerIsBetter: true)) }
+        if let f = g.bodyBattery { parts.append(name("Battery\u{00A0}") + value(GarminWords.whole(f.value))) }
         return parts
     }
 

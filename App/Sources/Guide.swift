@@ -83,6 +83,12 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.51 (140)", date: "16 December 2026", headline: "Today, simpler still: one morning strip, Tomorrow in one line, and Next: only when it matters", items: [
+            "Today \u{00B7} Morning strip: Changed (your pick, idea 1). Before: five lines in two blocks \u{2014} the weather under the session card (two lines), then HRV \u{00B7} Sleep \u{00B7} Resting pulse \u{00B7} Body Battery (often two lines) and a line Garmin \u{00B7} this morning, read 07:12. Now: one strip of three lines under the sessions: the weather, the light, and HRV \u{00B7} Sleep \u{00B7} Pulse \u{00B7} Battery. A tap on the figures still shows all of them.",
+            "Today \u{00B7} Garmin dot: Changed. Before: a green dot and Garmin \u{00B7} this morning, read 07:12 every morning. Now: nothing when the numbers are from this morning (the normal case); a grey dot and Garmin \u{00B7} older numbers from \u{2026} only when they are old.",
+            "Today \u{00B7} Tomorrow: Changed (your pick, idea 2). Before: a TOMORROW tab and each of tomorrow's full session cards at the foot of Today. Now: one line on the same pale blue ground, for example Tomorrow Run 35m, or Strength 30m \u{00B7} Run 45m, or the rest day's name. A tap unfolds the cards in place, a second tap folds them; your iPhone remembers which.",
+            "Today \u{00B7} Next: line on the week card: Changed (your pick, idea 3). Before: it showed from 5 minutes behind and read Next: mark done anything you did; time you missed is gone, and a new week starts on Mon 21 Dec. Now: it shows from 30 minutes behind and reads Next: mark done what you did; missed time is gone, and a new week starts on Mon 21 Dec.",
+        ]),
         Release(version: "2.50.1 (139)", date: "16 December 2026", headline: "Today is tighter: four rows that held one button each are gone, and the empty gap is fixed", items: [
             "Today \u{00B7} Done: Changed (your ask, too much free space). Before: the green Done \u{00B7} 35m stood on its own row under today's session card. Now: it sits inside the card, in the bottom right corner beside 35m and Z2. When photos fill that corner, it stays under the card as before. Same one tap.",
             "Today \u{00B7} Not well: Changed. Before: on the way back from an illness, the small Not well button with the thermometer had its own row under the illness band. Now: it sits on the title row, at the right of Today. Same button, same question.",

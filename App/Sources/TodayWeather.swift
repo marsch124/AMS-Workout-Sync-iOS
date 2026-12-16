@@ -183,6 +183,8 @@ struct TodayWeatherLine: View {
     @AppStorage(WeatherSwitch.key) private var on = true
     let workout: Workout
     let mapping: Mapping
+    /* 2.51: the first line of Today's morning strip — no gap above, no room when empty. */
+    var inStrip = false
 
     var body: some View {
         let outdoor = on && OutdoorSession.isOutdoor(disciplineId: workout.discipline.id,
@@ -196,11 +198,11 @@ struct TodayWeatherLine: View {
                 }
                 .font(.footnote).foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 2).padding(.top, -6)
+                .padding(.horizontal, 2).padding(.top, inStrip ? 0 : -6)
                 .accessibilityElement(children: .contain)
             } else {
                 // Nothing to show: no room taken either (the page spaces its rows 14 apart).
-                Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)
+                Color.clear.frame(height: 0).padding(.top, inStrip ? 0 : -14).accessibilityHidden(true)
             }
         }
         .task(id: outdoor) { if outdoor { await model.refresh(day: store.today) } }

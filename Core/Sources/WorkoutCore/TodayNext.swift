@@ -47,7 +47,7 @@ public enum TodayNext {
     /* The week card when it says "behind": nothing is made up (rule L8), and the count starts afresh on Monday. */
     public static func weekBehind(today: String) -> String {
         let monday = PlanView.addDays(PlanView.weekStart(today), 7)
-        return "Next: mark done anything you did; time you missed is gone, and a new week starts on \(dayWords(monday))."
+        return "Next: mark done what you did; missed time is gone, and a new week starts on \(dayWords(monday))."
     }
 
     /* The Sunday card: it stays until Monday morning (Reminders.cardUntilMinutes). */

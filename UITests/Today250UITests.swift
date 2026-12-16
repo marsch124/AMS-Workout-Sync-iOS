@@ -67,6 +67,23 @@ final class Today250UITests: XCTestCase {
         XCTAssertGreaterThan(extra.frame.maxY, week.frame.minY - 40, "Extra workout is not in the week card's title row")
     }
 
+    /* 2.51: Tomorrow is one line at the foot; a tap unfolds its session card, a second tap folds it. */
+    func testTomorrowIsOneLineThatUnfolds() {
+        let app = launch(["AMSWS_TODAY": "2026-09-15", "AMSWS_NOTES": "1"])
+        let line = app.buttons["tomorrow-line"]
+        reveal(line, in: app)
+        XCTAssertTrue(line.waitForExistence(timeout: 15), "no Tomorrow line")
+        XCTAssertTrue(line.label.contains("Run"), "the Tomorrow line does not name the sport: \(line.label)")
+        let card = app.buttons["today-session-2026-09-16-run"]
+        if card.exists { line.tap() }              // the fold is remembered: start folded
+        XCTAssertFalse(card.exists, "tomorrow's card shows while folded")
+        line.tap()
+        reveal(card, in: app)
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "tomorrow's card did not unfold")
+        line.tap()
+        XCTAssertFalse(card.waitForExistence(timeout: 2), "tomorrow's card did not fold again")
+    }
+
     /* One week card: one line, no per cent; the sports unfold behind "Show sports" and fold again. */
     func testOneWeekCardWithOneLineAndTheSportsBehindATap() {
         let app = launch()

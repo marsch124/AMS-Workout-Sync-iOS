@@ -23,13 +23,14 @@ final class GarminMorningUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
-    /* The line shows the numbers with the dot beside its words; a tap opens the plate with its rows. */
+    /* The line shows the numbers (no dot line for this morning's, 2.51); a tap opens the plate with its rows. */
     func testTheLineShowsAndThePlateOpens() {
         let app = launch(["AMSWS_FAKE_GARMIN": "1"])
         let line = any(app, "morning-garmin")
         XCTAssertTrue(line.waitForExistence(timeout: 15), "the Garmin line did not show")
         XCTAssertTrue(line.label.contains("HRV 64"), "the line should say HRV 64, it said \(line.label)")
-        XCTAssertTrue(any(app, "morning-dot").exists, "no dot with its words")
+        // 2.51: this morning's numbers need no dot and no "read 07:12" line; only older numbers get one.
+        XCTAssertFalse(any(app, "morning-dot").exists, "a dot line on this morning's numbers")
 
         line.tap()
         XCTAssertTrue(any(app, "morning-plate").waitForExistence(timeout: 5), "the plate did not open")

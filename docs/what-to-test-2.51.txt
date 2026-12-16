@@ -1,0 +1,5 @@
+2.51 — Today, simpler still
+1. Under today's session: one morning strip — weather, light, then HRV · Sleep · Pulse · Battery. Tap the figures: all numbers open.
+2. With this morning's Garmin numbers there is no "Garmin · read …" line any more.
+3. At the foot: Tomorrow is one line, e.g. "Tomorrow Run 35m". Tap it: the cards unfold. Tap again: folded.
+4. Week card: the Next: line shows only when you are 30 minutes or more behind.
