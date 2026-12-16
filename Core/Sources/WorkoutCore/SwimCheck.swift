@@ -41,7 +41,7 @@ public enum SwimCheck {
     public static let buttonWords = "Send to Claude \u{00B7} about 3 cents"
     public static let didNotPass = "Claude\u{2019}s answer did not pass the app\u{2019}s check \u{2014} nothing shown."
     public static let nothingCame = "No answer came back. Nothing was kept."
-    public static let notOn = "Claude is resting: it is not switched on. Settings \u{2192} Claude."
+    public static let notOn = "Claude is resting: it is not switched on. Settings \u{203A} Connections \u{203A} Claude."
 
     public static func shelfKey(day: String) -> String { "coach/swimcheck/" + day }
 

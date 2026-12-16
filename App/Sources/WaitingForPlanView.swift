@@ -95,7 +95,7 @@ struct WaitingForPlanView: View {
         case .none:
             return (.none, "Your plan lives on your iPhone. Open Triathlon there once — it puts the plan in iCloud.", Theme.extraHour)
         case .excel:
-            return (.excel, "Your plan still lives in Excel. On your iPhone: Settings → Your plan → Move the plan into this app.", Theme.extraHour)
+            return (.excel, "Your plan still lives in Excel. On your iPhone: Settings › Your plan › Move the plan into this app.", Theme.extraHour)
         case .ready:
             if case .arrived(let sessions, let last, let from) = state {
                 var words = "Plan from \(from) · \(sessions) sessions"

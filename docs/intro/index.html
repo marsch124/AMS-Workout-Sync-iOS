@@ -3214,7 +3214,7 @@ CHAPTER({
       ${S.swm_frames ? `<div class="swm-frames" data-t="swm.frames">${[1, 2, 3, 4, 5, 6].map(n => `<span class="swm-frame"><i>${n}</i></span>`).join('')}</div>
         <span class="k-muted k-small" data-t="swm.sent">Six still pictures go to Anthropic; the video stays on your device.</span>` : ''}
       ${S.swm_frames && !S.swm_tips ? (S.swm_key ? btn('Send to Claude · about 3 cents', 'swm.send', { t: 'swm.send' })
-        : `<span class="k-muted k-small" data-t="swm.rest">Claude is resting: it is not switched on. Settings → Claude.</span>`) : ''}
+        : `<span class="k-muted k-small" data-t="swm.rest">Claude is resting: it is not switched on. Settings › Connections › Claude.</span>`) : ''}
       ${S.swm_tips ? TIPS.map((t, i) => `<div class="swm-tip swm-h${[0, 2, 4][i]}" data-t="swm.tip${i + 1}"><span class="swm-step"><i>${i + 1}</i><span>${esc(t[0])}</span></span>
         ${btn('Drill card: ' + card(t[1])[1], 'swm.tipcard', { arg: t[1], out: true, t: 'swm.tipdrill' + (i + 1) })}</div>`).join('') : ''}`,
   },
@@ -3404,7 +3404,7 @@ CHAPTER({
     },
     'lst.changes': S => `${K.back('Settings', 'lst.settings', { t: 'lst.back' })}
       <h1 class="k-h1">Changes to the plan</h1>
-      ${S.lst_changes.length ? '' : '<p class="lst-empty">No changes yet. Open a session and tap Change.</p>'}
+      ${S.lst_changes.length ? '' : '<p class="lst-empty">No changes yet. Open a session, tap More, then Change.</p>'}
       ${S.lst_changes.map((c, i) => {
         const newest = S.lst_changes.findIndex(x => x.sid === c.sid) === i;
         const word = { add: 'Added', remove: 'Taken out', change: 'Changed' }[c.kind];
@@ -3536,7 +3536,7 @@ CHAPTER({
       hint: 'Print is on the Sessions list and, on the iPad and the Mac, on Plan’s Week, Month and Year too.',
       robot: [['act', 'lst.printkind', 'this-month']] },
     { kind: 'look', head: 'Changes to the plan', shot: 'lst-05-changes', real: 'Settings › Changes to the plan',
-      text: 'This is the page <b>Changes to the plan</b> in Settings, while nothing has been changed: "No changes yet. Open a session and tap Change." Every change you make later is listed here, newest first.' },
+      text: 'This is the page <b>Changes to the plan</b> in Settings, while nothing has been changed: "No changes yet. Open a session, tap More, then Change." Every change you make later is listed here, newest first.' },
     { kind: 'try', head: 'Undo a change', set: { part: 'settings', screen: 'lst.changes' }, target: S => S.sheet ? 'lst.undoyes' : 'lst.undo:c2',
       text: 'Settings › <b>Changes to the plan</b> lists every change, newest first, with Before and Now. Press <b>Undo</b> on the top one and answer the question.',
       real: 'Settings › Changes to the plan', until: S => S.lst_changes[0].undone,
@@ -3921,7 +3921,7 @@ CHAPTER({
           <span class="k-small"><b>${w[3]}</b>${w[4] ? ' · <span class="k-muted">' + w[4] + '</span>' : ''}</span><span class="pmk-wbar"><i style="width:${w[6]}%"></i></span><span class="k-muted k-small">${w[5]}</span></button>`).join('')}
         <span class="k-muted k-small">The list goes on, week by week, to the end of the season.</span></div>
       ${btn('Switch to this plan', 'pmk.switchopen', { main: true, t: 'pmk.switchopen' })}<span class="k-muted k-small">You pick the first day and see what happens before anything changes.</span>
-      <span class="k-line">${btn('Change the settings', 'pmk.edit', { out: true })}${btn('Delete draft', 'pmk.del', { danger: true, t: 'pmk.del' })}</span>`; },
+      <span class="k-line">${btn('Change the settings', 'pmk.edit', { out: true })}${btn('Remove draft', 'pmk.del', { danger: true, t: 'pmk.del' })}</span>`; },
     'pmk.week': S => `${K.back('New plan', 'pmk.weekback', { t: 'pmk.weekback' })}
       <div class="pmk-hero pmk-amberhero" data-t="pmk.weekhead"><span class="pmk-cap">WEEK 1 · BASE 1</span><b class="pmk-big">Mon 21 Sep – Sun 27 Sep</b><span class="k-line"><b class="pmk-huge2">6h 00m</b><span class="k-small">planned · 10 sessions</span></span><span class="k-small">A draft: nothing here is in your plan yet.</span></div>
       ${SESSIONS.map(([day, list]) => `<div class="pmk-card pmk-plain"><span class="pmk-cap pmk-ink0">${day.toUpperCase()}</span>${list.map(m => `<span class="k-line">${K.sport(m[0], { size: 30 })}<span class="k-col pmk-sw"><b>${m[1]}</b><span class="k-small">${m[2]}</span><span class="k-muted k-small">${m[3]}</span></span></span>`).join('')}</div>`).join('')}`,
@@ -3939,8 +3939,8 @@ CHAPTER({
         ${btn('Switch from ' + f[1], 'pmk.swgo', { main: true, t: 'pmk.swgo' })}`}`; },
   },
   sheets: {
-    'pmk.del': S => `<h3>Delete this draft?</h3><span class="k-small">The draft goes on all your devices. Your plan is not changed.</span>
-      <div class="k-foot">${K.btn('Keep it', 'pmk.delkeep', { t: 'pmk.delkeep' })}${K.btn('Delete draft', 'pmk.delnow', { danger: true, t: 'pmk.delnow' })}</div>`,
+    'pmk.del': S => `<h3>Remove this draft?</h3><span class="k-small">The draft goes on all your devices. Your plan is not changed.</span>
+      <div class="k-foot">${K.btn('Keep it', 'pmk.delkeep', { t: 'pmk.delkeep' })}${K.btn('Remove draft', 'pmk.delnow', { danger: true, t: 'pmk.delnow' })}</div>`,
   },
   actions: {
     'pmk.note'() { toast('This row has its own chapter.'); },
@@ -4014,7 +4014,7 @@ CHAPTER({
     { kind: 'try', head: 'Ask Claude to look it over', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Ask Claude to look it over</b> (it needs your Claude key). Claude writes three lines and may pick a change from the rules’ own menu. Press <b>Use these changes</b>, or <b>Keep the draft as it is</b>.',
       target: S => S.pmk_ask === 1 ? 'pmk.use' : 'pmk.askc', until: S => S.pmk_ask === 2, ok: 'The draft is made again with the change, and a line says Taken. Claude only picks from what the rules allow; keeping the draft would have changed nothing.',
       robot: [['act', 'pmk.askc'], ['act', 'pmk.use']], real: 'needs Settings › Connections › Claude' },
-    { kind: 'try', head: 'Delete draft asks first', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Delete draft</b>. A question comes first: <b>Delete this draft?</b> Press <b>Keep it</b>.',
+    { kind: 'try', head: 'Remove draft asks first', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Remove draft</b>. A question comes first: <b>Remove this draft?</b> Press <b>Keep it</b>.',
       target: S => S.sheet ? 'pmk.delkeep' : 'pmk.del', until: S => S.pmk_delasked && !S.sheet && S.pmk_made, ok: 'Kept. Deleting would take the draft from all your devices, and your plan would still not change.',
       robot: [['act', 'pmk.del'], ['act', 'pmk.delkeep']] },
     { kind: 'look', head: 'Switch to this plan: the real page', shot: 'pmk-07-switch',
@@ -4210,7 +4210,7 @@ CHAPTER({
       ${S.mob_done ? '' : `<div style="margin-top:4px">${K.btn('Change 3 weeks', 'mob.change', { main: true, t: 'mob.change' })}</div>`}`,
     'mob.changes': S => `${K.back('Settings', 'mob.back', { t: 'mob.back' })}<h1 class="k-h1">Changes to the plan</h1>
       ${S.mob_done ? `<div class="k-card" data-t="mob.entry"><span class="k-line"><b class="k-small" style="color:var(--i-plan)">CHANGED</b><span class="k-muted k-small">16 Sep, 09:10</span>${S.mob_undone ? '<span class="k-muted k-small">Undone</span>' : `<button class="mob-undo" data-act="mob.undo" data-t="mob.undo">Undo</button>`}</span>
-        <b>Mobility and strength days</b><span class="mob-grey">10 sessions added, 5 moved</span></div>` : '<p class="k-muted">No changes yet. Open a session and tap Change.</p>'}`,
+        <b>Mobility and strength days</b><span class="mob-grey">10 sessions added, 5 moved</span></div>` : '<p class="k-muted">No changes yet. Open a session, tap More, then Change.</p>'}`,
     'mob.sess': S => `<h1 class="k-h1">Ticked sessions</h1><span class="mob-grey">Press a session to read the grey line that shows under it on Today and on its own page.</span>
       ${MOB_TICKS.map(t => `<button class="mob-row" data-act="mob.seen" data-arg="${t[0]}" data-t="mob.t-${t[0]}"><span class="k-line">${K.sport(t[2])}<span class="k-col"><span class="k-muted k-small">${t[1]}</span><b>${esc(t[3])}</b>${K.chip(t[4])}</span>${K.done()}</span>
         <span class="mob-grey">${esc(t[5])}</span>${S.mob_seen.includes(t[0]) ? `<span class="k-small">${esc(t[6])}</span>` : ''}</button>`).join('')}`,
@@ -6169,7 +6169,7 @@ CHAPTER({
       until: S => S.cla_touch, ok: 'The other choices show. From now on a late answer from Claude is thrown away, so the words never change under your finger.',
       robot: [['act', 'cla.other']] },
     { kind: 'look', head: 'When Claude cannot choose', shot: 'cla-04-cannot-choose',
-      text: 'If Anthropic refuses, the card still works and says so in one grey line under the reason: <b>Claude could not choose: Anthropic no longer accepts your key. Settings \u2192 Claude.</b> The same goes for no credit left and for the month\u2019s 12 US dollars used. In Settings › Connections the Claude row shows a red dot and says what to do.',
+      text: 'If Anthropic refuses, the card still works and says so in one grey line under the reason: <b>Claude could not choose: Anthropic no longer accepts your key. Settings › Connections › Claude.</b> The same goes for no credit left and for the month\u2019s 12 US dollars used. In Settings › Connections the Claude row shows a red dot and says what to do.',
       hint: 'It clears by itself at the next answer that works, or when you type a new key. When the 12 dollars are used, the row shows an orange circle instead: nothing for you to do until next month.' },
     { kind: 'try', head: 'Ask Claude for your week', text: 'On Sunday evening and Monday, Today can show a green card under the week card. Press <b>Write my week</b>.',
       set: { screen: 'cla.week', part: 'today', cla_key: true, cla_on: true }, target: 'cla.write', until: S => S.cla_week === 'written',
@@ -6457,9 +6457,9 @@ CHAPTER({
 /* The row's state, as Core's PlanSafety250 decides it (iCloud "Same on all devices" or a Dropbox copy at most 7 days old is proof). */
 const homState = S => !S.hom_lives ? { ok: false, title: 'Not checked yet', line: 'Your plan lives in the Excel file in Dropbox, so the app cannot check its copies' }
   : S.hom_cloud === 'same' ? { ok: true, title: 'Your plan is safe', line: 'In iCloud · safety copy from yesterday' }
-  : S.hom_cloud === 'working' || S.hom_cloud === 'waiting' ? { ok: false, title: 'Not checked yet', line: 'Not checked yet — iCloud is still sending your plan' }
-  : S.hom_cloud === 'off' ? { ok: false, title: 'Your plan needs a look', line: 'Your plan needs a look — iCloud is off and your copies are only on this device' }
-  : { ok: false, title: 'Your plan needs a look', line: 'Your plan needs a look — iCloud has a problem and your copies are only on this device' };
+  : S.hom_cloud === 'working' || S.hom_cloud === 'waiting' ? { ok: false, title: 'Not checked yet', line: 'iCloud is still sending your plan. Nothing to do: the app checks again by itself.' }
+  : S.hom_cloud === 'off' ? { ok: false, title: 'Your plan needs a look', line: 'iCloud is off and your copies are only on this device. Sign in to iCloud on this device, then open the app again.' }
+  : { ok: false, title: 'Your plan needs a look', line: 'iCloud has a problem and your copies are only on this device. Open iCloud on the next page to see what it needs.' };
 const homMark = st => st.ok ? `<span class="hom-tick">${icon('check')}</span>` : `<span class="hom-warn">${icon('alert')}</span>`;
 const homSafeRow = (S, act, t) => { const st = homState(S);
   return `<button class="k-card hom-saferow" data-act="${act}"${t ? ` data-t="${t}"` : ''}>${homMark(st)}<span class="k-col hom-words"><b>${esc(st.title)}</b><span class="k-small ${st.ok ? 'k-muted' : 'hom-warntext'}">${esc(st.line)}</span></span>${icon('right')}</button>`; };
@@ -6592,7 +6592,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'One row: is your plan safe?', shot: 'set-01-top',
-      text: 'Under Reminders and Connections one row says whether your plan is kept outside this device. A green tick and <b>Your plan is safe</b> show only with proof, such as <b>In iCloud · safety copy from today</b>. Otherwise an orange ! says <b>Your plan needs a look</b> and why, or <b>Not checked yet</b>.',
+      text: 'Under Reminders and Connections one row says whether your plan is kept outside this device. A green tick and <b>Your plan is safe</b> show only with proof, such as <b>In iCloud · safety copy from today</b>. Otherwise an orange ! says <b>Your plan needs a look</b>, with the reason and what to do, or <b>Not checked yet</b>.',
       hint: 'Away and My week shape stand above Reminders. Below the row comes the heading Your plan.', real: 'Settings, near the top' },
     { kind: 'try', head: 'Open Where your plan is kept', text: 'Press the row <b>Not checked yet</b>: iCloud is still sending the plan.',
       set: { screen: 'hom.settings', hom_lives: true }, target: 'hom.saferow', until: S => S.screen === 'hom.kept',

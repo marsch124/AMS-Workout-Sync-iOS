@@ -53,7 +53,7 @@ struct PhotoStrip: View {
                 .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
                 .accessibilityIdentifier("photo-add")
                 .photosPicker(isPresented: $choosing, selection: $picked, maxSelectionCount: 6, matching: .images)
-                Text("Kept as soon as you add one — on this phone only, not in the workbook, not in Dropbox. Save them out from Settings → Photos.")
+                Text("Kept as soon as you add one — on this phone only, not in the workbook, not in Dropbox. Save them out from Settings › Photos.")
                     .font(.caption).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -147,11 +147,11 @@ struct PhotoViewer: View {
                             HStack(spacing: 4) { Glyph(name: "icon-share", size: 20); Text("Send").font(.caption.weight(.semibold)) }
                         }
                     }
-                    Button(role: .destructive) { confirmDelete = true } label: { Text("Delete") }
+                    Button(role: .destructive) { confirmDelete = true } label: { Text("Remove") }
                 }
             }
-            .confirmationDialog("Delete this photo? It is the only copy.", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
+            .confirmationDialog("Remove this photo? It is the only copy.", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Remove", role: .destructive) {
                     photos.remove(current)
                     if let next = photos.photos(for: PhotoOwner(key: photo.workoutKey, disciplineId: photo.disciplineId, dayKey: photo.dayKey, title: photo.title, sheet: photo.sheet)).first {
                         current = next.id
@@ -299,7 +299,7 @@ struct PhotoSettings: View {
             Button("Bring in a zip") { importing = true }
                 .settingsButton(tint: Theme.today)
             if !photos.index.isEmpty {
-                Button("Delete all") { confirmDeleteAll = true }
+                Button("Remove all") { confirmDeleteAll = true }
                     .settingsButton(tint: Theme.danger)
                     .accessibilityIdentifier("photos-delete-all")
             }
@@ -321,8 +321,8 @@ struct PhotoSettings: View {
                 }
             }
             .sheet(item: $exportURL) { url in ShareSheet(items: [url]) }
-            .confirmationDialog("Delete every photo? They are the only copies.", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
-                Button("Delete all \(photos.index.count)", role: .destructive) { photos.removeAll() }
+            .confirmationDialog("Remove every photo? They are the only copies.", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
+                Button("Remove all \(photos.index.count)", role: .destructive) { photos.removeAll() }
                 Button("Keep them", role: .cancel) {}
             }
     }

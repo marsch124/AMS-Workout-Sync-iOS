@@ -126,7 +126,7 @@ CHAPTER({
           <span class="k-small"><b>${w[3]}</b>${w[4] ? ' · <span class="k-muted">' + w[4] + '</span>' : ''}</span><span class="pmk-wbar"><i style="width:${w[6]}%"></i></span><span class="k-muted k-small">${w[5]}</span></button>`).join('')}
         <span class="k-muted k-small">The list goes on, week by week, to the end of the season.</span></div>
       ${btn('Switch to this plan', 'pmk.switchopen', { main: true, t: 'pmk.switchopen' })}<span class="k-muted k-small">You pick the first day and see what happens before anything changes.</span>
-      <span class="k-line">${btn('Change the settings', 'pmk.edit', { out: true })}${btn('Delete draft', 'pmk.del', { danger: true, t: 'pmk.del' })}</span>`; },
+      <span class="k-line">${btn('Change the settings', 'pmk.edit', { out: true })}${btn('Remove draft', 'pmk.del', { danger: true, t: 'pmk.del' })}</span>`; },
     'pmk.week': S => `${K.back('New plan', 'pmk.weekback', { t: 'pmk.weekback' })}
       <div class="pmk-hero pmk-amberhero" data-t="pmk.weekhead"><span class="pmk-cap">WEEK 1 · BASE 1</span><b class="pmk-big">Mon 21 Sep – Sun 27 Sep</b><span class="k-line"><b class="pmk-huge2">6h 00m</b><span class="k-small">planned · 10 sessions</span></span><span class="k-small">A draft: nothing here is in your plan yet.</span></div>
       ${SESSIONS.map(([day, list]) => `<div class="pmk-card pmk-plain"><span class="pmk-cap pmk-ink0">${day.toUpperCase()}</span>${list.map(m => `<span class="k-line">${K.sport(m[0], { size: 30 })}<span class="k-col pmk-sw"><b>${m[1]}</b><span class="k-small">${m[2]}</span><span class="k-muted k-small">${m[3]}</span></span></span>`).join('')}</div>`).join('')}`,
@@ -144,8 +144,8 @@ CHAPTER({
         ${btn('Switch from ' + f[1], 'pmk.swgo', { main: true, t: 'pmk.swgo' })}`}`; },
   },
   sheets: {
-    'pmk.del': S => `<h3>Delete this draft?</h3><span class="k-small">The draft goes on all your devices. Your plan is not changed.</span>
-      <div class="k-foot">${K.btn('Keep it', 'pmk.delkeep', { t: 'pmk.delkeep' })}${K.btn('Delete draft', 'pmk.delnow', { danger: true, t: 'pmk.delnow' })}</div>`,
+    'pmk.del': S => `<h3>Remove this draft?</h3><span class="k-small">The draft goes on all your devices. Your plan is not changed.</span>
+      <div class="k-foot">${K.btn('Keep it', 'pmk.delkeep', { t: 'pmk.delkeep' })}${K.btn('Remove draft', 'pmk.delnow', { danger: true, t: 'pmk.delnow' })}</div>`,
   },
   actions: {
     'pmk.note'() { toast('This row has its own chapter.'); },
@@ -219,7 +219,7 @@ CHAPTER({
     { kind: 'try', head: 'Ask Claude to look it over', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Ask Claude to look it over</b> (it needs your Claude key). Claude writes three lines and may pick a change from the rules’ own menu. Press <b>Use these changes</b>, or <b>Keep the draft as it is</b>.',
       target: S => S.pmk_ask === 1 ? 'pmk.use' : 'pmk.askc', until: S => S.pmk_ask === 2, ok: 'The draft is made again with the change, and a line says Taken. Claude only picks from what the rules allow; keeping the draft would have changed nothing.',
       robot: [['act', 'pmk.askc'], ['act', 'pmk.use']], real: 'needs Settings › Connections › Claude' },
-    { kind: 'try', head: 'Delete draft asks first', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Delete draft</b>. A question comes first: <b>Delete this draft?</b> Press <b>Keep it</b>.',
+    { kind: 'try', head: 'Remove draft asks first', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Remove draft</b>. A question comes first: <b>Remove this draft?</b> Press <b>Keep it</b>.',
       target: S => S.sheet ? 'pmk.delkeep' : 'pmk.del', until: S => S.pmk_delasked && !S.sheet && S.pmk_made, ok: 'Kept. Deleting would take the draft from all your devices, and your plan would still not change.',
       robot: [['act', 'pmk.del'], ['act', 'pmk.delkeep']] },
     { kind: 'look', head: 'Switch to this plan: the real page', shot: 'pmk-07-switch',

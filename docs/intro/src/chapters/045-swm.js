@@ -75,7 +75,7 @@ CHAPTER({
       ${S.swm_frames ? `<div class="swm-frames" data-t="swm.frames">${[1, 2, 3, 4, 5, 6].map(n => `<span class="swm-frame"><i>${n}</i></span>`).join('')}</div>
         <span class="k-muted k-small" data-t="swm.sent">Six still pictures go to Anthropic; the video stays on your device.</span>` : ''}
       ${S.swm_frames && !S.swm_tips ? (S.swm_key ? btn('Send to Claude · about 3 cents', 'swm.send', { t: 'swm.send' })
-        : `<span class="k-muted k-small" data-t="swm.rest">Claude is resting: it is not switched on. Settings → Claude.</span>`) : ''}
+        : `<span class="k-muted k-small" data-t="swm.rest">Claude is resting: it is not switched on. Settings › Connections › Claude.</span>`) : ''}
       ${S.swm_tips ? TIPS.map((t, i) => `<div class="swm-tip swm-h${[0, 2, 4][i]}" data-t="swm.tip${i + 1}"><span class="swm-step"><i>${i + 1}</i><span>${esc(t[0])}</span></span>
         ${btn('Drill card: ' + card(t[1])[1], 'swm.tipcard', { arg: t[1], out: true, t: 'swm.tipdrill' + (i + 1) })}</div>`).join('') : ''}`,
   },

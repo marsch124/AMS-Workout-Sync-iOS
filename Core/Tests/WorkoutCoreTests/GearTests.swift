@@ -16,7 +16,6 @@ final class GearTests: XCTestCase {
         let c = shoe.count(runs)
         XCTAssertEqual(c.km, 100 + 12 + 8)            // the 2 March run was before the date
         XCTAssertEqual(c.sessions, 3); XCTAssertEqual(c.withoutDistance, 1)
-        XCTAssertEqual(shoe.countWords(c), "3 runs, 1 without a distance")
     }
 
     func testSwitchingTheShoeInUseMidMonthSplitsTheRuns() {
@@ -52,6 +51,6 @@ final class GearTests: XCTestCase {
         let g = try JSONDecoder().decode(GearItem.self, from: Data(#"{"name":"Old","kind":"scooter","limitKm":0}"#.utf8))
         XCTAssertEqual(g.kind, .other); XCTAssertNil(g.limitKm)
         XCTAssertEqual(g.count(runs).km, 0)
-        XCTAssertEqual(g.countWords(g.count(runs)), "Counts only the kilometres you gave it")
+        XCTAssertEqual(g.count(runs).sessions, 0)
     }
 }

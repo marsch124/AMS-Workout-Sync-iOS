@@ -203,11 +203,14 @@ struct TodayActionsArea: View {
     var body: some View {
         let lines = TodayActions.shown(log.actions, today: store.today)
         if lines.isEmpty {
-            // Nothing to show: no room taken either (the page spaces its rows 14 apart).
-            Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)
-                #if DEBUG
-                .onAppear { log.debugSeed(today: store.today) }
-                #endif
+            // Nothing to show: NO view at all (2.51.1). The old empty row with a top padding of −14 still
+            // took two of the page's 14-point gaps, so Today had about 28 points of nothing under the session card.
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["AMSWS_ACTIONS"] != nil {
+                Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)
+                    .onAppear { log.debugSeed(today: store.today) }
+            }
+            #endif
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(lines.enumerated()), id: \.element.id) { i, a in

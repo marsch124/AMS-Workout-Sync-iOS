@@ -1,21 +1,6 @@
 import SwiftUI
 import WorkoutCore
 
-/* The row in Settings: one line, leads to the page. */
-struct ClaudeSettingsEntry: View {
-    @ObservedObject private var client = ClaudeClient.shared
-    var body: some View {
-        NavigationLink { ClaudeSettingsView() } label: {
-            SettingsRow(title: "Claude",
-                        sub: client.isOn ? (client.trouble.map { "On, but not choosing · " + $0.rowWords } ?? "On · \(client.monthLine)")
-                                         : "Off · lets Claude choose among the suggestions, and shares your plan as text",
-                        chevron: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("settings-claude")
-    }
-}
-
 /*
  * Claude built in. The rule book decides whether a suggestion appears and
  * writes its menu; Claude may only pick one item of it and word the reason.

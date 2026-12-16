@@ -119,7 +119,7 @@ struct TodayView: View {
 
             if view.plan.isEmpty {
                 // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
-                Text("No plan yet — Settings → Your plan brings it in.")
+                Text("No plan yet — Settings › Your plan brings it in.")
                     .font(.subheadline).foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 2)
@@ -746,7 +746,8 @@ struct WeekKey: View {
             // The one line under the name, which the card's shapes cannot say for themselves.
             Text("Under \u{201C}This week\u{201D}: the time done of the time planned, and whether that is less than planned so far, as planned, or more. A session planned for today counts only once you have marked it done, or from tomorrow.")
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-            Text("+1h extra (amber), under Show sports: time outside the plan that counts as training.")
+            // 2.51.1: the key says what the card really shows (before: "+1h extra (amber)").
+            Text("Show sports unfolds the card; an amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(sports, id: \.0) { id, label in

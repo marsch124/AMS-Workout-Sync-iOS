@@ -101,7 +101,7 @@ CHAPTER({
     },
     'lst.changes': S => `${K.back('Settings', 'lst.settings', { t: 'lst.back' })}
       <h1 class="k-h1">Changes to the plan</h1>
-      ${S.lst_changes.length ? '' : '<p class="lst-empty">No changes yet. Open a session and tap Change.</p>'}
+      ${S.lst_changes.length ? '' : '<p class="lst-empty">No changes yet. Open a session, tap More, then Change.</p>'}
       ${S.lst_changes.map((c, i) => {
         const newest = S.lst_changes.findIndex(x => x.sid === c.sid) === i;
         const word = { add: 'Added', remove: 'Taken out', change: 'Changed' }[c.kind];
@@ -233,7 +233,7 @@ CHAPTER({
       hint: 'Print is on the Sessions list and, on the iPad and the Mac, on Plan’s Week, Month and Year too.',
       robot: [['act', 'lst.printkind', 'this-month']] },
     { kind: 'look', head: 'Changes to the plan', shot: 'lst-05-changes', real: 'Settings › Changes to the plan',
-      text: 'This is the page <b>Changes to the plan</b> in Settings, while nothing has been changed: "No changes yet. Open a session and tap Change." Every change you make later is listed here, newest first.' },
+      text: 'This is the page <b>Changes to the plan</b> in Settings, while nothing has been changed: "No changes yet. Open a session, tap More, then Change." Every change you make later is listed here, newest first.' },
     { kind: 'try', head: 'Undo a change', set: { part: 'settings', screen: 'lst.changes' }, target: S => S.sheet ? 'lst.undoyes' : 'lst.undo:c2',
       text: 'Settings › <b>Changes to the plan</b> lists every change, newest first, with Before and Now. Press <b>Undo</b> on the top one and answer the question.',
       real: 'Settings › Changes to the plan', until: S => S.lst_changes[0].undone,

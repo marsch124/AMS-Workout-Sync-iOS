@@ -51,8 +51,8 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
     /* On the suggestion card, under the reason. */
     public var cardLine: String {
         switch self {
-        case .keyRefused: return "Claude could not choose: Anthropic no longer accepts your key. Settings \u{2192} Claude."
-        case .noCredit: return "Claude could not choose: your Anthropic account has no credit left. Settings \u{2192} Claude."
+        case .keyRefused: return "Claude could not choose: Anthropic no longer accepts your key. Settings \u{203A} Connections \u{203A} Claude."
+        case .noCredit: return "Claude could not choose: your Anthropic account has no credit left. Settings \u{203A} Connections \u{203A} Claude."
         case .capReached: return "Claude could not choose: this month\u{2019}s 12 US dollars are used."
         case .notUnderstood: return "Claude could not choose: it no longer answers this version of the app. Update the app."
         }
@@ -61,8 +61,8 @@ public enum ClaudeTrouble: String, Codable, Sendable, Equatable, CaseIterable {
     /* Where the week review or the questions page would have a button: one calm line instead. */
     public var restLine: String {
         switch self {
-        case .keyRefused: return "Claude is resting: Anthropic no longer accepts your key. Settings \u{2192} Claude."
-        case .noCredit: return "Claude is resting: your Anthropic account has no credit left. Settings \u{2192} Claude."
+        case .keyRefused: return "Claude is resting: Anthropic no longer accepts your key. Settings \u{203A} Connections \u{203A} Claude."
+        case .noCredit: return "Claude is resting: your Anthropic account has no credit left. Settings \u{203A} Connections \u{203A} Claude."
         case .capReached: return "Claude is resting: this month\u{2019}s 12 US dollars are used."
         case .notUnderstood: return "Claude is resting: it no longer answers this version of the app. Update the app."
         }

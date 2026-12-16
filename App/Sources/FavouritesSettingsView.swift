@@ -27,7 +27,7 @@ struct FavouritesSettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 head(list.count)
                 if list.isEmpty {
-                    Text("No favourites yet. Open a session and tap Save as favourite.")
+                    Text("No favourites yet. Open a session, tap More, then Save as favourite.")
                         .font(.callout).foregroundStyle(Theme.secondary)
                         .accessibilityIdentifier("favourites-empty")
                 } else {

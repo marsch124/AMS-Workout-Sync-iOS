@@ -29,14 +29,14 @@ enum GuideContent {
             .plain("AMS Triathlon Training holds your training plan on your iPhone, iPad and Mac."),
             .plain("It used to be called Workout Sync; it is the same app with the same data."),
             .plain("The plan lives in the app now, and your Excel file is no longer followed."),
-            .plain("An iPhone that still reads Excel shows Move the plan into this app in Settings → Your plan."),
+            .plain("An iPhone that still reads Excel shows Move the plan into this app in Settings › Your plan."),
             .plain("The iPhone has six tabs: Today, Sessions, Body, Coach, Progress and Settings, each in its own colour with a mark of its page."),
             .plain("Swipe between the tabs or tap one; tapping the tab you are on brings you back to its first screen."),
             .plain("On iPad and Mac the tabs are a list down the left: Today, Plan, Body, Coach, Progress and Settings; Plan holds the Sessions list."),
         ]),
-        // 2.51: circles placed on the retaken picture (1 Done button, 2 session card, 3 morning strip, 4 faces, 5 week line).
+        // 2.51.1: circles 3–5 moved up 14 points with the strip, the faces and the week (the empty row under the card is gone).
         GuideSection(id: "today", title: "Today", picture: "today",
-                     marks: [GuideMark(1, 222, 156), GuideMark(2, 355, 65), GuideMark(3, 345, 232), GuideMark(4, 215, 306), GuideMark(5, 205, 368)], lines: [
+                     marks: [GuideMark(1, 222, 156), GuideMark(2, 355, 65), GuideMark(3, 345, 218), GuideMark(4, 215, 292), GuideMark(5, 205, 354)], lines: [
             .n(1, "Today's session comes first; its green Done · 45m, in the card's corner, marks it done exactly as planned, in one tap."),
             .n(2, "Tap the card to open the session; Why: says what it is for."),
             .n(3, "The morning strip: the weather for an outdoor session, then HRV, sleep, pulse and Battery from Garmin; a bracket says how far each sits from your own normal, and a tap shows more."),
@@ -401,7 +401,7 @@ enum GuideContent {
             .n(1, "Away and My week shape come first, the things you change most."),
             .n(2, "Connections: everything the app reads from outside; a tap on a row there opens its page."),
             .n(3, "Your plan is safe, with a green tick, only with proof, for example In iCloud · safety copy from today."),
-            .n(4, "Otherwise an orange ! says Your plan needs a look and why, or Not checked yet while iCloud is still sending."),
+            .n(4, "Otherwise an orange ! says Your plan needs a look, with the reason and what to do, or Not checked yet while iCloud is still sending."),
             .n(5, "Reminders: the evening, Sunday and missed-session notices."),
             .n(6, "Your plan: Mobility and strength, Drill cards, Favourite sessions, Changes to the plan, Suggestions and Make a new plan."),
             .plain("A tap on Your plan is safe opens Where your plan is kept, with iCloud, Safety copies and the spreadsheet copy."),
@@ -493,7 +493,7 @@ enum GuideContent {
         ]),
         GuideSection(id: "plansafe", title: "Where your plan is kept", picture: "plansafe", lines: [
             .plain("Settings › Your plan is safe opens this page."),
-            .plain("At the top it says the same as the row: safe with its proof, needs a look with the reason, or not checked yet."),
+            .plain("At the top it says the same as the row: safe with its proof, needs a look with the reason and what to do, or not checked yet."),
             .plain("Proof is only iCloud saying Same on all devices, or a copy in Dropbox that was really saved."),
             .plain("Safety copies and the spreadsheet copy are named too, but alone they never count: they sit on this device."),
             .plain("iCloud opens the page about the same plan on all your devices."),
@@ -539,7 +539,7 @@ enum GuideContent {
             .plain("A morning answer given in either app is taken over; change it in the app that gave it."),
             .plain("A finished strength workout in Workout Companion or on your Garmin ticks a planned strength session for you."),
             .plain("Stretching in Magic Morning ticks a planned mobility session, and ticks only mark done; Not done after all takes it back."),
-            .plain("A gym session on a day without planned strength is added as an Extra workout, and you can delete it."),
+            .plain("A gym session on a day without planned strength is added as an Extra workout, and you can remove it."),
             .plain("Deck Mate and PARAGON read a small note of today's session, with no health numbers."),
         ]),
         GuideSection(id: "moreways", title: "Keys, Siri, calendar and sharing", lines: [
@@ -672,7 +672,7 @@ enum GuideContent {
             .plain("Orange exclamation circle on Your way back: an easy session went hard (effort 7 or more)."),
             .head("Settings"),
             .plain("Green tick on Your plan is safe: proven safe — iCloud says Same on all devices, or the copy in Dropbox was really saved."),
-            .plain("Orange exclamation circle on that row: Your plan needs a look, or not checked yet; the line under it says why."),
+            .plain("Orange exclamation circle on that row: Your plan needs a look, or not checked yet; the line under it says why and what to do."),
             .head("Connections"),
             .plain("Green dot: read fine."),
             .plain("Orange exclamation circle: not read lately, or a hiccup that passes by itself; nothing to do."),

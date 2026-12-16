@@ -53,23 +53,25 @@ final class PlanSafe250Tests: XCTestCase {
 
     func testICloudOffAndOldSafetyCopy() {
         let s = state(facts(cloud: .off, newest: "2026-12-06"))
-        XCTAssertEqual(s, .attention("Your plan needs a look — iCloud is off and the newest safety copy is 9 days old"))
+        XCTAssertEqual(s, .attention("iCloud is off and the newest safety copy is 9 days old. Sign in to iCloud on this device, then open the app again."))
         XCTAssertEqual(PlanSafety250.title(s), "Your plan needs a look")
+        // 2.51.1: the line never repeats the title.
+        XCTAssertFalse(PlanSafety250.line(s).contains("needs a look"))
         XCTAssertFalse(s.isSafe)
     }
 
     func testICloudOffWithFreshCopySaysOnlyOnThisDevice() {
-        XCTAssertEqual(state(facts(cloud: .off)), .attention("Your plan needs a look — iCloud is off and your copies are only on this device"))
+        XCTAssertEqual(state(facts(cloud: .off)), .attention("iCloud is off and your copies are only on this device. Sign in to iCloud on this device, then open the app again."))
     }
 
     func testICloudProblemAndNoSafetyCopy() {
         XCTAssertEqual(state(facts(cloud: .trouble("Two different plans"), copies: 0, newest: nil)),
-                       .attention("Your plan needs a look — iCloud has a problem and there is no safety copy yet"))
+                       .attention("iCloud has a problem and there is no safety copy yet. Open iCloud on the next page to see what it needs."))
     }
 
     func testFailedDropboxCopyIsNotProof() {
         XCTAssertEqual(state(facts(cloud: .off, dropbox: .failed(daysAgo(1)))),
-                       .attention("Your plan needs a look — iCloud is off, the copy in Dropbox could not be saved and your copies are only on this device"))
+                       .attention("iCloud is off, the copy in Dropbox could not be saved and your copies are only on this device. Sign in to iCloud on this device, then open the app again."))
     }
 
     func testDropboxNotYetSavedIsNotProof() {
@@ -80,8 +82,9 @@ final class PlanSafe250Tests: XCTestCase {
 
     func testICloudStillOnItsWayIsNotCheckedYet() {
         let s = state(facts(cloud: .onItsWay))
-        XCTAssertEqual(s, .unknown("Not checked yet — iCloud is still sending your plan"))
+        XCTAssertEqual(s, .unknown("iCloud is still sending your plan. Nothing to do: the app checks again by itself."))
         XCTAssertEqual(PlanSafety250.title(s), "Not checked yet")
+        XCTAssertFalse(PlanSafety250.line(s).contains("Not checked yet"))
     }
 
     func testPlanInExcelOrNotArrivedCannotBeChecked() {

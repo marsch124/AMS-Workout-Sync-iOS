@@ -150,7 +150,7 @@ CHAPTER({
       until: S => S.cla_touch, ok: 'The other choices show. From now on a late answer from Claude is thrown away, so the words never change under your finger.',
       robot: [['act', 'cla.other']] },
     { kind: 'look', head: 'When Claude cannot choose', shot: 'cla-04-cannot-choose',
-      text: 'If Anthropic refuses, the card still works and says so in one grey line under the reason: <b>Claude could not choose: Anthropic no longer accepts your key. Settings \u2192 Claude.</b> The same goes for no credit left and for the month\u2019s 12 US dollars used. In Settings › Connections the Claude row shows a red dot and says what to do.',
+      text: 'If Anthropic refuses, the card still works and says so in one grey line under the reason: <b>Claude could not choose: Anthropic no longer accepts your key. Settings › Connections › Claude.</b> The same goes for no credit left and for the month\u2019s 12 US dollars used. In Settings › Connections the Claude row shows a red dot and says what to do.',
       hint: 'It clears by itself at the next answer that works, or when you type a new key. When the 12 dollars are used, the row shows an orange circle instead: nothing for you to do until next month.' },
     { kind: 'try', head: 'Ask Claude for your week', text: 'On Sunday evening and Monday, Today can show a green card under the week card. Press <b>Write my week</b>.',
       set: { screen: 'cla.week', part: 'today', cla_key: true, cla_on: true }, target: 'cla.write', until: S => S.cla_week === 'written',

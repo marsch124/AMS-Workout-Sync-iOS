@@ -1,21 +1,6 @@
 import SwiftUI
 import WorkoutCore
 
-/* The row in Settings, under Apple Health: one line, leads to the page. */
-struct GarminSettingsEntry: View {
-    @ObservedObject private var reader = GarminReader.shared
-    var body: some View {
-        NavigationLink { GarminSettingsView() } label: {
-            SettingsRow(title: reader.keySaved ? "Garmin · connected" : "Garmin · not connected",
-                        sub: reader.keySaved ? "Today and Body show your Garmin numbers"
-                                             : "Overnight HRV, sleep, Body Battery and stress from your Garmin watch",
-                        chevron: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("settings-garmin")
-    }
-}
-
 /*
  * Connect Garmin once: he makes a personal key at connect.garmin.com and
  * pastes it here. It goes to the Keychain and is shown only as dots after

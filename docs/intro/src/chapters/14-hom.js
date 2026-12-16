@@ -6,9 +6,9 @@
 /* The row's state, as Core's PlanSafety250 decides it (iCloud "Same on all devices" or a Dropbox copy at most 7 days old is proof). */
 const homState = S => !S.hom_lives ? { ok: false, title: 'Not checked yet', line: 'Your plan lives in the Excel file in Dropbox, so the app cannot check its copies' }
   : S.hom_cloud === 'same' ? { ok: true, title: 'Your plan is safe', line: 'In iCloud · safety copy from yesterday' }
-  : S.hom_cloud === 'working' || S.hom_cloud === 'waiting' ? { ok: false, title: 'Not checked yet', line: 'Not checked yet — iCloud is still sending your plan' }
-  : S.hom_cloud === 'off' ? { ok: false, title: 'Your plan needs a look', line: 'Your plan needs a look — iCloud is off and your copies are only on this device' }
-  : { ok: false, title: 'Your plan needs a look', line: 'Your plan needs a look — iCloud has a problem and your copies are only on this device' };
+  : S.hom_cloud === 'working' || S.hom_cloud === 'waiting' ? { ok: false, title: 'Not checked yet', line: 'iCloud is still sending your plan. Nothing to do: the app checks again by itself.' }
+  : S.hom_cloud === 'off' ? { ok: false, title: 'Your plan needs a look', line: 'iCloud is off and your copies are only on this device. Sign in to iCloud on this device, then open the app again.' }
+  : { ok: false, title: 'Your plan needs a look', line: 'iCloud has a problem and your copies are only on this device. Open iCloud on the next page to see what it needs.' };
 const homMark = st => st.ok ? `<span class="hom-tick">${icon('check')}</span>` : `<span class="hom-warn">${icon('alert')}</span>`;
 const homSafeRow = (S, act, t) => { const st = homState(S);
   return `<button class="k-card hom-saferow" data-act="${act}"${t ? ` data-t="${t}"` : ''}>${homMark(st)}<span class="k-col hom-words"><b>${esc(st.title)}</b><span class="k-small ${st.ok ? 'k-muted' : 'hom-warntext'}">${esc(st.line)}</span></span>${icon('right')}</button>`; };
@@ -141,7 +141,7 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'One row: is your plan safe?', shot: 'set-01-top',
-      text: 'Under Reminders and Connections one row says whether your plan is kept outside this device. A green tick and <b>Your plan is safe</b> show only with proof, such as <b>In iCloud · safety copy from today</b>. Otherwise an orange ! says <b>Your plan needs a look</b> and why, or <b>Not checked yet</b>.',
+      text: 'Under Reminders and Connections one row says whether your plan is kept outside this device. A green tick and <b>Your plan is safe</b> show only with proof, such as <b>In iCloud · safety copy from today</b>. Otherwise an orange ! says <b>Your plan needs a look</b>, with the reason and what to do, or <b>Not checked yet</b>.',
       hint: 'Away and My week shape stand above Reminders. Below the row comes the heading Your plan.', real: 'Settings, near the top' },
     { kind: 'try', head: 'Open Where your plan is kept', text: 'Press the row <b>Not checked yet</b>: iCloud is still sending the plan.',
       set: { screen: 'hom.settings', hom_lives: true }, target: 'hom.saferow', until: S => S.screen === 'hom.kept',

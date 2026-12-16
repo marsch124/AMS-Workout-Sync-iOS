@@ -19,8 +19,8 @@ enum PlanSafeFacts {
         #if DEBUG
         switch ProcessInfo.processInfo.environment["AMSWS_SAFE"] {
         case "safe": return .safe(["In iCloud", "safety copy from today"])
-        case "attention": return .attention("Your plan needs a look \u{2014} iCloud is off and the newest safety copy is 9 days old")
-        case "unknown": return .unknown("Not checked yet \u{2014} iCloud is still sending your plan")
+        case "attention": return .attention("iCloud is off and the newest safety copy is 9 days old. Sign in to iCloud on this device, then open the app again.")
+        case "unknown": return .unknown(PlanSafety250.stillSending)
         default: break
         }
         #endif

@@ -24,7 +24,7 @@ CHAPTER({
       ${S.mob_done ? '' : `<div style="margin-top:4px">${K.btn('Change 3 weeks', 'mob.change', { main: true, t: 'mob.change' })}</div>`}`,
     'mob.changes': S => `${K.back('Settings', 'mob.back', { t: 'mob.back' })}<h1 class="k-h1">Changes to the plan</h1>
       ${S.mob_done ? `<div class="k-card" data-t="mob.entry"><span class="k-line"><b class="k-small" style="color:var(--i-plan)">CHANGED</b><span class="k-muted k-small">16 Sep, 09:10</span>${S.mob_undone ? '<span class="k-muted k-small">Undone</span>' : `<button class="mob-undo" data-act="mob.undo" data-t="mob.undo">Undo</button>`}</span>
-        <b>Mobility and strength days</b><span class="mob-grey">10 sessions added, 5 moved</span></div>` : '<p class="k-muted">No changes yet. Open a session and tap Change.</p>'}`,
+        <b>Mobility and strength days</b><span class="mob-grey">10 sessions added, 5 moved</span></div>` : '<p class="k-muted">No changes yet. Open a session, tap More, then Change.</p>'}`,
     'mob.sess': S => `<h1 class="k-h1">Ticked sessions</h1><span class="mob-grey">Press a session to read the grey line that shows under it on Today and on its own page.</span>
       ${MOB_TICKS.map(t => `<button class="mob-row" data-act="mob.seen" data-arg="${t[0]}" data-t="mob.t-${t[0]}"><span class="k-line">${K.sport(t[2])}<span class="k-col"><span class="k-muted k-small">${t[1]}</span><b>${esc(t[3])}</b>${K.chip(t[4])}</span>${K.done()}</span>
         <span class="mob-grey">${esc(t[5])}</span>${S.mob_seen.includes(t[0]) ? `<span class="k-small">${esc(t[6])}</span>` : ''}</button>`).join('')}`,

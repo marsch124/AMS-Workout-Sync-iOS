@@ -479,8 +479,8 @@ struct PlanDraftPage: View {
         .background(DraftHue.ground.ignoresSafeArea())
         .navigationTitle("New plan")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Delete this draft?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete draft", role: .destructive) {
+        .confirmationDialog("Remove this draft?", isPresented: $deleting, titleVisibility: .visible) {
+            Button("Remove draft", role: .destructive) {
                 PlanDraftShelf.delete()
                 dismiss()
             }
@@ -596,7 +596,7 @@ struct PlanDraftPage: View {
                     .accessibilityIdentifier("pm-claude-taken")
             }
             if !client.canWrite {
-                Text("Claude is off. Settings \u{2192} Claude turns it on; the draft is made by the rules either way.")
+                Text("Claude is off. Settings \u{203A} Connections \u{203A} Claude turns it on; the draft is made by the rules either way.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .accessibilityIdentifier("pm-claude-off")
             } else if let trouble = client.trouble {
@@ -696,7 +696,7 @@ struct PlanDraftPage: View {
                 Button("Change the settings") { edit() }
                     .settingsButton(tint: DraftHue.fill)
                     .accessibilityIdentifier("pm-edit")
-                Button("Delete draft") { deleting = true }
+                Button("Remove draft") { deleting = true }
                     .settingsButton(tint: Theme.danger)
                     .accessibilityIdentifier("pm-delete")
             }
@@ -1008,7 +1008,7 @@ struct PlanSwitchPage: View {
                 Text("The draft\u{2019}s \(p.leftOut) sessions before that day are left out.")
                     .font(.subheadline).foregroundStyle(Theme.text)
             }
-            Text("A safety copy of your plan is kept first (Settings \u{2192} Safety copies). One Undo takes the whole switch back.")
+            Text("A safety copy of your plan is kept first (Settings \u{203A} Your plan is safe \u{203A} Safety copies). One Undo takes the whole switch back.")
                 .font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)

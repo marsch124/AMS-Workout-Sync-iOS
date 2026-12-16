@@ -257,7 +257,7 @@ struct SleepDebtCard: View {
                         rows: nights.reversed().map { n in
                             (Dates.short(n.day), n.sleptMinutes.map { "\(formatDuration($0 * 60)) of \(BodyHealth.needText(n.needMinutes))" } ?? "no reading")
                         },
-                        note: own.map { "Sleep and naps against your own need of \(BodyHealth.needText($0)) a night (Settings \u{203A} Your zones \u{203A} Sleep need). A night without the watch is left out." }
+                        note: own.map { "Sleep and naps against your own need of \(BodyHealth.needText($0)) a night (Settings \u{203A} Sleep need, under Your zones). A night without the watch is left out." }
                             ?? "Sleep and naps against the need Garmin gives for each night (8h where it gives none). A night without the watch is left out.",
                         id: "body-sleep-debt-sheet")
         }

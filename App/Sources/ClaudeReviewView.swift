@@ -133,7 +133,7 @@ struct ClaudeReviewCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("claude-review-line-\(i + 1)")
                     }
-                    Text("Written by Claude from this week\u{2019}s numbers. Kept under Settings \u{2192} Connections \u{2192} Claude.")
+                    Text("Written by Claude from this week\u{2019}s numbers. Kept under Settings \u{203A} Connections \u{203A} Claude.")
                         .font(.caption).foregroundStyle(Theme.secondary)
                 } else {
                     Text(ClaudeReview.sentWords + " " + ClaudeReview.costWords)

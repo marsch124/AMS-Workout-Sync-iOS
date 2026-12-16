@@ -14,7 +14,7 @@ struct PlanChangesView: View {
             let changes = store.planChanges
             VStack(alignment: .leading, spacing: 8) {
                 if changes.isEmpty {
-                    Text("No changes yet. Open a session and tap Change.")
+                    Text("No changes yet. Open a session, tap More, then Change.")
                         .font(.callout).foregroundStyle(Theme.secondary)
                         .accessibilityIdentifier("changes-empty")
                 }

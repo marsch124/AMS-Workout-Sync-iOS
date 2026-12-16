@@ -1,0 +1,6 @@
+2.51.1 — small fixes
+1. Today: the gap between today's session card and the morning strip is the normal size now (it was about twice as big).
+2. Settings › Photos and a photo: the buttons say Remove and Remove all (before: Delete). Make a new plan: Remove draft.
+3. Settings › Changes to the plan (when empty) and Favourite sessions (when empty): "Open a session, tap More, then …".
+4. This week › Key: the amber line names "+31m in extra workouts, outside the plan", as the card says it.
+5. If Settings shows "Your plan needs a look": the line under it says the reason and what to do, not the title again.

@@ -156,14 +156,6 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         if retired, let f = finalKm { km = f }
         return GearCount(km: km, sessions: n, withoutDistance: without)
     }
-
-    /* "14 runs, 3 without a distance"; Other says what it counts. */
-    public func countWords(_ c: GearCount) -> String {
-        guard kind.sport != nil else { return "Counts only the kilometres you gave it" }
-        if c.sessions == 0 { return "No \(kind == .shoes ? "runs" : "rides") logged yet" }
-        return c.withoutDistance > 0 ? "\(kind.sessionsWord(c.sessions)), \(c.withoutDistance) without a distance"
-                                      : kind.sessionsWord(c.sessions)
-    }
 }
 
 public enum GearSet {

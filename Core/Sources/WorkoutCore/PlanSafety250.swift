@@ -54,7 +54,7 @@ public enum PlanSafety250 {
 
     public enum State: Equatable {
         case safe([String])         // the proof, a few words each: "In iCloud", "safety copy from today"
-        case attention(String)      // what is wrong, in one plain sentence
+        case attention(String)      // what is wrong, then what to do (2.51.1: no longer repeats the title)
         case unknown(String)        // why the app cannot tell yet
 
         public var isSafe: Bool { if case .safe = self { return true }; return false }
@@ -88,7 +88,7 @@ public enum PlanSafety250 {
 
         // No copy outside this device is proven.
         if f.cloud == .onItsWay, !isFailed(f.dropbox) {
-            return .unknown("Not checked yet \u{2014} iCloud is still sending your plan")
+            return .unknown(stillSending)
         }
         var why: [String] = []
         switch f.cloud {
@@ -103,7 +103,25 @@ public enum PlanSafety250 {
         case .old(let days): why.append("the newest safety copy is \(days) days old")
         case .fresh: why.append("your copies are only on this device")
         }
-        return .attention("Your plan needs a look \u{2014} " + joined(why))
+        // 2.51.1: the title already says "Your plan needs a look" — the line gives the reason, then what to do.
+        return .attention(capitalised(joined(why)) + ". " + whatToDo(f.cloud))
+    }
+
+    /* 2.51.1: the line under "Not checked yet" (before: it repeated "Not checked yet"). */
+    public static let stillSending = "iCloud is still sending your plan. Nothing to do: the app checks again by itself."
+
+    /* What he can do about it, in one sentence (2.51.1). */
+    static func whatToDo(_ cloud: Cloud) -> String {
+        switch cloud {
+        case .off: return "Sign in to iCloud on this device, then open the app again."
+        case .trouble: return "Open iCloud on the next page to see what it needs."
+        case .onItsWay, .same: return "The app tries the Dropbox copy again the next time you open it."
+        }
+    }
+
+    private static func capitalised(_ s: String) -> String {
+        guard let first = s.first, !s.hasPrefix("iCloud") else { return s }
+        return first.uppercased() + s.dropFirst()
     }
 
     /* The row's title for each state. */
