@@ -1,7 +1,17 @@
-/* Chapter 14 — Where your plan lives. The plan lives in the app (moved in from Excel), iCloud keeps every device in step
-   (Settings › iCloud, the dot, the page an iPad shows before the plan has arrived), what follows him and what is per device,
-   the spreadsheet copies, and Settings › Safety copies. Every word is the app's own (SettingsView, MoveInView, ICloudPage,
+/* Chapter 14 — Where your plan lives. The plan lives in the app (moved in from Excel); since 2.50 one row on Settings, "Your plan is safe",
+   says whether it is kept outside this device, with proof, and opens the page "Where your plan is kept": iCloud (the dot, Sync now),
+   Lives in this app, Safety copies, the spreadsheet copy, the copy in Dropbox. Also the page an iPad shows before the plan has arrived,
+   and what follows him and what is per device. Every word is the app's own (SettingsView, PlanSafePage, PlanSafety250, MoveInView, ICloudPage,
    WaitingForPlanView, SyncStatus, SafetyCopiesView). Figures are invented. */
+/* The row's state, as Core's PlanSafety250 decides it (iCloud "Same on all devices" or a Dropbox copy at most 7 days old is proof). */
+const homState = S => !S.hom_lives ? { ok: false, title: 'Not checked yet', line: 'Your plan lives in the Excel file in Dropbox, so the app cannot check its copies' }
+  : S.hom_cloud === 'same' ? { ok: true, title: 'Your plan is safe', line: 'In iCloud · safety copy from yesterday' }
+  : S.hom_cloud === 'working' || S.hom_cloud === 'waiting' ? { ok: false, title: 'Not checked yet', line: 'Not checked yet — iCloud is still sending your plan' }
+  : S.hom_cloud === 'off' ? { ok: false, title: 'Your plan needs a look', line: 'Your plan needs a look — iCloud is off and your copies are only on this device' }
+  : { ok: false, title: 'Your plan needs a look', line: 'Your plan needs a look — iCloud has a problem and your copies are only on this device' };
+const homMark = st => st.ok ? `<span class="hom-tick">${icon('check')}</span>` : `<span class="hom-warn">${icon('alert')}</span>`;
+const homSafeRow = (S, act, t) => { const st = homState(S);
+  return `<button class="k-card hom-saferow" data-act="${act}"${t ? ` data-t="${t}"` : ''}>${homMark(st)}<span class="k-col hom-words"><b>${esc(st.title)}</b><span class="k-small ${st.ok ? 'k-muted' : 'hom-warntext'}">${esc(st.line)}</span></span>${icon('right')}</button>`; };
 const HOM_ROWS = [['Plan days', 13], ['Training sessions', 11], ['Rest days', 2], ['Done', 0], ['Missed', 0], ['Still to come', 3], ['Extra workouts', 1], ['Planned minutes', 280], ['Done minutes', 0]];
 const HOM_DOT = { off: ['ring', 'iCloud is off'], working: ['needs', 'On its way'], same: ['ok', 'Same on all devices'],
   waiting: ['needs', 'Waiting to send 2 changes to iCloud'], day: ['fail', 'Waiting to send 2 changes to iCloud'], full: ['fail', 'iCloud is full'], offline: ['needs', 'No connection'] };
@@ -19,19 +29,32 @@ CHAPTER({
   start: () => ({ part: 'settings', screen: 'hom.settings', hom_lives: false, hom_taken: false, hom_cloud: 'working', hom_wait: 'working',
     hom_stay: false, hom_ask: '', hom_back: false, hom_line: '' }),
   screens: {
-    /* Settings › Your plan, on the iPhone. */
+    /* The top of Settings on the iPhone (2.50): what you change most, Connections, then one row that says whether the plan is safe; then Your plan. */
     'hom.settings': S => `
       <h1 class="k-h1">Settings</h1>
+      ${K.nav('Reminders', 'hom.back', { sub: 'Off — evening, Sunday, missed session' })}
+      ${K.nav('Connections', 'hom.back', { sub: 'All read fine' })}
+      ${homSafeRow(S, 'hom.kept', 'hom.saferow')}
       <span class="k-cap">Your plan</span>
-      <div class="k-card"><b>iCloud</b>${K.mark(...HOM_DOT[S.hom_cloud === 'same' ? 'same' : 'off'])}</div>
       ${S.hom_lives ? `
-        <div class="k-card"><b>Lives in this app</b><span class="k-muted k-small">since 16 Sep 2026 · 11 training sessions · 2 rest days · 1 extra workouts</span></div>
-        ${K.nav('Safety copies', 'hom.safety', { sub: '2 days, newest 15 Sep', t: 'hom.safety' })}
-        <div class="k-card"><b>Spreadsheet copy</b><span class="k-muted k-small">none yet — the first is made with the next change</span></div>
         <div class="k-card"><b>Go back to Excel</b><span class="k-muted k-small">Possible until 7 Oct 2026. Writes the plan as it is now into the Excel file in Dropbox.</span>
           <div>${K.btn('Go back to Excel', 'hom.goback', { danger: true, t: 'hom.goback' })}</div></div>`
       : `<div class="k-card"><b>Move the plan into this app</b><span class="k-muted k-small">Now the plan lives in the Excel file in Dropbox.</span>
           <div>${K.btn('Start', 'hom.start', { t: 'hom.start' })}</div></div>`}`,
+    /* Settings › Your plan is safe: the page "Where your plan is kept". */
+    'hom.kept': S => { const st = homState(S); return `
+      ${K.back('Settings', 'hom.back')}
+      <b class="hom-title">Where your plan is kept</b>
+      <div class="k-line hom-safe" data-t="hom.state">${homMark(st)}<span class="k-col hom-words"><b>${esc(st.title)}</b><span class="k-small ${st.ok ? 'k-muted' : 'hom-warntext'}">${esc(st.line)}</span></span></div>
+      <span class="k-muted k-small" data-t="hom.proof">Safe means a copy outside this iPhone is proven: iCloud is the same on all your devices, or the copy in Dropbox was saved.</span>
+      ${K.nav('iCloud', 'hom.icloud', { sub: HOM_DOT[S.hom_cloud === 'same' ? 'same' : S.hom_cloud === 'off' ? 'off' : 'working'][1], t: 'hom.icloudrow' })}
+      ${S.hom_lives ? `
+        <div class="k-card" data-t="hom.lives"><b>Lives in this app</b><span class="k-muted k-small">since 16 Sep 2026 · 11 training sessions · 2 rest days · 1 extra workouts</span></div>
+        ${K.nav('Safety copies', 'hom.safety', { sub: '2 days, newest 15 Sep', t: 'hom.safety' })}
+        <div class="k-card"><b>Spreadsheet copy</b><span class="k-muted k-small">none yet — the first is made with the next change</span>
+          <div>${K.btn('Save a copy now', 'hom.note')}</div></div>
+        <span class="k-muted k-small">A copy is also saved every week in Files › On My iPhone › Triathlon.</span>
+        <div class="k-card" data-t="hom.dbx"><b>Copy in Dropbox</b><span class="k-muted k-small">Dropbox is not connected, so there is no copy outside this phone</span></div>` : ''}`; },
     /* The page The plan moves in. */
     'hom.movein': S => S.hom_lives ? `
       <b class="hom-title">The plan moves in</b>
@@ -53,7 +76,7 @@ CHAPTER({
         <span class="k-muted k-small">Your Excel file is not changed. You can go back for three weeks.</span>`}`,
     /* Settings › iCloud. */
     'hom.icloud': S => `
-      ${K.back('Settings', 'hom.back')}
+      ${K.back('Where your plan is kept', 'hom.keptback')}
       <b class="hom-title">iCloud</b>
       <div class="k-line" data-t="hom.dot">${K.mark(...HOM_DOT[S.hom_cloud])}</div>
       <span class="k-muted k-small" data-t="hom.detail">${esc(HOM_DETAIL[S.hom_cloud])}</span>
@@ -69,7 +92,7 @@ CHAPTER({
         <span class="k-muted k-small">${S.hom_wait === 'ready' ? 'Opening it now.' : 'Your iPhone, iPad and Mac show the same plan once it is here. Nothing needs choosing on this iPad.'}</span></div>`,
     /* Settings › Safety copies. */
     'hom.safety': S => `
-      ${K.back('Settings', 'hom.back')}
+      ${K.back('Where your plan is kept', 'hom.keptback')}
       <b class="hom-title">Safety copies</b>
       <span class="k-muted k-small">The plan as it was at the start of each day it changed, kept for 30 days. Put one back if the plan went wrong.</span>
       ${S.hom_line ? `<b class="k-oktext k-small">${esc(S.hom_line)}</b>` : ''}
@@ -97,6 +120,10 @@ CHAPTER({
   actions: {
     'hom.back'() { toast('Settings has its own chapter.'); },
     'hom.cancel'() { toast('Cancel leaves the page; nothing is saved.'); },
+    'hom.note'() { toast('Save a copy now makes a spreadsheet and opens the Send menu.'); },
+    'hom.kept'(a, S) { S.screen = 'hom.kept'; },
+    'hom.keptback'(a, S) { S.screen = 'hom.kept'; },
+    'hom.icloud'(a, S) { S.screen = 'hom.icloud'; },
     'hom.start'(a, S) { S.screen = 'hom.movein'; },
     'hom.take'(a, S) { S.hom_taken = true; },
     'hom.home'(a, S) { S.hom_lives = true; },
@@ -113,34 +140,40 @@ CHAPTER({
     },
   },
   steps: [
-    { kind: 'look', head: 'Your plan lives in this app', shot: 'set-01-top',
-      text: 'Under Settings › Your plan you see <b>Lives in this app</b>: since when, and how much it holds. Below it <b>Safety copies</b> and <b>Spreadsheet copy</b>; a copy is also saved every week in Files. On the iPhone, with Dropbox connected, <b>Copy in Dropbox</b> keeps one beside your Excel file.',
-      hint: 'A spreadsheet copy never changes after it is made. Only the iPhone writes the copy in Dropbox.', real: 'Settings › Your plan' },
+    { kind: 'look', head: 'One row: is your plan safe?', shot: 'set-01-top',
+      text: 'Under Reminders and Connections one row says whether your plan is kept outside this device. A green tick and <b>Your plan is safe</b> show only with proof, such as <b>In iCloud · safety copy from today</b>. Otherwise an orange ! says <b>Your plan needs a look</b> and why, or <b>Not checked yet</b>.',
+      hint: 'Away and My week shape stand above Reminders. Below the row comes the heading Your plan.', real: 'Settings, near the top' },
+    { kind: 'try', head: 'Open Where your plan is kept', text: 'Press the row <b>Not checked yet</b>: iCloud is still sending the plan.',
+      set: { screen: 'hom.settings', hom_lives: true }, target: 'hom.saferow', until: S => S.screen === 'hom.kept',
+      ok: 'The page opens with the same words at the top, then iCloud, Lives in this app (since when, how much), Safety copies, Spreadsheet copy with Save a copy now (one is also saved every week in Files) and, on the iPhone, Copy in Dropbox.', robot: [['act', 'hom.kept']], real: 'Settings › Your plan is safe' },
+    { kind: 'look', head: 'What counts as proof', set: { screen: 'hom.kept', hom_lives: true, hom_cloud: 'same' }, target: 'hom.proof',
+      text: 'Proof is only iCloud saying <b>Same on all devices</b>, or a copy in Dropbox saved in the last 7 days. Safety copies and the spreadsheet copy are named in the line, but alone they never count: they sit on this device.',
+      hint: 'While the plan still lives in Excel, the row says the app cannot check its copies.', real: 'Settings › Your plan is safe' },
     { kind: 'look', head: 'Safety copies', shot: 'hom-05-safety',
-      text: 'Settings › Safety copies: the plan as it was at the start of each day it changed, kept for 30 days. Each day has a row with its counts and a red <b>Put this copy back</b>, as in this picture. Before the first change the page says <b>No safety copies yet.</b>',
-      hint: 'Here: Tue 15 Sep 2026 and Mon 14 Sep 2026, each with how many sessions, how many done and how many changes so far.', real: 'Settings › Safety copies' },
+      text: 'Settings › Your plan is safe › Safety copies: the plan as it was at the start of each day it changed, kept for 30 days. Each day has a row with its counts and a red <b>Put this copy back</b>, as in this picture. Before the first change the page says <b>No safety copies yet.</b>',
+      hint: 'Here: Tue 15 Sep 2026 and Mon 14 Sep 2026, each with how many sessions, how many done and how many changes so far.', real: 'Settings › Your plan is safe › Safety copies' },
     { kind: 'try', head: 'Put a safety copy back', text: 'Press <b>Put this copy back</b> under Mon 14 Sep, read the question, then press <b>Put it back</b>.',
       set: { screen: 'hom.safety', hom_lives: true }, target: S => S.sheet ? 'hom.confirmput' : 'hom.put:2026-09-14', until: S => S.hom_back,
       ok: 'A green line says the plan is back as it was at the start of that day. The plan as it was is kept aside first. On a plan only one device has, everything logged since the copy is taken out; on a shared plan what you logged stays.',
-      robot: [['act', 'hom.put', '2026-09-14'], ['act', 'hom.confirmput']], real: 'Settings › Safety copies' },
+      robot: [['act', 'hom.put', '2026-09-14'], ['act', 'hom.confirmput']], real: 'Settings › Your plan is safe › Safety copies' },
     { kind: 'look', head: 'iCloud keeps every device in step', shot: 'hom-01-icloud-page',
-      text: 'Settings › iCloud. The dot always has its words: grey <b>iCloud is off</b>, amber <b>On its way</b> or <b>Waiting to send</b>, green <b>Same on all devices</b>, red with the problem in words. Below: your devices, what is shared, and the copy from before iCloud.',
-      hint: 'In this picture the plan is already in the app and shared. With iCloud signed out the dot is grey and there is no Sync now.', real: 'Settings › iCloud' },
+      text: 'Settings › Your plan is safe › iCloud. The dot always has its words: grey <b>iCloud is off</b>, amber <b>On its way</b> or <b>Waiting to send</b>, green <b>Same on all devices</b>, red with the problem in words. Below: your devices, what is shared, and the copy from before iCloud.',
+      hint: 'This picture shows iCloud off: a grey dot, Your devices still say None yet, and no Sync now, which comes once iCloud is on. The page is also reached from Settings › Connections › iCloud.', real: 'Settings › Your plan is safe › iCloud' },
     { kind: 'try', head: 'Meet iCloud now', text: 'The plan is on its way. Press <b>Sync now</b>.', set: { screen: 'hom.icloud', hom_cloud: 'working' }, target: 'hom.sync',
       until: S => S.hom_cloud === 'same', ok: 'The dot turns green: Same on all devices, and Last met iCloud shows the time. The app also meets iCloud by itself when you open it, after each change and every half minute while it is open.',
-      robot: [['act', 'hom.sync']], real: 'Settings › iCloud' },
+      robot: [['act', 'hom.sync']], real: 'Settings › Your plan is safe › iCloud' },
     { kind: 'look', head: 'Same on all devices, only when true', shot: 'hom-06-icloud-waiting',
-      text: 'The green <b>Same on all devices</b> shows only when every shared file has really gone to iCloud. Until then the dot is amber: <b>Waiting to send 2 changes to iCloud</b>, and under it <b>Waiting since 12:05. They go by themselves when iCloud takes them.</b>',
-      hint: 'Changes from your other devices still on their way read Fetching 1 change from iCloud. Nothing is lost while it waits; the app keeps trying by itself.', real: 'Settings › iCloud' },
+      text: 'The green <b>Same on all devices</b> shows only when every shared file has really gone to iCloud. Until then the dot is amber: <b>Waiting to send 2 changes to iCloud</b>, and under it <b>Waiting since 08:13. They go by themselves when iCloud takes them.</b>',
+      hint: 'Changes from your other devices still on their way read Fetching 1 change from iCloud. Nothing is lost while it waits; the app keeps trying by itself.', real: 'Settings › Your plan is safe › iCloud' },
     { kind: 'look', head: 'When only you can set it right', shot: 'hom-07-icloud-full',
-      text: 'The dot turns red at once when <b>iCloud is full</b>: <b>2 changes made on this iPhone wait here since 10:46. Free space in iCloud, and they go by themselves.</b> After a day of waiting for any other reason it turns red too, and says what to check.',
-      hint: 'No connection says: They go by themselves when the connection is back. Settings › Connections shows the same words on its iCloud row.', real: 'Settings › iCloud' },
-    { kind: 'check', head: 'A week without a connection', text: 'Your iPhone has had no connection since Sunday. You changed a session on Monday. What does Settings › iCloud say on Tuesday evening?',
+      text: 'The dot turns red at once when <b>iCloud is full</b>: <b>2 changes made on this iPhone wait here since 06:53. Free space in iCloud, and they go by themselves.</b> After a day of waiting for any other reason it turns red too, and says what to check.',
+      hint: 'No connection says: They go by themselves when the connection is back. Settings › Connections shows the same words on its iCloud row.', real: 'Settings › Your plan is safe › iCloud' },
+    { kind: 'check', head: 'A week without a connection', text: 'Your iPhone has had no connection since Sunday. You changed a session on Monday. What does the iCloud page say on Tuesday evening?',
       answers: ['Same on all devices, in green', 'A red dot: the change has waited over a day, and the line says what to check', 'Nothing at all'], right: 1,
       ok: 'Right. The change waits on this iPhone, and green is never shown while it waits. After a day the dot turns red and the line says what to check, for example Wi-Fi or mobile data on this iPhone.' },
     { kind: 'look', head: 'Settings on the iPad and the Mac', shot: 'set-94-pad', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'The same Settings in the wide look, the side list on the left. Under <b>Your plan</b> the second row names the plan\u2019s home; in this picture iCloud is off. An iPad or a Mac that has no plan yet shows <b>Not on this iPad yet</b> there: "Your plan arrives from iCloud by itself. Today says what it is waiting for."',
-      hint: 'At the foot of the side list the same dot stands with its words.', real: 'Settings › Your plan' },
+      text: 'The same Settings in the wide look, the side list on the left. The row <b>Your plan is safe</b> is there too, here with its tick and its sample proof. An iPad or a Mac with no plan yet says <b>Your plan has not arrived on this device yet</b>, and under Your plan: <b>Not on this iPad yet</b>.',
+      hint: 'At the foot of the side list, under Keys, a dot stands with its words (here: iCloud is off).', real: 'Settings' },
     { kind: 'look', head: 'What the waiting page says', shot: 'hom-02-waiting', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'Until the plan arrives, Today is one card with a dot and a line, here amber: <b>Your plan lives on your iPhone. Open Triathlon there once \u2014 it puts the plan in iCloud.</b> Other lines: Bringing your plan from iCloud\u2026; sign in to iCloud; move the plan in from Excel; Update Triathlon on this device.',
       hint: 'Under the card: Nothing needs choosing on this iPad.' },
@@ -162,9 +195,9 @@ CHAPTER({
       set: { screen: 'hom.movein' }, target: 'hom.take', until: S => S.hom_taken,
       ok: 'The counts stand side by side, each with the green word same. If one figure differed, a red line would say Something differs — nothing was changed, and the button below would not show.',
       robot: [['act', 'hom.take']], only: 'iPhone' },
-    { kind: 'look', head: 'The proof, as the app shows it', shot: 'hom-04-movein',
-      text: 'The page The plan moves in, with Cancel at the top left. A table puts <b>Excel</b> and <b>App</b> side by side for plan days, training sessions, rest days, done, missed and more, each with the green word <b>same</b>. <b>Everything matches.</b> stands under it, then <b>Month by month</b>.',
-      hint: 'The big green button, Make this app the plan’s home, is the one step that moves the plan.', only: 'iPhone' },
+    { kind: 'look', head: 'The page The plan moves in', shot: 'hom-04-movein',
+      text: 'The page as it opens, before any counting: <b>Cancel</b> at the top left, the three numbered lines, and the green button <b>Take the plan in and count</b>. After you press it, a table puts <b>Excel</b> and <b>App</b> side by side, each row with the green word <b>same</b>, then <b>Everything matches.</b> and <b>Month by month</b>.',
+      hint: 'The big green button that comes after the count, Make this app the plan’s home, is the one step that moves the plan.', only: 'iPhone' },
     { kind: 'try', head: 'Make the app the plan’s home', text: 'The page says <b>Everything matches.</b> Press <b>Make this app the plan’s home</b>.',
       set: { screen: 'hom.movein', hom_taken: true }, target: 'hom.home', until: S => S.hom_lives,
       ok: 'Done. The plan lives in this app now. Logging and changing happen here; nothing is written into Excel any more.',
@@ -172,5 +205,8 @@ CHAPTER({
     { kind: 'check', head: 'Your iPad uses the plan too', text: 'You want to press Go back to Excel on your iPhone. What do you find?',
       answers: ['The red button, for three weeks', 'No button: a grey line says a spreadsheet copy is the way out', 'The button, but only on the Mac'], right: 1,
       ok: 'Right: Your iPad or Mac uses this plan too — a spreadsheet copy is the way out. Going back would leave the iPad or Mac with a plan nobody writes any more.' },
+    { kind: 'check', head: 'iCloud is off, copies on your iPhone', text: 'iCloud is off. Three safety copies from this week sit on your iPhone. What does the row on Settings say?',
+      answers: ['Your plan is safe, with a green tick', 'Your plan needs a look, in orange: your copies are only on this device', 'Nothing: the row only shows when iCloud is on'], right: 1,
+      ok: 'Right. Safe needs proof from outside: iCloud saying Same on all devices, or a copy in Dropbox saved in the last 7 days. Safety copies alone never count.' },
   ],
 });

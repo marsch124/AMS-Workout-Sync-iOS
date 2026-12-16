@@ -17,20 +17,20 @@ CHAPTER({
   start: () => ({ device: 'phone', part: 'settings', screen: 'mob.settings', mob_cancel: false, mob_done: false, mob_undone: false, mob_seen: [], mob_open: '' }),
   screens: {
     'mob.settings': S => `<h1 class="k-h1">Settings</h1><span class="mob-cap">Your plan</span>
-      <div class="k-card">${K.nav('Spreadsheet copy', 'mob.other', { sub: 'last 16 Sep' })}${K.nav('Mobility and strength', 'mob.open', { t: 'mob.row', sub: 'Mobility Mon · Wed · Fri, strength Tue · Thu, 30 min each' })}${K.nav('Changes to the plan', 'mob.changes', { t: 'mob.chrow', sub: S.mob_done && !S.mob_undone ? '1 so far' : '0 so far' })}</div>`,
+      <div class="k-card">${K.nav('Mobility and strength', 'mob.open', { t: 'mob.row', sub: 'Mobility Mon · Wed · Fri, strength Tue · Thu, 30 min each' })}${K.nav('Drill cards', 'mob.other')}${K.nav('Favourite sessions', 'mob.other')}${K.nav('Changes to the plan', 'mob.changes', { t: 'mob.chrow', sub: S.mob_done && !S.mob_undone ? '1 so far' : '0 so far' })}</div>`,
     'mob.page': S => `<div class="mob-top">${K.btn(S.mob_done ? 'Done' : 'Cancel', S.mob_done ? 'mob.finish' : 'mob.cancel', { quiet: true, t: 'mob.cancel' })}<b>Mobility and strength</b><span></span></div>
       <span class="mob-grey" style="font-size:12px">Mobility every Monday, Wednesday and Friday, strength every Tuesday and Thursday — 30 min each, from tomorrow to your race. Your plan’s own strength sessions move to Tuesday and Thursday with their exercises; a week with only one gets a second on Thursday. Race week keeps mobility only.</span>
       ${S.mob_done ? `<span class="mob-ok" data-t="mob.result">Done: 9 mobility sessions added, 5 strength sessions moved, 1 added. Undo it all under Changes to the plan.</span>` : mobWeeks()}
       ${S.mob_done ? '' : `<div style="margin-top:4px">${K.btn('Change 3 weeks', 'mob.change', { main: true, t: 'mob.change' })}</div>`}`,
     'mob.changes': S => `${K.back('Settings', 'mob.back', { t: 'mob.back' })}<h1 class="k-h1">Changes to the plan</h1>
       ${S.mob_done ? `<div class="k-card" data-t="mob.entry"><span class="k-line"><b class="k-small" style="color:var(--i-plan)">CHANGED</b><span class="k-muted k-small">16 Sep, 09:10</span>${S.mob_undone ? '<span class="k-muted k-small">Undone</span>' : `<button class="mob-undo" data-act="mob.undo" data-t="mob.undo">Undo</button>`}</span>
-        <b>Mobility and strength days</b><span class="mob-grey">10 sessions added, 5 moved</span></div>` : '<p class="k-muted">No changes yet.</p>'}`,
-    'mob.sess': S => `<h1 class="k-h1">Last days</h1><span class="mob-grey">Press a session to see where its tick came from.</span>
+        <b>Mobility and strength days</b><span class="mob-grey">10 sessions added, 5 moved</span></div>` : '<p class="k-muted">No changes yet. Open a session and tap Change.</p>'}`,
+    'mob.sess': S => `<h1 class="k-h1">Ticked sessions</h1><span class="mob-grey">Press a session to read the grey line that shows under it on Today and on its own page.</span>
       ${MOB_TICKS.map(t => `<button class="mob-row" data-act="mob.seen" data-arg="${t[0]}" data-t="mob.t-${t[0]}"><span class="k-line">${K.sport(t[2])}<span class="k-col"><span class="k-muted k-small">${t[1]}</span><b>${esc(t[3])}</b>${K.chip(t[4])}</span>${K.done()}</span>
         <span class="mob-grey">${esc(t[5])}</span>${S.mob_seen.includes(t[0]) ? `<span class="k-small">${esc(t[6])}</span>` : ''}</button>`).join('')}`,
     'mob.offer': S => `<h1 class="k-h1">Today</h1><div class="mob-row">
       <span class="k-line">${K.sport('strength')}<span class="k-col"><span class="k-muted k-small">Wed 16 Sep</span><b>Strength: gym session</b></span></span>
-      <span class="k-line"><span class="mob-grey" data-t="mob.offerline">Done in Workout Companion at 07:40</span><button class="mob-small" data-act="mob.note" data-t="mob.logit">Log it</button></span></div>`,
+      <span class="k-line"><span class="mob-grey" data-t="mob.offerline">Done in Workout Companion at 07:40 · 35 min</span><button class="mob-small" data-act="mob.note" data-t="mob.logit">Log it</button></span></div>`,
     'mob.prog': S => `<h1 class="k-h1">Progress</h1><div class="k-card mob-load" data-t="mob.load"><b>Load</b><span class="mob-grey">Stretching: 4 of the last 7 mornings</span>
       <span class="mob-grey" data-t="mob.mobline">Mobility: 3 from Magic Morning · 1 by hand</span><span class="mob-grey" data-t="mob.strline">Strength: 3 of 4 this month</span></div>`,
   },
@@ -53,13 +53,13 @@ CHAPTER({
     'mob.other'() { toast('This row has its own chapter.'); },
   },
   steps: [
-    { kind: 'look', head: 'A row in Settings', shot: 'set-07-yourplan',
-      text: 'At the foot of this picture of <b>Settings › Your plan</b> stands the row <b>Mobility and strength</b>. Its grey line reads “Mobility Mon · Wed · Fri, strength Tue · Thu, 30 min each”. The row shows once your plan lives in the app.',
+    { kind: 'look', head: 'A row in Settings',
+      text: 'In Settings, under the heading <b>Your plan</b>, stands the row <b>Mobility and strength</b>, the first of them. Its grey line reads “Mobility Mon · Wed · Fri, strength Tue · Thu, 30 min each”.',
       hint: 'It puts 30 minutes of mobility and strength into your plan, week by week, from tomorrow to the race.', real: 'Settings › Your plan' },
     { kind: 'try', head: 'Open the page', target: 'mob.row', text: 'Press <b>Mobility and strength</b>.', until: S => S.screen === 'mob.page',
       ok: 'The page opens, with <b>Cancel</b> at the top left. On a Mac, Escape is Cancel.', robot: [['act', 'mob.open']] },
     { kind: 'look', head: 'The page itself', shot: 'mob-01-page',
-      text: 'The page has <b>Cancel</b> at the top left and its words below: mobility every Monday, Wednesday and Friday, strength every Tuesday and Thursday, 30 minutes each, from tomorrow to your race. When no week ahead needs changing it says so, as here, and has no button.' },
+      text: 'The page has <b>Cancel</b> at the top left and its words below: mobility every Monday, Wednesday and Friday, strength every Tuesday and Thursday, 30 minutes each, from tomorrow to your race. When there is nothing to change it says so, as here (“There are no weeks ahead in the plan to change.”), and has no button.' },
     { kind: 'look', head: 'Week by week, what will change', set: { screen: 'mob.page' }, target: 'mob.weeks',
       text: 'Each week has a row: <b>Mobility Mon · Wed · Fri</b>, then <b>Strength Mon → Tue · Wed → Thu</b> (or <b>+ Thu</b> for a second session added), and the week’s time before → after. The arrow means moved; the plus means added.',
       hint: 'Mobility is easy, so Friday stays a rest day. Race week keeps mobility only.' },
@@ -83,14 +83,14 @@ CHAPTER({
       text: 'Only today and up to 14 days back, never a day ahead. Garmin counts a strength activity of 10 minutes or more, on any device with a Garmin key, at most every 10 minutes. A session you logged, missed or have waiting is left alone.',
       hint: 'On the iPhone, Workout Companion goes first; Garmin then finds the session done.' },
     { kind: 'look', head: 'The fallback: Log it', set: { part: 'today', screen: 'mob.offer' }, target: 'mob.logit',
-      text: 'When a strength session cannot tick by itself, the grey line says <b>Done in Workout Companion at 07:40</b> and a small green <b>Log it</b> waits for your press.',
+      text: 'When a strength session cannot tick by itself, the grey line says <b>Done in Workout Companion at 07:40 · 35 min</b> and a small green <b>Log it</b> waits for your press.',
       hint: 'This is the rare case: normally nothing is left to press.' },
     { kind: 'look', head: 'The two lines in the Load card', shot: 'mob-03-counts',
-      text: 'Near the foot of the Load card two grey lines count: <b>Mobility: 0 from Magic Morning · 1 by hand</b> and <b>Strength: 1 of 1 this month</b>. The numbers are invented. They count; they never judge.' },
+      text: 'On Progress, near the foot of the Load card, two grey lines count: <b>Mobility: 1 from Magic Morning · 0 by hand</b> and <b>Strength: 1 of 1 this month</b>. The numbers are invented. They count; they never judge.' },
     { kind: 'look', head: 'Two grey lines on Progress', set: { part: 'progress', screen: 'mob.prog' }, target: 'mob.load',
       text: 'In the Load card on Progress stand two grey notes: <b>Mobility: 3 from Magic Morning · 1 by hand</b> and <b>Strength: 3 of 4 this month</b>. They count; they never judge, and nothing reacts to them.' },
     { kind: 'look', head: 'Taking a tick back sticks', set: { part: 'today', screen: 'mob.sess' },
-      text: 'To take a tick back, open the session and tap <b>Not done after all</b>. Its logged time is removed; your note stays. Garmin, Workout Companion and Magic Morning do not tick that session again.',
+      text: 'To take a tick back, open the session, press <b>More</b> and then <b>Not done after all</b>; it asks first. Its logged time is removed; your note stays. Garmin, Workout Companion and Magic Morning do not tick that session again.',
       hint: 'You can also open the session and change its log, as with any done session.' },
     { kind: 'check', head: 'What does the count include?', set: { part: 'progress', screen: 'mob.prog' }, text: 'Which sessions are in <b>Mobility: 3 from Magic Morning · 1 by hand</b>?',
       answers: ['Every logged mobility session; a missed one is not counted', 'Only the ones Magic Morning ticked', 'Planned and missed ones too'], right: 0,

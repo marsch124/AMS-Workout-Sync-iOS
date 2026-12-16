@@ -9,3 +9,4 @@
 .cla-other { display: flex; align-items: center; gap: 8px; background: var(--card-2); border-radius: 9px; padding: 6px 9px }
 .cla-other span { flex: 1; min-width: 0 }
 .cla-month { gap: 1px }
+.cla-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: var(--i-plan) }

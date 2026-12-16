@@ -66,3 +66,7 @@
 .pln-keyhead { background: var(--i-settings); color: #fff; border-radius: 16px; padding: 10px 14px }
 .pln-keyhead b { font-size: 19px; display: block }
 .pln-keyhead span { font-size: 12px; opacity: .92 }
+.pln-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px }
+.pln-chips { display: flex; gap: 6px }
+.pln-chip2 { flex: 1; text-align: center; padding: 6px 4px; border-radius: 10px; background: var(--card); font-size: 12px; font-weight: 600; color: var(--win-muted) }
+.pln-chip2.pln-on2 { background: var(--pt); color: #fff }

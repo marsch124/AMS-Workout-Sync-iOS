@@ -61,14 +61,14 @@ CHAPTER({
       ${S.rcx_tune ? `<div class="rcx-tile" data-t="rcx.tile"><span class="rcx-tn rcx-red">TUNE-UP RACE</span><b>${esc(S.rcx_tn.trim() || 'Tune-up race')}</b><span>Sun 6 Jun 2027${S.rcx_ts ? ' · start ' + esc(S.rcx_ts) : ''}</span>
           <span class="k-muted k-small">${{ sprint: 'Sprint', olympic: 'Olympic', other: 'Other' }[S.rcx_tsize]}${S.rcx_tp ? ' · ' + esc(S.rcx_tp) : ''}</span></div>
         ${S.rcx_room === 1 ? `<span class="k-line"><b class="k-small" data-t="rcx.changed">Changed for the tune-up</b>${rbtn('Undo', 'rcx.roomundo', { danger: true, t: 'rcx.roomundo' })}</span>`
-          : S.rcx_room === 2 ? '<span class="k-muted k-small">You kept your plan as it was.</span>'
+          : S.rcx_room === 2 ? '<span class="k-muted k-small">You trained as planned.</span>'
           : S.rcx_room === 3 ? '<span class="k-muted k-small" data-t="rcx.undone">Undone: the sessions are back as they were.</span>' : `<div class="rcx-room" data-t="rcx.room"><b>Make room for the tune-up: Thu and Fri shorter and easy, Sat rest, Mon and Tue easy</b>
             ${roomLines.map(l => `<span class="k-muted k-small">${l}</span>`).join('')}<span class="k-muted k-small">A session you have done, a test or a race is never changed.</span>
-            <span class="k-line">${rbtn('Take it', 'rcx.roomtake', { t: 'rcx.roomtake' })}${rbtn('Keep my plan', 'rcx.roomkeep', { t: 'rcx.roomkeep' })}</span></div>`}`
+            <span class="k-line">${rbtn('Change my plan', 'rcx.roomtake', { t: 'rcx.roomtake' })}${rbtn('Train as planned', 'rcx.roomkeep', { t: 'rcx.roomkeep' })}</span></div>`}`
         : '<span class="k-muted k-small">A short rehearsal race in May or June. The plan can make room around it.</span>'}
       ${rbtn('Add a tune-up race', 'rcx.tadd', { main: true, t: 'rcx.tadd' })}`,
     'rcx.today': S => `<h1 class="k-h1">Today</h1><span class="k-muted k-small">Monday 5 July 2027</span>
-      <button class="rcx-wcard" data-act="rcx.rwopen" data-t="rcx.wcard"><b>Race week · 5 days to go</b><span>Jönköping half · Sat 10 Jul</span><span class="k-small">${S.rcx_ticks.length} of 15 things ticked · open the list ›</span></button>`,
+      <button class="rcx-wcard" data-act="rcx.rwopen" data-t="rcx.wcard"><b>Race week · 5 days to go</b><span>Jönköping half · Sat 10 Jul</span><span class="k-small">${S.rcx_ticks.length} of 15 things done · open the list ›</span></button>`,
     'rcx.week': S => { const st = S.rcx_start || '08:00';
       return `<div class="k-top"><span class="k-sp"></span>${rbtn('Done', 'rcx.weekdone', { pill: true, t: 'rcx.weekdone' })}</div>
       <div class="rcx-wcard rcx-whead" data-t="rcx.whead"><span class="rcx-cap">RACE</span><b>Jönköping half</b><span class="k-small">Sat 10 Jul 2027 · 5 days to go</span></div>
@@ -94,7 +94,7 @@ CHAPTER({
       <span class="k-muted k-small">Past results are cut into five-year age groups. Garmin gives your age; pick one here if it does not fit.</span>`,
     'rcx.tune': S => { const ok = validTime(S.rcx_ts);
       return `<div class="k-top">${K.btn('Cancel', 'sheet.close', { t: 'rcx.tcancel' })}<h3>Add a tune-up race</h3><span class="k-sp"></span>${K.btn('Save', 'rcx.tsave', { main: true, t: 'rcx.tsave', off: !ok })}</div>
-      <span class="k-muted k-small">A short rehearsal race. Once it is saved, the plan offers to make room around it. Nothing changes until you tap Take it.</span>
+      <span class="k-muted k-small">A short rehearsal race. Once it is saved, the plan offers to make room around it. Nothing changes until you tap Change my plan.</span>
       <div class="k-field"><span>Name</span>${K.input('rcx_tn', S, { ph: 'Tune-up race', t: 'rcx.tn' })}</div>
       <div class="k-field"><span>Date</span><span>Sun 6 Jun 2027</span></div>
       <div class="k-field"><span>Distance</span>${K.seg([['sprint', 'Sprint'], ['olympic', 'Olympic'], ['other', 'Other']], S.rcx_tsize, 'rcx.tsize', 'rcx.tsizes')}</div>
@@ -128,10 +128,10 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'The race-day forecast', shot: 'rcx-01-forecast',
-      text: 'Under the red race card stands a card, <b>RACE-DAY FORECAST</b>: a range for your finish, and a tile each for Swim, T1, Bike, T2 and Run. A part it cannot work out says <b>Not enough yet</b> and what is missing. The card narrows as the race gets closer.',
+      text: 'Under the red race card stands a card, <b>RACE-DAY FORECAST</b>: a range for your finish, and a tile each for Swim, T1, Bike, T2 and Run. A part it cannot work out yet says <b>Not yet</b>; with too little to go on, the whole card says <b>Not enough yet</b> and what it needs. It narrows as the race gets closer.',
       real: 'Progress › The race › Open your race page' },
     { kind: 'look', head: 'The middle, week by week', shot: 'rcx-02-gain',
-      text: 'Below the forecast a row of small bars shows <b>THE MIDDLE, WEEK BY WEEK</b>, then the orange card <b>WHERE YOU WOULD GAIN MOST</b> with one line for each part and a row <b>Age group 45–49</b> with <b>Change</b>. A blue button <b>Course pacing</b> follows.' },
+      text: 'In the forecast card a row of small bars shows <b>THE MIDDLE, WEEK BY WEEK</b>. Below it comes the orange card <b>WHERE YOU WOULD GAIN MOST</b> with one line for each part and a row <b>Age group 45–49</b> with <b>Change</b>. A blue button <b>Course pacing</b> follows.' },
     { kind: 'look', head: 'Where you would gain most', set: { screen: 'rcx.page' }, target: 'rcx.gain',
       text: 'An orange card sets your likely time for each part against past finishers of this course in your age group. A line names the part furthest behind the middle of the group, the biggest gain. It says what is, and never judges.',
       real: 'the race page' },
@@ -147,23 +147,23 @@ CHAPTER({
       text: 'Flat is blue, Rolling indigo, Climb orange, Downhill purple and Turns amber, always beside their word. Pulse comes from your threshold pulse, power from your bike test. On a climb the target is lower. <b>Sections are approximate.</b>',
       hint: 'Only a race whose name says Jönköping gets this built-in course; any other race gets a plain flat one.' },
     { kind: 'look', head: 'The Add a tune-up race page', shot: 'rcx-04-tuneup-add',
-      text: 'The page has <b>Cancel</b> and <b>Save</b>, and asks for <b>NAME</b>, <b>DATE</b>, <b>DISTANCE</b> (Sprint, Olympic or Other), <b>PLACE</b> and <b>START TIME</b>. Above them it says nothing changes until you tap <b>Take it</b>.' },
+      text: 'The page has <b>Cancel</b> and <b>Save</b>, and asks for <b>NAME</b>, <b>DATE</b>, <b>DISTANCE</b> (Sprint, Olympic or Other), <b>PLACE</b> and <b>START TIME</b>. Above them it says nothing changes until you tap <b>Change my plan</b>.' },
     { kind: 'try', head: 'Add a tune-up race', set: { screen: 'rcx.tunes' }, text: 'Press <b>Add a tune-up race</b>. Type the name <b>Spring tune-up</b>, choose <b>Olympic</b>, type the place <b>The lake</b> and the start time <b>09:00</b>. Press <b>Save</b>.',
       target: S => !S.sheet ? 'rcx.tadd' : !S.rcx_tn ? 'rcx.tn' : S.rcx_tsize !== 'olympic' ? 'rcx.tsize:olympic' : !S.rcx_tp ? 'rcx.tp' : !S.rcx_ts ? 'rcx.ts' : 'rcx.tsave', until: S => S.rcx_tune && S.rcx_tn === 'Spring tune-up' && S.rcx_tsize === 'olympic',
       ok: 'A red tile shows the tune-up. Directly under it the plan offers to make room. A start time that is not written like 07:30 is refused, and the box says so.',
       robot: [['act', 'rcx.tadd'], ['in', 'rcx_tn', 'Spring tune-up'], ['act', 'rcx.tsize', 'olympic'], ['in', 'rcx_tp', 'The lake'], ['in', 'rcx_ts', '09:00'], ['act', 'rcx.tsave']] },
     { kind: 'look', head: 'The offer after Save', shot: 'rcx-05-tuneup-card',
-      text: 'After <b>Save</b> a card says <b>Make room for the tune-up</b>, lists each change (Thu and Fri shorter and easy, Sat swim taken out, Mon and Tue easy) and offers <b>Take it</b> and <b>Keep my plan</b>. The lines here are a sample.' },
+      text: 'After <b>Save</b> a card says <b>Make room for the tune-up</b>, lists each change (Thu and Fri shorter and easy, Sat swim taken out, Mon and Tue easy) and offers <b>Change my plan</b> and <b>Train as planned</b>. The lines here are a sample.' },
     { kind: 'look', head: 'Make room for the tune-up', set: { screen: 'rcx.tunes', rcx_tune: true, rcx_tn: 'Spring tune-up', rcx_tsize: 'olympic', rcx_tp: 'The lake', rcx_ts: '09:00' }, target: 'rcx.room',
-      text: 'The card lists every change, day by day: the days before shorter and easy, the day before taken out, the days after easy. Nothing is touched until you press <b>Take it</b>. A done session, a test or a race is never changed.' },
-    { kind: 'try', head: 'Take the room, then undo it', set: { screen: 'rcx.tunes', rcx_tune: true, rcx_tn: 'Spring tune-up', rcx_tsize: 'olympic', rcx_tp: 'The lake', rcx_ts: '09:00' }, text: 'Press <b>Take it</b>. A line says <b>Changed for the tune-up</b>. Press <b>Undo</b>: one Undo takes all the changes back. <b>Keep my plan</b> would have put the card away.',
+      text: 'The card lists every change, day by day: the days before shorter and easy, the day before taken out, the days after easy. Nothing is touched until you press <b>Change my plan</b>. A done session, a test or a race is never changed.' },
+    { kind: 'try', head: 'Take the room, then undo it', set: { screen: 'rcx.tunes', rcx_tune: true, rcx_tn: 'Spring tune-up', rcx_tsize: 'olympic', rcx_tp: 'The lake', rcx_ts: '09:00' }, text: 'Press <b>Change my plan</b>. A line says <b>Changed for the tune-up</b>. Press <b>Undo</b>: one Undo takes all the changes back. <b>Train as planned</b> would have put the card away.',
       target: S => S.rcx_room === 0 ? 'rcx.roomtake' : 'rcx.roomundo', until: S => S.rcx_room === 3, ok: 'All the changes are back as they were. The same offer and Undo are in Changes to the plan.',
       robot: [['act', 'rcx.roomtake'], ['act', 'rcx.roomundo']] },
     { kind: 'look', head: 'The Race week page', shot: 'rcx-07-raceweek',
       text: 'A card for each day, in its own colour, starts seven days before. Each has things to tick; a tick means done. Today is marked <b>Today</b>. <b>Done</b> at the top closes the page.' },
     { kind: 'look', head: 'Race week', set: { screen: 'rcx.week' }, target: 'rcx.day:7',
       text: 'In the last 7 days before a race, a card says <b>Race week · 5 days to go</b>. It opens a page with a card for each day, each its own colour, with things to tick, then <b>RACE MORNING</b> worked back from the start, and <b>Open your kit list</b>.',
-      hint: 'Ill or on your way back within 10 days of the race? Today then shows a card such as Race day is in 8 days, with when your way back ends. Whether you start is a decision for a doctor, never for this app. The chapter Being ill, on Today shows it.',
+      hint: 'Not well, or on your way back, within 10 days of the race? Today then shows a card such as Race day is in 8 days, with when your way back ends. Whether you start is a decision for a doctor, never for this app. On Today the race cards are notes: one at a time, the rest behind <b>more notes</b>.',
       real: 'Today and the race page' },
     { kind: 'try', head: 'Tick a thing, set your start', set: { screen: 'rcx.today' }, text: 'Press the card <b>Race week · 5 days to go</b>. Tick <b>Bike check</b>. Press <b>Change the start time</b>, type <b>07:30</b> and press <b>Save</b>.',
       target: S => S.screen === 'rcx.today' ? 'rcx.wcard' : !S.rcx_ticks.length ? 'rcx.tick:d7-bike-check' : !S.sheet ? 'rcx.startedit' : !S.rcx_startdraft ? 'rcx.sfield' : 'rcx.ssave',

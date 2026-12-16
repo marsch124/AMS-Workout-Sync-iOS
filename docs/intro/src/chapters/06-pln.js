@@ -1,5 +1,5 @@
 /* Chapter 6 — The Plan page, on the iPad and the Mac (device 'pad' for the whole chapter).
-   Sources: PlanPage, WeekBoard, MonthGrid, YearView, SeasonView, PlanNumbers, WideRoot, KeyCommands, SyncStatus; Core KeyGuide, PlanOverview. */
+   Sources: PlanPage (one row, the switch List · Week · Month · Year), PlanTab, WeekBoard, MonthGrid, YearView, SeasonView, PlanNumbers, WideRoot, KeyCommands, SyncStatus; Core KeyGuide, PlanOverview. */
 const PLN = {
   today: '2026-09-16',
   wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -42,10 +42,15 @@ const PLN = {
     const [a, b] = PLN.range(S), l = PLN.inRange(S, a, b), planned = PLN.mins(l), done = PLN.mins(l.filter(w => w.st === 'done'));
     const steps = S.pln_mode === 'week' ? [['pln.week', '-1', 'Previous week', 'pln.prev'], ['pln.week', '0', 'This week', 'pln.this'], ['pln.week', '1', 'Next week', 'pln.next']]
       : S.pln_mode === 'month' ? [['pln.month', '-1', 'Previous month', 'pln.mprev'], ['pln.month', '0', 'This month', 'pln.mthis'], ['pln.month', '1', 'Next month', 'pln.mnext']] : [];
-    return `<div class="pln-head">${K.seg([['week', 'Week'], ['month', 'Month'], ['year', 'Year']], S.pln_mode, 'pln.mode', 'pln.switch')}
+    if (S.pln_mode === 'list') return `<div class="pln-head">${K.seg([['list', 'List'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']], S.pln_mode, 'pln.mode', 'pln.switch')}</div>`;
+    return `<div class="pln-head">${K.seg([['list', 'List'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']], S.pln_mode, 'pln.mode', 'pln.switch')}
         <span class="pln-steps"><button class="pln-step" data-act="pln.print" data-t="pln.print">Print</button>${steps.map(([act, arg, w, t]) => `<button class="pln-step" data-act="${act}" data-arg="${arg}" data-t="${t}">${w}</button>`).join('')}</span></div>
       <div class="pln-title"><b data-t="pln.title">${esc(PLN.title(S))}</b><span class="k-muted k-fig">${done > 0 ? dur(planned) + ' planned · ' + dur(done) + ' done' : dur(planned) + ' planned'}</span></div>`;
   },
+  list: S => `<div class="pln-list" data-t="pln.list"><h2 class="k-h2">Sessions</h2><div class="k-line">${K.btn('Print', 'pln.print', { out: true })}${K.btn('Table', 'pln.note', { out: true })}${K.btn('+ Session', 'pln.note')}</div>
+      <div class="lst-search"><span class="k-muted k-small">Search sessions</span></div>
+      <div class="pln-chips"><span class="pln-chip2 pln-on2">Upcoming</span><span class="pln-chip2">Done</span><span class="pln-chip2">More ▾</span></div>
+      ${PLN.ses().filter(w => w.sport !== 'rest' && w.day >= PLN.today).map(w => PLN.card(w)).join('')}</div>`,
   moved: S => S.pln_moved ? `<div class="pln-moved" data-t="pln.moved"><span>${esc(S.pln_moved.text)}</span>${K.btn('Undo', 'pln.undo', { t: 'pln.undo' })}</div>` : '',
   week: S => {
     const days = [0, 1, 2, 3, 4, 5, 6].map(i => PLN.add(S.pln_week, i));
@@ -93,21 +98,21 @@ CHAPTER({
   needs: 'An iPad or a Mac. The keys need a keyboard.',
   gives: 'The whole season, a week, a month or the year on one page, your numbers beside it, a session moved to another day by a drag, and the keys for a quick way round.',
   start: () => ({ device: 'pad', part: 'plan', screen: 'pln.plan', pln_mode: 'week', pln_week: '2026-09-14', pln_month: '2026-09', pln_ses: PLN.ses(), pln_cols: PLN.cols(),
-    pln_moved: null, pln_seen: [], pln_year: false, pln_done: false }),
+    pln_moved: null, pln_seen: [], pln_year: false, pln_list: false, pln_done: false }),
   screens: {
-    'pln.plan': S => `${PLN.seasonHTML(S)}${PLN.head(S)}${S.pln_mode === 'week' ? PLN.week(S) : S.pln_mode === 'month' ? PLN.month(S) : PLN.year(S)}${PLN.numbers(S)}`,
+    'pln.plan': S => S.pln_mode === 'list' ? `${PLN.seasonHTML(S)}${PLN.head(S)}${PLN.list(S)}` : `${PLN.seasonHTML(S)}${PLN.head(S)}${S.pln_mode === 'week' ? PLN.week(S) : S.pln_mode === 'month' ? PLN.month(S) : PLN.year(S)}${PLN.numbers(S)}`,
     'pln.session': S => { const w = S.pln_ses.find(x => x.id === S.pln_open) || S.pln_ses[0];
       return `${K.back('Plan', 'pln.back', { t: 'pln.back' })}
         <span class="k-line">${K.sport(w.sport, { size: 40 })}<span class="k-col"><span class="k-sportword k-sp-${w.sport}">${esc(PLN.sports[w.sport])}</span><span class="k-muted">${esc(PLN.long(w.day))}</span></span></span>
         <b style="font-size:19px">${esc(w.title)}</b><span class="k-muted k-small">Why: easy aerobic — builds your base without costing much.</span>
         <span class="k-line">${K.chip(dur(w.min))}${K.chip('Z2')}</span>
         ${w.st === 'done' ? `<div class="k-band k-ok" data-t="pln.logged">${K.done()}<span>Done · ${dur(w.min)}</span></div>`
-          : `<div class="k-line">${K.btn('Done · ' + dur(w.min), 'pln.done', { main: true, icon: 'check', t: 'pln.done' })}${K.btn('Log details', 'pln.note')}${K.btn('Missed', 'pln.note', { danger: true })}${K.btn('Move', 'pln.note')}</div>`}`; },
+          : `<div class="k-line">${K.btn('Done · ' + dur(w.min), 'pln.done', { main: true, icon: 'check', t: 'pln.done' })}${K.btn('Log details', 'pln.note')}${K.btn('Missed', 'pln.note', { danger: true })}${K.btn('More', 'pln.note', { out: true, t: 'pln.more' })}</div>`}`; },
   },
   sidefoot: S => `<button class="pln-keys" data-act="pln.keys" data-t="pln.keys">Keys</button><span class="pln-sync"><i></i>Same on all devices</span>`,
   sheets: {
     'pln.keys': S => `<div class="pln-keyhead" data-t="pln.keysplate"><b>Keys</b><span>For an iPad with a keyboard, and the Mac. Hold ⌘ on an iPad to see them too.</span></div>
-      ${[['⌘1 … ⌘7', 'Open Today, Plan, Sessions, At a glance, Body, Progress, Settings (hold ⌘ to see the numbers in the side list)'], ['⌘N', 'New session, on the day shown or today'],
+      ${[['⌘1 … ⌘6', 'Open Today, Plan, Body, Coach, Progress, Settings (hold ⌘ to see the numbers in the side list)'], ['⌘N', 'New session, on the day shown or today'],
         ['← →', 'On Plan: the week before or after (Week), the month before or after (Month)'], ['⌘T', 'Jump to today'],
         ['Space', 'On an open session: Done as planned, where that button is'], ['⌘F', 'Go to the search box, on a page that has one'],
         ['Esc', 'Close the open page without saving'], ['? or ⌘/', 'Show this list']].map(([k, a]) => `<div class="pln-keyrow"><code>${k}</code><span>${a}</span></div>`).join('')}
@@ -116,7 +121,7 @@ CHAPTER({
       <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`,
   },
   actions: {
-    'pln.mode'(arg, S) { S.pln_mode = arg; if (arg === 'year') S.pln_year = true; },
+    'pln.mode'(arg, S) { S.pln_mode = arg; if (arg === 'year') S.pln_year = true; if (arg === 'list') S.pln_list = true; },
     'pln.bar'(arg, S) { S.pln_week = arg; S.pln_mode = 'week'; },
     'pln.week'(arg, S) { S.pln_week = arg === '0' ? PLN.monday(PLN.today) : PLN.add(S.pln_week, 7 * Number(arg)); S.pln_seen.push('w' + arg); },
     'pln.month'(arg, S) { S.pln_month = arg === '0' ? PLN.today.slice(0, 7) : PLN.addMonth(S.pln_month, Number(arg)); },
@@ -153,20 +158,21 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'One page for the whole plan', shot: 'pln-01-week', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'This is <b>Plan</b>, the page the iPhone does not have. At the top are the season’s bars, one for each week. Under them are the switch <b>Week · Month · Year</b> and small green buttons, the line "Drag a session to another day", the week as a board with <b>+ Add</b> in each day, and below it your numbers: By sport, Load and Plan followed.',
+      text: 'This is <b>Plan</b>, the one row of the side list that the iPhone does not have. At the top are the season’s bars, one for each week. Under them are the switch <b>List · Week · Month · Year</b> and small green buttons, the line "Drag a session to another day", the week as a board with <b>+ Add</b> in each day, and below it your numbers: By sport, Load and Plan followed.',
       hint: 'At the foot of the side list stand the word Keys and a dot with its words, here "iCloud is off". Wide enough, the numbers stand in a column beside the board.' },
     { kind: 'look', head: 'Make a new plan is in Settings', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'Before 2.21 a full-colour button, Make a new plan, stood under the Plan heading. It is gone from here and from the Sessions tab. It is now a row in Settings › Your plan, under My week shape, on iPhone, iPad and Mac. It shows only while your plan lives in the app.',
+      text: 'A full-colour button, Make a new plan, once stood under the Plan heading. It is gone from here and from the Sessions tab. It is a row in Settings under <b>Your plan</b>. <b>My week shape</b> sits at the top of Settings, under Away. Both show only while your plan lives in the app.',
       hint: 'Print, + Session and Ask about your plan stay where they were.', real: 'Settings › Your plan › Make a new plan' },
     { kind: 'try', head: 'Choose a week from the season', set: { pln_mode: 'month' }, target: 'pln.bar:2026-09-07', only: 'iPad and Mac',
       text: 'Each bar is a week, as tall as the hours planned in it. A line marks today. Press the <b>first</b> bar.',
       until: S => S.pln_mode === 'week' && S.pln_week === '2026-09-07', real: 'Plan, the bars at the top',
       ok: 'The page switches to Week and shows that week. The outline round a bar says which week, or which weeks, the page shows.',
       robot: [['act', 'pln.bar', '2026-09-07']] },
-    { kind: 'try', head: 'Week, Month, Year', only: 'iPad and Mac', target: S => !S.pln_year ? 'pln.mode:year' : 'pln.block:2026-09',
-      text: 'The switch holds the three views. Press <b>Year</b>, then press the block <b>September 2026</b>.',
-      until: S => S.pln_year && S.pln_mode === 'month', ok: 'A month in the Year view opens in Month. Week, Month and Year share the choice, so the title and the numbers follow it.',
-      robot: [['act', 'pln.mode', 'year'], ['act', 'pln.openmonth', '2026-09']] },
+    { kind: 'try', head: 'List, Week, Month, Year', only: 'iPad and Mac', target: S => !S.pln_list ? 'pln.mode:list' : !S.pln_year ? 'pln.mode:year' : 'pln.block:2026-09',
+      text: 'The one switch holds four views. Press <b>List</b>, then <b>Year</b>, then press the block <b>September 2026</b>.',
+      until: S => S.pln_list && S.pln_year && S.pln_mode === 'month', ok: 'List is the Sessions list, with the season and the switch kept above it. A month in the Year view opens in Month. The app remembers your last view on this device.',
+      hint: 'In List the season bars still work: press a bar and the page goes to that week. The bars and the switch step aside while a session opened from the list is on show.',
+      robot: [['act', 'pln.mode', 'list'], ['act', 'pln.mode', 'year'], ['act', 'pln.openmonth', '2026-09']] },
     { kind: 'look', head: 'The Year view', shot: 'pln-03-year',
       text: 'The title now says <b>Season 2026</b>. Under it a block for each month, here <b>September 2026</b>, with a small calendar of squares. A square has the colour of the day\u2019s main sport, pale while to do. The green outline is today. The line under the blocks explains the squares. Press a block to open that month.' },
     { kind: 'look', head: 'A new year in the season', shot: 'pln-09-year-strip', set: { device: 'pad' }, only: 'iPad and Mac',
@@ -204,21 +210,22 @@ CHAPTER({
       hint: 'The dot always comes with words: Same on all devices (only once every file has really been sent), On its way, Waiting to send, iCloud is off, or the words of a problem.',
       robot: [['key', '?']] },
     { kind: 'look', head: 'What each key does', set: { device: 'pad', sheet: 'pln.keys' }, target: 'pln.keysplate', only: 'iPad and Mac',
-      text: 'The head says the keys are for an iPad with a keyboard and the Mac. Eight rows follow: <b>⌘1 … ⌘7</b> open the seven pages, <b>⌘N</b> a new session, <b>← →</b> the week or month before or after, <b>⌘T</b> today, <b>Space</b> Done as planned, <b>⌘F</b> the search box, <b>Esc</b> closes a page without saving, and <b>?</b> shows the list.' },
-    { kind: 'look', head: 'Hold ⌘ to see the numbers', set: { device: 'pad', cmdkeys: true }, target: 'side.glance', only: 'iPad and Mac',
-      text: 'On an iPad with a keyboard, or on the Mac, hold the Command key. Each row of the side list shows its key at the right end: ⌘1 Today, ⌘2 Plan, ⌘3 Sessions, ⌘4 At a glance, ⌘5 Body, ⌘6 Progress, ⌘7 Settings. Let go and they disappear.',
+      text: 'The head says the keys are for an iPad with a keyboard and the Mac. Eight rows follow: <b>⌘1 … ⌘6</b> open the six pages, <b>⌘N</b> a new session, <b>← →</b> the week or month before or after, <b>⌘T</b> today, <b>Space</b> Done as planned, <b>⌘F</b> the search box, <b>Esc</b> closes a page without saving, and <b>?</b> shows the list.' },
+    { kind: 'look', head: 'Hold ⌘ to see the numbers', set: { device: 'pad', cmdkeys: true }, target: 'side.progress', only: 'iPad and Mac',
+      text: 'On an iPad with a keyboard, or on the Mac, hold the Command key. Each row of the side list shows its key at the right end: ⌘1 Today, ⌘2 Plan, ⌘3 Body, ⌘4 Coach, ⌘5 Progress, ⌘6 Settings. Let go and they disappear.',
       hint: 'The key also shows on the row you are on, inside its white box. Nothing else moves while ⌘ is held. The iPhone has no side list.', real: 'The side list, while ⌘ is held (2.26)' },
     { kind: 'try', head: 'Step through weeks with the arrows', only: 'iPad and Mac', target: 'pln.next',
       text: 'On the Plan page, press the right arrow key to go to the next week, then the left arrow key to come back.',
-      until: S => S.pln_week === '2026-09-21', ok: 'The week after. In Month the same arrows move a month; in Year they do nothing. They never act while you type or while a page lies over the Plan.',
+      until: S => S.pln_week === '2026-09-21', ok: 'The week after. In Month the same arrows move a month; in List and Year they do nothing. They never act while you type or while a page lies over the Plan.',
       robot: [['key', 'ArrowRight']] },
     { kind: 'look', head: 'Print from the Plan page', shot: 'pln-05-print', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'The small green <b>Print</b> button sits first among the step buttons. It opens <b>Print the plan</b>: This week, Next week or This month, one page to look at, then Cancel, Save as PDF or the green Print. The Sessions chapter shows the same page.',
       hint: 'Pull the page down to refresh it, on Today and on Plan.' },
     { kind: 'look', head: 'Print the month', shot: 'pln-06-print-month', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'With <b>This month</b> chosen the sheet stands upright: September 2026 as a calendar, a small coloured bar with the sport and length in each day, and at the foot "Total 7h 00m · 11 sessions" with the time per sport. Cancel, Save as PDF and the green Print are under it.' },
-    { kind: 'look', head: 'A session takes the whole page', shot: 'pln-07-session-beside', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'Press a session on the board and its page opens over the whole screen, the side list gone: Run, Wednesday 16 September, the title, the grey Why line, <b>Save as favourite</b> and <b>Repeat…</b>, the green <b>Done · 35m</b> with Log details, Missed and Move, and <b>Change</b> at the right.' },
+    { kind: 'look', head: 'A session opens as a full page', shot: 'pln-07-session-beside', set: { device: 'pad' }, only: 'iPad and Mac',
+      text: 'Press a session on the board and its page opens full width, with nothing of the plan beside it: Run, Wednesday 16 September, the title, the grey Why line, the pills <b>35m</b> and <b>Z2 ›</b>, then one row: the green <b>Done · 35m</b>, <b>Log details</b>, <b>Missed</b> and <b>More</b>.',
+      hint: 'More is a menu, so it is closed in the picture. It holds the same entries as on the iPhone (chapter 4).' },
     { kind: 'look', head: 'Where Ask about your plan sits', shot: 'pln-08-week-ask', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'On the Week view the small blue button <b>Ask about your plan</b> stands under the heading, above the line about dragging. The Claude chapter teaches it.' },
     { kind: 'check', head: 'A dot at the foot of the side list', only: 'iPad and Mac', text: 'The dot at the foot says <b>On its way</b>. What does it tell you?',

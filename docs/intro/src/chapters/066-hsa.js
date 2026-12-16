@@ -1,5 +1,5 @@
 /* Chapter 6c — Home Screen actions (2.24): press and hold the app's icon on the iPhone or the iPad.
-   Sources: HomeActions (Core), QuickActions (App), the specification's 2.24 section. The practice session is the invented plan's Wednesday run. */
+   Sources: HomeActions (Core), QuickActions (App), the specification's 2.24 section. Unchanged in 2.50: the four actions and their links; amsworkoutsync://sessions now lands on Sessions (iPhone) or Plan on List (iPad). The practice session is the invented plan's Wednesday run. */
 CHAPTER({
   id: 'hsa',
   title: 'Home Screen actions',
@@ -49,10 +49,10 @@ CHAPTER({
       until: S => S.hsa_done, ok: 'Today’s run is done as planned, 35m, and its page is open with the line <b>Marked done: Wed run, 35m</b> and <b>Undo</b> for the rest of the day. The tick beside Mark done in the menu is grey, because the system draws it.',
       robot: [['act', 'hsa.pick', 'done']] },
     { kind: 'look', head: 'Sessions and Body', set: { hsa_menu: true }, target: ['hsa.item:sessions', 'hsa.item:body'], only: 'iPhone and iPad',
-      text: '<b>Sessions</b> opens the Sessions tab (on an iPad, the Sessions row). Its grey line says what tomorrow holds, like Tomorrow: Run, 45 min, or Tomorrow: Rest day; with nothing planned tomorrow it has no second line. <b>Body</b> opens the Body page, with the line Body Battery and sleep from Garmin.' },
-    { kind: 'look', head: 'Where the Sessions action lands', shot: 'hsa-01-sessions', only: 'iPhone and iPad',
-      text: 'The real Sessions page, with an invented plan, as the action opens it: the heading, the small word buttons <b>Print</b> and <b>+ Session</b>, the search box, the four lists Upcoming, Done, Missed and All, and then the sessions by day.',
-      hint: 'The picture shows the top of the page.' },
+      text: '<b>Sessions</b> opens the Sessions tab (on an iPad, the Plan row, on List). Its grey line says what tomorrow holds, like Tomorrow: Run, 45 min, or Tomorrow: Rest day; with nothing planned tomorrow it has no second line. <b>Body</b> opens the Body page, with the line Body Battery and sleep from Garmin.' },
+    { kind: 'look', head: 'Where the Sessions action lands', shot: 'lst-01-sessions', only: 'iPhone and iPad',
+      text: 'The action opens the Sessions page, shown here with an invented plan: the heading, the small word buttons <b>Print</b>, <b>Table</b> and <b>+ Session</b>, the search box, the lists <b>Upcoming</b> and <b>Done</b> with <b>More ▾</b> beside them (it holds Missed and All), and then the sessions by day.',
+      hint: 'On an iPad the same link opens the Plan row, on List. The picture shows the top of the page.' },
     { kind: 'look', head: 'The menu keeps itself up to date', set: { hsa_menu: true }, only: 'iPhone and iPad',
       text: 'The menu is renewed by itself whenever the app opens, the plan changes, a session is marked done, and at midnight. So it is right after a session you marked done on another device, once the app opens.',
       hint: 'It is made from the same note that tells Deck Mate and PARAGON today’s session.' },

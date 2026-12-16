@@ -10,12 +10,15 @@ const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hid
 const num = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const kr = n => num(n) + ' kr';
 
-/* The app's parts, with the app's names. The iPhone has six tabs along the bottom; the iPad and the Mac have a side list with
-   one more page, "Plan". Each part has its own colour, as in the app. */
-const PARTS = [['today', 'Today', 'swim'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'bike'], ['glance', 'At a glance', 'mobility'], ['body', 'Body', 'body'], ['coach', 'Coach', 'talk'],
-  ['progress', 'Progress', 'run'], ['settings', 'Settings', 'strength']];
-const PHONE_TABS = ['today', 'sessions', 'glance', 'body', 'coach', 'progress', 'settings'];   // since 2.38 (Coach) the iPhone has seven tabs, in the app's order
-const PHONE_LABEL = { glance: 'Glance' };   // the tab is called Glance; the side list row is called At a glance
+/* The app's parts, with the app's names. Since 2.50 the iPhone has six tabs along the bottom (Today, Sessions, Body, Coach, Progress, Settings);
+   the iPad and the Mac have a side list of six rows (Today, Plan, Body, Coach, Progress, Settings: Plan holds the list, week, month and year).
+   Each part has its own colour, as in the app. 'glance' is no tab and no row any more (At a glance is reached inside Progress); it stays here
+   only as a state value and a colour for chapters that still use it. */
+const PARTS = [['today', 'Today', 'today'], ['plan', 'Plan', 'plan'], ['sessions', 'Sessions', 'list'], ['glance', 'At a glance', 'mobility'], ['body', 'Body', 'heart'], ['coach', 'Coach', 'person'],
+  ['progress', 'Progress', 'progress'], ['settings', 'Settings', 'gear']];
+const PHONE_TABS = ['today', 'sessions', 'body', 'coach', 'progress', 'settings'];   // 2.50: six tabs, in the app's order
+const SIDE_ROWS = ['today', 'plan', 'body', 'coach', 'progress', 'settings'];        // 2.50: the side list of the iPad and the Mac, in the app's order
+const PHONE_LABEL = {};
 const partName = id => (PARTS.find(p => p[0] === id) || [0, id])[1];
 /* A length the way the app writes it: 35m, 1h 05m. */
 const dur = min => { const m = Math.round(min), h = Math.floor(m / 60); return h > 0 ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
@@ -95,8 +98,7 @@ function shotHTML() {
   return `<div class="k-shotwrap"><img class="k-shot" src="shots/${esc(S.shot)}.jpg" alt="A picture of the real app with an invented plan" draggable="false"><span class="k-shotnote">Picture not found: ${esc(S.shot)}</span></div>`;
 }
 function sideHTML() {
-  return `<div class="pad-side"><div class="pad-app">Triathlon</div>${PARTS.map(([id, t]) =>
-    `<button class="pad-part${S.part === id ? ' k-on' : ''}" data-part="${id}" data-act="side" data-arg="${id}" data-t="side.${id}"><span>${t}</span>${S.cmdkeys ? `<kbd class="pad-cmd">⌘${PARTS.findIndex(p => p[0] === id) + 1}</kbd>` : ''}</button>`).join('')}
+  return `<div class="pad-side"><div class="pad-app">Triathlon</div>${SIDE_ROWS.map(id => { const t = partName(id); return `<button class="pad-part${S.part === id ? ' k-on' : ''}" data-part="${id}" data-act="side" data-arg="${id}" data-t="side.${id}"><span>${t}</span>${S.cmdkeys ? `<kbd class="pad-cmd">⌘${SIDE_ROWS.indexOf(id) + 1}</kbd>` : ''}</button>`; }).join('')}
     <div class="pad-foot">${CHAPTERS[ci] && CHAPTERS[ci].sidefoot ? CHAPTERS[ci].sidefoot(S) : ''}<span>Practice copy</span></div></div>`;
 }
 function stageHTML() {

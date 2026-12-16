@@ -200,7 +200,7 @@ CHAPTER({
   id: 'bod',
   title: 'Body',
   icon: 'body',
-  needs: 'A Garmin key saved in Settings (the chapter Garmin and Health shows how), and a watch that has sent its numbers to Garmin.',
+  needs: 'A Garmin key saved in Settings › Connections (the chapter Garmin and Health shows how), and a watch that has sent its numbers to Garmin.',
   gives: 'One page, raspberry at its top and a colour of its own on every card, for what your watch keeps about you: Body Battery through the day, six tiles with their days, and every workout one press from its page.',
   start: () => ({ part: 'body', screen: 'bod.page', bod_mode: 'full', bod_span: '7', bod_noy: false, bod_low: false, bod_pulled: false, bod_shared: false,
     bod_peek: null, bod_plate: false, bod_gym: 0, bod_from: '', bod_loadseen: false, bod_all: false, bod_mopen: false, bod_slept: false }),
@@ -235,9 +235,9 @@ CHAPTER({
       <span class="k-line">${K.sport('run', { size: 40 })}<span class="k-col"><span class="k-sportword k-sp-run">Run</span>
         <span class="k-muted">Wednesday 16 September</span></span></span>
       <b class="bod-sestitle">Easy run + 4x20 s strides</b>
-      <span class="k-muted k-small">Why: easy aerobic — builds your base without costing much.</span>
+      <span class="k-muted k-small">Why: Turnover · easy aerobic — builds your base without costing much.</span>
       <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span>
-      <div class="k-card"><span class="k-cap">Purpose</span><span>Turnover</span></div>
+      <span class="k-line">${K.chip('Done · 35m')}${K.chip('Log details')}${K.chip('Missed')}${K.chip('More')}</span>
       <span class="k-muted k-small">Nothing was marked done by pressing the bar.</span>`,
     /* The Garmin page, opened right here from "Open Garmin settings". */
     'bod.garmin': S => `
@@ -283,10 +283,10 @@ CHAPTER({
       <div class="k-foot">${K.btn('Done', 'bod.done', { main: true, t: 'bod.done' })}</div></div>`,
     'bod.sleep': S => `<div class="bod-sh bod-c-sleep"><h3>Sleep debt · last 7 nights</h3>
       <div class="k-col">${BOD_NIGHTS.slice().reverse().map(n => `<div class="bod-prow"><span class="k-muted">${n[0]}</span><b class="${n[2] == null ? 'bod-none' : ''}">${n[2] == null ? 'no reading' : bodHM(n[2]) + ' of ' + bodHM(n[3])}</b></div>`).join('')}</div>
-      <span class="k-muted k-small">Sleep and naps against your own need of 6h a night (Settings › Garmin › Sleep need). A night without the watch is left out.</span>
+      <span class="k-muted k-small">Sleep and naps against your own need of 6h a night (Settings › Your zones › Sleep need). A night without the watch is left out.</span>
       <div class="k-foot">${K.btn('Done', 'bod.done', { main: true, t: 'bod.done' })}</div></div>`,
     'bod.keyhelp': S => `<h3>Garmin has its own chapter</h3>
-      <span>The key goes in once, on the page Settings › Garmin. The chapter Garmin and Health shows it step by step.</span>
+      <span>The key goes in once, on the page Settings › Connections › Garmin. The chapter Garmin and Health shows it step by step.</span>
       <div class="k-foot">${K.btn('Done', 'sheet.close', { main: true })}</div>`,
   },
   actions: {
@@ -347,14 +347,14 @@ CHAPTER({
       text: 'With 4 weeks chosen, every tile shows four bars, one for each week, named by its Monday’s day of the month: 24, 31, 7 and 14. The grey line gives the 4-week average. The note under the switch says what a bar is.' },
     { kind: 'look', head: 'Under the tiles: Training', shot: 'bod-12-training',
       text: 'Scroll past the six tiles to a raspberry heading, <b>Training</b>. First <b>Training load</b> and <b>Fitness</b> side by side, then the wide <b>Gym sessions</b> card. Training load is the last 7 days (288), the 4-week average and the ratio, with a word: here Productive.',
-      hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; VO2 max shows only when a workout holds it. The Gym sessions card shows the session’s time (like 1h 04m) as its figure.', real: 'Body, under the tiles' },
+      hint: 'The word is the Garmin Board’s own reading: Recovery, Maintaining, Productive or Overreaching. Only Overreaching is red. Fitness sets Garmin’s fitness age against your real age; Where Garmin gives no VO2 max, the card says so. The Gym sessions card shows the session’s time (like 1h 04m) as its figure.', real: 'Body, under the tiles' },
     { kind: 'try', head: 'Open the training load', set: { screen: 'bod.train' }, target: 'bod.load',
       text: 'Press the <b>Training load</b> card.',
       until: S => S.sheet === 'bod.load', ok: 'A page rises with twelve weekly bars. The last, in full colour, is this week so far. It only shows; it gives no advice. A line under the bars says this is Garmin’s count, not the one on Progress › Load.',
       robot: [['act', 'bod.load']], real: 'Body › Training load' },
     { kind: 'look', head: 'Twelve weeks of load', shot: 'bod-13-load-sheet',
       text: 'The page <b>Training load</b> has twelve slim bars, one for each week; the numbers count the weeks back, and <b>now</b> is this week. Under them: <b>Productive · ratio 1.14</b> and three calm sentences. Around 0.8 to 1.3 is a steady week. <b>Done</b> closes it.',
-      hint: 'Since 2.49 a grey line under the bars says the load is as Garmin counts it, and that Progress › Load is the app’s own count (minutes × how hard), so the two numbers differ. This picture is older and does not show it yet.' },
+      hint: 'Since 2.49 a grey line under the bars says the load is as Garmin counts it, and that Progress › Load is the app’s own count (minutes × how hard), so the two numbers differ.' },
     { kind: 'try', head: 'Look at an older gym session', set: { screen: 'bod.train' }, target: 'bod.grow:1',
       text: 'In the <b>Gym sessions</b> card, press the row <b>Fri 11 Sep</b>.',
       until: S => S.bod_gym === 1, ok: 'The card now shows that session: its time, place and machines. The row is shaded. <b>Back to the latest</b> brings the newest one back.',
@@ -375,11 +375,11 @@ CHAPTER({
       robot: [['act', 'bod.all']], real: 'Body › All workouts' },
     { kind: 'look', head: 'Health: four more cards', shot: 'bod-16-health',
       text: 'Below Training comes a raspberry heading, <b>Health</b>: <b>Sleep debt</b> with its seven bars, <b>Weight</b> with a thin line, then <b>Energy</b> (today’s calories) and <b>Water</b> with a slim bar against Garmin’s goal. All four are only shown.',
-      hint: 'Energy grows through the day. Water is what you logged in Garmin Connect: the app does not log it. A card with nothing yet says in one grey line what is missing, never a zero. The Sleep debt card says Need 6h a night (your setting), unless you choose Garmin’s estimate in Settings › Garmin.', real: 'Body, under Training' },
+      hint: 'Energy grows through the day. Water is what you logged in Garmin Connect: the app does not log it. A card with nothing yet says in one grey line what is missing, never a zero. The Sleep debt card says Need 6h a night (your setting), unless you choose Garmin’s estimate in Settings › Your zones › Sleep need.', real: 'Body, under Training' },
     { kind: 'try', head: 'Open the sleep debt', set: { screen: 'bod.train' }, target: 'bod.sleepdebt',
       text: 'Press the <b>Sleep debt</b> card.',
       until: S => S.sheet === 'bod.sleep', ok: 'Each of the 7 nights, newest first: what you slept of what you needed. A night without the watch says no reading and is left out. Sleep never leads to a suggestion.',
-      hint: 'The thin grey outline behind each bar is that night’s need. A dash is a night with no reading. Naps count. Your need is 6 hours unless you choose Garmin’s estimate in Settings › Garmin › Sleep need; then 8 hours is used where Garmin gives none.',
+      hint: 'The thin grey outline behind each bar is that night’s need. A dash is a night with no reading. Naps count. Your need is 6 hours unless you set it to Garmin’s estimate under Settings › Your zones › Sleep need; then 8 hours is used where Garmin gives none.',
       robot: [['act', 'bod.sleepdebt']], real: 'Body › Sleep debt' },
     { kind: 'look', head: 'Weight: every weigh-in', shot: 'bod-18-weight-sheet',
       text: 'A press on the <b>Weight</b> card opens a page with each weigh-in of the last 90 days, newest first, each day beside its kilograms. The card itself gives the latest, its day, the change in 90 days and Garmin’s goal when it has one.',
@@ -402,7 +402,7 @@ CHAPTER({
       hint: 'A day without yesterday’s readings simply has no thin dark line and no word “yesterday”.' },
     { kind: 'try', head: 'Open Garmin settings from here', set: { bod_mode: 'nokey', screen: 'bod.nokey' }, target: 'bod.connect',
       text: 'Press <b>Open Garmin settings</b>.',
-      until: S => S.screen === 'bod.garmin', ok: 'The Garmin page opens right here on Body. It is the same page as Settings › Garmin: the chapter Garmin and Health teaches it.',
+      until: S => S.screen === 'bod.garmin', ok: 'The Garmin page opens right here on Body. It is the same page as Settings › Connections › Garmin: the chapter Garmin and Health teaches it.',
       robot: [['act', 'bod.connect']], real: 'Body › Open Garmin settings' },
     { kind: 'look', head: 'Body on the iPad and the Mac', shot: 'bod-92-pad', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'The same page in the wide look: <b>Body</b> lit in the side list, the curve across the top, the seven days under it, and the six tiles three in a row. Everything presses as on the iPhone.' },

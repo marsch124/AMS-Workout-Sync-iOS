@@ -1,5 +1,5 @@
-/* Chapter 6b — Plan maker and week shape (2.18, moved to Settings in 2.21). Settings › Your plan › My week shape (the days grid, three menus,
-   "Lay out my coming weeks this way") and › Make a new plan (the form Plan maker, the draft, Claude's look, the switch). Words from
+/* Chapter 6b — Plan maker and week shape (2.18, moved to Settings in 2.21; since 2.50 My week shape stands at the top of Settings, under Away).
+   Settings › My week shape (the days grid, three menus, "Lay out my coming weeks this way") and Settings › Your plan › Make a new plan (the form Plan maker, the draft, Claude's look, the switch). Words from
    WeekShapeView, PlanMakerView, WeekShape, PlanMaker, DraftSwitch (spec A, B). State keys pmk_, screens pmk., actions pmk.
    All figures are invented: a half-distance race on Sunday 2 May 2027, first Monday 21 September 2026. */
 (() => {
@@ -58,10 +58,11 @@ CHAPTER({
       pmk_from: '2026-10-05', pmk_switched: false, pmk_sw_ask: false, pmk_sw_undone: false }; },
   screens: {
     /* Settings, the group Your plan */
-    'pmk.settings': S => `<h1 class="k-h1">Settings</h1><span class="k-cap">Your plan</span>
-      <div class="k-list">${K.nav('My week shape', 'pmk.shaperow', { t: 'pmk.shaperow', sub: (S.pmk_saved ? '' : 'Not set yet — ') + summary(S) })}
+    'pmk.settings': S => `<h1 class="k-h1">Settings</h1>
+      <div class="k-list">${K.nav('My week shape', 'pmk.shaperow', { t: 'pmk.shaperow', sub: (S.pmk_saved ? '' : 'Not set yet — ') + summary(S) })}${K.nav('Reminders', 'pmk.note')}</div><span class="k-cap">Your plan</span>
+      <div class="k-list">${K.nav('Mobility and strength', 'pmk.note')}${K.nav('Drill cards', 'pmk.note')}
       ${K.nav(S.pmk_made ? 'Your new plan (draft)' : 'Make a new plan', 'pmk.makerow', { t: 'pmk.makerow', sub: S.pmk_made ? 'Ready to look at — your plan stays until you switch' : 'A draft of a new season beside your plan — you switch when you choose' })}
-      ${K.nav('Mobility and strength', 'pmk.note')}${K.nav('Drill cards', 'pmk.note')}</div>`,
+</div>`,
     /* My week shape */
     'pmk.shape': S => { const p = shapeProblems(S), d = dirty(S);
       return `${topbar(S.pmk_saved && !d ? 'Done' : 'Cancel', 'pmk.close', 'Save', 'pmk.save', 'pmk.save', !d || p.length > 0)}
@@ -82,11 +83,11 @@ CHAPTER({
       ${S.pmk_lo_done ? `<div class="pmk-card pmk-slate"><b data-t="pmk.lodone">${S.pmk_lo_undone ? 'Undone: your sessions are back on their days.' : `Done: ${n} sessions moved. One Undo takes them all back.`}</b>
         ${S.pmk_lo_undone ? '' : K.btn('Undo', 'pmk.loundo', { t: 'pmk.loundo', danger: true })}</div>
         ${S.pmk_lo_ask && !S.pmk_lo_undone ? `<div class="pmk-card pmk-gold"><b>Undo the lay-out?</b><span class="k-small">The moved sessions go back to their days. What you have logged since stays.</span>
-          <span class="k-line">${K.btn('Undo', 'pmk.loconfirm', { t: 'pmk.loconfirm', danger: true })}${K.btn('Keep it', 'pmk.lokeep', { t: 'pmk.lokeep' })}</span></div>` : ''}`
+          <span class="k-line">${K.btn('Undo', 'pmk.loconfirm', { t: 'pmk.loconfirm', danger: true })}${K.btn('Keep the lay-out', 'pmk.lokeep', { t: 'pmk.lokeep' })}</span></div>` : ''}`
       : m.length ? `${['WEEK OF MON 21 SEP', 'WEEK OF MON 28 SEP'].map((w, i) => `<div class="pmk-card pmk-${i ? 'gold' : 'indigo'}"><span class="pmk-cap">${w}</span>${m.map(x => `<span>${esc(x)}</span>`).join('')}</div>`).join('')}
         <span class="k-muted k-small">And 5 more weeks the same way.</span>
         <span class="k-muted k-small">Never moved: sessions on or before today, done or missed sessions, tests, races, easy weeks, test weeks, race week and your away days. Each session stays in its own week.</span>
-        <span class="k-line">${K.btn('Take it', 'pmk.take', { main: true, t: 'pmk.take' })}${K.btn('Keep my plan', 'pmk.layclose', { t: 'pmk.lokeepplan' })}</span>`
+        <span class="k-line">${K.btn('Change my plan', 'pmk.take', { main: true, t: 'pmk.take' })}${K.btn('Train as planned', 'pmk.layclose', { t: 'pmk.lokeepplan' })}</span>`
       : `<div class="pmk-card pmk-indigo"><span>Nothing to move: your coming weeks already fit this shape, or their sessions are done, tests, races or in special weeks.</span></div>`}`; },
     /* Plan maker: the form */
     'pmk.form': S => { const p = formProblems(S), fewest = FEWEST[S.pmk_dist];
@@ -185,8 +186,8 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'My week shape', shot: 'pmk-01-weekshape',
-      text: 'In Settings › Your plan, the row <b>My week shape</b> opens this page. A slate card sums it up: <b>Long ride Sat · long run Sun · rest Fri</b>. Under <b>THE DAYS</b> each weekday has chips Swim, Bike, Run, Strength and Mobility; the rest day allows only Mobility. <b>Cancel</b> and <b>Save</b> are at the top.',
-      real: 'Settings › Your plan › My week shape' },
+      text: 'At the top of Settings, under Away, the row <b>My week shape</b> opens this page. A slate card sums it up: <b>Long ride Sat · long run Sun · rest Fri</b>. Under <b>THE DAYS</b> each weekday has chips Swim, Bike, Run, Strength and Mobility; the rest day allows only Mobility. <b>Cancel</b> and <b>Save</b> are at the top.',
+      real: 'Settings › My week shape' },
     { kind: 'try', head: 'Two long sessions, one day', text: 'Press <b>My week shape</b>. Then, under <b>THE LONG DAYS AND THE REST DAY</b>, choose <b>Saturday</b> for the long run. The long ride is on Saturday already.',
       target: S => S.screen === 'pmk.settings' ? 'pmk.shaperow' : 'pmk.menu.run', until: S => S.screen === 'pmk.shape' && S.pmk_run === S.pmk_ride,
       ok: 'A note says: The long ride and the long run are on the same day. Save stays grey until you fix it.', robot: [['act', 'pmk.shaperow'], ['in', 'pmk_run', '5']] },
@@ -194,12 +195,12 @@ CHAPTER({
       target: S => S.pmk_ride !== 6 ? 'pmk.menu.ride' : S.pmk_run !== 5 ? 'pmk.menu.run' : 'pmk.save', until: S => S.pmk_saved && S.pmk_ride === 6 && S.pmk_run === 5 && !dirty(S),
       ok: 'Saved. The page now offers “Lay out my coming weeks this way”; before saving it said “Save first”. Cancel has turned into Done.',
       robot: [['in', 'pmk_ride', '6'], ['in', 'pmk_run', '5'], ['act', 'pmk.save']] },
-    { kind: 'try', head: 'Lay out your coming weeks', set: () => ({ screen: 'pmk.shape', ...swapped() }), text: 'Press <b>Lay out my coming weeks this way</b>. It shows what would move before anything does. Press <b>Take it</b>, then <b>Undo</b> and confirm with <b>Undo</b>.',
+    { kind: 'try', head: 'Lay out your coming weeks', set: () => ({ screen: 'pmk.shape', ...swapped() }), text: 'Press <b>Lay out my coming weeks this way</b>. It shows what would move before anything does. Press <b>Change my plan</b>, then <b>Undo</b> and confirm with <b>Undo</b>.',
       target: S => S.screen === 'pmk.shape' ? 'pmk.layopen' : !S.pmk_lo_done ? 'pmk.take' : !S.pmk_lo_ask ? 'pmk.loundo' : 'pmk.loconfirm', until: S => S.pmk_lo_undone,
       ok: 'One Undo took every moved session back to its day. What you log in between stays. Tests, races, easy weeks and your away days are never moved.',
-      robot: [['act', 'pmk.layopen'], ['act', 'pmk.take'], ['act', 'pmk.loundo'], ['act', 'pmk.loconfirm']], real: 'Settings › Your plan › My week shape' },
+      robot: [['act', 'pmk.layopen'], ['act', 'pmk.take'], ['act', 'pmk.loundo'], ['act', 'pmk.loconfirm']], real: 'Settings › My week shape' },
     { kind: 'look', head: 'Lay out my weeks: the real page', shot: 'pmk-02-layout',
-      text: 'The page <b>Lay out my weeks</b> opens with a slate card: <b>2 sessions move in 1 week</b>, then the week spelled out, here Fri rest day → Sat and Sat ride → Fri. A grey note lists what is never moved. The green button <b>Take it</b> sits above <b>Keep my plan</b>.' },
+      text: 'The page <b>Lay out my weeks</b> opens with a slate card: <b>2 sessions move in 1 week</b>, then the week spelled out, here Fri rest day → Sat and Sat ride → Fri. A grey note lists what is never moved. The green button <b>Change my plan</b> sits above <b>Train as planned</b>.' },
     { kind: 'look', head: 'The Plan maker form, as it is', shot: 'pmk-03-form',
       text: 'The page <b>Plan maker</b> has <b>Cancel</b> and <b>Save</b>. <b>THE RACE</b> asks for a name and a date and has the chips Sprint, Olympic, Half (70.3) and Full. <b>THE WEEKS</b> gives the first day, always a Monday, and the count of weeks to the race. <b>HOURS A WEEK</b> has Lowest and Highest.' },
     { kind: 'look', head: 'Make a new plan: the form', set: { screen: 'pmk.form' }, target: 'pmk.makebtn',
@@ -209,7 +210,7 @@ CHAPTER({
       target: S => S.screen === 'pmk.settings' ? 'pmk.makerow' : !S.pmk_name ? 'pmk.name' : 'pmk.makebtn', until: S => S.pmk_made && S.screen === 'pmk.draft' && S.pmk_name === 'Spring half',
       ok: 'The draft is made beside your plan. Back in Settings the row now reads “Your new plan (draft)”, and your plan has not changed.', robot: [['act', 'pmk.makerow'], ['in', 'pmk_name', 'Spring half'], ['act', 'pmk.dist', 'half'], ['act', 'pmk.make']] },
     { kind: 'look', head: 'A draft, beside your plan', shot: 'pmk-04-draft',
-      text: 'The Draft page has an amber head card, <b>Draft — your plan is not changed</b>, a season bar (Base, Build, Peak, Taper, Race week, Post-season), three tiles <b>WEEKS</b>, <b>SESSIONS</b> and <b>LONGEST WEEK</b>, then the list <b>THE WEEKS</b>. Figures here are invented.' },
+      text: 'The Draft page has an amber head card, <b>Draft — your plan is not changed</b>, a season bar (Base, Build, Peak, Taper, Race week, Post-season), three tiles <b>WEEKS</b>, <b>SESSIONS</b> and <b>LONGEST WEEK</b>, then <b>CLAUDE’S LOOK</b> (here it says Claude is off) and the list <b>THE WEEKS</b>. Figures here are invented.' },
     { kind: 'look', head: 'The draft', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, target: 'pmk.head',
       text: 'An amber card says <b>Draft — your plan is not changed</b>. Under it: the season as one bar (Base, Build, Peak, Taper, Race week, Post-season), three tiles — Weeks, Sessions, Longest week — and THE WEEKS, a list you can open.',
       real: 'Settings › Your plan › Your new plan (draft)' },
@@ -217,7 +218,7 @@ CHAPTER({
       target: 'pmk.wk:1', until: S => S.screen === 'pmk.week', ok: 'Week 1 of the draft: nothing here is in your plan yet. The arrow at the top left leads back.', robot: [['act', 'pmk.weekrow', '1']] },
     { kind: 'try', head: 'Ask Claude to look it over', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Ask Claude to look it over</b> (it needs your Claude key). Claude writes three lines and may pick a change from the rules’ own menu. Press <b>Use these changes</b>, or <b>Keep the draft as it is</b>.',
       target: S => S.pmk_ask === 1 ? 'pmk.use' : 'pmk.askc', until: S => S.pmk_ask === 2, ok: 'The draft is made again with the change, and a line says Taken. Claude only picks from what the rules allow; keeping the draft would have changed nothing.',
-      robot: [['act', 'pmk.askc'], ['act', 'pmk.use']], real: 'needs Settings › Claude' },
+      robot: [['act', 'pmk.askc'], ['act', 'pmk.use']], real: 'needs Settings › Connections › Claude' },
     { kind: 'try', head: 'Delete draft asks first', set: { screen: 'pmk.draft', pmk_made: true, pmk_name: 'Spring half' }, text: 'Press <b>Delete draft</b>. A question comes first: <b>Delete this draft?</b> Press <b>Keep it</b>.',
       target: S => S.sheet ? 'pmk.delkeep' : 'pmk.del', until: S => S.pmk_delasked && !S.sheet && S.pmk_made, ok: 'Kept. Deleting would take the draft from all your devices, and your plan would still not change.',
       robot: [['act', 'pmk.del'], ['act', 'pmk.delkeep']] },
@@ -228,9 +229,9 @@ CHAPTER({
       real: 'Your new plan (draft) › Switch to this plan' },
     { kind: 'try', head: 'Switch, then undo the switch', set: { screen: 'pmk.switch', pmk_made: true, pmk_name: 'Spring half' }, text: 'Choose <b>Mon 12 Oct 2026</b> under <b>From</b>. Read what happens. Press <b>Switch from Mon 12 Oct 2026</b>, then <b>Undo the switch</b>, then <b>Undo</b>.',
       target: S => S.pmk_from !== '2026-10-12' ? 'pmk.from' : !S.pmk_switched ? 'pmk.swgo' : !S.pmk_sw_ask ? 'pmk.swundo' : 'pmk.swconfirm', until: S => S.pmk_sw_undone && S.pmk_from === '2026-10-12',
-      ok: 'The new plan’s sessions went out again and the old ones came back. The switch also leaves one entry, NEW PLAN, with its own Undo, in Changes to the plan. Sessions you logged since stay.',
+      ok: 'The new plan’s sessions went out again and the old ones came back. The switch also leaves one entry, “New plan: …”, with its own Undo, in Changes to the plan. Sessions you logged since stay.',
       robot: [['in', 'pmk_from', '2026-10-12'], ['act', 'pmk.swgo'], ['act', 'pmk.swundo'], ['act', 'pmk.swconfirm']] },
-    { kind: 'check', head: 'Logged after the lay-out', text: 'You pressed Take it, then logged a done run on a moved day. Later you press Undo on the lay-out. What happens to that run?',
+    { kind: 'check', head: 'Logged after the lay-out', text: 'You pressed Change my plan, then logged a done run on a moved day. Later you press Undo on the lay-out. What happens to that run?',
       answers: ['It is taken out with the moved sessions', 'It stays; the other sessions go back to their days', 'Undo is no longer allowed'], right: 1, ok: 'It stays. The note says it: the moved sessions go back to their days, and what you have logged since stays.' },
     { kind: 'check', head: 'Before the first Monday you pick', text: 'You switch to the draft from Mon 12 Oct 2026. What happens to your plan before that day?',
       answers: ['It is replaced by the first weeks of the draft', 'It does not change at all', 'It is deleted, with a safety copy kept'], right: 1, ok: 'Nothing before that day changes. The draft’s earlier sessions are left out, and a safety copy is kept before the switch.' },

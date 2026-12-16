@@ -19,3 +19,5 @@
 .gar-oldline { font-weight: 400; text-align: left; white-space: normal }
 .gar-note { display: inline-flex; color: var(--s-needs); flex: none }
 .gar-note svg { width: 13px; height: 13px }
+.gar-conn { flex-direction: row; align-items: center; gap: 8px; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; border: 0 }
+.gar-conn > svg { width: 14px; height: 14px; color: var(--win-muted); flex: none }

@@ -52,3 +52,8 @@
 .ill-ses { border: 0; font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer }
 .ill-means { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px }
 .ill-what { gap: 6px }
+/* 2.50.1: the Not well button on the title row, the next-step line in the band */
+.ill-title { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.ill-nwb { display: inline-flex; align-items: center; justify-content: center; gap: 4px }
+.ill-nwb svg { width: 14px; height: 14px }
+.ill-band span.ill-next { display: block; font-size: 10.5px; color: var(--win-fg); opacity: .8; margin-top: 1px }

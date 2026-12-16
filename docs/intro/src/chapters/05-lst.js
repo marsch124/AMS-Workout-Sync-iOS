@@ -1,4 +1,4 @@
-/* Chapter 5 — Sessions: the list on the iPhone's Sessions tab (and the Sessions row on the iPad and the Mac).
+/* Chapter 5 — Sessions: the list on the iPhone's Sessions tab (and, since 2.50, the List view of the Plan row on the iPad and the Mac).
    Sources: PlanTab, SessionSearch, PlanPrint, PlanChangesView, SessionEditView, Favourites, Components; Core SessionSearch, PlanOverview. */
 const LST = {
   today: '2026-09-16',
@@ -61,7 +61,7 @@ CHAPTER({
   icon: 'bike',
   needs: 'Nothing but your plan.',
   gives: 'Every session of the plan in one list, a way to find one by a word, a session of your own in a minute, the plan on paper, and a way back from any change.',
-  start: () => ({ device: 'phone', part: 'sessions', screen: 'lst.list', lst_range: 'upcoming', lst_seen: [], lst_query: '', lst_can: true,
+  start: () => ({ device: 'phone', part: 'sessions', screen: 'lst.list', lst_range: 'upcoming', lst_menu: false, lst_seen: [], lst_query: '', lst_can: true,
     lst_ses: [
       { id: 's1', day: '2026-09-09', sport: 'swim', title: 'Easy technique: 4x50 drill, then 6x50 smooth', min: 30, zone: 'Z1-Z2', st: 'done', notes: '' },
       { id: 's2', day: '2026-09-09', sport: 'mobility', title: 'Hips and T-spine', min: 15, zone: '', st: 'done', notes: '' },
@@ -82,7 +82,7 @@ CHAPTER({
     'lst.list': S => {
       const searching = LST.words(S.lst_query).length > 0;
       const head = `<h1 class="k-h1">Sessions</h1>
-        <div class="k-line" data-t="lst.buttons">${K.btn('Print', 'lst.printopen', { out: true, t: 'lst.print' })}${S.lst_can ? K.btn('+ Session', 'lst.add', { t: 'lst.add' }) : ''}${K.btn('Ask about your plan', 'lst.ask', { t: 'lst.ask' })}</div>
+        <div class="k-line" data-t="lst.buttons">${K.btn('Print', 'lst.printopen', { out: true, t: 'lst.print' })}${K.btn('Table', 'lst.table', { out: true, t: 'lst.table' })}${S.lst_can ? K.btn('+ Session', 'lst.add', { t: 'lst.add' }) : ''}${K.btn('Ask about your plan', 'lst.ask', { t: 'lst.ask' })}</div>
         <div class="lst-search">${K.input('lst_query', S, { ph: 'Search sessions', t: 'lst.search' })}${S.lst_query ? K.btn('Clear', 'lst.clear', { t: 'lst.clear' }) : ''}</div>`;
       if (searching) {
         const ws = LST.words(S.lst_query), hits = S.lst_ses.filter(w => LST.matches(ws, w)).sort((a, b) => a.day !== b.day ? (a.day < b.day ? 1 : -1) : (a.id < b.id ? -1 : 1));
@@ -92,11 +92,10 @@ CHAPTER({
       }
       const r = S.lst_range, rows = LST.list(S, r), newest = r === 'done' || r === 'missed';
       const days = [...new Set(rows.map(w => w.day))].sort(); if (newest) days.reverse();
-      const n = k => LST.count(S, k), done = n('done'), missed = n('missed'), todo = n('upcoming'), total = Math.max(1, done + missed + todo);
-      const empty = { upcoming: 'Nothing left in the plan.', done: 'Nothing done yet.', missed: 'Nothing missed.', all: 'The plan is empty.' }[r];
-      return head + `<div class="lst-filters">${[['upcoming', 'Upcoming'], ['done', 'Done'], ['missed', 'Missed'], ['all', 'All']].map(([id, t]) =>
-        `<button class="lst-filt${r === id ? ' k-on' : ''}" data-act="lst.range" data-arg="${id}" data-t="lst.range:${id}"><span>${t}</span><b>${id === 'all' ? done + missed + todo : n(id)}</b></button>`).join('')}</div>
-        <div class="lst-bar" data-t="lst.bar">${done ? `<i class="lst-b-done" style="width:${100 * done / total}%"></i>` : ''}${missed ? `<i class="lst-b-missed" style="width:${100 * missed / total}%"></i>` : ''}${todo ? `<i class="lst-b-todo" style="width:${100 * todo / total}%"></i>` : ''}</div>`
+      const n = k => LST.count(S, k), empty = { upcoming: 'Nothing left in the plan.', done: 'Nothing done yet.', missed: 'Nothing missed.', all: 'The plan is empty.' }[r];
+      const other = r === 'missed' || r === 'all', chip = (id, t) => `<button class="lst-filt${r === id ? ' k-on' : ''}" data-act="lst.range" data-arg="${id}" data-t="lst.range:${id}"><span>${t}</span><b>${n(id)}</b></button>`;
+      return head + `<div class="lst-filters">${chip('upcoming', 'Upcoming')}${chip('done', 'Done')}<button class="lst-filt${other ? ' k-on' : ''}" data-act="lst.more" data-t="lst.more"><span>${other ? (r === 'missed' ? 'Missed' : 'All') : 'More'} ▾</span>${other ? `<b>${n(r)}</b>` : ''}</button></div>`
+        + (S.lst_menu ? `<div class="lst-menu" data-t="lst.menu">${[['missed', 'Missed'], ['all', 'All']].map(([id, t]) => `<button data-act="lst.range" data-arg="${id}" data-t="lst.range:${id}">${t} · ${n(id)}</button>`).join('')}</div>` : '')
         + (days.length ? '' : `<p class="lst-empty">${empty}</p>`)
         + days.map(d => `<div class="lst-day">${LST.long(d)}</div>` + rows.filter(w => w.day === d).map(w => `<div data-t="lst.row:${w.id}">${LST.card(w, false)}</div>`).join('')).join('');
     },
@@ -141,7 +140,9 @@ CHAPTER({
         <div class="k-foot">${K.btn('Keep it', 'lst.undono', { t: 'lst.keep' })}${K.btn('Undo', 'lst.undoyes', { main: true, t: 'lst.undoyes' })}</div>`; },
   },
   actions: {
-    'lst.range'(arg, S) { S.lst_range = arg; if (!S.lst_seen.includes(arg)) S.lst_seen.push(arg); },
+    'lst.more'(arg, S) { S.lst_menu = !S.lst_menu; },
+    'lst.table'() { toast('Table opens every done session and extra in one table.'); },
+    'lst.range'(arg, S) { S.lst_range = arg; S.lst_menu = false; if (!S.lst_seen.includes(arg)) S.lst_seen.push(arg); },
     'lst.clear'(arg, S) { S.lst_query = ''; },
     'lst.ask'() { toast('Ask about your plan has its own chapter.'); },
     'lst.add'(arg, S) { S.sheet = 'lst.new'; },
@@ -173,23 +174,23 @@ CHAPTER({
     },
   },
   steps: [
-    { kind: 'look', head: 'Every session, one list', shot: 'lst-01-sessions', real: 'the Sessions tab; on the iPad and the Mac the Sessions row',
-      text: 'The real Sessions tab. Under the heading: <b>Print</b>, <b>Table</b>, <b>+ Session</b>, a box <b>Search sessions</b>, and four lists with their numbers: <b>Upcoming 3</b> (chosen), <b>Done 1</b>, <b>Missed 8</b>, <b>All 12</b>. Upcoming starts today, Wednesday 16 September. The 8 under Missed are earlier sessions nobody marked.',
+    { kind: 'look', head: 'Every session, one list', shot: 'lst-01-sessions', real: 'the Sessions tab; on the iPad and the Mac Plan, on List',
+      text: 'The real Sessions tab. Under the heading: <b>Print</b>, <b>Table</b>, <b>+ Session</b>, a box <b>Search sessions</b>, and two lists with their numbers: <b>Upcoming</b> (chosen) and <b>Done</b>. A third box, <b>More ▾</b>, holds <b>Missed</b> and <b>All</b>. Upcoming starts today.',
       hint: 'The season, the month and the year are not here. They are on the Plan page, which only the iPad and the Mac have.' },
-    { kind: 'look', head: 'Three small buttons under the heading', target: 'lst.buttons',
-      text: '<b>Print</b> puts a week or a month on paper. <b>+ Session</b> adds a session of your own. <b>Ask about your plan</b> shows only when Claude is switched on, and has its own chapter.',
+    { kind: 'look', head: 'Small buttons under the heading', target: 'lst.buttons',
+      text: '<b>Print</b> puts a week or a month on paper. <b>Table</b> shows every done session in one table. <b>+ Session</b> adds a session of your own. <b>Ask about your plan</b> shows only when Claude is switched on, and has its own chapter.',
       real: 'Sessions, under the heading' },
-    { kind: 'try', head: 'Open the other lists', text: 'Press <b>Done</b>, then <b>Missed</b>. The number under each word is the length of its list.',
-      target: S => ['done', 'missed'].filter(r => !S.lst_seen.includes(r)).map(r => 'lst.range:' + r)[0] || 'lst.range:upcoming',
+    { kind: 'try', head: 'Open the other lists', text: 'Press <b>Done</b>. Then press <b>More ▾</b> and choose <b>Missed</b>. The number under each word is the length of its list.',
+      target: S => !S.lst_seen.includes('done') ? 'lst.range:done' : S.lst_menu ? 'lst.range:missed' : 'lst.more',
       until: S => S.lst_seen.includes('done') && S.lst_seen.includes('missed'),
-      ok: 'Done reads backwards from now, newest day first. Missed does too. Upcoming starts today and reads forwards; All does too, from the plan’s first day.',
-      robot: [['act', 'lst.range', 'done'], ['act', 'lst.range', 'missed']] },
+      ok: 'Done reads backwards from now, newest day first. Missed does too, and its box now reads Missed ▾, filled. Upcoming starts today and reads forwards; All, also in More, does too, from the plan’s first day.',
+      robot: [['act', 'lst.range', 'done'], ['act', 'lst.more'], ['act', 'lst.range', 'missed']] },
     { kind: 'look', head: 'The marks on a row', shot: 'lst-06-done-list',
-      text: 'This is the <b>Done</b> list. A session you did has a green frame and the white tick in a green circle. The dotted frame with a paler tick is an extra you added yourself, here a dog walk. A session marked missed has the red word <b>Missed</b> and a red frame. The small pen on a row opens what you logged, to change it.',
-      hint: 'The bar under the four lists says it too: solid is done, hatched is missed, light is to do. Rest days are counted nowhere.' },
+      text: 'This is the <b>Done</b> list. A session you did has a green frame and the white tick in a green circle. The dotted frame with a paler tick is an extra you added yourself, here a dog walk. A grey pill, <b>Waiting to sync</b>, stays on a row until its log has reached the plan. The small pen opens what you logged, to change it.',
+      hint: 'Rest days are counted nowhere. The striped bar that once stood under the lists is gone from this page.' },
     { kind: 'look', head: 'Missed: gone for ever', set: { lst_range: 'missed' }, target: 'lst.row:s7',
-      text: '<b>Missed</b> holds the sessions you marked missed, with the red word, and every session before today with no mark, like this Tuesday spin. Newest first. A missed session is gone for ever: nothing moves it to a later day.',
-      hint: 'If you did one after all, open it and tap Done; Missed and the other numbers follow.', real: 'Sessions › Missed' },
+      text: '<b>More ▾ › Missed</b> holds the sessions you marked missed, with the red word, and every session before today with no mark, like this Tuesday spin. Newest first. A missed session is gone for ever: nothing moves it to a later day.',
+      hint: 'If you did one after all, open it and tap Done; Missed and the other numbers follow.', real: 'Sessions › More › Missed' },
     { kind: 'check', head: 'Tuesday’s spin, never marked', set: { lst_range: 'upcoming' }, text: 'Today is Wednesday. You never marked Tuesday’s spin. Where is it, and what happens to it?',
       answers: ['At the top of Upcoming, waiting to be done', 'Under Missed; it is gone, unless you open it and tap Done because you did it', 'It is moved to the next free day'], right: 1,
       ok: 'Right. Upcoming starts today. A past session with no mark counts as missed and stays in the past.' },
@@ -205,7 +206,7 @@ CHAPTER({
       ok: 'With nothing found the page says so in one grey line. Clear empties the box and the four lists come back.',
       robot: [['in', 'lst_query', 'xyz'], ['act', 'lst.clear']] },
     { kind: 'look', head: 'The same search on the iPad and the Mac', shot: 'lst-91-pad', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'This is the Sessions row on an iPad, with the word <b>ride</b> typed in. The box has <b>Clear</b> at its right. Under it stand four finds in a group headed <b>To come</b>, each with its grey line, here "Found in the title". Under the heading stand <b>Print</b> and <b>+ Session</b>, as on the iPhone.',
+      text: 'This is the <b>Plan</b> row on an iPad, switched to <b>List</b>, with the word <b>ride</b> typed in. The box has <b>Clear</b> at its right. Under it stand the finds in a group headed <b>To come</b>, each with its grey line, here "Found in the title". Under the heading stand <b>Print</b>, <b>Table</b> and <b>+ Session</b>, as on the iPhone.',
       hint: 'On an iPad with a keyboard and on the Mac, \u2318F puts the cursor in the search box.' },
     { kind: 'try', head: 'Add a session of your own', text: 'Press <b>+ Session</b>.', target: 'lst.add',
       until: S => S.sheet === 'lst.new', ok: 'The page <b>New session</b> opens. Cancel is at the top, the full-colour Save at the bottom.',
@@ -229,7 +230,7 @@ CHAPTER({
     { kind: 'try', head: 'Print the month', set: { sheet: 'lst.print' }, target: 'lst.kind:this-month',
       text: 'On the <b>Print the plan</b> page, choose <b>This month</b>. The page shows one A4 sheet in black on white: a week lies down with a column per day, a month stands up as a calendar. Each session has its sport in words, its length and zone, and the foot adds up the time.',
       until: S => S.lst_print === 'this-month', ok: 'September 2026 as a calendar, with the total at the foot. Print opens the system print panel, Save as PDF the share sheet.',
-      hint: 'Print is on the Sessions page and, on the iPad and the Mac, on the Plan page too.',
+      hint: 'Print is on the Sessions list and, on the iPad and the Mac, on Plan’s Week, Month and Year too.',
       robot: [['act', 'lst.printkind', 'this-month']] },
     { kind: 'look', head: 'Changes to the plan', shot: 'lst-05-changes', real: 'Settings › Changes to the plan',
       text: 'This is the page <b>Changes to the plan</b> in Settings, while nothing has been changed: "No changes yet. Open a session and tap Change." Every change you make later is listed here, newest first.' },

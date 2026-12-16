@@ -9,3 +9,12 @@
 .hom-same { color: var(--s-ok-text); font-weight: 700; font-size: 11px }
 .hom-head { font-size: 10.5px; font-weight: 600; color: var(--win-muted) }
 .hom-line { margin: 0; line-height: 1.35 }
+.hom-saferow { flex-direction: row; align-items: flex-start; gap: 9px; text-align: left; font: inherit; color: inherit; width: 100%; border: 0; cursor: pointer }
+.hom-saferow > svg { width: 14px; height: 14px; color: var(--win-muted); flex: none; margin-top: 3px }
+.hom-safe { align-items: flex-start; gap: 9px }
+.hom-words { flex: 1; gap: 1px; min-width: 0 }
+.hom-tick, .hom-warn { display: inline-flex; flex: none; margin-top: 1px }
+.hom-tick { color: var(--s-ok) }
+.hom-warn { color: var(--s-needs) }
+.hom-tick svg, .hom-warn svg { width: 17px; height: 17px }
+.hom-warntext { color: var(--s-needs) }

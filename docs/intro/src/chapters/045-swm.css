@@ -31,3 +31,7 @@
 .swm-tip { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 9px 10px; background: color-mix(in srgb, var(--sw) 14%, var(--card)) }
 .swm-h0 { --sw: #2563EB } .swm-h1 { --sw: #7C3AED } .swm-h2 { --sw: #D97706 } .swm-h3 { --sw: #C026D3 } .swm-h4 { --sw: #EA580C }
 .swm-h5 { --sw: #4F46E5 } .swm-h6 { --sw: #DB2777 } .swm-h7 { --sw: #92400E } .swm-h8 { --sw: #475569 }
+/* 2.50: the More menu on a swim */
+.swm-menu { display: flex; flex-direction: column; background: var(--card); border-radius: 12px; overflow: hidden }
+.swm-menu button { border: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; padding: 9px 12px; cursor: pointer }
+.swm-sep { display: block; height: 1px; background: var(--win-line) }

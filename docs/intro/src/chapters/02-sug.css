@@ -63,3 +63,9 @@
 .sug-reply span { color: var(--win-muted) }
 .sug-btns.sug-yn .sug-eq:first-child { background: none; color: var(--i-today); border-color: var(--i-today) }
 .sug-btns.sug-yn .sug-eq { color: var(--i-today); border-color: var(--i-today) }
+/* 2.50: the small blue SUGGESTION label, a red Stop sign row, Done in the session card's corner, a word under each face. */
+.sug-label { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--i-plan) }
+.sug-red b { color: var(--s-fail-text) }
+.sug-red { box-shadow: inset 0 0 0 1.5px var(--s-fail-text) }
+.sug-cardrow { align-items: flex-end }
+.sug-face span { font-size: 9px; line-height: 1.1; text-align: center }

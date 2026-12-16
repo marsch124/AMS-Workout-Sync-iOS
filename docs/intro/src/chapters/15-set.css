@@ -19,3 +19,9 @@
 .set-conn .k-line { align-items: baseline }
 .set-note { display: inline-flex; color: var(--s-needs); flex: none }
 .set-note svg { width: 13px; height: 13px }
+.set-green { color: var(--main) }
+.set-course { color: var(--main); font-weight: 600 }
+.set-weekword { font-size: 11px; font-weight: 600 }
+.set-chevword { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--win-muted) }
+.set-chevword svg { width: 11px; height: 11px }
+.set-suggword { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: var(--i-plan) }

@@ -1,4 +1,4 @@
-/* Chapter 10 — Reminders and away. Settings › Reminders (three reminders, the iOS question, the notice and its buttons, the Sunday card,
+/* Chapter 10 — Reminders and away (2.50.1: Away, My week shape and Reminders are the first rows of Settings; the weather switch stands lower, under its own heading). Settings › Reminders (three reminders, the iOS question, the notice and its buttons, the Sunday card,
    the refused line), the weather switch beside it, and Settings › Away (a trip, what you have there, what Today and the cards say,
    taking the trip away). All state keys start with rem_, screens with rem., actions with rem. */
 CHAPTER({
@@ -15,16 +15,18 @@ CHAPTER({
     rem_aw_saved: false, rem_aw_gone: false, rem_take: false, rem_keep: false,
   }),
   screens: {
-    /* The middle of Settings: Your plan (Suggestions, Away) and the Reminders group with the Weather switch under it. */
+    /* The top of Settings: Away, My week shape, Reminders, Connections, Your plan is safe; lower down the Weather switch. */
     'rem.settings': S => {
       const any = S.rem_saved && (S.rem_ev || S.rem_su || S.rem_mi);
       return `
       <h1 class="k-h1">Settings</h1>
+      ${K.nav('Away', 'rem.openaway', { t: 'rem.awayrow', sub: S.rem_aw_saved ? `Until ${S.rem_aw_until} — sessions you cannot do there are marked` : 'Off — for a trip: say what you will have there' })}
+      ${K.nav('My week shape', 'rem.note2')}
+      ${K.nav('Reminders', 'rem.open', { t: 'rem.row', sub: any ? 'On — evening, Sunday, missed session' : 'Off — evening, Sunday, missed session' })}
+      ${K.nav('Connections', 'rem.note2')}
+      ${K.nav('Your plan is safe', 'rem.note2')}
       <span class="k-cap">Your plan</span>
       ${K.nav('Suggestions', 'rem.note', { sub: 'On — the app suggests, you decide' })}
-      ${K.nav('Away', 'rem.openaway', { t: 'rem.awayrow', sub: S.rem_aw_saved ? `Until ${S.rem_aw_until} — sessions you cannot do there are marked` : 'Off — for a trip: say what you will have there' })}
-      <span class="k-cap">Reminders</span>
-      ${K.nav('Reminders', 'rem.open', { t: 'rem.row', sub: any ? 'On — evening, Sunday, missed session' : 'Off — evening, Sunday, missed session' })}
       <span class="k-cap">Weather</span>
       <div class="k-card">${K.switch(S.rem_wx, 'Weather and daylight on Today', 'rem.wx', { t: 'rem.wx' })}
         <span class="k-muted k-small">For an outdoor session: the forecast and when it gets dark. Your place is asked only when Today first needs it, and only a rounded place, about 10 km wide, is sent.</span></div>`; },
@@ -80,7 +82,7 @@ CHAPTER({
       <div class="k-card">${K.switch(S.rem_aw_on, 'I am away', 'rem.awsw', { t: 'rem.awsw' })}
         <div class="k-field ${S.rem_aw_on ? '' : 'rem-off'}"><label for="in-rem_aw_from">From</label>${K.select('rem_aw_from', S, ['Mon 21 Sep', 'Tue 22 Sep'], { t: 'rem.awfrom' })}</div>
         <div class="k-field ${S.rem_aw_on ? '' : 'rem-off'}"><label for="in-rem_aw_until">Until</label>${K.select('rem_aw_until', S, ['Tue 22 Sep', 'Wed 23 Sep', 'Sun 27 Sep'], { t: 'rem.awuntil' })}</div>
-        <span class="k-muted k-small">Until is your last day away. Sessions you cannot do there get a grey note, and the app may suggest a swap; nothing in your plan changes until you tap Take it.</span></div>
+        <span class="k-muted k-small">Until is your last day away. Sessions you cannot do there get a grey note, and the app may suggest a swap; nothing in your plan changes until you tap Change my plan on that card.</span></div>
       <div class="k-card ${S.rem_aw_on ? '' : 'rem-off'}"><span class="k-cap rem-slate">What I have there</span>
         ${K.switch(S.rem_aw_pool, 'Pool', 'rem.awhas', { arg: 'pool', t: 'rem.awhas.pool' })}
         ${K.switch(S.rem_aw_bike, 'Bike (or turbo)', 'rem.awhas', { arg: 'bike', t: 'rem.awhas.bike' })}
@@ -96,9 +98,9 @@ CHAPTER({
         <span class="k-line">${K.chip('40m')}${K.chip('Z2')}${K.chip('No pool while away', { t: 'rem.chip' })}</span></span></span></div>
       ${S.rem_take ? `<div class="k-card" data-t="rem.cardtaken"><span><b class="k-small">Changed your plan: Mon swim: no pool while away ${icon('right')} easy run 40 min (swim moves to Thu)</b> · <span class="k-link">Undo</span></span><span class="k-muted k-small">Next: Undo stays here until midnight; after that you find it in Settings › Changes to the plan.</span></div>`
         : S.rem_keep ? `<p class="k-small" data-t="rem.cardkept"><b>You kept your plan</b> · the card is closed; it is listed in Settings › Suggestions</p>`
-        : `<div class="k-card" data-t="rem.sugg"><b>Mon swim: no pool while away ${icon('right')} easy run 40 min (swim moves to Thu)</b>
+        : `<div class="k-card" data-t="rem.sugg"><span class="k-cap" style="color:var(--pt)">Suggestion</span><b>Mon swim: no pool while away ${icon('right')} easy run 40 min (swim moves to Thu)</b>
         <span class="k-muted k-small">Why: you are away until 23 Sep without a pool; an easy run keeps the day aerobic.</span>
-        <div class="k-line">${K.btn('Take it', 'rem.take', { t: 'rem.take' })}${K.btn('Keep my plan', 'rem.keep', { t: 'rem.keep' })}</div>
+        <div class="k-line">${K.btn('Change my plan', 'rem.take', { t: 'rem.take' })}${K.btn('Train as planned', 'rem.keep', { t: 'rem.keep' })}</div>
         <span class="k-link rem-other">Other choice</span></div>`}
       <div class="k-card"><span class="k-line">${K.sport('strength')}<span class="k-col rem-words"><span class="k-sportword k-sp-strength">Strength</span><b>Strength</b>
         <span class="k-line">${K.chip('30m')}${K.chip('No gym while away', { t: 'rem.chipgym' })}</span></span></span></div>`,
@@ -111,6 +113,7 @@ CHAPTER({
   },
   actions: {
     'rem.note'() { toast('Suggestions has its own chapter.'); },
+    'rem.note2'() { toast('This row is not part of this chapter.'); },
     'rem.open'(arg, S) { S.screen = 'rem.page'; },
     'rem.cancel'(arg, S) { S.screen = 'rem.settings'; },
     'rem.sw'(arg, S) {
@@ -141,7 +144,8 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Two ways the app looks after you', target: 'rem.row', real: 'Settings › Reminders, Settings › Away',
-      text: 'Reminders can tell you about tomorrow, about next week and about a session you forgot to mark. Away tells the plan you are on a trip. Both are in Settings, and both are off until you switch them on.' },
+      text: 'Reminders can tell you about tomorrow, about next week and about a session you forgot to mark. Away tells the plan you are on a trip. Both are rows near the top of Settings, and both are off until you switch them on.',
+      hint: 'The first rows of Settings are Away, My week shape, Reminders, Connections and Your plan is safe.' },
     { kind: 'try', head: 'Open Reminders', text: 'Press <b>Reminders</b>.', target: 'rem.row',
       until: S => S.screen === 'rem.page', ok: 'The page is open. At the top is a slate card that counts the switches that are on, and says it is for this iPhone only.', robot: [['act', 'rem.open']] },
     { kind: 'look', head: 'Three reminders', shot: 'rem-01-reminders',
@@ -170,30 +174,30 @@ CHAPTER({
       text: 'Press <b>Send a test now</b>: a notice arrives at once, so you see how they look. Then press <b>Save</b>. Cancel would leave everything as it was.',
       until: S => S.rem_tested && S.rem_saved, ok: 'Saved. The Settings row now says On, and Today shows the Sunday card on Sundays.', robot: [['act', 'rem.test'], ['act', 'rem.save']] },
     { kind: 'try', head: 'The weather switch', set: { screen: 'rem.settings' }, target: 'rem.wx',
-      text: 'Under Reminders is <b>Weather and daylight on Today</b>, on from the start. For an outdoor session Today shows the forecast and when it gets dark. Switch it off.',
+      text: 'Further down Settings, under the heading <b>Weather</b>, is <b>Weather and daylight on Today</b>, on from the start. For an outdoor session Today shows the forecast and when it gets dark. Switch it off.',
       hint: 'Your place is asked once, when Today first needs it, and only a rounded place, about 10 km wide, is sent.',
       until: S => !S.rem_wx, ok: 'Today shows no weather line now. Like the reminders, this switch belongs to this device.', robot: [['act', 'rem.wx']] },
-    { kind: 'look', head: 'The Away page', shot: 'rem-03-away-page', real: 'Settings › Your plan › Away',
+    { kind: 'look', head: 'The Away page', real: 'Settings › Away',
       text: 'The slate card says <b>Away until</b> and what you lack there (here no pool, no gym). Under it: the switch <b>I am away</b>, <b>From</b> and <b>Until</b> (your last day away), and four switches for what you have: Pool, Bike (or turbo), Gym and Open water.',
-      hint: 'There is also a small Away button at the top of Settings › Suggestions.' },
+      hint: 'There is also a small Away button on the Suggestions page.' },
     { kind: 'try', head: 'Tell the app you are away', set: { screen: 'rem.settings' }, text: 'Press <b>Away</b>. Switch on <b>I am away</b>, then say what you will have there: switch on <b>Bike (or turbo)</b>. Then press <b>Save</b>.',
       target: S => S.screen === 'rem.settings' ? 'rem.awayrow' : !S.rem_aw_on ? 'rem.awsw' : !S.rem_aw_bike ? 'rem.awhas.bike' : 'rem.awsave',
       hint: 'Left off counts as missing: here no pool, no gym, no open water.',
       until: S => S.rem_aw_saved && S.rem_aw_bike, ok: 'The Away row now says Until Wed 23 Sep. The trip is kept for all your devices, and nothing in your plan has changed.',
       robot: [['act', 'rem.openaway'], ['act', 'rem.awsw'], ['act', 'rem.awhas', 'bike'], ['act', 'rem.awsave']] },
     { kind: 'look', head: 'Today while away', shot: 'rem-05-today-away',
-      text: 'Under the heading one grey line says <b>Away until</b> and what is missing; press it to open the page. Below, the app has a suggestion for a swim you cannot do: an easy run instead. Further down, a session you cannot do carries a grey note such as <b>No pool while away</b>.' },
+      text: 'The blue <b>SUGGESTION</b> card names the session and what to do instead, with a grey <b>Why:</b> line. Under it: <b>Change my plan</b>, <b>Train as planned</b> and <b>Other choice</b>. The heading says why, for example <b>no pool while away</b>, and the Why line names the day you are back.' },
     { kind: 'try', head: 'A suggestion, and you decide', set: { part: 'today', screen: 'rem.todayaway' }, target: 'rem.take',
-      text: 'The app may suggest what to do with a session you cannot do: an easy swap, a later day or rest. Nothing changes until you press <b>Take it</b>. <b>Keep my plan</b> is an answer too. Press <b>Take it</b>.',
+      text: 'The app may suggest what to do with a session you cannot do: an easy swap, a later day or rest. Nothing changes until you press <b>Change my plan</b>. <b>Train as planned</b> is an answer too. Press <b>Change my plan</b>.',
       until: S => S.rem_take, ok: 'The card gives way to one line: <b>Changed your plan:</b> and the change, with <b>Undo</b> until midnight; after that it is in Settings › Changes to the plan. Some trips give a note and no card.', robot: [['act', 'rem.take']] },
     { kind: 'look', head: 'Strength without a gym', shot: 'rem-06-nogym',
-      text: 'A strength session without a gym gets the grey note and no card, because there is nothing to swap. Its own page has a button <b>No-gym version</b>: a circuit with no equipment, shown here. It changes nothing in your plan. “A session’s page” teaches it.' },
+      text: 'A strength session without a gym gets the grey note and no card, because there is nothing to swap. While you are away without a gym, its own page offers <b>No-gym version</b> as the first choice (otherwise it sits under More): a circuit with no equipment, shown here. It changes nothing in your plan. “A session’s page” teaches it.' },
     { kind: 'try', head: 'Take the trip away', set: { screen: 'rem.away', rem_aw_on: true, rem_aw_saved: true, rem_aw_bike: true }, target: S => S.rem_aw_on ? 'rem.awsw' : 'rem.awsave',
       text: 'Back home? Open the Away page, switch <b>I am away</b> off and press <b>Save</b>.',
       until: S => S.rem_aw_gone, ok: 'The trip is gone from every device. The notes and the grey line go with it.', robot: [['act', 'rem.awsw'], ['act', 'rem.awsave']] },
     { kind: 'check', head: 'A trip with no pool', text: 'You set Away for Monday to Wednesday and leave Pool and Open water off. What changes in your plan?',
-      answers: ['The Monday swim is swapped for an easy run', 'Nothing, until you press Take it on a card', 'Every swim in those days is moved to Thursday'], right: 1,
-      ok: 'Right. The swim gets a grey note, and the app may offer a swap. Only your Take it changes the plan.' },
+      answers: ['The Monday swim is swapped for an easy run', 'Nothing, until you press Change my plan on a card', 'Every swim in those days is moved to Thursday'], right: 1,
+      ok: 'Right. The swim gets a grey note, and the app may offer a swap. Only your Change my plan changes the plan.' },
     { kind: 'check', head: 'What follows you', text: 'You set both on your iPhone: the evening reminder at 21:00 and an Away trip. What do your iPad and Mac have?',
       answers: ['Both', 'The reminder only', 'The Away trip only: each device has its own reminders'], right: 2,
       ok: 'Right. Reminders and the weather switch belong to one device. Away travels with you.' },

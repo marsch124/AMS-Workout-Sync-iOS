@@ -1,5 +1,5 @@
-/* Chapter 3 — Logging a session. From a session's page: Done · 35m, Log details, Missed, Adjust logged data, the notes beside a log,
-   and an extra workout. Everything the chapter invents starts with "log". Words are the app's own (SessionView, LogFormView,
+/* Chapter 3 — Logging a session (2.50.1). From a session's page: Done · 35m, Log details, Missed, More (with Not done after all),
+   Adjust logged data, the notes beside a log, and an extra workout. Today: Done sits in the session card's corner. Everything the chapter invents starts with "log". Words are the app's own (SessionView, LogFormView,
    LogExtras, ExtraViews; spec S.4, D.8, D.12, W.1). */
 (() => {
 const dd = s => { const t = String(s || '').trim().toLowerCase().replace(',', '.'); if (!t) return null;
@@ -37,17 +37,18 @@ const page = (S, brick) => {
     if (S.log_hr) figs.push(['Heart rate', S.log_hr + ' bpm']); if (S.log_rpe) figs.push(['Effort', S.log_rpe + ' / 10']); }
   const effort = S.log_effort ? ['Effort', S.log_effort + ' / 10'] : null; if (effort && !S.log_rpe) figs.push(effort);
   const askHow = done && !S.log_rpe && !S.log_effort;
-  const buttons = done ? `<div class="log-btns">${S.log_health && !S.log_used ? K.btn('Fill from Garmin', 'log.pen', { icon: 'heart', t: 'log.fill' }) : ''}<span class="k-sp"></span>${K.btn('Not done after all', 'log.notOpen', { danger: true, t: 'log.notdone' })}</div>`
+  const more = K.btn('More', 'log.more', { t: 'log.morebtn' });
+  const buttons = done ? `<div class="log-btns">${S.log_health && !S.log_used ? K.btn('Fill from Garmin', 'log.pen', { icon: 'heart', t: 'log.fill' }) : ''}<span class="k-sp"></span>${more}</div>`
     : `<div class="log-btns">
         ${K.btn('Done · ' + plan, 'log.done', { main: true, icon: 'check', t: 'log.done' })}
         ${K.btn(missed ? 'Log it after all' : 'Log details', brick ? 'log.openb' : 'log.open', { icon: S.log_health ? 'heart' : undefined, t: missed ? 'log.after' : 'log.details' })}
         ${missed ? '' : K.btn('Missed', 'log.missedOpen', { danger: true, t: 'log.missed' })}
-        ${K.btn('Move', 'log.move')}</div>`;
+        ${more}</div>`;
   return `${K.back('Today', 'log.back')}
     <span class="k-line">${K.sport(sp, { size: 40 })}<span class="k-col log-words"><span class="k-sportword k-sp-${sp}">${word}</span>
       <span class="k-muted">${day}</span></span>${done ? K.done({ t: 'log.tick' }) : ''}</span>
     <b class="log-title">${title}</b>
-    <span class="k-muted k-small">Why: ${brick ? 'a long aerobic day — bike then run, as in a race.' : 'easy aerobic — builds your base without costing much.'}</span>
+    <span class="k-muted k-small" data-t="log.why">Why: ${brick ? 'a long aerobic day — bike then run, as in a race.' : 'easy aerobic — builds your base without costing much.'}</span>
     <span class="k-line">${K.chip(plan)}${K.chip(zone)}</span>
     ${buttons}
     ${actLine(S, brick)}
@@ -73,15 +74,17 @@ CHAPTER({
   start: () => ({ device: 'phone', part: 'today', screen: 'log.run', sheet: null, log_state: 'todo', log_len: '', log_dist: '', log_pace: '', log_hr: '', log_rpe: '',
     log_effort: 0, log_act: '', log_plain: false, log_o: {}, log_tried: false, log_adjust: false, log_health: false, log_used: false, log_note: '', log_mnote: '',
     log_bike: '', log_change: '', log_run: '', log_stomach: '', log_niggle: '', log_nplace: '', log_nside: '', log_nline: '', log_ntried: false, log_brickDiff: false,
-    log_xkind: 'walk', log_xwhat: '', log_xdur: '', log_xtried: false, log_xrows: [], log_xeffort: 0 }),
+    log_todaydone: false, log_xkind: 'walk', log_xwhat: '', log_xdur: '', log_xtried: false, log_xrows: [], log_xeffort: 0 }),
   screens: {
     'log.run': S => page(S, false),
     'log.brick': S => page(S, true),
     'log.today': S => `<h1 class="k-h1">Today</h1>
-      <div class="k-card"><span class="k-line">${K.sport('run')}<span class="k-col"><span class="k-sportword k-sp-run">Run</span><b>Easy run + 4x20 s strides</b>
-        <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span></span></span></div>
-      ${K.btn('Extra workout', 'log.xopen', { icon: 'plus', t: 'log.xbtn' })}
-      ${S.log_xrows.map(x => `<button class="k-card log-ex" data-act="log.xplate" data-t="log.xrow"><span class="k-cap">Extra workout</span><b>${esc(x.what || x.kind)}</b><span class="k-muted">${esc(x.kind)} · ${dur(x.min)}${x.training ? ' · counts as training' : ''}</span></button>`).join('')}`,
+      <div class="k-card"><span class="k-line log-cardrow">${K.sport('run')}<span class="k-col"><span class="k-sportword k-sp-run">Run</span><b>Easy run + 4x20 s strides</b>
+        <span class="k-line">${K.chip('35m')}${K.chip('Z2')}</span></span>${K.btn('Done · 35m', 'log.todaydone', { main: true, icon: 'check', t: 'log.todaydone' })}</span></div>
+      ${S.log_todaydone ? `<div class="log-act" data-t="log.todayline"><span class="k-small"><b>Marked done: Wed run, 35m</b></span>${K.btn('Undo', 'log.todayundo')}</div>` : ''}
+      <div class="k-card"><span class="k-line"><b>This week</b><span class="k-sp"></span>${K.btn('Extra workout', 'log.xopen', { icon: 'plus', t: 'log.xbtn' })}</span>
+        <span class="k-muted">1h 15m of 3h 40m · 5m less than planned</span></div>
+      ${S.log_xrows.map(x => `<button class="k-card log-ex" data-act="log.xplate" data-t="log.xrow"><span class="k-cap">Extra, outside the plan</span><b>${esc(x.what || x.kind)}</b><span class="k-muted">${esc(x.kind)} · ${dur(x.min)}${x.training ? ' · counts as training' : ''}</span></button>`).join('')}`,
   },
   sheets: {
     'log.form': S => {
@@ -125,6 +128,15 @@ CHAPTER({
       <span class="k-muted k-small">Only the missed marker and your note are written. Nothing else in the row changes, and you can still log it later if you did it after all.</span>
       <div class="k-field">${K.input('log_mnote', S, { ph: 'Why? (optional)', t: 'log.mnote' })}</div>
       <div class="k-foot">${K.btn('Cancel', 'sheet.close')}${K.btn('Mark missed', 'log.missedMark', { danger: true, t: 'log.markmissed' })}</div>`,
+    /* More on a session's page: a menu in the real app, a small sheet here. A done session also has Not done after all, last, in red. */
+    'log.more': S => { const open = S.log_state === 'todo';
+      return `<h3>More</h3><div class="log-menu">
+      ${open ? '<button data-act="log.moreitem" data-arg="Move to another day">Move to another day</button>' : ''}
+      <button data-act="log.moreitem" data-arg="Change">Change</button><button data-act="log.moreitem" data-arg="Repeat…">Repeat…</button>
+      <button data-act="log.moreitem" data-arg="Save as favourite">Save as favourite</button><button data-act="log.moreitem" data-arg="Send it to somebody…">Send it to somebody…</button>
+      <i class="log-sep"></i><button data-act="log.moreitem" data-arg="Not well">Not well</button>
+      ${S.log_state === 'done' ? '<i class="log-sep"></i><button class="log-red" data-act="log.moreNot" data-t="log.notdone">Not done after all</button>' : ''}</div>
+      <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`; },
     'log.notdone': S => `<h3>Take this session back to not done?</h3>
       <span class="k-muted k-small">Its logged time, distance, effort and heart rate are removed. Your note stays.</span>
       <div class="k-foot">${K.btn('Cancel', 'sheet.close')}${K.btn('Not done after all', 'log.notYes', { danger: true, t: 'log.notyes' })}</div>`,
@@ -143,7 +155,11 @@ CHAPTER({
   },
   actions: {
     'log.back'() { toast('Today has its own chapter.'); },
-    'log.move'() { toast('Move is in the next chapter.'); },
+    'log.moreitem'(a) { toast(a === 'Move to another day' ? 'Move is in the next chapter.' : a === 'Not well' ? 'Not well has its own chapter.' : a + ' is in the next chapter.'); },
+    'log.more'(a, S) { S.sheet = 'log.more'; },
+    'log.moreNot'(a, S) { S.sheet = 'log.notdone'; },
+    'log.todaydone'(a, S) { S.log_todaydone = true; },
+    'log.todayundo'(a, S) { S.log_todaydone = false; },
     'log.fuel'() { toast('Fuel notes lists every answer to “Stomach OK?”, newest first.'); },
     'log.done'(a, S) { S.log_state = 'done'; S.log_len = S.screen === 'log.brick' ? '100' : '35'; S.log_act = 'done'; S.log_plain = true; },
     'log.undo'(a, S) { if (!undoable(S)) return; S.log_state = 'todo'; S.log_len = ''; S.log_act = ''; S.log_plain = false; },
@@ -176,22 +192,27 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'Four buttons under a session', target: 'log.done',
-      text: 'A session that is to do has <b>Done · 35m</b> (green, as planned), <b>Log details</b>, <b>Missed</b> and <b>Move</b>. The planned length stays on the green one: it is what gets written.',
-      hint: 'Because your plan lives in the app, every device can log. With a keyboard, Space does what the green button does, while nothing is open on top.', real: 'Today › a session' },
+      text: 'A session that is to do has <b>Done · 35m</b> (green, as planned), <b>Log details</b> and <b>Missed</b> side by side, and <b>More</b>. The planned length stays on the green one: it is what gets written.',
+      hint: 'Move, Change, Repeat… and the rest moved into More. Because your plan lives in the app, every device can log. With a keyboard, Space does what the green button does, while nothing is open on top.', real: 'A session’s page' },
     { kind: 'try', head: 'Done as planned', set: { screen: 'log.run' }, target: 'log.done',
       text: 'Press <b>Done · 35m</b>.',
       until: S => S.log_state === 'done', ok: 'Under the buttons one line says <b>Marked done: Wed run, 35m</b> with <b>Undo</b>, here and on Today, until midnight. Only the length and the done mark were written.',
       robot: [['act', 'log.done']] },
+    { kind: 'try', head: 'Done, from Today', set: { screen: 'log.today' }, target: 'log.todaydone',
+      text: 'On Today the session’s card has its own <b>Done · 35m</b> in its bottom right corner, beside the pills. It is the same one tap.',
+      until: S => S.log_todaydone, ok: 'The line <b>Marked done: Wed run, 35m</b> with <b>Undo</b> appears under the card. Only the length and the done mark were written.',
+      robot: [['act', 'log.todaydone']], real: 'Today › the session card',
+      hint: 'When photos fill that corner, Done stays under the card instead.' },
     { kind: 'try', head: 'Say how hard, and Undo steps aside', set: { screen: 'log.run', log_state: 'done', log_len: '35', log_act: 'done', log_plain: true }, target: 'log.effort:6',
       text: 'Under the line, <b>How hard was it?</b> waits. Answer it with 6.',
       until: S => S.log_effort === 6, ok: 'Effort 6 / 10 is in What you did. Undo has gone: it would wipe more than the one tap wrote. The line now says to open the session and tap “Not done after all”.',
       robot: [['act', 'log.effort', 6]] },
     { kind: 'try', head: 'Not done after all', set: { screen: 'log.run', log_state: 'done', log_len: '35', log_effort: 6, log_note: 'Legs heavy' },
-      target: S => S.sheet ? 'log.notyes' : 'log.notdone',
-      text: 'You pressed Done on the wrong session. A done session has the red-outline <b>Not done after all</b>. Press it, read the question, and press <b>Not done after all</b> again.',
+      target: S => S.sheet === 'log.notdone' ? 'log.notyes' : S.sheet === 'log.more' ? 'log.notdone' : 'log.morebtn',
+      text: 'You pressed Done on the wrong session. On a done session, <b>More</b> ends with a red <b>Not done after all</b>. Press <b>More</b>, then that, read the question, and press <b>Not done after all</b> again.',
       until: S => S.log_state === 'todo' && S.log_act === 'notdone', ok: 'The session is to do again: its time and effort are removed, your note stays. The line says <b>Marked not done: Wed run</b>, with no Undo.',
       hint: 'It works for ticks from Garmin, Workout Companion or Magic Morning too, and they do not tick it again.',
-      robot: [['act', 'log.notOpen'], ['act', 'log.notYes']] },
+      robot: [['act', 'log.more'], ['act', 'log.moreNot'], ['act', 'log.notYes']] },
     { kind: 'look', head: 'The log form', shot: 'log-01-form',
       text: 'Log details opens <b>How did it go?</b>: Cancel at the top left, the boxes for the sport (here Duration, Distance with km or m, Pace, Average heart rate, effort), and the green Save at the foot. Under the title, a note says if Apple Health is not connected.',
       hint: 'Once you have asked for more fields, the form shows them every time.', real: 'Log details' },
@@ -210,10 +231,10 @@ CHAPTER({
       robot: [['act', 'log.save']] },
     { kind: 'try', head: 'Missed, with a reason', set: { screen: 'log.run' }, target: S => S.sheet !== 'log.missed' ? 'log.missed' : (!S.log_mnote ? 'log.mnote' : 'log.markmissed'),
       text: 'Press <b>Missed</b>, write why in the box if you like, and press <b>Mark missed</b>.',
-      until: S => S.log_state === 'missed', ok: 'The page says “Marked missed” in red; only that and your note were written. The line has no Undo: to change it, you tap Log it after all. A missed session is not moved to a later day.',
+      until: S => S.log_state === 'missed', ok: 'The page says “Marked missed” in red; only that and your note were written. The line has no Undo: to change it, you tap Log it after all. A missed session is gone for ever: it is not moved or made up.',
       robot: [['act', 'log.missedOpen'], ['in', 'log_mnote', 'Rain all day'], ['act', 'log.missedMark']] },
     { kind: 'try', head: 'Log it after all', set: { screen: 'log.run', log_state: 'missed' }, target: 'log.after',
-      text: 'You did it after all. <b>Log details</b> now reads <b>Log it after all</b>. Press it.',
+      text: 'You did it after all. On a missed session the buttons are <b>Done</b>, <b>Log it after all</b> and <b>More</b>. Press <b>Log it after all</b>.',
       until: S => S.sheet === 'log.form', ok: 'The log form opens as for any session. Saving it replaces the missed marker.',
       robot: [['act', 'log.open']] },
     { kind: 'try', head: 'Adjust logged data', set: { screen: 'log.run', log_state: 'done', log_len: '35' }, target: S => S.sheet !== 'log.form' ? 'log.pen' : S.log_len !== '40' ? 'log.len' : 'log.save',
@@ -236,17 +257,17 @@ CHAPTER({
       text: '<b>Fuel notes</b> opens a page with a blue head card that counts your answers (4 long sessions · 2 fine · 1 so-so · 1 upset), then one card for each long session, newest first: the date, the title, your answer, the length and your words.',
       hint: 'For learning what you take on long days. It gives no advice.', real: 'Stomach OK? › Fuel notes' },
     { kind: 'look', head: 'Niggles on Progress', shot: 'log-05-niggles',
-      text: 'Every niggle you note is counted on Progress in a purple card <b>NIGGLES</b>: how many are noted and on how many places, each place with how often and since when, then every note by date. The last line reads “If something hurts, the Stop sign page is under Unwell on Today.”',
+      text: 'Every niggle you note is counted on Progress in a purple card <b>NIGGLES</b>: how many are noted and on how many places, each place with how often and since when, then every note by date. The last line reads “If something hurts, the Stop sign page is under Not well on Today.”',
       hint: 'The card is hidden until you have noted one.', real: 'Progress › Niggles' },
     { kind: 'look', head: 'The extra workout form', shot: 'log-06-extra-form',
-      text: 'On Today, <b>Extra workout</b> opens this form: When, a note about Apple Health, <b>What kind of thing</b> (Walk here), <b>What it was</b>, Duration, Distance and Average heart rate, with Cancel and a green Save. Further down are Effort, Counts as training? and Notes.',
+      text: 'On Today, <b>Extra workout</b>, at the right of the week card’s title row, opens this form: When, a note about Apple Health, <b>What kind of thing</b> (Walk here), <b>What it was</b>, Duration, Distance and Average heart rate, with Cancel and a green Save. Further down are Effort, Counts as training? and Notes.',
       real: 'Today › Extra workout' },
     { kind: 'try', head: 'An extra workout', set: { screen: 'log.today' }, target: S => S.sheet !== 'log.extra' ? 'log.xbtn' : !S.log_xwhat ? 'log.xwhat' : !S.log_xdur ? 'log.xdur' : 'log.xsave',
-      text: 'Something the plan did not ask for. Press <b>Extra workout</b>, write “Dog walk”, a duration of 35, and press <b>Save</b>. It goes beside the plan, never into it.',
-      real: 'Today › Extra workout', until: S => S.log_xrows.length === 1, ok: 'It is listed on Today under the plan. Press it and its page asks How hard was it? — a Walk does not count as training until you say so.',
+      text: 'Something the plan did not ask for. In the week card press <b>Extra workout</b>, write “Dog walk”, a duration of 35, and press <b>Save</b>. It goes beside the plan, never into it.',
+      real: 'Today › Extra workout', until: S => S.log_xrows.length === 1, ok: 'It is listed on Today under <b>Extra, outside the plan</b>. Press it and its page asks How hard was it? — a Walk does not count as training until you say so.',
       robot: [['act', 'log.xopen'], ['in', 'log_xwhat', 'Dog walk'], ['in', 'log_xdur', '35'], ['act', 'log.xsave']] },
     { kind: 'look', head: 'An extra, opened on its own', shot: 'log-07-extra-detail',
-      text: 'Press a saved extra and its own page opens, headed <b>Extra workout</b> with Close at the top left. A card shows the kind (EXTRA · WALK), what it was and the length, with a tick. In the app, <b>How hard was it?</b> comes below it until you answer, and a round pen sits in the card’s corner; this picture shows neither.',
+      text: 'Press a saved extra and its own page opens, headed <b>Extra workout</b> with Close at the top left. A dashed card shows the kind (EXTRA · WALK), what it was and the length, with a tick and, below it, a round pen to adjust it. <b>How hard was it?</b> comes under the card until you answer; this picture does not show it.',
       hint: 'A walk does not count as training unless you say so.' },
     { kind: 'check', head: 'Where can you log?', text: 'Your plan lives in this app and in iCloud. You are on the iPad. Can you press Done there?',
       answers: ['No, only the iPhone logs', 'Yes: the plan is in the app, so every device logs', 'Only the Mac'], right: 1,

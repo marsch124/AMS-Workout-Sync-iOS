@@ -1,32 +1,30 @@
-/* Chapter 4 — A session's page. Everything on the page except logging (chapter 3): the lines under the title, the zones, Change,
-   the pool card, favourites, Repeat, Move, the no-gym version, Open Workouts, what a done session shows from the watch, Send.
-   Words from SessionView, SessionPurposeLine, PoolCard, Favourites, RepeatSession, NoGymViews, MoveView, SessionEditView,
-   DoneSessionGarmin, ShareText (spec S.4, D.5, D.6, D.7, D.9, V.6). */
+/* Chapter 4 — A session's page (2.50.1). Everything on the page except logging (chapter 3): the lines under the title, the zones, and
+   More (Move to another day, Change, Repeat…, Save as favourite, Send it to somebody…, the pool card, the no-gym version, Open Workout Companion),
+   what a done session shows from the watch (the Pulse line). Words from SessionView (moreEntries), SessionWhyLine, SessionPulseLine, PoolCard,
+   Favourites, RepeatSession, NoGymViews, MoveView, SessionEditView, DoneSessionGarmin, ShareText (spec S.4, D.5, D.6, D.7, D.9, V.6, 2.50.1–2.50.5). */
 (() => {
 const DAYS = ['Monday 7 September', 'Tuesday 8 September', 'Wednesday 9 September', 'Thursday 10 September', 'Friday 11 September', 'Saturday 12 September', 'Sunday 13 September'];
 const POOL = [['Easy technique', null], ['4 × 50 m drill', 200], ['6 × 50 m smooth', 300]];
 const ZONEROWS = { 'Z1-Z2': 'Z1 up to 128 bpm · Z2 129–143 bpm' };
 const MOVES = [['Squats', '15 reps'], ['Reverse lunges', '8 reps each leg'], ['Push-ups', '10 reps (knees down if needed)'], ['Glute bridge', '15 reps, slow']];
 
-const topRow = (S, done) => `<div class="ses-top">${K.back('Today', 'ses.back')}${K.btn('Send', 'ses.send', { icon: 'share', t: 'ses.send' })}</div>`;
+const topRow = (S, done) => `<div class="ses-top">${K.back('Today', 'ses.back')}</div>`;
+/* The four buttons of a session still to do: Done, Log details and Missed side by side, then More. */
+const btns = (S, len) => `<span class="ses-wrap">${K.btn('Done · ' + len, 'ses.note', { main: true, icon: 'check' })}${K.btn('Log details', 'ses.note')}${K.btn('Missed', 'ses.note', { danger: true })}${K.btn('More', 'ses.more', { t: 'ses.morebtn' })}</span>`;
 
 const swim = S => `${topRow(S)}
   <span class="k-line">${K.sport('swim', { size: 40 })}<span class="k-col ses-words"><span class="k-sportword k-sp-swim">Swim</span><span class="k-muted">${DAYS[S.ses_day]}</span></span></span>
-  <span class="k-line"><b class="ses-title">${esc(S.ses_title)}</b>${K.btn('Change', 'ses.change', { t: 'ses.change' })}</span>
-  <span class="k-muted k-small" data-t="ses.why">Why: a technique swim — smoother strokes first, distance later.</span>
-  ${K.btn('Pool card', 'ses.pool', { t: 'ses.poolbtn' })}
-  <span class="ses-wrap">${S.ses_fav ? `<b class="k-small" style="color:var(--i-plan)" data-t="ses.fav">In your favourites</b>` : K.btn('Save as favourite', 'ses.fav', { t: 'ses.fav' })}${K.btn('Repeat…', 'ses.repeat', { t: 'ses.repeatbtn' })}</span>
+  <b class="ses-title">${esc(S.ses_title)}</b>
+  <span class="k-muted k-small" data-t="ses.why">Why: ${esc(S.ses_purpose)} · a technique swim — smoother strokes first, distance later.</span>
   <span class="ses-wrap">${K.chip(S.ses_min + 'm', { t: 'ses.len' })}${K.chip(S.ses_zone + ' ›', { act: 'ses.zone', t: 'ses.zonepill' })}</span>
-  <div class="k-card"><span class="k-cap">Purpose</span><span>${esc(S.ses_purpose)}</span></div>
-  <span class="ses-wrap">${K.btn('Done · ' + S.ses_min + 'm', 'ses.note', { main: true, icon: 'check' })}${K.btn('Log details', 'ses.note')}${K.btn('Missed', 'ses.note', { danger: true })}${K.btn('Move', 'ses.move', { t: 'ses.movebtn' })}</span>`;
+  ${btns(S, S.ses_min + 'm')}`;
 
 const strength = S => `${topRow(S)}
   <span class="k-line">${K.sport('strength', { size: 40 })}<span class="k-col ses-words"><span class="k-sportword k-sp-strength">Strength</span><span class="k-muted">Friday 11 September</span></span></span>
   <b class="ses-title">Lower body and core</b>
   <span class="k-muted k-small">Why: strength keeps the engine you build on the road.</span>
   <span class="ses-wrap">${K.chip('30m')}${K.chip('Z2')}</span>
-  <button class="k-link" data-act="ses.workouts" data-t="ses.workouts">Open Workouts</button>
-  ${K.btn('No-gym version', 'ses.nogym', { t: 'ses.nogym' })}
+  ${btns(S, '30m')}
   <span class="k-muted k-small" data-t="ses.protein">After strength: a meal or snack with 20–30 g of protein within an hour or two.</span>`;
 
 const ride = S => `${topRow(S)}
@@ -38,8 +36,11 @@ const ride = S => `${topRow(S)}
 const done = S => `${topRow(S)}
   <span class="k-line">${K.sport('run', { size: 40 })}<span class="k-col ses-words"><span class="k-sportword k-sp-run">Run</span><span class="k-muted">Wednesday 9 September</span></span>${K.done()}</span>
   <b class="ses-title">Easy run + 4x20 s strides</b>
-  <span class="k-cap">What you did</span>
-  <div class="k-stats">${K.stat('36m', 'Duration')}${K.stat('6.2 km', 'Distance')}${K.stat('138 bpm', 'Heart rate')}${K.stat('4 / 10', 'Effort')}</div>
+  <span class="ses-wrap">${K.chip('45m')}${K.chip('Z2')}</span>
+  <span class="k-muted k-small" data-t="ses.pulse">Pulse: 32 of 45 min in zone 2</span>
+  <span class="ses-wrap">${K.btn('Fill from Garmin', 'ses.note', { icon: 'heart' })}<span class="k-sp"></span>${K.btn('More', 'ses.more', { t: 'ses.morebtn' })}</span>
+  <span class="k-line"><span class="k-cap">What you did</span><button class="k-btn k-quiet" data-act="ses.note" aria-label="Adjust logged data">${icon('pen')}</button></span>
+  <div class="k-stats">${K.stat('45m', 'Duration')}${K.stat('7.4 km', 'Distance')}${K.stat('138 bpm', 'Heart rate')}${K.stat('4 / 10', 'Effort')}</div>
   <span class="k-cap" data-t="ses.watch">From your watch</span>
   <div class="ses-route"><svg viewBox="0 0 100 40"><path d="M6 30 C20 6 34 6 44 20 S70 36 94 10"/></svg></div>
   <div class="k-card"><span>Average <b>138</b> · Highest <b>156</b> beats</span></div>
@@ -68,6 +69,16 @@ CHAPTER({
       <div class="ses-zones"><button data-act="ses.back1" data-t="ses.back1">Back</button><button class="ses-next" data-act="ses.next" data-t="ses.next">Next</button></div></div>`,
   },
   sheets: {
+    /* More: a menu in the real app (four groups, a line between them), a small sheet here. Only what the page's sport has. */
+    'ses.more': S => { const sp = S.screen === 'ses.strength' ? 'strength' : S.screen === 'ses.done' ? 'run' : 'swim', done = S.screen === 'ses.done';
+      const it = (w, a, t) => `<button data-act="ses.go" data-arg="${a}" data-t="${t || 'ses.item:' + a}">${w}</button>`;
+      return `<h3>More</h3><div class="ses-menu">
+      ${done ? '' : it('Move to another day', 'move')}${it('Change', 'change')}${it('Repeat…', 'repeat')}
+      ${S.ses_fav ? '<span class="ses-dis" data-t="ses.fav">In your favourites</span>' : it('Save as favourite', 'fav')}${it('Send it to somebody…', 'send')}
+      ${sp === 'swim' ? '<i class="ses-sep"></i>' + it('Pool card', 'pool') : ''}${sp === 'strength' ? '<i class="ses-sep"></i>' + it('No-gym version', 'nogym') + it('Open Workout Companion', 'workouts') : ''}
+      <i class="ses-sep"></i>${it('Not well', 'notwell')}
+      ${done ? '<i class="ses-sep"></i><button class="ses-red" data-act="ses.note" data-arg="x">Not done after all</button>' : ''}</div>
+      <div class="k-foot">${K.btn('Cancel', 'sheet.close')}</div>`; },
     'ses.zone': S => `<h3>${esc(S.ses_zone)}</h3><span class="k-muted k-small">For you, from Test 2, 2 Sep</span>
       <div class="k-card"><span class="k-cap">Run</span><span>${ZONEROWS['Z1-Z2']}</span></div>
       <span class="k-small"><b>All your zones ›</b></span><div class="k-foot">${K.btn('Done', 'sheet.close', { main: true })}</div>`,
@@ -112,6 +123,17 @@ CHAPTER({
   },
   actions: {
     'ses.back'() { toast('Today has its own chapter.'); },
+    'ses.more'(a, S) { S.sheet = 'ses.more'; },
+    'ses.go'(a, S) { S.sheet = null;
+      if (a === 'move') { S.ses_to = String(S.ses_day); S.ses_swap = ''; S.sheet = 'ses.move'; }
+      else if (a === 'change') { S.ses_ed_title = S.ses_title; S.ses_ed_min = S.ses_min; S.ses_ed_tried = false; S.sheet = 'ses.edit'; }
+      else if (a === 'repeat') S.sheet = 'ses.repeat';
+      else if (a === 'fav') S.ses_fav = true;
+      else if (a === 'send') S.sheet = 'ses.send';
+      else if (a === 'pool') { S.screen = 'ses.pool'; S.ses_step = 0; }
+      else if (a === 'nogym') S.sheet = 'ses.nogym';
+      else if (a === 'workouts') { S.ses_workouts = true; toast('Opens AMS Workout Companion.'); }
+      else if (a === 'notwell') toast('Not well has its own chapter.'); },
     'ses.note'() { toast('Logging has its own chapter.'); },
     'ses.note2'() { toast('Shows every lap, not only the first twelve.'); },
     'ses.zone'(a, S) { S.sheet = 'ses.zone'; },
@@ -140,69 +162,72 @@ CHAPTER({
   },
   steps: [
     { kind: 'look', head: 'A session’s own page', shot: 'ses-04-planned-swim',
-      text: 'Open any session and you get its page. From the top: <b>Send</b> at the right, the sport and the day, the title with <b>Change</b> beside it, a grey <b>Why:</b> line, <b>Pool card</b> (swims only), <b>Save as favourite</b> and <b>Repeat…</b>, the length and zone, a <b>Purpose</b> card, and the four buttons.',
-      hint: 'Why: is the app’s own sentence; Purpose is the plan’s word. Over 90 minutes a grey line adds eating and drinking; strength adds protein.', real: 'Today, Sessions or Plan › a session' },
+      text: 'Open any session and you get its page. From the top: the sport and the day, the title, <b>one</b> grey <b>Why:</b> line, the length and the zone, then four buttons: <b>Done · 30m</b> in green, <b>Log details</b> and <b>Missed</b> side by side, and <b>More</b>.',
+      hint: 'Why: joins your plan’s own purpose with the app’s reason, once if they say the same. Over 90 minutes a grey line adds eating and drinking; strength adds protein.', real: 'Today, Sessions or Plan › a session' },
+    { kind: 'look', head: 'What More holds', set: { sheet: 'ses.more' }, target: 'ses.item:move',
+      text: '<b>More</b> opens a menu with four groups: <b>Move to another day</b>, <b>Change</b>, <b>Repeat…</b>, <b>Save as favourite</b>, <b>Send it to somebody…</b>; then what belongs to the sport (a swim has <b>Pool card</b>); then <b>Not well</b>. A done session ends with a red <b>Not done after all</b>.',
+      hint: 'Also in More when they apply: drill cards, Swim video check, This block, No-gym version, Open Workout Companion and Ask the Coach. A missed session has no Move: it is gone for ever.', real: 'A session’s page › More' },
     { kind: 'try', head: 'What does Z1-Z2 mean for you?', target: 'ses.zonepill',
       text: 'The zone pill ends in a small arrow. Press <b>Z1-Z2 ›</b>.', until: S => S.sheet === 'ses.zone',
       ok: 'A plate opens with the zone as your own figures, from the zones table in your plan, and <b>All your zones ›</b>. Done closes it.', robot: [['act', 'ses.zone']] },
     { kind: 'look', head: 'The Change page', shot: 'ses-08-edit',
-      text: '<b>Change</b> opens <b>Change session</b> with Cancel and a green Save: Day, Sport, What you do, Length (minutes), Zone or effort and Purpose, the switch <b>Main session</b> with its star, here off, and under it a red <b>Take out of the plan</b>.',
-      hint: 'The star marks a main session of your plan, such as the long ride or long run; a main session can still be an easy one. A hard session is something else: intervals and the like.', real: 'Change' },
-    { kind: 'try', head: 'Change the session', target: S => S.sheet !== 'ses.edit' ? 'ses.change' : !S.ses_ed_min || S.ses_ed_min === '30' ? 'ses.edmin' : 'ses.edsave',
-      text: 'Press <b>Change</b>. Make the length 40 and press <b>Save</b>.', real: 'Change',
+      text: '<b>More › Change</b> opens <b>Change session</b> with Cancel and a green Save: Day, Sport, What you do, Length (minutes), Zone or effort and Purpose, the switch <b>Main session</b> with its star, here off, and under it a red <b>Take out of the plan</b>.',
+      hint: 'The star marks a main session of your plan, such as the long ride or long run; a main session can still be an easy one. A hard session is something else: intervals and the like.', real: 'More › Change' },
+    { kind: 'try', head: 'Change the session', target: S => S.sheet === 'ses.edit' ? (!S.ses_ed_min || S.ses_ed_min === '30' ? 'ses.edmin' : 'ses.edsave') : S.sheet === 'ses.more' ? 'ses.item:change' : 'ses.morebtn',
+      text: 'Press <b>More</b>, then <b>Change</b>. Make the length 40 and press <b>Save</b>.', real: 'More › Change',
       until: S => S.ses_min === '40' && S.sheet === null, ok: 'Saved: the session reads 40m. What you changed is written to the plan and listed in Settings › Changes to the plan, where Undo brings it back.',
-      robot: [['act', 'ses.change'], ['in', 'ses_ed_min', '40'], ['act', 'ses.edsave']] },
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'change'], ['in', 'ses_ed_min', '40'], ['act', 'ses.edsave']] },
     { kind: 'try', head: 'Save with no title', set: { sheet: 'ses.edit', ses_ed_title: '', ses_ed_min: '30' }, target: 'ses.edsave',
       text: 'The title box is empty. Press <b>Save</b>.', until: S => S.ses_ed_tried && S.sheet === 'ses.edit',
       ok: 'A red line asks for a few words first. The button stays green and the plan is not touched.', robot: [['act', 'ses.edsave']] },
     { kind: 'look', head: 'The pool card in the water', shot: 'ses-02-pool-card',
-      text: 'On a swim, <b>Pool card</b> shows the set in very large type for the pool side: <b>Whole set</b> at the top left (500 m here), one row for each step, the current step filled in blue, and big <b>Back</b> and <b>Next</b> at the foot. <b>Done</b> is the green button at the top right.',
-      hint: 'The screen stays lit while it is open.', real: 'A swim › Pool card' },
-    { kind: 'try', head: 'The pool card', target: S => S.screen !== 'ses.pool' ? 'ses.poolbtn' : S.ses_step < 2 ? 'ses.next' : 'ses.pooldone',
-      text: 'Press <b>Pool card</b>. Press <b>Next</b> twice, then <b>Done</b>.', real: 'A swim › Pool card',
+      text: 'On a swim, <b>More › Pool card</b> shows the set in very large type for the pool side: <b>Whole set</b> at the top left (500 m here), one row for each step, the current step filled in blue, and big <b>Back</b> and <b>Next</b> at the foot. <b>Done</b> is the green button at the top right.',
+      hint: 'The screen stays lit while it is open.', real: 'A swim › More › Pool card' },
+    { kind: 'try', head: 'The pool card', target: S => S.screen === 'ses.pool' ? (S.ses_step < 2 ? 'ses.next' : 'ses.pooldone') : S.sheet === 'ses.more' ? 'ses.item:pool' : 'ses.morebtn',
+      text: 'Press <b>More</b>, then <b>Pool card</b>. Press <b>Next</b> twice, then <b>Done</b>.', real: 'A swim › More › Pool card',
       until: S => S.ses_pooled && S.screen === 'ses.swim', ok: 'The whole set in big type — 500 m — one step per row, the current one in swim blue. The screen stays lit while it is open.',
-      robot: [['act', 'ses.pool'], ['act', 'ses.next'], ['act', 'ses.next'], ['act', 'ses.pooldone']] },
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'pool'], ['act', 'ses.next'], ['act', 'ses.next'], ['act', 'ses.pooldone']] },
     { kind: 'look', head: 'The last step of the set', shot: 'ses-03-pool-step',
       text: 'On the last step the final row, <b>6 × 50 m smooth</b>, is filled in blue. <b>Back</b> is active now and <b>Next</b> has gone pale, because there is no step after it.',
       hint: 'You can also press a row to jump to it.' },
-    { kind: 'try', head: 'Save it as a favourite', target: 'ses.fav',
-      text: 'Press <b>Save as favourite</b>.', until: S => S.ses_fav, ok: 'It now reads “In your favourites”. A favourite holds the sport, title, purpose, length and zone — no day. On the New session page it is a tile that fills the form.',
-      robot: [['act', 'ses.fav']] },
+    { kind: 'try', head: 'Save it as a favourite', target: S => S.sheet === 'ses.more' ? 'ses.item:fav' : 'ses.morebtn',
+      text: 'Press <b>More</b>, then <b>Save as favourite</b>.', until: S => S.ses_fav, ok: 'The entry now reads “In your favourites”. A favourite holds the sport, title, purpose, length and zone — no day. On the New session page it is a tile that fills the form.',
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'fav']], real: 'More › Save as favourite' },
     { kind: 'look', head: 'Favourites on the New session page', shot: 'ses-11-new-favourites',
       text: 'On the <b>New session</b> page, <b>Your favourites</b> are tiles at the top: the sport mark, the title and the length. Press one and it fills the page; the day stays. A line says you can still change everything before Save.',
       hint: 'Settings › Your plan › Favourite sessions renames, removes and arranges them.', real: 'Plan › New session' },
     { kind: 'look', head: 'Repeat on the New session page', shot: 'ses-10-repeat',
       text: 'The row <b>Repeat</b> reads “Every week until” with a date. Below, a blue line lists the dates (7 sessions), and a grey line says which day is left out because it already holds the same session. One Undo takes them all back.',
-      hint: 'On an existing session, Repeat… opens a small page with the same list.' },
-    { kind: 'try', head: 'Repeat on more days', target: S => S.sheet !== 'ses.repeat' ? 'ses.repeatbtn' : 'ses.repadd',
-      text: 'Press <b>Repeat…</b>. The page lists the dates, and a grey line says which day is left out. Press <b>Add 7 sessions</b>.', real: 'Repeat…',
+      hint: 'On an existing session, More › Repeat… opens a small page with the same list.' },
+    { kind: 'try', head: 'Repeat on more days', target: S => S.sheet === 'ses.repeat' ? 'ses.repadd' : S.sheet === 'ses.more' ? 'ses.item:repeat' : 'ses.morebtn',
+      text: 'Press <b>More</b>, then <b>Repeat…</b>. The page lists the dates, and a grey line says which day is left out. Press <b>Add 7 sessions</b>.', real: 'More › Repeat…',
       until: S => S.ses_added === 7, ok: 'Seven sessions are added in one go. One Undo under Changes to the plan takes them all back, except any you have logged since.',
-      robot: [['act', 'ses.repeat'], ['act', 'ses.repadd']] },
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'repeat'], ['act', 'ses.repadd']] },
     { kind: 'look', head: 'The Move page', shot: 'ses-07-move',
-      text: '<b>Move</b> opens a page with the session card, <b>MOVE IT TO</b> with a small <b>+1 day</b>, a date and <b>Move the session</b>, and below <b>OR SWAP IT WITH</b>: sessions that are to do, nearest first.',
-      hint: 'Until you pick a different day, a grey line says so.', real: 'Move' },
-    { kind: 'try', head: 'Move it to tomorrow', target: S => S.sheet !== 'ses.move' ? 'ses.movebtn' : 'ses.plus1',
-      text: 'Press <b>Move</b>, then <b>+1 day</b>. Only the date is rewritten.', real: 'Move',
+      text: '<b>More › Move to another day</b> opens a page with the session card, <b>MOVE IT TO</b> with a small <b>+1 day</b>, a date and <b>Move the session</b>, and below <b>OR SWAP IT WITH</b>: sessions that are to do, nearest first.',
+      hint: 'Until you pick a different day, a grey line says so.', real: 'More › Move to another day' },
+    { kind: 'try', head: 'Move it to tomorrow', target: S => S.sheet === 'ses.move' ? 'ses.plus1' : S.sheet === 'ses.more' ? 'ses.item:move' : 'ses.morebtn',
+      text: 'Press <b>More</b>, then <b>Move to another day</b>, then <b>+1 day</b>. Only the date is rewritten.', real: 'More › Move to another day',
       until: S => S.ses_day === 4, ok: 'The session is on Friday 11 September and keeps its place in the week’s totals. Until midnight one line says <b>Moved Thu swim to Fri</b> with <b>Undo</b>. <b>Or swap it with</b> exchanges two days.',
-      robot: [['act', 'ses.move'], ['act', 'ses.plus1']] },
-    { kind: 'try', head: 'No gym today', set: { screen: 'ses.strength' }, target: S => S.sheet !== 'ses.nogym' ? 'ses.nogym' : 'ses.nogymdone',
-      text: 'On a strength session press <b>No-gym version</b>, read the circuit, and press <b>Done</b>.', real: 'Strength › No-gym version',
-      hint: 'Also on a strength session: a small Open Workouts link, only when AMS Workout Companion is on the same iPhone. And the protein line.',
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'move'], ['act', 'ses.plus1']] },
+    { kind: 'try', head: 'No gym today', set: { screen: 'ses.strength' }, target: S => S.sheet === 'ses.nogym' ? 'ses.nogymdone' : S.sheet === 'ses.more' ? 'ses.item:nogym' : 'ses.morebtn',
+      text: 'On a strength session press <b>More</b>, then <b>No-gym version</b>, read the circuit, and press <b>Done</b>.', real: 'Strength › More › No-gym version',
+      hint: 'Also in More on a strength session: Open Workout Companion, only when AMS Workout Companion is on the same iPhone. And the protein line stays on the page. While you are away without a gym, the No-gym card stands on the page itself.',
       until: S => S.ses_nogym, ok: 'A body-weight circuit sized to the planned length. It changes nothing in your plan: you log the strength session as usual.',
-      robot: [['act', 'ses.nogym'], ['act', 'ses.nogymdone']] },
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'nogym'], ['act', 'ses.nogymdone']] },
     { kind: 'look', head: 'A done session', shot: 'ses-05-done-run',
-      text: 'A done session has the green tick at the top right. Under the <b>Purpose</b> card comes <b>How hard was it?</b> (1 to 10) until you answer, then <b>WHAT YOU DID</b> with a pen, and the figures: 31m Duration, 5.2 km Distance, 142 bpm Heart rate.',
-      hint: 'The pen is Adjust logged data (chapter 3).' },
+      text: 'A done session has the green tick at the top right. Under the pills one grey line says what the watch measured: <b>Pulse: 32 of 45 min in zone 2</b>. Then <b>How hard was it?</b> (1 to 10) until you answer, and <b>WHAT YOU DID</b> with a pen and the figures. Done, Log details and Missed are gone: only <b>More</b> remains, with <b>Fill from Garmin</b> beside it until the watch’s numbers are in.',
+      hint: 'The pen is Adjust logged data (chapter 3). The Pulse line may add “· 11 min above it” or “· most of it below zone 2”; there is no score word now. With nothing measured there is no line.' },
     { kind: 'look', head: 'From your watch', shot: 'ses-06-watch',
       text: 'Further down, <b>FROM YOUR WATCH</b> shows the route as a line on a map, the pulse curve with <b>Average 138 · Highest 156 beats</b>, and <b>Laps</b>: Lap, Distance, Time, Pulse and km/h. Above them sits <b>YOUR NOTES ON THIS SESSION</b>.',
       hint: 'Needs your Garmin key, and only appears when Garmin has the workout. It is shown only; nothing is written back.' },
     { kind: 'look', head: 'Last time', shot: 'ses-12-laps-last-time',
-      text: 'At the end, <b>Last time · Thu 3 Sep</b> sets this session beside the last one of the same sport and title: Length 31m ← 27m, Distance 5.2 km ← 4.9 km, Average pulse, How hard. The arrow reads “this session ← last time”.',
+      text: 'At the end, <b>Last time · Thu 3 Sep</b> sets this session beside the last one of the same sport and title: Length, Distance, Average pulse, How hard. The arrow reads “this session ← last time”.',
       hint: 'This card needs no Garmin key: it uses the plan.' },
-    { kind: 'try', head: 'Send it to somebody', set: { screen: 'ses.done' }, target: S => S.sheet !== 'ses.send' ? 'ses.send' : 'ses.sendwhat',
-      text: 'Press <b>Send</b>. Choose <b>Send what you did</b>.', real: 'Send, top right',
+    { kind: 'try', head: 'Send it to somebody', set: { screen: 'ses.done' }, target: S => S.sheet === 'ses.send' ? 'ses.sendwhat' : S.sheet === 'ses.more' ? 'ses.item:send' : 'ses.morebtn',
+      text: 'Press <b>More</b>, then <b>Send it to somebody…</b>. Choose <b>Send what you did</b>.', real: 'More › Send it to somebody…',
       until: S => S.ses_sent === 'what you did', ok: 'The share sheet opens with a short text and any photos. On a session that is to do you get only <b>Send the whole session</b>.',
-      robot: [['act', 'ses.send'], ['act', 'ses.sendit', 'what you did']] },
+      robot: [['act', 'ses.more'], ['act', 'ses.go', 'send'], ['act', 'ses.sendit', 'what you did']] },
     { kind: 'check', head: 'What does Move write?', text: 'You move a session from Thursday to Friday. What does the app write to your plan?',
       answers: ['The whole session again, on the new day', 'Only the new date', 'Nothing; it is just a reminder'], right: 1,
       ok: 'Right: only the date. The session keeps its week and sport, so the weekly totals do not change.' },

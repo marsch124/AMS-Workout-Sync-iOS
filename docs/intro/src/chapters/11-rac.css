@@ -33,3 +33,7 @@ span.rac-pick { cursor: default }
 .rac-gk { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; color: var(--win-muted) }
 .rac-gbar { display: block; height: 8px; border-radius: 4px; border: 1.2px solid var(--win-muted); overflow: hidden }
 .rac-gbar i { display: block; height: 100%; background: var(--i-settings) }
+.rac-big { font-size: 28px; font-weight: 700; color: var(--pt) }
+.rac-flag { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 600; color: var(--pt) }
+.rac-flag svg { width: 18px; height: 18px }
+button.rac-gtile { border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100% }

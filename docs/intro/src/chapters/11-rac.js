@@ -44,21 +44,22 @@ CHAPTER({
       rac_g: [{ id: 'g1', name: 'Blue runners', kind: 'Running shoes', on: true, since: 'Wed 8 Jul', km: 412, words: 'No runs logged yet', limit: 700 },
         { id: 'g2', name: 'Grey trainers', kind: 'Running shoes', on: false, since: '', km: 730, words: 'No runs logged yet', limit: 700 },
         { id: 'g3', name: 'Road bike', kind: 'Bike', on: true, since: 'Sat 28 Feb', km: 1200, words: 'No rides logged yet', limit: 4000 }],
-      rac_gname: '', rac_gkind: 'Running shoes', rac_gstart: '', rac_glimit: '', rac_gnow: true, rac_gask: '', rac_gedit: '',
-      rac_pace_done: false, rac_asked: false,
+      rac_gopen: '', rac_gname: '', rac_gkind: 'Running shoes', rac_gstart: '', rac_glimit: '', rac_gnow: true, rac_gask: '', rac_gedit: '',
+      rac_pace_done: false, rac_asked: false, rac_flag: false,
     };
     RAC_GROUPS.forEach(g => { s['rac_k_' + g[0]] = g[2].map((n, i) => ({ id: g[0] + '-' + i, name: n })); s['rac_e_' + g[0]] = []; });
     return s;
   },
   screens: {
-    /* Progress, "The race" opened: the way in */
+    /* Progress (2.50): the page starts with the hours; further down the road card counts the weeks, with a small flag button "The race" that opens the race's name and the way in */
     'rac.progress': S => `
       <h1 class="k-h1">Progress</h1>
-      <div class="k-card"><span class="k-line"><b>The race</b></span>
-        <span>Half-distance triathlon</span>
-        <button class="k-link rac-link" data-act="rac.open" data-t="rac.link">Open your race page ${icon('right')}</button>
-        <span class="k-muted">Sunday 2 May 2027</span>${K.bar(32)}</div>
-      <div class="k-card"><b>So far</b><span class="k-muted">The rest of Progress has its own chapter.</span></div>`,
+      <div class="k-card"><b>Hours, week by week</b><span class="k-muted k-small">A bar for each week up to the race.</span>${K.bar(32)}</div>
+      <div class="k-card"><span class="k-line"><b class="rac-big">32</b><span class="k-muted">weeks to go</span>
+        <button class="k-link rac-flag" data-act="rac.flag" data-t="rac.flag">${icon('race')}<span>The race</span></button></span>
+        ${S.rac_flag ? `<span>Half-distance triathlon</span>
+        <button class="k-link rac-link" data-act="rac.open" data-t="rac.link">Open your race page ${icon('right')}</button>` : ''}
+        <span class="k-muted">Sunday 2 May 2027</span>${K.bar(32)}</div>`,
 
     /* The race page, over Progress (a sheet in the real app, so it has Done) */
     'rac.page': S => {
@@ -93,20 +94,27 @@ CHAPTER({
       <div class="k-line">${racBtn('Untick all', 'rac.untickask', { danger: true, t: 'rac.untick' })}${racBtn('Change the list', 'rac.lopen', { t: 'rac.lopen' })}</div>`;
     },
 
-    /* Settings › Race and kit › Shoes and bikes */
+    /* Settings › Race and kit › Shoes and bikes: slim cards; a tap opens the item's own page (rac_gopen), where Put aside, Use from today and Change are */
     'rac.gear': S => {
       const inUse = S.rac_g.filter(g => g.on).length, aside = S.rac_g.length - inUse;
       const bar = g => g.limit ? (g.km > g.limit ? `<span class="k-muted k-small">Past the ${g.limit} km you set.</span>`
         : `<span class="rac-gbar"><i style="width:${Math.max(3, Math.round(g.km / g.limit * 100))}%"></i></span><b class="k-small">${racN(g.km)} of ${racN(g.limit)} km</b>`) : '';
+      const open = S.rac_g.find(x => x.id === S.rac_gopen);
+      if (open) { const g = open;
+        return `
+      <div class="k-top">${K.back('Shoes and bikes', 'rac.gback', { t: 'rac.gback' })}</div>
+      <div class="rac-gtile"><span class="rac-gk">${g.kind.toUpperCase()}</span><b class="rac-big">${esc(g.name)}</b>
+        <span class="k-muted k-small">${g.on ? 'In use since ' + g.since : 'Not in use now'}</span>
+        <span class="k-line"><b>${racN(g.km)} km</b><span class="k-muted">total</span></span>${bar(g)}
+        <span class="k-line">${g.kind === 'Other' ? '' : g.on ? `<button class="rac-small" data-act="rac.aside" data-arg="${g.id}" data-t="rac.aside.${g.id}">Put aside</button>` : `<button class="rac-small" data-act="rac.use" data-arg="${g.id}" data-t="rac.use.${g.id}">Use from today</button>`}
+        <button class="rac-small" data-act="rac.gchange" data-arg="${g.id}" data-t="rac.change.${g.id}">Change</button></span></div>`; }
       return `
       <div class="k-top">${K.back('Settings', 'rac.note')}</div>
       <h1 class="k-h1">Shoes and bikes</h1>
       ${K.hero({ cap: 'SHOES AND BIKES', title: inUse + ' in use', lines: aside ? [aside + ' put aside'] : [], t: 'rac.ghead' })}
-      ${S.rac_g.map(g => `<div class="rac-gtile" data-t="rac.g.${g.id}"><span class="rac-gk">${g.kind.toUpperCase()}</span>
-        <b>${esc(g.name)} · ${g.km} km</b>
-        <span class="k-muted k-small">${g.on ? 'In use since ' + g.since : 'Not in use now'}</span><span class="k-muted k-small">${g.words}</span>${bar(g)}
-        <span class="k-line">${g.kind === 'Other' ? '' : g.on ? `<button class="rac-small" data-act="rac.aside" data-arg="${g.id}" data-t="rac.aside.${g.id}">Put aside</button>` : `<button class="rac-small" data-act="rac.use" data-arg="${g.id}" data-t="rac.use.${g.id}">Use from today</button>`}
-        <button class="rac-small" data-act="rac.gchange" data-arg="${g.id}" data-t="rac.change.${g.id}">Change</button></span></div>`).join('')}
+      ${S.rac_g.map(g => `<button class="rac-gtile" data-act="rac.gopen" data-arg="${g.id}" data-t="rac.g.${g.id}">
+        <b>${esc(g.name)} · ${racN(g.km)} km</b>
+        <span class="k-muted k-small">${g.kind === 'Bike' ? 'Bike' : 'Running shoes'}${g.on ? ' · since ' + g.since : ' · not in use now'}</span>${bar(g)}</button>`).join('')}
       ${K.btn('Add shoes or a bike', 'rac.gadd', { main: true, t: 'rac.gadd' })}`;
     },
   },
@@ -159,6 +167,7 @@ CHAPTER({
   },
   actions: {
     'rac.note'() { toast('Settings has its own chapter.'); },
+    'rac.flag'(arg, S) { S.rac_flag = !S.rac_flag; },
     'rac.open'(arg, S) { S.screen = 'rac.page'; },
     'rac.close'(arg, S) { S.screen = 'rac.progress'; },
     'rac.pace'(arg, S) { S.sheet = 'rac.pace'; },
@@ -181,6 +190,8 @@ CHAPTER({
     'rac.lrm'(arg, S) { RAC_GROUPS.forEach(g => { S['rac_e_' + g[0]] = S['rac_e_' + g[0]].filter(i => i.id !== arg); }); },
     'rac.ladd'(arg, S) { S['rac_e_' + arg].push({ id: arg + '-new' + S['rac_e_' + arg].length, name: '' }); },
     'rac.lsave'(arg, S) { RAC_GROUPS.forEach(g => { S['rac_k_' + g[0]] = S['rac_e_' + g[0]].map(i => ({ ...i })); }); S.rac_listsaved = true; S.sheet = null; },
+    'rac.gopen'(arg, S) { S.rac_gopen = arg; },
+    'rac.gback'(arg, S) { S.rac_gopen = ''; },
     'rac.aside'(arg, S) { const g = S.rac_g.find(x => x.id === arg); if (g) g.on = false; },
     'rac.use'(arg, S) { const g = S.rac_g.find(x => x.id === arg); if (!g) return; S.rac_g.forEach(x => { if (x.kind === g.kind) x.on = false; }); g.on = true; g.since = 'Wed 16 Sep'; },
     'rac.gadd'(arg, S) { S.rac_gedit = ''; S.rac_gname = ''; S.rac_gkind = 'Running shoes'; S.rac_gstart = ''; S.rac_glimit = ''; S.rac_gnow = true; S.rac_gask = ''; S.sheet = 'rac.gform'; },
@@ -190,7 +201,7 @@ CHAPTER({
       S.rac_gedit = arg; S.rac_gname = g.name; S.rac_gkind = g.kind; S.rac_gstart = String(g.km); S.rac_glimit = g.limit ? String(g.limit) : ''; S.rac_gask = ''; S.sheet = 'rac.gform';
     },
     'rac.gask'(arg, S) { S.rac_gask = arg; },
-    'rac.gdo'(arg, S) { if (arg === 'remove') S.rac_g = S.rac_g.filter(x => x.id !== S.rac_gedit); else { const g = S.rac_g.find(x => x.id === S.rac_gedit); if (g) { g.on = false; g.name += ' (retired)'; } } S.sheet = null; },
+    'rac.gdo'(arg, S) { if (arg === 'remove') { S.rac_g = S.rac_g.filter(x => x.id !== S.rac_gedit); S.rac_gopen = ''; } else { const g = S.rac_g.find(x => x.id === S.rac_gedit); if (g) { g.on = false; g.name += ' (retired)'; } } S.sheet = null; },
     'rac.gsave'(arg, S) {
       const km = parseFloat(S.rac_gstart) || 0, lim = parseFloat(S.rac_glimit) || 0;
       if (S.rac_gedit) { const g = S.rac_g.find(x => x.id === S.rac_gedit); if (g) { g.name = S.rac_gname.trim(); g.kind = S.rac_gkind; g.km = km; g.limit = lim; } }
@@ -202,12 +213,12 @@ CHAPTER({
     },
   },
   steps: [
-    { kind: 'look', head: 'Your race page', target: 'rac.link', real: 'Progress › The race › Open your race page',
-      text: 'The race page is where you write your own race day: your times, your fuel and your packing. Open <b>The race</b> in Progress and press <b>Open your race page</b>. It is also in Settings under Race and kit, and, on an iPad or Mac, on the Plan page under To the race.' },
-    { kind: 'try', head: 'Open the race page', text: 'Press <b>Open your race page</b>.', target: 'rac.link',
-      until: S => S.screen === 'rac.page', ok: 'The page opens over Progress. <b>Done</b> at the top closes it again.', robot: [['act', 'rac.open']] },
+    { kind: 'look', head: 'Your race page', target: 'rac.flag', real: 'Progress › The race › Open your race page',
+      text: 'The race page is where you write your own race day: your times, your fuel and your packing. In Progress a card counts the weeks to the race and has a small flag button, <b>The race</b>. It is also in Settings under Race and kit, and, on an iPad or Mac, on the Plan page under To the race.' },
+    { kind: 'try', head: 'Open the race page', text: 'Press <b>The race</b>, then <b>Open your race page</b>.', target: S => S.rac_flag ? 'rac.link' : 'rac.flag',
+      until: S => S.screen === 'rac.page', ok: 'The page opens over Progress. <b>Done</b> at the top closes it again.', robot: [['act', 'rac.flag'], ['act', 'rac.open']] },
     { kind: 'look', head: 'The race and the days to go', shot: 'rac-01-race',
-      text: 'At the top the red card is the race: its name from your plan, the day, and a big count of the days to go with the weeks beside it. Below it, <b>Your plan for the day</b> holds <b>Planned finish</b> and five tiles. Red here means the race and nothing else.',
+      text: 'At the top the red card is the race: its name from your plan, the day, and a big count of the days to go with the weeks beside it. Under it comes the race-day forecast (its own chapter); further down, <b>Your plan for the day</b> holds <b>Planned finish</b> and five tiles. Red here means the race and nothing else.',
       hint: 'In race week the card counts days only; on the day it says Today; after it, Done and the date.' },
     { kind: 'try', head: 'Open Type your times', set: { screen: 'rac.page' }, target: 'rac.pacebtn',
       text: 'Under <b>Your plan for the day</b> are five tiles: Swim, T1, Bike, T2 and Run, each <b>Not typed</b> still. Press <b>Type your times</b>.',
@@ -246,26 +257,27 @@ CHAPTER({
       target: S => S.rac_e_bike[0].id === 'bike-4' ? 'rac.lsave' : 'rac.lgrip.bike:4',
       until: S => S.rac_k_bike[0].id === 'bike-4', ok: 'Sunglasses come first in Bike. An item moves only inside its group.', robot: [['drag', 'rac_e_bike', 4, 0], ['act', 'rac.lsave']] },
     { kind: 'look', head: 'The race page on the iPad', shot: 'rac-95-pad', set: { device: 'pad' }, only: 'iPad and Mac',
-      text: 'On the wide screen the five parts of the day stand in one row: Swim, T1, Bike, T2 and Run. The fuel rows run the full width, and the kit list shows its groups side by side.' },
+      text: 'On the wide screen the five parts of the day stand in one row: Swim, T1, Bike, T2 and Run, with the planned finish above them. The fuel rows run the full width, and further down the kit list shows its groups side by side.' },
     { kind: 'look', head: 'Shoes and bikes', shot: 'rac-07-gear', real: 'Settings › Race and kit › Shoes and bikes',
-      text: 'In Settings, under Race and kit, <b>Shoes and bikes</b> counts the kilometres on each pair and each bike. The slate card says how many are in use. Each one is a tile: kind, name and kilometres, since when, and a bar to a limit you set.' },
+      text: 'In Settings, under Race and kit, <b>Shoes and bikes</b> counts the kilometres on each pair and each bike. The slate card says how many are in use, and how many are retired. Each one is a card: name and kilometres, its runs or rides, what it is used for, since when, and a bar to a limit you set. A tap opens its own page.' },
     { kind: 'try', head: 'Add a pair of shoes', set: { part: 'settings', screen: 'rac.gear' },
       text: 'In Settings press <b>Add shoes or a bike</b>. Type the name <b>Trail shoes</b>, keep the kind Running shoes and press <b>Save</b>.',
       target: S => S.sheet ? (!S.rac_gname ? 'rac.gname' : 'rac.gsave') : 'rac.gadd',
-      until: S => S.rac_g.length === 4, ok: 'A new tile. “In use now” was on, so the Blue runners were put aside the same day: of the same kind, only one is in use.',
+      until: S => S.rac_g.length === 4, ok: 'A new card. “In use now” was on, so the Blue runners were put aside the same day: two pairs for the same kind of run cannot both be in use.',
       robot: [['act', 'rac.gadd'], ['in', 'rac_gname', 'Trail shoes'], ['act', 'rac.gsave']] },
-    { kind: 'try', head: 'Put aside, use from today', set: { part: 'settings', screen: 'rac.gear' }, target: S => S.rac_g[0].on ? 'rac.aside.g1' : 'rac.use.g2',
-      text: 'On the Blue runners press <b>Put aside</b>. They now read <b>Not in use now</b>. Then press <b>Use from today</b> on the Grey trainers.',
+    { kind: 'try', head: 'Put aside, use from today', set: { part: 'settings', screen: 'rac.gear', rac_gopen: '' },
+      target: S => !S.rac_gopen ? (S.rac_g[0].on ? 'rac.g.g1' : 'rac.g.g2') : S.rac_gopen === 'g1' ? (S.rac_g[0].on ? 'rac.aside.g1' : 'rac.gback') : 'rac.use.g2',
+      text: 'Tap the <b>Blue runners</b>. On its own page press <b>Put aside</b>: it now reads <b>Not in use now</b>. Go back, tap the <b>Grey trainers</b> and press <b>Use from today</b>.',
       until: S => !S.rac_g[0].on && S.rac_g[1].on, ok: 'The Grey trainers are in use from today, and today’s date is what counts: a run logged on a day counts for the pair in use that day.',
-      robot: [['act', 'rac.aside', 'g1'], ['act', 'rac.use', 'g2']] },
-    { kind: 'look', head: 'The kilometres, and the limit', set: { part: 'settings', screen: 'rac.gear' }, target: 'rac.g.g1',
-      text: 'A tile shows its starting kilometres plus the distance of each done run (for shoes) or ride (for a bike) logged on the days it was in use. A run with no distance counts nothing, and the tile says so. A limit you set shows as a bar; past it one grey line says <b>Past the 700 km you set.</b>, with no red.' },
+      robot: [['act', 'rac.gopen', 'g1'], ['act', 'rac.aside', 'g1'], ['act', 'rac.gback'], ['act', 'rac.gopen', 'g2'], ['act', 'rac.use', 'g2']] },
+    { kind: 'look', head: 'The kilometres, and the limit', set: { part: 'settings', screen: 'rac.gear', rac_gopen: '' }, target: 'rac.g.g1',
+      text: 'A card shows its starting kilometres plus the distance of each done run (for shoes) or ride (for a bike) logged on the days it was in use. A run with no distance counts nothing. A limit you set shows as a bar; past it one grey line says <b>Past the 700 km you set.</b>, with no red.' },
     { kind: 'look', head: 'The change page', shot: 'rac-08-gear-change',
-      text: 'The page <b>Change</b> holds the name, the kind (Running shoes, Bike or Other), since when, the kilometres it already had and the limit. Below are <b>Retire</b> and a red <b>Remove</b>. Cancel and Save are at the top.' },
-    { kind: 'try', head: 'Change, Retire and Remove', set: { part: 'settings', screen: 'rac.gear' }, target: S => S.sheet ? (S.rac_gask ? 'rac.gdo' : 'rac.remove') : 'rac.change.g2',
-      text: 'Press <b>Change</b> on the Grey trainers. The page has Cancel and Save, and below it <b>Retire</b> and <b>Remove</b>. Press <b>Remove</b>, read the question, and press <b>Remove</b> once more.',
+      text: 'The page <b>Change</b> holds the name, a photo, the kind (Running shoes, Bike or Other), in use since, the kilometres it already had, the limit, and for shoes what they are used for: every, easy or fast runs. Model and price are optional. At the foot are <b>Retire</b> and a red <b>Remove</b>.' },
+    { kind: 'try', head: 'Change, Retire and Remove', set: { part: 'settings', screen: 'rac.gear', rac_gopen: '' }, target: S => S.sheet ? (S.rac_gask ? 'rac.gdo' : 'rac.remove') : S.rac_gopen ? 'rac.change.g2' : 'rac.g.g2',
+      text: 'Tap the <b>Grey trainers</b>, then <b>Change</b>. The page has Cancel and Save, and below it <b>Retire</b> and <b>Remove</b>. Press <b>Remove</b>, read the question, and press <b>Remove</b> once more.',
       hint: 'Retire keeps the final figure under Retired. Remove cannot be brought back.',
-      until: S => !S.rac_g.some(g => g.id === 'g2'), ok: 'The pair is gone from the list and from your other devices.', robot: [['act', 'rac.gchange', 'g2'], ['act', 'rac.gask', 'remove'], ['act', 'rac.gdo', 'remove']] },
+      until: S => !S.rac_g.some(g => g.id === 'g2'), ok: 'The pair is gone from the list and from your other devices.', robot: [['act', 'rac.gopen', 'g2'], ['act', 'rac.gchange', 'g2'], ['act', 'rac.gask', 'remove'], ['act', 'rac.gdo', 'remove']] },
     { kind: 'check', head: 'Which pair gets the run?', text: 'The Blue runners are in use. On Monday you press Use from today on the Grey trainers and log a run on Tuesday. Where do the kilometres go?',
       answers: ['To the Blue runners, they were first', 'To the Grey trainers; the Blue runners were put aside that Monday', 'Half to each'], right: 1,
       ok: 'Right. A run counts for the pair that is in use on the day it was run. Nothing is chosen beside the log itself.' },

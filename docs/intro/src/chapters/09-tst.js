@@ -80,7 +80,7 @@ CHAPTER({
         <hr class="tst-hr">
         ${[['SAT 12 SEP', 'Right knee — twinge on the stairs', 'Easy ride'], ['WED 9 SEP', 'Left calf — tight after the hills', 'Hill run'], ['TUE 8 SEP', 'Left calf', 'Steady swim'], ['MON 7 SEP', 'Left calf — a little stiff', 'Easy run']].map(([d, w, t]) =>
           `<div class="k-col" style="gap:1px"><b class="tst-nd">${d}</b><span class="k-small">${w}</span><span class="k-muted k-small">${t}</span></div>`).join('')}
-        <span class="k-muted k-small" data-t="tst.nline">If something hurts, the Stop sign page is under Unwell on Today.</span></div>`,
+        <span class="k-muted k-small" data-t="tst.nline">If something hurts, the Stop sign page is under Not well on Today.</span></div>`,
     'tst.done': S => `
       ${K.back('Sessions', 'tst.note')}
       <b style="font-size:17px">Easy run + 4x20 s strides</b>
@@ -101,6 +101,13 @@ CHAPTER({
       <button class="tst-make" data-act="tst.make" data-t="tst.make">Make the PDF</button>
       <button class="k-btn k-quiet k-full" data-act="tst.cancel" data-t="tst.cancel">Cancel</button>
       ${S.tst_made ? '<div class="k-band k-ok">' + icon('check') + '<span>The PDF is made. The share sheet opens so you can send it or save it. On a Mac it is saved through the share sheet.</span></div>' : ''}`,
+    /* The season's own card on Progress (2.50: At a glance is part of Progress). */
+    'tst.season': S => `
+      <h1 class="k-h1">Progress</h1>
+      <div class="k-card" data-t="tst.seasoncard"><b class="k-h2">Tests and zones</b>
+        <span class="k-line">${[['W1', 1], ['W6', 0], ['W11', 0]].map(([w, f]) => `<span class="k-col" style="align-items:center;gap:2px"><i style="display:block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--pt);${f ? 'background:var(--pt)' : ''}"></i><span class="k-muted k-small">${w}</span></span>`).join('')}</span>
+        <span class="k-line"><span class="k-col"><b>160</b><span class="k-muted k-small">threshold pulse</span></span><span class="k-col"><b>200</b><span class="k-muted k-small">bike power</span></span><span class="k-col"><b>1:52</b><span class="k-muted k-small">swim /100 m</span></span><span class="k-col"><b>72</b><span class="k-muted k-small">weight</span></span></span>
+        <span class="k-muted k-small">From Test 1 (baseline)</span></div>`,
     'tst.race': S => `
       <h1 class="k-h1">Progress</h1>
       <div class="k-card"><div class="k-top"><span><b style="font-size:34px;color:var(--pt)">4</b> <span class="k-muted">days to go</span></span><span class="k-sp"></span>
@@ -175,6 +182,7 @@ CHAPTER({
       hint: 'On the swim tile a higher dot means more seconds, so slower. The app never says a result is better or worse. The card shows once a test has a number in that measure.', real: 'Progress, near the foot' },
     { kind: 'look', head: 'Your zones, the real page', shot: 'tst-02-zones',
       text: 'This is <b>Settings › Your zones</b>. At the top the green button <b>Enter a test result</b>, then your tests, done and still to come. Under <b>In use</b> stand the figures the app works with now, and under them the heart-rate zones worked out from the threshold pulse.',
+      hint: 'Above <b>Your tests</b> a card, <b>ZONES FROM YOUR SESSIONS</b>, may offer stronger zones with <b>Use the new zones</b> and <b>Keep mine</b>; after a change it says <b>Changed —</b> with <b>Undo</b>.',
       real: 'Settings › Your zones' },
     { kind: 'try', head: 'Open the test page', target: 'tst.enter', real: 'Settings › Your zones',
       text: 'The page is not on Progress: it is under <b>Settings › Your zones</b>. Press the green button <b>Enter a test result</b>.', until: S => S.sheet === 'tst.entry',
@@ -202,14 +210,17 @@ CHAPTER({
     { kind: 'check', head: 'What makes the old-test line go?', set: { tst_tests: tstOldTests() }, text: 'The grey line says your zones are from a test 14 weeks ago. What makes it go away?',
       answers: ['Pressing Done on today’s session', 'Entering a new test result with that sport’s number', 'Nothing: it stays for the season'], right: 1,
       ok: 'Right. The line only reads the date of the test behind each sport’s zones. A new test with that number brings fresh zones, and the line goes.' },
+    { kind: 'look', head: 'Tests and zones, the season’s card', set: { screen: 'tst.season' }, target: 'tst.seasoncard',
+      text: 'Near the foot of Progress a second card, <b>Tests and zones</b>, gathers the same facts: a dot for each test week of the plan, filled once it is past, then your threshold pulse, bike power, swim pace and weight, and the zone tables. It stays out while the plan has no test week and you have no zones.',
+      hint: 'It only shows. Numbers are entered under Settings › Your zones. Without them the card is left out, and the purple line at the foot of Progress counts it.', real: 'Progress, near the foot (2.50)' },
     { kind: 'look', head: 'Steady weeks', shot: 'tst-05-steady',
-      text: 'Twelve squares, oldest on the left, <b>now</b> under this week. Here the last two are full, so the figure is 2 weeks, and the other ten are outlined. A full purple square is a week with the plan followed: 90 % or more of its due sessions done. An outlined square is a week below that. The big figure counts the weeks in a row.',
+      text: 'Twelve squares, oldest on the left, <b>now</b> under this week. Here none is full yet, so the figure is 0 weeks and all twelve are outlined. A full purple square is a week with the plan followed: 90 % or more of its due sessions done. An outlined square is a week below that. The big figure counts the weeks in a row.',
       hint: 'A week with nothing due counts as not followed. There is no prize.' },
     { kind: 'look', head: 'Niggles: the card', shot: 'tst-06-niggles',
       text: 'A purple head card, <b>4 noted on 2 places</b>. Each place says how often and since when, left and right apart. Below, every note by date, newest first, with the session it belongs to. The card appears once you have noted one, and gives no advice.' },
     { kind: 'try', head: 'Note a niggle on a done session', set: { screen: 'tst.done', part: 'sessions' }, target: S => !S.sheet ? 'tst.nopen' : !S.tst_nplace ? 'tst.place:Calf' : !S.tst_nside ? 'tst.side:left' : 'tst.nsave', real: 'a done session’s page',
       text: 'A niggle comes from a note beside a log. Press <b>Niggle?</b>, choose <b>Calf</b> and <b>Left</b>, then press <b>Save</b>.', until: S => !!S.tst_ndone,
-      ok: 'The session’s page now reads “Niggle: left calf”. Progress counts it in the Niggles card. If something hurts, the Stop sign page is under Unwell on Today.',
+      ok: 'The session’s page now reads “Niggle: left calf”. Progress counts it in the Niggles card. If something hurts, the Stop sign page is under Not well on Today.',
       robot: [['act', 'tst.nopen'], ['act', 'tst.place', 'Calf'], ['act', 'tst.side', 'left'], ['act', 'tst.nsave']] },
     { kind: 'try', head: 'Make the month report', set: { screen: 'tst.report' }, target: 'tst.make', real: 'Progress › Month in review › Report as PDF',
       text: 'The button <b>Report as PDF</b> on the month card opens this page first: it lists exactly what the PDF holds. Press <b>Make the PDF</b>.', until: S => S.tst_made,

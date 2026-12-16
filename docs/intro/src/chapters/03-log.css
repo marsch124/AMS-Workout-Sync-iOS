@@ -17,3 +17,10 @@
 .log-three .k-in { width: 100%; box-sizing: border-box }
 .log-act { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 10px; padding: 6px 8px; min-width: 0 }
 .log-act .k-small { flex: 1; min-width: 0 }
+/* 2.50: More (a menu), Done in the session card's corner */
+.log-menu { display: flex; flex-direction: column; background: var(--card); border-radius: 12px; overflow: hidden }
+.log-menu button { border: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; padding: 9px 12px; cursor: pointer }
+.log-menu .log-red { color: var(--s-fail-text) }
+.log-sep { display: block; height: 1px; background: var(--win-line) }
+.log-cardrow { align-items: flex-end }
+.log-cardrow .k-col { flex: 1; min-width: 0 }
