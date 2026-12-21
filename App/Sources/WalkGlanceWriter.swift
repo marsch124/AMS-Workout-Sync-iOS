@@ -25,7 +25,6 @@ enum WalkGlanceWriter {
         let file = WalkGlanceMaker.make(note: note, minutesByDay: minutes, feelWaits: feelWaits)
         if let last, WalkGlanceMaker.sameContent(last, file) { return }
         guard let data = WalkGlanceMaker.encoded(file) else { return }
-        last = file
         let log = log
         Task.detached(priority: .utility) {
             guard let root = FileManager.default.url(forUbiquityContainerIdentifier: container) else {
@@ -36,13 +35,11 @@ enum WalkGlanceWriter {
             do {
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                 try data.write(to: dir.appendingPathComponent(fileName), options: .atomic)
+                // Remembered only once written: after a failure (or no container) the next call tries again.
+                await MainActor.run { WalkGlanceWriter.last = file }
             } catch {
                 log.error("training.json not written: \(error.localizedDescription, privacy: .public)")
-                await MainActor.run { WalkGlanceWriter.forget() }
             }
         }
     }
-
-    /* After a failed write the next call tries again. */
-    static func forget() { last = nil }
 }

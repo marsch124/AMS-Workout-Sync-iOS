@@ -18,7 +18,7 @@ public struct WalkGlanceFile: Codable, Equatable {
     public var doneToday: Bool
     /* "How do you feel?" is not answered today. */
     public var needsYou: Bool
-    /* "+35 min": minutes trained today; absent on a day with nothing trained yet. */
+    /* Minutes trained today against yesterday ("+8 min", "−7 min"); absent when both days are empty. */
     public var change: String?
     public var trend: String?
     public var details: [String]
@@ -65,10 +65,22 @@ public enum WalkGlanceMaker {
         if feelWaits { details.append("How do you feel? Not answered yet") }
 
         return WalkGlanceFile(figure: figure, line: line, week: week, doneToday: doneToday, needsYou: feelWaits,
-                              change: trainedToday > 0 ? "+\(trainedToday) min" : nil,
-                              trend: trainedToday > 0 ? "up" : nil,
+                              change: change(today: week[6], yesterday: week[5]),
+                              trend: trend(today: week[6], yesterday: week[5]),
                               details: Array(details.prefix(5)),
                               updated: ISO8601DateFormatter().string(from: now), day: today)
+    }
+
+    /* Minutes trained today against yesterday: "+8 min", "−7 min", "±0 min"; nil when both days are empty. */
+    static func change(today: Int, yesterday: Int) -> String? {
+        guard today > 0 || yesterday > 0 else { return nil }
+        let d = today - yesterday
+        return d > 0 ? "+\(d) min" : d < 0 ? "\u{2212}\(-d) min" : "\u{00B1}0 min"
+    }
+
+    static func trend(today: Int, yesterday: Int) -> String? {
+        guard today > 0 || yesterday > 0 else { return nil }
+        return today > yesterday ? "up" : today < yesterday ? "down" : "flat"
     }
 
     /* "Run 35 min"; the sport alone when the plan gives no length. */

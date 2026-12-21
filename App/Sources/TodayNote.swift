@@ -43,7 +43,8 @@ enum TodayNoteKeychain {
 
     @discardableResult
     static func write(_ data: Data) -> Bool {
-        put(data, synced)
+        // Not from the Mac: there the app runs hidden all day and could send an older note to the iPad.
+        if !ProcessInfo.processInfo.isiOSAppOnMac { put(data, synced) }
         return put(data, match)
     }
 

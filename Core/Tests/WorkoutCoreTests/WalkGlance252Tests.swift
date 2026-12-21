@@ -27,7 +27,8 @@ final class WalkGlance252Tests: XCTestCase {
         XCTAssertFalse(todo.doneToday)
         XCTAssertTrue(todo.needsYou)
         XCTAssertEqual(todo.week, [30, 0, 0, 0, 0, 45, 38], "seven days, oldest first, today last")
-        XCTAssertEqual(todo.change, "+38 min")
+        XCTAssertEqual(todo.change, "\u{2212}7 min", "today 38 against yesterday 45")
+        XCTAssertEqual(todo.trend, "down")
         XCTAssertEqual(todo.details, ["Today: Run 35 min, to do", "Tomorrow: Bike, 1 h",
                                       "This week: 40 min done of 3 h 35 min planned", "How do you feel? Not answered yet"])
         XCTAssertEqual(todo.day, "2026-12-01")
