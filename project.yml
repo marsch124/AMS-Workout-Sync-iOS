@@ -14,8 +14,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.51.1"
-    CURRENT_PROJECT_VERSION: "141"
+    MARKETING_VERSION: "2.52"
+    CURRENT_PROJECT_VERSION: "142"
 packages:
   WorkoutCore:
     path: Core
@@ -37,9 +37,10 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         # 2.1: the plan is shared through the app's own iCloud folder (hidden from Files on purpose).
-        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSWorkoutSync]
+        # 2.52: AMS Walk Through's container too — the Training tile on its Board (Documents/Glance/training.json).
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSWorkoutSync, iCloud.com.schabbauer.AMSWalkThrough]
         com.apple.developer.icloud-services: [CloudDocuments]
-        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.schabbauer.AMSWorkoutSync]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.schabbauer.AMSWorkoutSync, iCloud.com.schabbauer.AMSWalkThrough]
     dependencies:
       - package: WorkoutCore
       - package: AMSIcons

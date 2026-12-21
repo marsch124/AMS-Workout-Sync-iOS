@@ -4717,3 +4717,33 @@ His asks: "how could I see in the main app that I'm getting back from an illness
 * **Taken out (unused).** `ClaudeSettingsEntry`, `GarminSettingsEntry` (the rows before Connections), `GearItem.countWords`.
 * **Guide.** Pictures `today` and `ill` retaken (iPhone 17e, day and night); `today` circles 3–5 up 14 pt (218, 292, 354). The pictures cut further down Today (`todaydown`, `suggest`, `sinceyesterday`, `bigweek`, `sore`, `nextweek`) were left as they were: their cut-outs show none of the changed words, and their `AMSWS_TODAY_OFFSET` values no longer match the 2.51 page (re-tune them when those parts change).
 
+
+
+## 2.52 (142) — Training tile on AMS Walk Through's Board; today note through iCloud Keychain (21 Dec 2026)
+
+### The Walk Through file `training.json`
+* **Where.** Walk Through's iCloud container `iCloud.com.schabbauer.AMSWalkThrough`, file `Documents/Glance/training.json` (contract: Walk Through's `GlanceFile`, Walk Through 0.6). The container is in both `com.apple.developer.icloud-container-identifiers` and `com.apple.developer.ubiquity-container-identifiers` (project.yml and `AMSWorkoutSync.entitlements`), beside the app's own.
+* **Who writes.** `App/Sources/WalkGlanceWriter.swift`, called from `TodayNotePublisher.publish` (so: on appearing, on coming to the front, one second after any plan change, at midnight and the five-minute day check) and one second after a change in `Diary` or `Neighbours` (a feel answer). iPhone and iPad only — never on the Mac (`isiOSAppOnMac`). Written off the main thread, the folder made when missing, atomically, and only when the content changed (`WalkGlanceMaker.sameContent`, everything but `updated`; the last one is kept in memory, forgotten after a failed write). No container (iCloud off, entitlement not yet assigned) → nothing written, one `notice` in the log (`walk-glance`).
+* **Content.** Pure in Core: `WalkGlanceMaker.make(note:minutesByDay:feelWaits:)` from the today note (`TodayNote`) and `WalkGlanceMaker.minutesByDay(plan, mapping, extras:from:to:)`. Sorted keys, no emoji, no health numbers.
+
+| Field | Meaning | Example |
+|---|---|---|
+| `tile` | always `training` | `training` |
+| `figure` | the first session of today still to do, as `<sport> <length>` (sport alone without a length); with none to do, the first session of today; `Rest day` when today holds only rest; `Free day` when the plan has nothing today | `Run 35 min` |
+| `line` | to do: `Then <sport> <length>` when a second one waits, else the session's title (cut at 30 letters with …) when it is more than the sport's name, else the week words; all done: `Done · 38 min` (minutes trained today) or `Done`; a missed one left: `Missed`; rest or free day: `Tomorrow: Bike, 1 h` or `Nothing planned tomorrow` | `Easy run, zone 2` |
+| `week` | minutes trained on each of the last 7 days, oldest first, today last: done sessions (the watch's time where known, else the planned time) plus extra workouts with minutes (also those still being written) | `[0,30,0,0,0,45,38]` |
+| `doneToday` | every non-rest session of today is done; a rest day or free day counts as done | `false` |
+| `needsYou` | today's How do you feel? has no answer and no answer of another app is waiting to be taken over | `true` |
+| `change`, `trend` | `+<minutes> min` trained today and `up`; left out on a day with nothing trained yet | `+38 min`, `up` |
+| `details` | up to 5: `Today: <sport> <length>, to do/done/missed` (first two sessions; `Today: Rest day` without one), `Tomorrow: <line>` or `Tomorrow: nothing planned`, `This week: 40 min done of 3 h 35 min planned`, and `How do you feel? Not answered yet` while it waits | |
+| `updated` | moment of writing, ISO 8601 | `2026-12-21T07:15:00Z` |
+| `day` | the local day the figures are for (`yyyy-MM-dd`) | `2026-12-21` |
+
+* Test: `WalkGlance252Tests` (data; to do, done and rest day; seven days oldest first; change left out; same content).
+
+### The today note also through iCloud Keychain
+* `TodayNoteKeychain.write` now writes two copies: the device-only one as before (service `ams.training.today`, account `v1`, group `D24ENP83QQ.com.schabbauer.AMSWorkoutSync`, after first unlock), and a second one with `kSecAttrSynchronizable` true in the data-protection keychain (same service, account and group, after first unlock), so PARAGON on a device where this app did not run today still finds today's note. PARAGON 408 reads both and takes the newest `written`. Needs iCloud Keychain on. A query without `kSecAttrSynchronizable` touches only the device-only copy, so the two never overwrite each other.
+
+### Settings and guide
+* Settings › Your two neighbour apps › Today's session is shared: the line adds "AMS Walk Through's Board gets today's session, your minutes of the last seven days and whether How do you feel? waits."
+* How this works › Your two neighbour apps: one new line about Walk Through's Board. No new marks or colours (Signs unchanged).

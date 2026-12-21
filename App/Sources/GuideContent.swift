@@ -541,6 +541,7 @@ enum GuideContent {
             .plain("Stretching in Magic Morning ticks a planned mobility session, and ticks only mark done; Not done after all takes it back."),
             .plain("A gym session on a day without planned strength is added as an Extra workout, and you can remove it."),
             .plain("Deck Mate and PARAGON read a small note of today's session, with no health numbers."),
+            .plain("AMS Walk Through's Board shows today's session, your minutes of the last seven days, and lights up while How do you feel? waits."),
         ]),
         GuideSection(id: "moreways", title: "Keys, Siri, calendar and sharing", lines: [
             .plain("On iPad and Mac, ⌘1 Today, ⌘2 Plan, ⌘3 Body, ⌘4 Coach, ⌘5 Progress and ⌘6 Settings; ⌘N makes a new session."),

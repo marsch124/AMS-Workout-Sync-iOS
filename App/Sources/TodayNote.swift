@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import Security
 import WorkoutCore
 
@@ -28,12 +29,30 @@ enum TodayNoteKeychain {
          kSecAttrAccessGroup as String: group]
     }
 
+    /*
+     * 2.52: a second copy that iCloud Keychain carries to his other devices (same service, account and group),
+     * so PARAGON on the iPad shows Training on a day this app did not run there. PARAGON reads both copies and
+     * takes the newest. The device-only copy stays as it was.
+     */
+    private static var synced: [String: Any] {
+        var q = match
+        q[kSecAttrSynchronizable as String] = kCFBooleanTrue
+        q[kSecUseDataProtectionKeychain as String] = true
+        return q
+    }
+
     @discardableResult
     static func write(_ data: Data) -> Bool {
-        let status = SecItemUpdate(match as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        put(data, synced)
+        return put(data, match)
+    }
+
+    @discardableResult
+    private static func put(_ data: Data, _ query: [String: Any]) -> Bool {
+        let status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecSuccess { return true }
         guard status == errSecItemNotFound else { return false }
-        var item = match
+        var item = query
         item[kSecValueData as String] = data
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
@@ -66,6 +85,7 @@ final class TodayNotePublisher {
     func publish(_ store: Store, force: Bool = false) {
         guard let note = Self.note(store) else { return }
         QuickActions.set(note)   // 2.24: the Home Screen actions follow the note
+        WalkGlanceWriter.write(store, note: note)   // 2.52: Walk Through's Board (writes only on a change)
         if !force, let last, TodayNoteMaker.sameContent(last, note) { return }
         guard let data = TodayNoteMaker.encoded(note) else { return }
         last = note
@@ -91,6 +111,12 @@ struct TodayNoteHook: ViewModifier {
             .onAppear { TodayNotePublisher.shared.publish(store, force: true) }
             .onChange(of: phase) { _, p in if p == .active { TodayNotePublisher.shared.publish(store, force: true) } }
             .onReceive(store.objectWillChange.debounce(for: .seconds(1), scheduler: RunLoop.main)) { _ in
+                TodayNotePublisher.shared.publish(store)
+            }
+            // 2.52: the feel answer lives in the diary (and another app's answer in the neighbour notes), not in the
+            // plan: an answer must reach Walk Through's Board too.
+            .onReceive(Diary.shared.objectWillChange.merge(with: Neighbours.shared.objectWillChange)
+                .debounce(for: .seconds(1), scheduler: RunLoop.main)) { _ in
                 TodayNotePublisher.shared.publish(store)
             }
             // 2.9: the day can turn while the app stays open (on the Mac it often runs hidden for AMS Tria Menu).
@@ -136,7 +162,7 @@ struct TodayNoteSettingsRow: View {
         VStack(alignment: .leading, spacing: 6) {
             SectionHeading(text: "Your two neighbour apps")
             SettingsRow(title: "Today's session is shared",
-                        sub: "This app also tells Deck Mate and PARAGON today's session: its sport, length and whether it is done, and this week's hours. Nothing else. Deck Mate may log today's session as done, only as planned, and only when you press its key.")
+                        sub: "This app also tells Deck Mate and PARAGON today's session: its sport, length and whether it is done, and this week's hours. Nothing else. Deck Mate may log today's session as done, only as planned, and only when you press its key. AMS Walk Through's Board gets today's session, your minutes of the last seven days and whether How do you feel? waits.")
                 .accessibilityIdentifier("settings-today-note")
         }
     }

@@ -1,0 +1,5 @@
+2.52 — Training on Walk Through's Board
+1. Open this app on the iPhone, then AMS Walk Through: the Training tile shows today's session (e.g. Run 35 min), a line under it and the last seven days.
+2. Before you answer How do you feel? the tile lights up as Needs you; answer it here, open Walk Through again: it is off.
+3. Mark today's session done: Walk Through's Training step ticks itself and the tile says Done · minutes.
+4. iPad: PARAGON's Today shows Training even when this app has not been opened on the iPad today (iCloud Keychain must be on).
