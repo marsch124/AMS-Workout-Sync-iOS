@@ -4734,7 +4734,7 @@ His asks: "how could I see in the main app that I'm getting back from an illness
 | `week` | minutes trained on each of the last 7 days, oldest first, today last: done sessions (the watch's time where known, else the planned time) plus extra workouts with minutes (also those still being written) | `[0,30,0,0,0,45,38]` |
 | `doneToday` | every non-rest session of today is done; a rest day or free day counts as done | `false` |
 | `needsYou` | today's How do you feel? has no answer and no answer of another app is waiting to be taken over | `true` |
-| `change`, `trend` | minutes trained today minus yesterday: `+8 min` / `−7 min` / `±0 min`, trend `up` / `down` / `flat`; left out when both days are empty | `−7 min`, `down` |
+| `change`, `trend` | minutes trained today minus yesterday: `+8 min` / `−7 min` / `±0 min`, trend `up` / `down` / `flat`; left out until today has trained minutes (so a morning never reads as a drop) | `−7 min`, `down` |
 | `details` | up to 5: `Today: <sport> <length>, to do/done/missed` (first two sessions; `Today: Rest day` without one), `Tomorrow: <line>` or `Tomorrow: nothing planned`, `This week: 40 min done of 3 h 35 min planned`, and `How do you feel? Not answered yet` while it waits | |
 | `updated` | moment of writing, ISO 8601 | `2026-12-21T07:15:00Z` |
 | `day` | the local day the figures are for (`yyyy-MM-dd`) | `2026-12-21` |

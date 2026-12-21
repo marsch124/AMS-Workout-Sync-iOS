@@ -18,7 +18,7 @@ public struct WalkGlanceFile: Codable, Equatable {
     public var doneToday: Bool
     /* "How do you feel?" is not answered today. */
     public var needsYou: Bool
-    /* Minutes trained today against yesterday ("+8 min", "−7 min"); absent when both days are empty. */
+    /* Minutes trained today against yesterday ("+8 min", "−7 min"); absent until today has trained minutes. */
     public var change: String?
     public var trend: String?
     public var details: [String]
@@ -71,15 +71,16 @@ public enum WalkGlanceMaker {
                               updated: ISO8601DateFormatter().string(from: now), day: today)
     }
 
-    /* Minutes trained today against yesterday: "+8 min", "−7 min", "±0 min"; nil when both days are empty. */
+    /* Minutes trained today against yesterday: "+8 min", "−7 min", "±0 min"; nil until today has trained minutes
+       (else every morning would read as a drop against yesterday's whole day). */
     static func change(today: Int, yesterday: Int) -> String? {
-        guard today > 0 || yesterday > 0 else { return nil }
+        guard today > 0 else { return nil }
         let d = today - yesterday
         return d > 0 ? "+\(d) min" : d < 0 ? "\u{2212}\(-d) min" : "\u{00B1}0 min"
     }
 
     static func trend(today: Int, yesterday: Int) -> String? {
-        guard today > 0 || yesterday > 0 else { return nil }
+        guard today > 0 else { return nil }
         return today > yesterday ? "up" : today < yesterday ? "down" : "flat"
     }
 

@@ -47,6 +47,10 @@ final class WalkGlance252Tests: XCTestCase {
         XCTAssertEqual(rest.line, "Tomorrow: Bike, 1 h")
         XCTAssertTrue(rest.doneToday)
         XCTAssertNil(rest.change)
+        let morning = WalkGlanceMaker.make(note: note([brief("r", "2026-12-01", "rest", "Rest", nil)]),
+                                           minutesByDay: ["2026-11-30": 45], feelWaits: false)
+        XCTAssertNil(morning.change, "nothing trained yet today: no drop against yesterday")
+        XCTAssertNil(morning.trend)
 
         let json = String(decoding: try XCTUnwrap(WalkGlanceMaker.encoded(rest)), as: UTF8.self)
         XCTAssertTrue(json.contains("\"tile\":\"training\""))
