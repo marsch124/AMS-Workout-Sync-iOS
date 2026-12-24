@@ -175,6 +175,63 @@ public enum GarminMark {
         return out
     }
 
+    // MARK: a session the lighter days turned into rest, done all the same (fix round, finding 10b)
+
+    /*
+     * The lighter days after a break (BackPlan253) turn sessions into rest; with "one session a day at
+     * first" only the shortest of a day stays, which need not be the one he does. He rides that day all
+     * the same: before, nothing was marked and nothing said so.
+     *
+     * These are the sessions the watch may bring back: turned into rest by a set of lighter days that
+     * still stands, still that rest ("Rest (lighter days)", nothing changed or logged on it since), their
+     * day come, and a run, ride, swim, strength or brick before. A test is never brought back (an easy run
+     * must not read as a test result), and a session is brought back once only. Each is handed to
+     * `marks` as the session it WAS — after the open sessions have taken their activities.
+     */
+    public static func rested(in book: PlanBook, today: String, oldest: String) -> [Session] {
+        var out: [Session] = []
+        for c in book.changes where !c.undone {
+            guard let set = BackPlan253.setKey(of: c.id), !set.hasPrefix(BackPlan253.testsAgainSet),
+                  let was = c.undo, sports.contains(was.discipline.id), !was.title.lowercased().hasPrefix("test"),
+                  let now = book.session(c.key), now.discipline.id == "rest", now.title == BackPlan253.restTitle,
+                  now.dayKey <= today, now.dayKey >= oldest, !now.logged, !now.missed,
+                  book.stamps["log:" + c.key] == nil, book.canUndo(c.id),
+                  !book.changes.contains(where: { $0.id == backID(c.key) }), !out.contains(where: { $0.key == c.key }) else { continue }
+            out.append(Session(key: c.key, day: now.dayKey, sport: was.discipline.id,
+                               plannedSeconds: Plan.plannedSeconds(was, book.mapping), row: now.row))
+        }
+        return out
+    }
+
+    /* The why-line of a session brought back, in "Changes to the plan". */
+    public static let backWhy = BackPlan253.whyPrefix + "you did this session, so it is back in your plan"
+
+    /* The name of that change: made from the session, so two devices that bring it back write the same line. */
+    public static func backID(_ session: String) -> String { "back253done#" + session }
+
+    /*
+     * A mark for one of `rested`: the session is back as it was, at the WATCH's length (the lighter plan
+     * had it at nothing, so the plan now says what he did — never "less than planned"). One change, in
+     * the plan's own change list. The app then marks it like any other ("Marked from Garmin … Undo").
+     * Nil: nothing was changed.
+     */
+    @discardableResult
+    public static func bringBack(_ mark: Mark, in book: inout PlanBook, now: Date = Date()) throws -> String? {
+        let minutes = (mark.seconds / 60).rounded()
+        guard minutes > 0, !book.changes.contains(where: { $0.id == backID(mark.key) }),
+              let rest = book.changes.last(where: { $0.key == mark.key && !$0.undone }), BackPlan253.setKey(of: rest.id) != nil,
+              let was = rest.undo, let base = book.draft(of: mark.key), base.sport == "rest" else { return nil }
+        var copy = book
+        let draft = SessionDraft(dayKey: base.dayKey, sport: was.discipline.id, title: was.title, minutes: minutes,
+                                 intensity: was.planned.intensity, purpose: was.planned.description, isKey: was.isKey)
+        guard let c = try copy.change(mark.key, to: draft, why: backWhy, now: now),
+              let i = copy.changes.firstIndex(where: { $0.id == c.id }) else { return nil }
+        copy.changes[i] = PlanChange(id: backID(mark.key), at: c.at, kind: c.kind, key: c.key, title: c.title, before: c.before,
+                                     after: c.after, why: c.why, undo: c.undo, afterDay: c.afterDay, logAt: c.logAt)
+        book = copy
+        return backID(mark.key)
+    }
+
     // MARK: what a mark writes
 
     /* The log a mark makes: the watch's time, distance and average pulse, and where it came from. Nil when the time rounds to nothing. */

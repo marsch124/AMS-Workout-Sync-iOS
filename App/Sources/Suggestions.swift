@@ -111,6 +111,12 @@ final class SuggestionKeeper: ObservableObject {
                 DispatchQueue.main.async { self.check(.morning) }
             }
             .store(in: &bag)
+        // Fix round: the morning answers arriving (from iCloud too) let a kept "well since" day be read again (repairWellDay, in refreshBack).
+        Diary.shared.$feel
+            .dropFirst()
+            .map { _ in () }
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.refreshBack() } }
+            .store(in: &bag)
         // Back to the front in the morning with Today already open: it does not "appear" again.
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in self?.todayAppeared() }
@@ -284,12 +290,15 @@ final class SuggestionKeeper: ObservableObject {
      * Hikes and walks of 30 minutes or more from the watch, as the Load card
      * already keeps them, so a hiking week is not read as days off. One he
      * wrote in as an extra that day already counts and is not counted twice.
+     * Fix round (finding 5): handed in as NOT entered as training. The load rules count a hike all the
+     * same (RuleBookInput.countsExtra), but a walk the watch saw no longer ends the days away or moves a
+     * step of the way back on (BackPlan253.doneDays).
      */
     private func watchHikes(_ book: PlanBook) -> [RBExtra] {
         let written = Set(book.extras.filter { ["hike", "walk"].contains($0.activity) }
             .compactMap { parseDayKey($0.date).flatMap(dayKey) })
         return Diary.shared.found.filter { ["hike", "walk"].contains($0.sport) && $0.minutes >= 30 && !written.contains($0.dayKey) }
-            .map { RBExtra(day: $0.dayKey, activity: "hike", minutes: Int($0.minutes.rounded()), countsAsTraining: true) }
+            .map { RBExtra(day: $0.dayKey, activity: "hike", minutes: Int($0.minutes.rounded()), countsAsTraining: false) }
     }
 
     private struct CapsFile: Codable {
@@ -490,6 +499,8 @@ final class SuggestionKeeper: ObservableObject {
         // 2.48: an earlier illness stays in the list of ways back (Progress).
         keep.illReplacedOn = keep.rememberIllness(keep.health, replacedBy: next) ? today : nil
         keep.health = next
+        // Fix round (finding 12): the illness that is over goes into the shared note, so every device lists the same breaks.
+        keepOldIllnesses()
         keep.putAwayOpen(.paused, on: today)
         tapsChanged(from: was)
         check(.morning)
@@ -586,6 +597,75 @@ final class SuggestionKeeper: ObservableObject {
         refreshBack()
     }
 
+    /*
+     * Fix round (finding 8): the breaks he entered himself, newest first — each as HE entered it. The list
+     * above joins breaks that touch; a row to change or remove must show and save his own dates.
+     */
+    var enteredBreaks: [TrainingBreak] {
+        #if DEBUG
+        // AMSWS_BREAKS_PAGE: two invented breaks for the picture of the Breaks page.
+        if ProcessInfo.processInfo.environment["AMSWS_BREAKS_PAGE"] != nil {
+            return [TrainingBreak(id: "sample-1", kind: .travel, from: PlanView.addDays(today, -19), to: PlanView.addDays(today, -13)),
+                    TrainingBreak(id: "sample-2", kind: .other, from: PlanView.addDays(today, -52), to: PlanView.addDays(today, -49))]
+        }
+        #endif
+        guard readable else { return [] }
+        return keep.breaks.filter { !$0.removed && Breaks253.isHisOwn($0) }.sorted { ($0.from, $0.id) > ($1.from, $1.id) }
+    }
+
+    /* The breaks that come from his Not well taps (never changed on the Breaks page), newest first. */
+    var illnessBreaks: [TrainingBreak] {
+        guard readable else { return [] }
+        return Breaks253.list(health: keep.health, past: keep.pastIllness, settings: keep.settings,
+                              entered: keep.breaks.filter { !Breaks253.isHisOwn($0) }, today: today).reversed()
+    }
+
+    /*
+     * Fix round (finding 12): the list may not be whole yet — this device's notes cannot be read, or iCloud
+     * is in use and has not been met since the app started (a break from another device is still on its
+     * way). Pages that count with the breaks say so in one line (BreaksNow.pendingLine).
+     */
+    var breaksPending: Bool {
+        guard readable else { return true }
+        guard let cloud = store?.cloud else { return false }
+        return cloud.planState != .off && cloud.lastMet == nil
+    }
+
+    /*
+     * Fix round (finding 12): every illness that is over is kept as a break in the shared note (pause.json),
+     * so a device that never held it as "past" lists it too. Only what the note does not hold yet is added.
+     * True when something was added (the caller saves and shares).
+     */
+    @discardableResult
+    private func keepOldIllnesses() -> Bool {
+        let records = Breaks253.records(past: keep.pastIllness, health: keep.health, settings: keep.settings, at: Date())
+        let fresh = Breaks253.missing(records, in: keep.breaks)
+        guard !fresh.isEmpty else { return false }
+        keep.breaks = Breaks253.join(keep.breaks, fresh)
+        return true
+    }
+
+    /*
+     * Fix round (finding 3): a "well since" day kept from before 2.53 can be a day he answered Not well
+     * (2.52 took any day). It is read again by the rule new taps follow (RuleBook.repairedWellDay), once
+     * per kept day, and the day put right is shared like a tap — so the steps of the way back are not
+     * early on any device. One line says what changed.
+     */
+    private func repairWellDay() {
+        guard readable, let ill = keep.health.illSince, let free = keep.health.symptomFreeSince,
+              keep.said["wellfix|\(ill)|\(free)"] == nil, keep.illStamp.at.timeIntervalSince1970 > 0,
+              let well = RuleBook.repairedWellDay(keep.health, notWellDays: notWellDays,
+                                                  saidBy: PlanView.todayKey(keep.illStamp.at), today: today) else { return }
+        let was = keep.pause
+        keep.health.symptomFreeSince = well
+        keep.said["wellfix|\(ill)|\(well)"] = Date()
+        tapsChanged(from: was)
+        lastCheck = nil
+        if backNotice == nil {
+            backNotice = "You answered Not well on \(ReturnLadder.dayWords(PlanView.addDays(well, -1))), so your first well day is now \(ReturnLadder.dayWords(well))."
+        }
+    }
+
     func removeBreak(_ b: TrainingBreak) {
         guard readable else { return }
         var gone = b
@@ -633,6 +713,7 @@ final class SuggestionKeeper: ObservableObject {
             return
         }
         #endif
+        repairWellDay()
         guard readable, let store, let book = store.book, store.canChangePlan, var input = input(.morning) else {
             if back != BackNow() { back = BackNow() }
             return
@@ -640,6 +721,11 @@ final class SuggestionKeeper: ObservableObject {
         let today = store.today
         let done = RBDoneDays(days: BackPlan253.doneDays(input), asOf: today)
         if keep.health.done != done { keep.health.done = done }
+        // Fix round (finding 8): a break entered as "Still running" ends the day before his first session after it began.
+        let ended = Breaks253.endedBySession(keep.breaks, done: done.days, today: today, now: Date())
+        if !ended.isEmpty { keep.breaks = Breaks253.join(keep.breaks, ended) }
+        // Fix round (finding 12): illnesses that are over, kept before this version on this device only, go into the shared note.
+        if keepOldIllnesses() || !ended.isEmpty { shareNotes() }
         input.health = keep.health
         var now = BackNow()
         let r = BackPlan253.returned(input)
@@ -648,17 +734,22 @@ final class SuggestionKeeper: ObservableObject {
         let seen = Set(keep.said.keys)
         now.stopped = BackPlan253.stopKey(keep.health).map(seen.contains) ?? false
         var plan = book
+        // Fix round (14b): the look at Garmin ended without an answer. The lighter days are then not made by
+        // themselves (what he trained while away may still be unmarked); the card says so, with his own button.
+        let garminSilent = GarminStrengthTick.settledForBack && GarminStrengthTick.lastLookFailed
         if keep.isOn, let set = BackPlan253.due(input, facts: BackPlan253.facts(book), seen: seen) {
             if set.moves.isEmpty {
                 // Nothing to change: remembered, so the same days are not looked at again tomorrow.
                 say(set.key)
             } else if now.stopped && set.kind != .away {
                 now.due = set
-            } else if !cloudCaughtUp || !GarminStrengthTick.settledForBack {
+            } else if !cloudCaughtUp || !GarminStrengthTick.settledForBack || garminSilent {
                 // Also waits for the watch: what he trained while away is marked first (GarminStrengthTick.settledForBack).
                 now.due = set
                 now.waiting = true
-                if !GarminStrengthTick.settledForBack { GarminStrengthTick.kick(store) }
+                now.garminSilent = garminSilent
+                // Asked again (once a minute at most), so the wait ends by itself when Garmin answers.
+                if !GarminStrengthTick.settledForBack || garminSilent { GarminStrengthTick.kick(store) }
             } else if make(set, input: input), let after = store.book {
                 plan = after
                 input = self.input(.morning) ?? input
@@ -707,7 +798,8 @@ final class SuggestionKeeper: ObservableObject {
         let sets = back.standing
         var result = (undone: 0, kept: 0)
         _ = store.changeByTheApp { book in
-            result = BackPlan253.undo(sets, in: &book)
+            // Fix round (10a): only the days from today on; a day that has passed stays as he lived it.
+            result = BackPlan253.undo(sets, in: &book, from: store.today)
             return result.undone > 0
         }
         if result.undone > 0, ladder.step != .none, let stop = BackPlan253.stopKey(keep.health) { say(stop) }
@@ -804,11 +896,14 @@ final class SuggestionKeeper: ObservableObject {
         if !quietBefore && (quiet || PauseShare.illOn(now.health) && !PauseShare.illOn(was.health)) {
             keep.putAwayOpen(.paused, on: today)
         }
+        // Fix round (finding 12): an illness that is over is kept as a break in the shared note, and written back with it.
+        var kept = now
+        if keepOldIllnesses() { kept.breaks = keep.breaks }
         // Held here even if the file cannot be written just now: a pause from another device is never dropped.
         save()
         lastCheck = nil
         DispatchQueue.main.async { [weak self] in self?.refreshBack() }
-        return now
+        return kept
     }
 
     // MARK: "Something hurts?"

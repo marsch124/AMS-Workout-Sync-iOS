@@ -143,6 +143,8 @@ public enum BackPlan253 {
     public static let lookButton = "Look at them"
     public static let moveOnButton = "Move on"
     public static let waitingForICloud = "The lighter days follow when iCloud and your watch have caught up."
+    /* Fix round: the look at Garmin ended without an answer (no internet, or its key was refused). */
+    public static let garminSilent = "Garmin did not answer. The app cannot yet see what you trained while away."
     public static let undoneLine = "You took the lighter days back. Your plan is as it was."
     public static let goneLine = "They are gone, not owed. Nothing to make up."
     public static let nothingToLighten = "No session in the coming days needed a change."
@@ -202,10 +204,20 @@ public enum BackPlan253 {
 
     // MARK: is he back?
 
-    /* The days with something done: a session logged, or an extra that counts. */
+    /*
+     * What "a session" is for coming back and for a step of the way back (fix round, finding 5):
+     * a run, ride, swim, strength or brick session done (a race too), or an extra he entered himself
+     * as training. A mobility or stretch tick is not one, nor yoga, breathing or meditation, nor a
+     * walk or hike the watch saw (the app hands those in as not entered as training). Before, a
+     * morning stretch or a 30-minute walk ended the days away and moved a step of the way back on.
+     */
+    static let sessionSports: Set<RBSport> = [.run, .bike, .swim, .strength, .brick, .race]
+    static let quietExtras: Set<String> = ["mobility", "yoga", "breathing", "meditation"]
+
+    /* The days with a session done, in that meaning. */
     public static func doneDays(_ input: RuleBookInput) -> Set<String> {
-        var out = Set(input.sessions.filter { $0.status == .done && !$0.isRest && $0.day <= input.today }.map(\.day))
-        for x in input.extras where x.day <= input.today && input.countsExtra(x) { out.insert(x.day) }
+        var out = Set(input.sessions.filter { $0.status == .done && sessionSports.contains($0.sport) && $0.day <= input.today }.map(\.day))
+        for x in input.extras where x.day <= input.today && x.countsAsTraining && !quietExtras.contains(x.activity) { out.insert(x.day) }
         return out
     }
 
@@ -286,7 +298,16 @@ public enum BackPlan253 {
         let set: BackSet253?
         switch state.step {
         case .paused, .rest, .outLong: return nil
-        case .easyDays, .cold, .week1, .week2: set = illnessSet(state, input, facts)
+        case .cold: set = illnessSet(state, input, facts)
+        case .easyDays, .week1, .week2:
+            // Fix round (finding 3): after four days or more with nothing done, the days-away set comes FIRST on
+            // every step he trains on (half length, all easy, one session a day at first). The step's own set
+            // follows on the next look, for the sessions the first one has not made lighter.
+            if let away = awaySet(input, facts), !away.moves.isEmpty, !facts.applied.contains(away.key), !seen.contains(away.key) {
+                set = away
+            } else {
+                set = illnessSet(state, input, facts)
+            }
         case .none, .back: set = awaySet(input, facts) ?? testsSet(input, facts)
         }
         guard let set, !facts.applied.contains(set.key), !seen.contains(set.key) else { return nil }
@@ -299,7 +320,10 @@ public enum BackPlan253 {
     /* Open tests from `from` to `to`: dropped (swim, bike or run — no test on a way back or in the first week after). */
     static func testDrops(_ input: RuleBookInput, from: String, to: String) -> [Move] {
         input.sessions.filter { s in
-            s.day >= from && s.day <= to && s.counts && s.status == .open && RuleBook.labels(s).test
+            // Fix round (e): a test that is also a simulation or the race is protected (L6) and one such drop
+            // stopped the WHOLE set without a word. It is left out, as the ladder's own sessions leave it out.
+            let l = RuleBook.labels(s)
+            return s.day >= from && s.day <= to && s.counts && s.status == .open && l.test && !l.sim && !l.race
                 && input.week(of: s.day) != input.settings.raceWeek
         }.map { .drop(session: $0.id) }
     }
@@ -401,6 +425,8 @@ public enum BackPlan253 {
      *                half length and all easy (main sessions and bricks rest), the
      *                second half at three quarters with one hard session.
      * The first days hold one session a day; no test anywhere in these days.
+     * Fix round: also made on a step of the way back he trains on (`due`), where no day is treated less
+     * carefully than its step.
      */
     static func awaySet(_ input: RuleBookInput, _ facts: BackFacts253) -> BackSet253? {
         guard let r = returned(input) else { return nil }
@@ -414,16 +440,36 @@ public enum BackPlan253 {
         let all = RuleBook.days(from: today, count: w.days)
         var at: [String: Int] = [:]
         for id in facts.lightened { at[id] = 0 }
-        var moves: [Move]
+        // Each day's treatment, most careful first: half and all easy with main sessions and bricks resting (3),
+        // half and easy (2), three quarters with one hard session (1), easy at full length (0).
+        let half = away < 7 ? 2 : (w.days + 1) / 2
+        // Fix round (finding 3): on a way back after an illness a day is never treated less carefully than the
+        // step it lies on. Without an illness there are no steps and the days read exactly as before.
+        let steps = RuleBook.wayBack(input.health, input.settings)
+        var care: [Int: [String]] = [:]
+        var floored = false
+        for (i, day) in all.enumerated() {
+            let own = away < 7 ? (i < 2 ? 2 : 0) : (i < half ? 3 : 1)
+            let floor: Int
+            switch steps.first(where: { day >= $0.from && day <= $0.to })?.step {
+            case .week1?: floor = 3
+            case .easyDays?: floor = 2
+            case .week2?: floor = 1
+            default: floor = 0
+            }
+            if floor > own { floored = true }
+            care[max(own, floor), default: []].append(day)
+        }
+        var moves: [Move] = RuleBook.ladderWeek1(input, days: care[3] ?? [], at: at)
+            + RuleBook.ladderEasy(input, days: care[2] ?? [], percent: 50, dropKeys: true, at: at)
+            + RuleBook.ladderWeek2(input, days: care[1] ?? [], at: at)
+            + RuleBook.ladderEasy(input, days: care[0] ?? [], percent: 100, dropKeys: false, at: at)
         let why: String
-        if away < 7 {
-            moves = RuleBook.ladderEasy(input, days: Array(all.prefix(2)), percent: 50, dropKeys: true, at: at)
-                + RuleBook.ladderEasy(input, days: Array(all.dropFirst(2)), percent: 100, dropKeys: false, at: at)
+        if floored {
+            why = "Half length and all easy while your way back says so, then lighter to the end of the \(w.days) days. One session a day for the first \(w.oneADay) days. No test."
+        } else if away < 7 {
             why = "Two easy days at half length, then easy to the end of the \(w.days) days. One session a day at first. No test."
         } else {
-            let half = (w.days + 1) / 2
-            moves = RuleBook.ladderWeek1(input, days: Array(all.prefix(half)), at: at)
-                + RuleBook.ladderWeek2(input, days: Array(all.dropFirst(half)), at: at)
             why = "\(half) days at half length and all easy, then \(w.days - half) days at three quarters. One session a day for the first \(w.oneADay) days. No test."
         }
         // One session a day at first: the shortest stays (strength last), the others rest.
@@ -480,9 +526,15 @@ public enum BackPlan253 {
     /*
      * ONE Undo: every change of these sets that still stands goes back, newest
      * first. A session he changed again since keeps his change (`kept` counts them).
+     * Fix round (10a): only changes whose session's day is `today` or later. A day that has passed stays as
+     * he lived it — before, a session the app had turned into rest on day 1 came back on day 3 as a past
+     * session without a mark, and read Missed.
      */
-    public static func undo(_ sets: [String], in book: inout PlanBook, now: Date = Date()) -> (undone: Int, kept: Int) {
-        let ids = book.changes.filter { c in !c.undone && (setKey(of: c.id).map(sets.contains) ?? false) }.map(\.id)
+    public static func undo(_ sets: [String], in book: inout PlanBook, from today: String = "", now: Date = Date()) -> (undone: Int, kept: Int) {
+        let ids = book.changes.filter { c in
+            guard !c.undone, setKey(of: c.id).map(sets.contains) ?? false else { return false }
+            return (book.session(c.key)?.dayKey ?? c.undo?.dayKey ?? "") >= today
+        }.map(\.id)
         var copy = book
         var undone = 0, kept = 0
         for id in ids.reversed() {
