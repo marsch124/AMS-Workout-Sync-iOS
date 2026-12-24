@@ -53,10 +53,12 @@ struct ICloudPage: View {
                 }
 
                 SectionHeading(text: "Your devices")
+                // 2.53: "Your iPad runs 2.34. Update it." while a device runs an older version than the newest one seen.
+                OldVersionLines253()
                 VStack(alignment: .leading, spacing: 0) {
                     let list = devices(cloud)
                     if list.isEmpty {
-                        Text("None yet. Each iPhone, iPad and Mac appears here once it has met iCloud.")
+                        Text("None yet. Each iPhone, iPad and Mac appears here once it has met iCloud. One not seen for 60 days leaves the list.")
                             .font(.footnote).foregroundStyle(Theme.secondary).padding(.vertical, 8)
                     }
                     ForEach(list) { d in
@@ -109,7 +111,10 @@ struct ICloudPage: View {
     /* The device list, iPhone first, then iPad, then Mac. */
     private func devices(_ cloud: PlanCloud) -> [PlanCloud.DeviceFile] {
         let order = ["iPhone": 0, "iPad": 1, "Mac": 2]
-        return cloud.devices.sorted { (order[$0.kind] ?? 3, $0.lastMet) < (order[$1.kind] ?? 3, $1.lastMet) }
+        // 2.53: a device not seen for 60 days drops off the list (this one always stays).
+        let shown = Set(DeviceVersions253.shown(cloud.seen253, now: Date()).map(\.id))
+        return cloud.devices.filter { shown.contains($0.id) }
+            .sorted { (order[$0.kind] ?? 3, $0.lastMet) < (order[$1.kind] ?? 3, $1.lastMet) }
     }
 
     private func detail(_ cloud: PlanCloud) -> String {

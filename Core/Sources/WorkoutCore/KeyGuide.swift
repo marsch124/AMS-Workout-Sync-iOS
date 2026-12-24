@@ -8,13 +8,13 @@ public enum KeyGuide {
     }
 
     public static let rows: [Row] = [
-        Row(keys: "\u{2318}1 \u{2026} \u{2318}6", action: "Open Today, Plan, Body, Coach, Progress, Settings (hold \u{2318} to see the numbers in the side list)"),
+        Row(keys: "\u{2318}1 \u{2026} \u{2318}6", action: "Open Today, Sessions, Body, Coach, Progress, Settings (hold \u{2318} to see the numbers in the side list)"),
         Row(keys: "\u{2318}N", action: "New session, on the day shown or today"),
-        Row(keys: "\u{2190} \u{2192}", action: "On Plan: the week before or after (Week), the month before or after (Month)"),
+        Row(keys: "\u{2190} \u{2192}", action: "On Sessions: the week before or after (Week), the month before or after (Month)"),
         Row(keys: "\u{2318}T", action: "Jump to today"),
         Row(keys: "Space", action: "On an open session: Done as planned, where that button is"),
         Row(keys: "\u{2318}F", action: "Go to the search box, on a page that has one"),
-        Row(keys: "Esc", action: "Close the open page without saving"),
+        Row(keys: "Esc", action: "Close the open page without saving, or go back from an open session"),
         Row(keys: "? or \u{2318}/", action: "Show this list")
     ]
 

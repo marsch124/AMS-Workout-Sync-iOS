@@ -1,0 +1,213 @@
+import SwiftUI
+import WorkoutCore
+
+/*
+ * 2.53 (his pick, 24 Dec 2026: "A Key button on each page"). A small "Key" at the top of Today,
+ * Sessions (each view), a session page, Progress and Body opens the marks and colours used on THAT
+ * page, each with its one meaning. The table is data (Core KeyTable253); this file only draws it,
+ * with the very views the pages draw — the switch below covers every mark, so a mark without a
+ * drawing does not compile.
+ *
+ * Not the wide side list's "Keys" (the keyboard keys) and not the guide's "Signs in this app".
+ */
+struct KeyButton253: View {
+    let page: KeyPage
+    var tint: Color = Theme.today
+    @State private var open = false
+
+    var body: some View {
+        Button("Key") { open = true }
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.bordered).controlSize(.small).tint(tint)
+            .accessibilityIdentifier("key-open-" + page.rawValue)
+            .accessibilityHint("What the marks and colours on this page mean")
+            .sheet(isPresented: $open) { KeySheet253(page: page, tint: tint) }
+            #if DEBUG
+            // Pictures: AMSWS_KEY=today|sessionsList|sessionsWeek|sessionsMonth|sessionsYear|session|progress|body.
+            .onAppear { if KeySheet253.debugPage == page, !KeySheet253.debugShown { KeySheet253.debugShown = true; open = true } }
+            #endif
+    }
+}
+
+struct KeySheet253: View {
+    let page: KeyPage
+    var tint: Color = Theme.today
+    @Environment(\.dismiss) private var dismiss
+
+    #if DEBUG
+    static let debugPage = ProcessInfo.processInfo.environment["AMSWS_KEY"].flatMap(KeyPage.init(rawValue:))
+    static var debugShown = false
+    #endif
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(KeyTable253.marks(on: page), id: \.self) { mark in
+                        row(mark)
+                        Divider()
+                    }
+                }
+                .padding(.horizontal, 16)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("key-sheet-" + page.rawValue)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle("Key \u{00B7} " + page.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("key-done")
+                }
+            }
+        }
+        .tint(tint)
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ mark: KeyMark) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 12) {
+                KeyDrawing253(mark: mark)
+                    .frame(width: 64, alignment: .leading)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(Words253.here(mark.meaning)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(mark.name).font(.footnote).foregroundStyle(Theme.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            if mark == .sportColours { sports }
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("key-row-" + mark.rawValue)
+    }
+
+    /* The sports by name: a colour without its word is a guess. */
+    private var sports: some View {
+        let list = Disciplines.five.map { ($0.id, $0.label) } + [("rowing", "Rowing"), ("race", "Race"), ("rest", "Rest")]
+        return FlowRow(spacing: 10) {
+            ForEach(list, id: \.0) { id, label in
+                HStack(spacing: 5) {
+                    Circle().fill(Theme.sport(id)).frame(width: 10, height: 10)
+                    Text(label).font(.footnote).foregroundStyle(Theme.secondary)
+                }
+            }
+        }
+        .padding(.leading, 76)
+    }
+}
+
+/* One mark, drawn as its page draws it. Exhaustive on purpose. */
+struct KeyDrawing253: View {
+    let mark: KeyMark
+
+    var body: some View {
+        switch mark {
+        case .done:
+            HStack(spacing: 5) { block(.done); DoneTick().scaleEffect(0.7).frame(width: 18, height: 18) }
+        case .toDo: block(.toDo)
+        case .missed: block(.missed)
+        case .onBreak: block(.onBreak)
+        case .restDay:
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(width: 26, height: 3)
+                RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.border, lineWidth: 1).frame(width: 16, height: 16)
+            }
+        case .extra:
+            HStack(spacing: 5) {
+                DottedFill(colorId: "walk").frame(width: 30, height: 20)
+                DoneTick(washed: true).scaleEffect(0.7).frame(width: 18, height: 18)
+            }
+        case .today:
+            RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.today, lineWidth: 2).frame(width: 30, height: 20)
+        case .raceDay:
+            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Theme.sport("race")).frame(width: 30, height: 20)
+        case .sportColours:
+            HStack(spacing: 3) {
+                ForEach(Disciplines.five.map(\.id), id: \.self) { Circle().fill(Theme.sport($0)).frame(width: 10, height: 10) }
+            }
+        case .fromApp:
+            Image(systemName: "arrow.down.circle").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Capsule().fill(Theme.today.opacity(0.12)))
+        case .pen:
+            ZStack {
+                Circle().fill(Theme.surface2)
+                Glyph(name: "icon-pen", size: 14).foregroundStyle(Theme.secondary)
+            }
+            .frame(width: 30, height: 30)
+        case .zonePill: ZonePill(text: "Z2", sport: "run")
+        case .watchHeart:
+            Glyph(name: "icon-heart", size: 20).foregroundStyle(Theme.secondary)
+        case .mainStar:
+            Text("\u{2605}").font(.title3).foregroundStyle(Theme.text)
+        case .phaseColours:
+            HStack(spacing: 2) {
+                ForEach(0..<5, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 2).fill(Theme.phase(i, of: 5)).frame(width: 10, height: 20)
+                }
+            }
+        case .extraTime:
+            Text("+31m").font(.footnote.weight(.semibold)).foregroundStyle(Theme.extraHour)
+        case .feelFaces:
+            HStack(spacing: 2) {
+                ForEach(Feel.allCases) { f in Circle().fill(Theme.feel(f)).frame(width: 8, height: 8) }
+            }
+        case .resting:
+            Text("Rest").font(.footnote.weight(.bold)).foregroundStyle(Theme.illInk)
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(Capsule().fill(Theme.illSurface))
+        case .attention:
+            Image(systemName: "exclamationmark.circle").font(.title3.weight(.semibold)).foregroundStyle(Theme.coachWarning)
+        case .bodyYesterday:
+            // The line lives on Body's coloured head card: drawn on a patch of it, or it could not be seen at night.
+            YesterdayLine.sample.frame(width: 30, height: 12).padding(.horizontal, 5).padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Theme.bodyFill))
+        case .bodyBand:
+            RoundedRectangle(cornerRadius: 2).fill(Theme.body.opacity(0.22)).frame(width: 30, height: 14)
+        case .bodyLoadDot:
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.body.opacity(0.16)).frame(width: 44, height: 8)
+                Capsule().fill(Theme.body.opacity(0.38)).frame(width: 18, height: 8).offset(x: 12)
+                Circle().fill(Theme.body).frame(width: 12, height: 12).offset(x: 20)
+            }
+        }
+    }
+
+    private func block(_ look: SessionLook) -> some View {
+        LookFill(sport: "run", look: look).frame(width: 30, height: 20)
+    }
+}
+
+/*
+ * The orange exclamation circle keeps ONE meaning: "Have a look: something wants your attention."
+ * "Not read lately, nothing to do" (Connections) is not that: it gets this quiet grey clock.
+ */
+struct NotReadLatelyMark253: View {
+    var body: some View {
+        Glyph(name: "icon-clock", size: 15).foregroundStyle(Theme.secondary)
+            .accessibilityHidden(true)
+    }
+}
+
+/*
+ * The hook for a page whose title another lane owns (Progress, Body): ONE line after the title,
+ * `.modifier(KeyAtTrailing253(page: .progress, tint: Theme.progress))`. The title takes the page's
+ * width and keeps its place (left, or centred); "Key" stands at its right end, on its last line.
+ */
+struct KeyAtTrailing253: ViewModifier {
+    let page: KeyPage
+    var tint: Color = Theme.today
+    var centred = false
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
+            .overlay(alignment: .bottomTrailing) { KeyButton253(page: page, tint: tint).padding(.bottom, 4) }
+    }
+}

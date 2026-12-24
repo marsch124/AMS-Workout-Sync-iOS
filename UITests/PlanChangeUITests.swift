@@ -36,7 +36,7 @@ final class PlanChangeUITests: XCTestCase {
         XCTAssertTrue(length.label.contains("35"), "unexpected starting length: \(length.label)")
 
         app.buttons["session-more"].tap()
-        app.buttons["Change"].tap()
+        app.buttons["Edit the session\u{2026}"].tap()   // 2.53: More's "Change" (the edit page) says what it is
         let minutes = app.textFields["edit-minutes"]
         XCTAssertTrue(minutes.waitForExistence(timeout: 5), "the change page did not open")
         minutes.tap()
@@ -49,8 +49,11 @@ final class PlanChangeUITests: XCTestCase {
         // Add one from the Sessions tab.
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["tab-plan"].tap()
+        // 2.53: + Session is "New session" in the More menu at the top right of Sessions.
+        XCTAssertTrue(app.buttons["sessions-menu"].waitForExistence(timeout: 5), "the Sessions tab has no More menu")
+        app.buttons["sessions-menu"].tap()
         let add = app.buttons["sessions-add"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "the Sessions tab has no add button")
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "the More menu has no New session")
         add.tap()
         let title = app.textFields["edit-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -65,7 +68,7 @@ final class PlanChangeUITests: XCTestCase {
         app.buttons["tab-today"].tap()
         openRun(app)
         app.buttons["session-more"].tap()
-        app.buttons["Change"].tap()
+        app.buttons["Edit the session\u{2026}"].tap()   // 2.53: More's "Change" (the edit page) says what it is
         let remove = app.buttons["edit-remove"]
         XCTAssertTrue(remove.waitForExistence(timeout: 5))
         remove.tap()

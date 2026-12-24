@@ -45,7 +45,7 @@ final class Links250Tests: XCTestCase {
 
     func testTheKeysListNamesTheSixRows() {
         XCTAssertEqual(KeyGuide.rows.first?.keys, "\u{2318}1 \u{2026} \u{2318}6")
-        XCTAssertTrue(KeyGuide.rows.first?.action.hasPrefix("Open Today, Plan, Body, Coach, Progress, Settings") ?? false)
+        XCTAssertTrue(KeyGuide.rows.first?.action.hasPrefix("Open Today, Sessions, Body, Coach, Progress, Settings") ?? false)
         XCTAssertEqual(SideKeyHint.label(row: 5), "\u{2318}6")
     }
 }

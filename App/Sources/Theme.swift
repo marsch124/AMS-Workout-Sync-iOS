@@ -4,8 +4,10 @@ import WorkoutCore
 
 /*
  * The web app's palette, carried across so the two apps look like one app:
- * the same five sport colours (his picture, v1.70.0), the same dark teal
- * ground at night and near-white by day.
+ * the same five sport colours (his picture, v1.70.0), near-white by day.
+ *
+ * 2.53: no teal anywhere (his rule). The night ground is a neutral dark slate, the day
+ * greys are plain cool greys, and rowing is a warm brown.
  *
  * A sport colour is a fill. Where it has to carry words it is drawn darker on
  * a light screen — the web app's --sport-ink — because the bike's yellow reads
@@ -25,13 +27,17 @@ extension Color {
 }
 
 enum Theme {
-    static let bg = Color.dynamic(light: 0xf6f8f8, dark: 0x0a1f1f)
-    static let surface = Color.dynamic(light: 0xffffff, dark: 0x1a3535)
-    static let surface2 = Color.dynamic(light: 0xeef3f3, dark: 0x21403f)
-    static let text = Color.dynamic(light: 0x16302f, dark: 0xffffff)
-    static let secondary = Color.dynamic(light: 0x5c7373, dark: 0xa0b8b8)
-    static let border = Color.dynamic(light: 0xdce6e6, dark: 0x2a5555)
+    static let bg = Color.dynamic(light: 0xf6f7f9, dark: 0x0e141b)
+    static let surface = Color.dynamic(light: 0xffffff, dark: 0x1b2530)
+    static let surface2 = Color.dynamic(light: 0xeef1f5, dark: 0x25313e)
+    static let text = Color.dynamic(light: 0x17212e, dark: 0xffffff)
+    static let secondary = Color.dynamic(light: 0x5c6b7a, dark: 0xa3b1c2)
+    static let border = Color.dynamic(light: 0xdce3ea, dark: 0x34455a)
     static let danger = Color.dynamic(light: 0xc81e1e, dark: 0xff6b6b)
+    /* 2.53: Missed — a calm grey, never red (red is for alarm only). Hatching, a grey frame and the word. */
+    static let missed = Color.dynamic(light: 0x5c6b7a, dark: 0xa3b1c2)
+    /* 2.53: a session on a day of a named break (ill, away): plain grey, not counted. */
+    static let onBreak = Color.dynamic(light: 0xc9d1da, dark: 0x4a5868)
 
     static let today = Color.dynamic(light: 0x00875A, dark: 0x00C97B)
     /* Full-colour main buttons: white words need a deeper green than the bright night mint. */
@@ -87,7 +93,7 @@ enum Theme {
         case "bike", "brick": return 0xffd60a
         case "run": return 0x85ce6c
         case "strength": return 0xff8c1a
-        case "rowing": return 0x0d9488
+        case "rowing": return 0xa0714f
         case "mobility": return 0x8650fe
         case "race": return 0xef4444
         case "rest": return 0x64748b
@@ -99,7 +105,7 @@ enum Theme {
 
     /*
      * A sport's "still to do" tint: the colour at a third by day (as before), raised at
-     * night, where a third of it on the dark teal ground went murky and sports could not
+     * night, where a third of it on the dark ground went murky and sports could not
      * be told apart. Done is the full colour, so it stays clearly stronger.
      */
     static func stillToDo(_ id: String) -> Color {
@@ -287,7 +293,7 @@ extension Theme {
     /* Today's column on the week board: a pale green that is a place, not a state. */
     static let todayColumn = Color.dynamic(light: 0xDDEFE6, dark: 0x0F3A30)
     /* A day column that is not today. */
-    static let dayColumn = Color.dynamic(light: 0xEBF1F1, dark: 0x132B2B)
+    static let dayColumn = Color.dynamic(light: 0xEBEFF4, dark: 0x161E27)
     /* The side list's panel; the chosen row's plate is Theme.surface. */
-    static let sidePanel = Color.dynamic(light: 0xE9EFEF, dark: 0x0F2828)
+    static let sidePanel = Color.dynamic(light: 0xE9EDF2, dark: 0x131A22)
 }

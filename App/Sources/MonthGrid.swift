@@ -8,6 +8,10 @@ import WorkoutCore
  * session. Days of the neighbouring months are dimmed. A session still to do
  * can be dragged to another day, as on the week board, with the same line to
  * undo it; a tap on a chip opens the session.
+ *
+ * 2.53: only a session of today or later lifts; a past session without a mark is drawn Missed (grey,
+ * never red); a drop on a day that has passed is refused with a line that says why; the days of a named
+ * break (`breakDays`) are grey with the break's word.
  */
 struct MonthGrid: View {
     @EnvironmentObject var store: Store
@@ -17,8 +21,13 @@ struct MonthGrid: View {
     var fitHeight: CGFloat? = nil
     /* A tap on "+2 more": that day's week on the board. */
     let openWeek: (String) -> Void
+    /* The days of his named breaks (ill, away) and the break's word; the lead wires the real list (BreakDays253). */
+    var breakDays: Set<String> = []
+    var breakWord = "Ill"
 
     @State private var moved: MovedLine.Moved?
+    /* 2.53: why a drag was refused, for a few seconds. */
+    @State private var refused: String?
     @State private var openExtra: ExtraSummary?
     /* The grid's width: below about a hundred points a cell, the chips say the sport instead of the title. */
     @State private var width: CGFloat = 900
@@ -80,6 +89,7 @@ struct MonthGrid: View {
                     }
                 }
                 MovedLine(moved: $moved)
+                RefusedLine253(words: $refused)
             } else {
                 EmptyWorkbook()
             }
@@ -100,9 +110,11 @@ struct MonthGrid: View {
                 MonthDayCell(day: day, sessions: shown(day), inMonth: day.dayKey.hasPrefix(month),
                              compact: compact,
                              mapping: view.mapping, canChange: store.canChangePlan,
+                             breakDays: breakDays, breakWord: breakWord,
                              more: { openWeek(day.dayKey) },
                              openExtra: { openExtra = $0 },
                              drop: { key in
+                                 if let why = MovedLine.refusal(store, key, to: day.dayKey) { refused = why; return false }
                                  guard let m = MovedLine.move(store, key, to: day.dayKey) else { return false }
                                  moved = m
                                  return true
@@ -150,6 +162,8 @@ struct MonthDayCell: View {
     let compact: Bool
     let mapping: Mapping
     let canChange: Bool
+    var breakDays: Set<String> = []
+    var breakWord = "Ill"
     let more: () -> Void
     let openExtra: (ExtraSummary) -> Void
     let drop: (String) -> Bool
@@ -165,11 +179,12 @@ struct MonthDayCell: View {
         let showSessions = Array(sessions.prefix(room))
         let showExtras = Array(day.extras.prefix(max(0, room - showSessions.count)))
         VStack(alignment: .leading, spacing: 3) {
-            Text(String(utc.component(.day, from: day.date)) + (day.isToday ? " \u{00B7} Today" : ""))
+            Text(String(utc.component(.day, from: day.date)) + (day.isToday ? " \u{00B7} Today" : "")
+                 + (breakDays.contains(day.dayKey) ? " \u{00B7} " + breakWord : ""))
                 .font(.caption.weight(day.isToday ? .bold : .semibold).monospacedDigit())
                 .foregroundStyle(day.isToday ? Theme.today : Theme.secondary)
             ForEach(showSessions) { w in
-                MonthChip(workout: w, mapping: mapping, movable: canChange, compact: compact)
+                MonthChip(workout: w, mapping: mapping, movable: canChange, compact: compact, breakDays: breakDays, breakWord: breakWord)
             }
             ForEach(showExtras) { x in
                 Button { openExtra(x) } label: { MonthExtraChip(extra: x, compact: compact) }
@@ -206,18 +221,23 @@ struct MonthDayCell: View {
 
 /* A session in a month cell: the sport's colour as the left edge, the short title with its length, the done tick or the missed mark. */
 struct MonthChip: View {
+    @EnvironmentObject var store: Store
     let workout: Workout
     let mapping: Mapping
     let movable: Bool
     var compact = false
+    var breakDays: Set<String> = []
+    var breakWord = "Ill"
 
-    private var state: SessionState { workout.state }
+    /* 2.53: by its look — a past day without a mark is Missed, a day of a break is grey. */
+    private var look: SessionLook { workout.look(today: store.today, breakDays: breakDays) }
 
     var body: some View {
         let chip = NavigationLink(value: workout.key) { face }
             .buttonStyle(.plain)
             .accessibilityIdentifier("month-chip-\(workout.key)")
-        if movable && state == .todo && workout.discipline.id != "rest" {
+        // 2.53: only a session of today or later lifts (the one rule).
+        if movable && workout.canChange(today: store.today) {
             chip.draggable(workout.key)
         } else {
             chip
@@ -263,16 +283,17 @@ struct MonthChip: View {
             // Its length, then the done tick or the missed word on the same line.
             HStack(spacing: 3) {
                 // In a narrow cell a missed session says only that; its length is on its page.
-                if let minutes, !(compact && state == .missed) {
+                if let minutes, !(compact && (look == .missed || look == .onBreak)) {
                     Text(minutes).font(.caption2.monospacedDigit()).foregroundStyle(Theme.secondary)
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
-                if state == .missed {
-                    Text("Missed").font(.caption2.weight(.semibold)).foregroundStyle(Theme.danger)
+                if look == .missed { MissedWord(font: .caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
+                if look == .onBreak {
+                    Text(breakWord).font(.caption2.weight(.semibold)).foregroundStyle(Theme.missed)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)
-                if state == .done {
+                if look == .done {
                     ZStack {
                         Circle().fill(Theme.today)
                         Glyph(name: "icon-check", size: 7).foregroundStyle(Color.white)
@@ -287,20 +308,24 @@ struct MonthChip: View {
         .background(Theme.surface)
         .overlay(alignment: .leading) {
             Group {
-                if state == .missed {
-                    Rectangle().fill(Color.clear).overlay(Hatch().stroke(sport, lineWidth: 1.2))
-                } else {
-                    Rectangle().fill(sport)
+                switch look {
+                case .missed: Rectangle().fill(Color.clear).overlay(Hatch().stroke(sport, lineWidth: 1.2))
+                case .onBreak: Rectangle().fill(Theme.onBreak)
+                // As everywhere (the Key): pale = to do, full colour = done.
+                case .toDo: Rectangle().fill(Theme.stillToDo(workout.discipline.id))
+                case .done: Rectangle().fill(sport)
                 }
             }
-            .frame(width: 3)
+            .frame(width: 4)
             .clipped()
         }
         .clipShape(shape)
-        .overlay(shape.strokeBorder(state == .missed ? Theme.danger.opacity(0.7) : Theme.border, lineWidth: state == .missed ? 1.2 : 0.5))
+        // Missed: a grey frame, never red.
+        .overlay(shape.strokeBorder(look == .missed ? Theme.missed.opacity(0.7) : Theme.border, lineWidth: look == .missed ? 1.2 : 0.5))
         .contentShape(shape)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([workout.title, minutes ?? "", state == .done ? "Done" : (state == .missed ? "Missed" : "")]
+        .accessibilityLabel([workout.title, minutes ?? "",
+                             look == .done ? "Done" : (look == .missed ? "Missed" : (look == .onBreak ? breakWord : ""))]
             .filter { !$0.isEmpty }.joined(separator: ", "))
     }
 }

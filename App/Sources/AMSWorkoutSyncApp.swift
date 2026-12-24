@@ -70,7 +70,8 @@ struct RootView: View {
     @State private var tab: String = {
         #if DEBUG
         // 2.50: AMSWS_TAB=glance still opens a page (Progress, which holds At a glance now), so old picture scripts keep working.
-        return SystemLink.landing(page: ProcessInfo.processInfo.environment["AMSWS_TAB"] ?? "today", wide: false).page
+        // 2.53: AMSWS_TAB=settings is Today with Settings open over it (.onAppear below).
+        return PhoneTabs253.landing(page: ProcessInfo.processInfo.environment["AMSWS_TAB"] ?? "today").tab
         #else
         return "today"
         #endif
@@ -83,6 +84,12 @@ struct RootView: View {
     @State private var todayPath = NavigationPath()
     @State private var planPath = NavigationPath()
     @State private var settingsPath = NavigationPath()
+    /* 2.53: five tabs. Settings is the gear on Today and opens over it (Find253Settings.swift). */
+    @ObservedObject private var settingsDoor = SettingsDoor253.shared
+    /* 2.53: a second tap on Progress, Body or Coach draws the tab afresh, on its first page. */
+    @State private var progressRound = 0
+    @State private var bodyRound = 0
+    @State private var coachRound = 0
 
     /* The wide look (iPad, and the iPad app on the Mac) sits behind regular width. An iPhone turned on its side can
        report regular width too; it keeps the phone look, which is the one he placed. */
@@ -100,60 +107,87 @@ struct RootView: View {
             }
         }
         .modifier(FollowsLook())   // 2.27: pages pushed inside a tab turn to night too
+        // 2.53: a window left open turns to the new day by itself (DayWatch253). The wide root moves its week and month too.
+        .followsTheDay()
+    }
+
+    /* 2.53: where a page name lands on the iPhone; "settings" is Today with Settings open. */
+    private func land(_ page: String) {
+        let landing = PhoneTabs253.landing(page: page)
+        tab = landing.tab
+        if landing.settings { settingsPath = NavigationPath(); settingsDoor.show() } else { settingsDoor.close() }
     }
 
     private var phoneBody: some View {
-        TabView(selection: $tab) {
-            TodayView(path: $todayPath,
-                      goToSettings: { withAnimation(.easeInOut(duration: 0.2)) { tab = "settings" } })
-                .tag("today")
-            PlanTab(path: $planPath).tag("plan")
-            BodyView().tag("body")
-            CoachView().tag("coach")
-            ProgressView().tag("progress")
-            SettingsView(path: $settingsPath).tag("settings")
+        ZStack {
+            TabView(selection: $tab) {
+                TodayView(path: $todayPath, goToSettings: { settingsDoor.show() })
+                    .tag("today")
+                PlanTab(path: $planPath).tag("plan")
+                ProgressView().id(progressRound).tag("progress")
+                BodyView().id(bodyRound).tag("body")
+                CoachView().id(coachRound).tag("coach")
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            // No plan yet (a new phone): Today draws no title row, so the gear stands here. Settings is always in reach.
+            .overlay(alignment: .topTrailing) {
+                if tab == "today", !settingsDoor.open, store.view == nil || store.cloud.showingArrival {
+                    SettingsGear253().padding(.trailing, 12).padding(.top, 6)
+                }
+            }
+            .accessibilityHidden(settingsDoor.open)
+
+            if settingsDoor.open {
+                SettingsView(path: $settingsPath, onDone: { settingsDoor.close() })
+                    .background(Theme.bg.ignoresSafeArea())
+                    .transition(.move(edge: .trailing))
+                    .zIndex(1)
+            }
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
         .ignoresSafeArea(.keyboard)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Pressing the tab you are already on comes back to its own first
-            // screen, as every other app does (his ask, 2026-10-01).
+            // screen, as every other app does (his ask, 2026-10-01). 2.53: all five do.
             BottomBar(tab: $tab, tint: tint) { which in
+                if settingsDoor.open { settingsDoor.close(); settingsPath = NavigationPath(); return }
                 switch which {
                 case "today": todayPath = NavigationPath()
                 case "plan": planPath = NavigationPath()
-                case "settings": settingsPath = NavigationPath()
+                case "progress": progressRound += 1
+                case "body": bodyRound += 1
+                case "coach": coachRound += 1
                 default: break
                 }
             }
         }
         .tint(tint)
         .overlay { debugScreens }
+        // Another tab closes Settings: it belongs to Today.
+        .onChange(of: tab) { _, _ in if settingsDoor.open { settingsDoor.close() } }
+        #if DEBUG
+        .onAppear {
+            if PhoneTabs253.landing(page: ProcessInfo.processInfo.environment["AMSWS_TAB"] ?? "today").settings { settingsDoor.open = true }
+        }
+        #endif
         // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
         .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in tab = "coach" }
-        // amsworkoutsync://today, from Workouts or Magic Morning: the first screen.
-        .onOpenURL { url in
-            if let key = ReminderCentre.shared.sessionKey(from: url) {
-                tab = "today"
-                todayPath = NavigationPath([key])
-                return
-            }
-            guard url.host == "today" else { return }
-            tab = "today"
-            todayPath = NavigationPath()
-        }
-        // Round 28: amsworkoutsync://session/<key> and a Spotlight result open that session's page; Spotlight is kept up to date.
+        // Round 28: amsworkoutsync://today, amsworkoutsync://session/<key>, a reminder's link (…session?key=…&log=1)
+        // and a Spotlight result open that page; Spotlight is kept up to date.
         .systemLinks { target in
             switch target {
             case .session(let key):
+                settingsDoor.close()
                 tab = "today"
-                todayPath = NavigationPath()
-                todayPath.append(key)
+                todayPath = NavigationPath([key])
             case .page(let name):
                 // 2.11: the page's tab; the Sessions tab is named "plan" here. 2.50: "glance" opens Progress.
-                tab = SystemLink.landing(page: name, wide: false).page
+                // 2.53: "settings" opens Settings over Today.
+                land(name)
             case .today:
-                break   // the .onOpenURL above already opened Today
+                // amsworkoutsync://today, from Workouts or Magic Morning: the first screen.
+                settingsDoor.close()
+                tab = "today"
+                todayPath = NavigationPath()
             }
         }
     }
@@ -266,12 +300,12 @@ struct RootView: View {
     }
 
     private var tint: Color {
+        if settingsDoor.open { return Theme.settings }
         switch tab {
         case "plan": return Theme.plan
         case "body": return Theme.body
         case "coach": return Theme.coach
         case "progress": return Theme.progress
-        case "settings": return Theme.settings
         default: return Theme.today
         }
     }
@@ -289,14 +323,16 @@ struct BottomBar: View {
      * 2.50 (his pick T2): each mark shows its page — today, a list, the heart with a pulse line, a person for
      * the Coach, bars, a gear (see TabMark). They were the sports until then (swimmer, bike, runner, dumbbell).
      * Each still takes its page's colour. Six tabs: At a glance is part of Progress now (T3).
+     * 2.53 (his pick, 24 Dec 2026): five tabs, Apple's most — Today · Sessions · Progress · Body · Coach.
+     * Settings is the gear at the top right of Today.
      */
     private let items: [(id: String, label: String, icon: String, colour: Color)] = [
         ("today", "Today", "icon-today", Theme.today), ("plan", "Sessions", "control-list", Theme.plan),
+        ("progress", "Progress", "icon-progress", Theme.progress),
         // Body keeps its own mark, the heart with a pulse line (his yes to the picture, 25 Nov 2026).
         ("body", "Body", "icon-body", Theme.body),
         // 2.38: the Coach, a chat with Claude.
-        ("coach", "Coach", TabMark.coach, Theme.coach),
-        ("progress", "Progress", "icon-progress", Theme.progress), ("settings", "Settings", "control-settings", Theme.settings)
+        ("coach", "Coach", TabMark.coach, Theme.coach)
     ]
 
     var body: some View {

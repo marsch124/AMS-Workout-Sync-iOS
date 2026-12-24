@@ -13,7 +13,9 @@ extension Store {
         guard let view else { return [] }
         var out: [SearchEntry] = []
         for w in view.plan where w.discipline.id != "rest" {
-            let group: SearchEntry.Group = w.state == .done ? .done : (w.state == .missed ? .missed : .toCome)
+            // 2.53: by its look — a day that has passed never stands under "Upcoming"; without a mark it is missed.
+            let look = w.look(self)
+            let group: SearchEntry.Group = look == .done ? .done : (look == .toDo ? .toCome : .missed)
             var description = w.sections.map { $0.text }
             if !w.planned.description.isEmpty { description.append(w.planned.description) }
             if !w.planned.intensity.isEmpty { description.append(w.planned.intensity) }
@@ -81,7 +83,7 @@ struct SessionSearchField: View {
     }
 }
 
-/* The answer: To come, Done and Missed groups, newest first, each row the app's own row with the found words under it. */
+/* The answer: Upcoming, Done and Missed groups, newest first, each row the app's own row with the found words under it. */
 struct SessionSearchResults: View {
     @EnvironmentObject var store: Store
     let query: String

@@ -85,6 +85,7 @@ struct PoolCardView: View {
             Button("Done", action: close)
                 .font(.title3.weight(.bold))
                 .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.mainButton)
+                .keyboardShortcut(.cancelAction)   // 2.53: Escape closes the pool card
                 .accessibilityIdentifier("pool-done")
         }
         .padding(.horizontal, 16).padding(.vertical, 10)

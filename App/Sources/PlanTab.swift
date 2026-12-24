@@ -1,9 +1,47 @@
 import SwiftUI
 import WorkoutCore
 
+/*
+ * The Sessions page.
+ *
+ * 2.53 (his picks, 24 Dec 2026):
+ *  - "Week, Month and Year pages" on the iPhone: under the heading the switch List · Week · Month · Year
+ *    (PhonePlan253.swift, YearView). On the wide layout the switch belongs to the page around this list
+ *    (PlanPage), so `embedded` leaves it out here.
+ *  - "Four filters in a row": Upcoming · Done · Missed · All side by side, each with its count.
+ *  - Print, Table and + Session moved into one "More" menu at the top right; "Key" stands beside it.
+ *  - "One Change button": a session of today or later carries "Change" on its card.
+ */
 struct PlanTab: View {
     @Binding var path: NavigationPath
+    /* The wide layout's List view: the page around it draws the switch. */
+    var embedded = false
     @EnvironmentObject var store: Store
+    @ObservedObject private var claude = ClaudeClient.shared
+    /* The iPhone's view of Sessions, remembered on this device. */
+    static let phoneViewKey = "amsws.phonePlanView"
+    @AppStorage(PlanTab.phoneViewKey) private var rememberedView = PlanMode.list.rawValue
+    @State private var phoneMode: PlanMode = {
+        #if DEBUG
+        // Pictures: AMSWS_PLANVIEW=list|week|month|year opens the iPhone's Sessions tab on that view.
+        if let name = ProcessInfo.processInfo.environment["AMSWS_PLANVIEW"], let mode = PlanMode(rawValue: name) { return mode }
+        #endif
+        return PlanMode(rawValue: UserDefaults.standard.string(forKey: PlanTab.phoneViewKey) ?? "") ?? .list
+    }()
+    /* Week: the first of the seven days shown (empty = today). Month: the month and the picked day (empty = now). */
+    @State private var weekFirst = ""
+    @State private var phoneMonth = ""
+    @State private var pickedDay = ""
+    @State private var addingOn: WeekBoard.DayKey?
+    @State private var printing: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_PRINT"] != nil
+        #else
+        return false
+        #endif
+    }()
+    @State private var asking = false
+    private var mode: PlanMode { embedded ? .list : phoneMode }
     @State private var range: Range = {
         #if DEBUG
         // A screen walk can open a given list: AMSWS_LIST=Done.
@@ -59,20 +97,38 @@ struct PlanTab: View {
         var id: String { rawValue }
     }
 
-    private var sessionButtonRow: some View {
-        HStack(spacing: 8) {
-            PlanPrintButton()
-            Button { showingTable = true } label: { Label("Table", systemImage: "tablecells") }
-                .settingsButton(tint: Theme.plan)
-                .accessibilityIdentifier("sessions-table")
+    /* The key of the view on show. */
+    private var keyPage: KeyPage {
+        switch mode {
+        case .list: return .sessionsList
+        case .week: return .sessionsWeek
+        case .month: return .sessionsMonth
+        case .year: return .sessionsYear
+        }
+    }
+
+    /* 2.53: Print, Table and + Session in one menu with a word, at the top right. Each keeps its old identifier. */
+    private var moreMenu: some View {
+        Menu {
             if store.canChangePlan {
-                Button("+ Session") { addingSession = true }
-                    .settingsButton(tint: Theme.plan)
+                Button("New session") { addingOn = WeekBoard.DayKey(id: PlanView.addDays(store.today, 1)) }
                     .accessibilityIdentifier("sessions-add")
             }
-            ClaudeAskButton(inline: true)
-            Spacer(minLength: 0)
+            Button("Table of done sessions") { showingTable = true }
+                .accessibilityIdentifier("sessions-table")
+            Button("Print") { printing = true }
+                .accessibilityIdentifier("plan-print")
+            if claude.canWrite, claude.trouble == nil {
+                Button("Ask about your plan") { asking = true }
+                    .accessibilityIdentifier("claude-ask-open")
+            }
+        } label: {
+            Text("More")
         }
+        .font(.footnote.weight(.semibold))
+        .buttonStyle(.bordered).controlSize(.small).tint(Theme.plan)
+        .fixedSize()
+        .accessibilityIdentifier("sessions-menu")
     }
 
     var body: some View {
@@ -83,88 +139,39 @@ struct PlanTab: View {
                     // a pinned section header, so choosing another list never
                     // means scrolling back to the top (his ask, 2026-09-29).
                     LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
-                        // The heading stands alone; under it one tidy row of small word buttons
-                        // (Print, + Session, Ask about your plan), so nothing crowds the heading
-                        // on a normal iPhone width. The pinned row of four words is left as he placed it.
-                        Text("Sessions").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text)
-                            .accessibilityIdentifier("sessions-title")
-                            .padding(.top, 12).padding(.horizontal, 16)
-                        ViewThatFits(in: .horizontal) {
-                            sessionButtonRow
-                            ScrollView(.horizontal, showsIndicators: false) { sessionButtonRow }
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("Sessions").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text)
+                                .accessibilityIdentifier("sessions-title")
+                            Spacer(minLength: 8)
+                            KeyButton253(page: keyPage, tint: Theme.plan)
+                            moreMenu
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.top, 12).padding(.horizontal, 16)
+                        if !embedded {
+                            PlanSwitch(mode: Binding(get: { phoneMode }, set: { phoneMode = $0; rememberedView = $0.rawValue }), stretch: true)
+                                .padding(.horizontal, 16)
+                        }
                         ClaudeAskButton(inset: 16, troubleOnly: true)
-                        SessionSearchField(query: $query)
-                            .padding(.horizontal, 16)
-                        if SessionSearch.isActive(query) {
-                            SessionSearchResults(query: query, openExtra: { openExtra = $0 })
+                        switch mode {
+                        case .list:
+                            listBody(view)
+                        case .week:
+                            PhoneWeek253(view: view, first: $weekFirst, breakDays: BreakDays253.days, breakWord: BreakDays253.word(),
+                                         add: { addingOn = WeekBoard.DayKey(id: $0) }, openExtra: { openExtra = $0 })
                                 .padding(.horizontal, 16).padding(.bottom, 32)
-                        } else {
-                        Section {
-                            let days = grouped(shown(view), newestFirst: newestFirst)
-                            VStack(alignment: .leading, spacing: 12) {
-                                if days.isEmpty {
-                                    Text(emptyText).font(.callout).foregroundStyle(Theme.secondary).padding(.top, 24)
-                                }
-                                ForEach(days, id: \.0) { day, list in
-                                    SectionHeading(text: Dates.long(day))
-                                    ForEach(list) { row in
-                                        switch row {
-                                        case .session(let w):
-                                            // A session already done carries its pen here, so a
-                                            // typo is mended from the list itself (his ask,
-                                            // 2026-09-30). The pen is drawn over the card rather
-                                            // than inside it: a button inside a link never gets
-                                            // its own taps.
-                                            let done = w.state == .done && store.canLog
-                                            // Its pictures, pen-sized, beside the pen.
-                                            let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                                            ZStack(alignment: .bottomTrailing) {
-                                                NavigationLink(value: w.key) {
-                                                    SessionCard(workout: w, mapping: view.mapping,
-                                                                cornerRoom: corner(pen: done, shots: shots.count))
-                                                }
-                                                .accessibilityIdentifier("sessions-session-\(w.dayKey)-\(w.discipline.id)")
-                                                .buttonStyle(.plain)
-                                                HStack(spacing: 6) {
-                                                    ForEach(shots) { MicroThumb(id: $0.id) }
-                                                    if done {
-                                                        RoundPen(action: { adjusting = SessionKey(key: w.key) },
-                                                                 name: "sessions-adjust-\(w.dayKey)-\(w.discipline.id)")
-                                                    }
-                                                }
-                                                .padding(14)
-                                                .allowsHitTesting(done)
-                                            }
-                                        case .extra(let x):
-                                            // The same pen as the sessions beside it.
-                                            let xShots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
-                                            ZStack(alignment: .bottomTrailing) {
-                                                Button { openExtra = x } label: {
-                                                    ExtraCard(extra: x, cornerRoom: corner(pen: store.canLog, shots: xShots.count))
-                                                }
-                                                .accessibilityIdentifier("sessions-extra-\(x.dayKey)-\(x.activity)")
-                                                .buttonStyle(.plain)
-                                                HStack(spacing: 6) {
-                                                    ForEach(xShots) { MicroThumb(id: $0.id) }
-                                                    if store.canLog {
-                                                        RoundPen(action: { adjustingExtra = x },
-                                                                 name: "sessions-extra-adjust-\(x.dayKey)-\(x.activity)")
-                                                    }
-                                                }
-                                                .padding(14)
-                                                .allowsHitTesting(store.canLog)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 32)
-                        } header: {
-                            filters(view)
-                        }
+                        case .month:
+                            PhoneMonth253(view: view, month: $phoneMonth, picked: $pickedDay,
+                                          breakDays: BreakDays253.days, breakWord: BreakDays253.word(),
+                                          add: { addingOn = WeekBoard.DayKey(id: $0) }, openExtra: { openExtra = $0 })
+                                .padding(.horizontal, 16).padding(.bottom, 32)
+                        case .year:
+                            YearView(breakDays: BreakDays253.days, breakWord: BreakDays253.word(), narrow: true, openMonth: { m in
+                                phoneMonth = m
+                                pickedDay = ""
+                                phoneMode = .month
+                                rememberedView = PlanMode.month.rawValue
+                            })
+                            .padding(.horizontal, 16).padding(.bottom, 32)
                         }
                     }
                     .readableWidth(720)
@@ -175,10 +182,12 @@ struct PlanTab: View {
             .background(Theme.bg.ignoresSafeArea())
             .refreshable { store.refresh() }
             .navigationDestination(for: String.self) { key in SessionView(key: key) }
-            .sheet(isPresented: $addingSession) {
-                SessionEditView(key: nil, draft: SessionDraft(dayKey: PlanView.addDays(store.today, 1), sport: "run"))
+            .sheet(item: $addingOn) { day in
+                SessionEditView(key: nil, draft: SessionDraft(dayKey: day.id, sport: "run"))
                     .environmentObject(store)
             }
+            .sheet(isPresented: $printing) { PlanPrintSheet().environmentObject(store) }
+            .sheet(isPresented: $asking) { NavigationStack { ClaudeAskView(inSheet: true) } }
             .sheet(item: $openExtra) { x in ExtraDetailView(extra: x).environmentObject(store) }
             .fullScreenCover(isPresented: $showingTable) { DoneTablePage().environmentObject(store) }
             .sheet(item: $adjustingExtra) { x in
@@ -192,42 +201,108 @@ struct PlanTab: View {
             .toolbar(.hidden, for: .navigationBar)
             #if DEBUG
             .onAppear {
-                if ProcessInfo.processInfo.environment["AMSWS_EDIT"] == "new" { addingSession = true }
+                if ProcessInfo.processInfo.environment["AMSWS_EDIT"] == "new" {
+                    addingOn = WeekBoard.DayKey(id: PlanView.addDays(store.today, 1))
+                }
             }
             #endif
         }
     }
 
+    /* The List: the search box, then what it found — or the four filters (pinned) and the list they choose. */
+    @ViewBuilder
+    private func listBody(_ view: PlanView) -> some View {
+        SessionSearchField(query: $query)
+            .padding(.horizontal, 16)
+        if SessionSearch.isActive(query) {
+            SessionSearchResults(query: query, openExtra: { openExtra = $0 })
+                .padding(.horizontal, 16).padding(.bottom, 32)
+        } else {
+            Section {
+                let days = grouped(shown(view), newestFirst: newestFirst)
+                VStack(alignment: .leading, spacing: 12) {
+                    if days.isEmpty {
+                        Text(emptyText).font(.callout).foregroundStyle(Theme.secondary).padding(.top, 24)
+                    }
+                    ForEach(days, id: \.0) { day, list in
+                        SectionHeading(text: Dates.long(day))
+                        ForEach(list) { row in
+                            switch row {
+                            case .session(let w):
+                                // A session already done carries its pen here, so a
+                                // typo is mended from the list itself (his ask,
+                                // 2026-09-30). The pen is drawn over the card rather
+                                // than inside it: a button inside a link never gets
+                                // its own taps. 2.53: a session of today or later
+                                // carries "Change" in the same corner.
+                                let done = w.state == .done && store.canLog
+                                let changes = store.offersChange(w)
+                                // Its pictures, pen-sized, beside the pen.
+                                let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
+                                ZStack(alignment: .bottomTrailing) {
+                                    NavigationLink(value: w.key) {
+                                        SessionCard(workout: w, mapping: view.mapping,
+                                                    cornerRoom: corner(pen: done, shots: shots.count, change: changes))
+                                    }
+                                    .accessibilityIdentifier("sessions-session-\(w.dayKey)-\(w.discipline.id)")
+                                    .buttonStyle(.plain)
+                                    HStack(spacing: 6) {
+                                        ForEach(shots) { MicroThumb(id: $0.id) }
+                                        if done {
+                                            RoundPen(action: { adjusting = SessionKey(key: w.key) },
+                                                     name: "sessions-adjust-\(w.dayKey)-\(w.discipline.id)")
+                                        }
+                                        ChangeButton253(workout: w, style: .pill)
+                                    }
+                                    .padding(14)
+                                    .allowsHitTesting(done || changes)
+                                }
+                            case .extra(let x):
+                                // The same pen as the sessions beside it.
+                                let xShots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
+                                ZStack(alignment: .bottomTrailing) {
+                                    Button { openExtra = x } label: {
+                                        ExtraCard(extra: x, cornerRoom: corner(pen: store.canLog, shots: xShots.count))
+                                    }
+                                    .accessibilityIdentifier("sessions-extra-\(x.dayKey)-\(x.activity)")
+                                    .buttonStyle(.plain)
+                                    HStack(spacing: 6) {
+                                        ForEach(xShots) { MicroThumb(id: $0.id) }
+                                        if store.canLog {
+                                            RoundPen(action: { adjustingExtra = x },
+                                                     name: "sessions-extra-adjust-\(x.dayKey)-\(x.activity)")
+                                        }
+                                    }
+                                    .padding(14)
+                                    .allowsHitTesting(store.canLog)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 32)
+            } header: {
+                filters(view)
+            }
+        }
+    }
+
     /*
-     * 2.50 (T11): two choices, Upcoming and Done, each with its count; Missed and All
-     * sit behind a small "More". While one of those two is on, More says which
-     * ("Missed ▾", filled) and a tap on Upcoming or Done comes back. The striped
-     * whole-plan bar that stood under the counts is gone from here (Progress has it).
+     * 2.53 (his pick, 24 Dec 2026: "Four filters in a row"): Upcoming · Done · Missed · All side by side, equally
+     * wide, each with the length of its list under its word. (2.50 had two, with Missed and All behind a "More".)
      */
     private func filters(_ view: PlanView) -> some View {
         HStack(spacing: 6) {
-            ForEach([Range.upcoming, .done]) { r in
+            ForEach(Range.allCases) { r in
                 let chosen = r == range
                 Button { withAnimation(.easeInOut(duration: 0.12)) { range = r } } label: {
                     chip(word: r.rawValue, count: filterCount(r, view), chosen: chosen)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
                 .accessibilityIdentifier("sessions-filter-\(r.rawValue.lowercased())")
             }
-            let other = range == .missed || range == .all
-            Menu {
-                ForEach([Range.missed, .all]) { r in
-                    Button("\(r.rawValue) \u{00B7} \(filterCount(r, view))") {
-                        withAnimation(.easeInOut(duration: 0.12)) { range = r }
-                    }
-                    .accessibilityIdentifier("sessions-more-\(r.rawValue.lowercased())")
-                }
-            } label: {
-                chip(word: (other ? range.rawValue : "More") + " \u{25BE}", count: other ? filterCount(range, view) : nil, chosen: other)
-            }
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sessions-more")
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
@@ -241,10 +316,10 @@ struct PlanTab: View {
         }
     }
 
-    /* One choice: its word, and under it the length of the list it opens (none on a closed More). */
+    /* One choice: its word, and under it the length of the list it opens. */
     private func chip(word: String, count: Int?, chosen: Bool) -> some View {
         VStack(spacing: 1) {
-            Text(word).font(.caption.weight(.semibold))
+            Text(word).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             if let count {
                 Text("\(count)").font(.title3.weight(.bold).monospacedDigit())
             }
@@ -257,9 +332,10 @@ struct PlanTab: View {
     }
 
     /* How much of the row's bottom corner the pen and the thumbnails take. */
-    private func corner(pen: Bool, shots: Int) -> CGFloat {
+    private func corner(pen: Bool, shots: Int, change: Bool = false) -> CGFloat {
         let items = shots + (pen ? 1 : 0)
-        return items == 0 ? 0 : CGFloat(items) * 36 + 4
+        let room = (items == 0 ? 0 : CGFloat(items) * 36 + 4) + (change ? 84 : 0)
+        return room
     }
 
     private var emptyText: String {

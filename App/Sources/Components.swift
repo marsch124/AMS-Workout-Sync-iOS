@@ -1,7 +1,11 @@
 import SwiftUI
 import WorkoutCore
 
-/* Solid is recorded, hollow is still to do, hatched is marked missed — the web app's alphabet. */
+/*
+ * Solid is recorded, hollow is still to do, hatched is marked missed — the web app's alphabet.
+ * This is what the session IS (what can be done with it). How it is DRAWN is its look (2.53, Core
+ * SessionLook, Look253.swift): a past session without a mark is drawn Missed, a day of a break grey.
+ */
 enum SessionState { case done, todo, missed }
 
 extension Workout {
@@ -74,7 +78,8 @@ struct SessionCard: View {
     /* A list draws the pen over the card's bottom corner; the pills keep clear of it. */
     var cornerRoom: CGFloat = 0
 
-    private var shown: SessionState { workout.state }
+    /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
+    private var shown: SessionLook { workout.look(store) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -99,7 +104,8 @@ struct SessionCard: View {
                        !["—", "–", "-"].contains(workout.planned.intensity.trimmingCharacters(in: .whitespaces)) {
                         Pill(text: workout.planned.intensity)
                     }
-                    if workout.missed { Pill(text: "Missed", tint: Theme.danger) }
+                    if shown == .missed { Pill(text: "Missed", tint: Theme.missed) }
+                    if shown == .onBreak { Pill(text: BreakDays253.word(), tint: Theme.missed) }
                     if let label = workout.waitingLabel { Pill(text: label, tint: Theme.secondary) }
                     AwayChip(workout: workout)
                     SourcePill(workout: workout)
@@ -120,7 +126,7 @@ struct SessionCard: View {
         // Only a session that is done or missed says so with a frame; one
         // still ahead is plain (his picture, 2026-09-30).
         .overlay {
-            if shown != .todo {
+            if shown != .toDo {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(border, lineWidth: 2)
             }
@@ -130,8 +136,9 @@ struct SessionCard: View {
     private var border: Color {
         switch shown {
         case .done: return Theme.today
-        case .missed: return Theme.danger.opacity(0.7)
-        case .todo: return Theme.border
+        case .missed: return Theme.missed.opacity(0.7)
+        case .onBreak: return Theme.onBreak
+        case .toDo: return Theme.border
         }
     }
 }

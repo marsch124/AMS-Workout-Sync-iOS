@@ -205,6 +205,7 @@ struct BodyView: View {
                 .font(.largeTitle.weight(.bold)).foregroundStyle(Theme.body)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("body-page")
+                .modifier(KeyAtTrailing253(page: .body, tint: Theme.body, centred: true))   // 2.53 lane find: the "Key" button (KeySheet253.swift)
             if let b = reader.bodyShown {
                 Text(reader.readingBody ? "Reading from Garmin…" : "\(Dates.short(b.day)) · read \(GarminWords.time(b.readAt))")
                     .font(.footnote).foregroundStyle(Theme.secondary)

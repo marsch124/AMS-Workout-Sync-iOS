@@ -14,6 +14,8 @@ import WorkoutCore
  */
 struct SettingsView: View {
     @Binding var path: NavigationPath
+    /* 2.53: on the iPhone, Settings opens over Today from the gear; "Done" at the top right closes it. Nil on the wide layout. */
+    var onDone: (() -> Void)? = nil
     @EnvironmentObject var store: Store
     @State private var picking = false
     @State private var browsing = false
@@ -42,8 +44,21 @@ struct SettingsView: View {
             ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Settings").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
-                        .accessibilityIdentifier("settings-title")
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Settings").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text)
+                            .accessibilityIdentifier("settings-title")
+                        Spacer(minLength: 8)
+                        if let onDone {
+                            Button("Done", action: onDone)
+                                .font(.subheadline.weight(.semibold))
+                                .buttonStyle(.borderedProminent).controlSize(.small).tint(Theme.settings)
+                                .accessibilityIdentifier("settings-done")
+                        }
+                    }
+                    .padding(.top, 12)
+
+                    // 2.53: "Your iPad runs 2.34. Update it." — only while a device runs an older version.
+                    OldVersionLines253()
 
                     // 2.50 (T8): first what he changes most — Away, My week shape, Reminders.
                     if store.planLivesHere {
@@ -112,7 +127,7 @@ struct SettingsView: View {
                         SectionHeading(text: "Waiting to sync")
                         if store.queue.isEmpty {
                             SettingsRow(title: "Nothing waiting",
-                                        sub: store.syncing ? "Sending…" : "Everything logged on this phone is in Dropbox")
+                                        sub: store.syncing ? "Sending…" : "Everything logged on this \(Device.word) is in Dropbox")
                         } else {
                             ForEach(store.queue) { q in
                                 SettingsRow(title: q.extra.map { Extras.activity($0.activity).label
@@ -172,7 +187,8 @@ struct SettingsView: View {
                     SectionHeading(text: "Colours and shapes")
                     VStack(alignment: .leading, spacing: 10) {
                         WeekKey(days: [])
-                        Text("Also one tap away: tap the This week card on Today.").font(.caption).foregroundStyle(Theme.secondary)
+                        Text("The Key button at the top of a page shows what the marks on that page mean.").font(.caption).foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(14)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
@@ -251,7 +267,7 @@ struct SettingsView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-drill-cards")
         NavigationLink { FavouritesSettingsView() } label: {
-            SettingsRow(title: "Favourite sessions", sub: "\(FavouritesShelf.list.count) saved \u{2014} fill the New session page in one tap", chevron: true)
+            SettingsRow(title: "Favourite sessions", sub: Words253.here("\(FavouritesShelf.list.count) saved \u{2014} fill the New session page in one tap"), chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-favourites")
@@ -262,7 +278,7 @@ struct SettingsView: View {
         .accessibilityIdentifier("plan-changes")
         if store.canChangePlan {
             NavigationLink { SuggestionsSettingsView() } label: {
-                SettingsRow(title: "Suggestions", sub: SuggestionKeeper.shared.keep.isOn ? "On \u{2014} the app suggests, you decide" : "Off", chevron: true)
+                SettingsRow(title: "Suggestions", sub: Self.suggestionsLine(on: SuggestionKeeper.shared.keep.isOn), chevron: true)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings-suggestions")
@@ -288,6 +304,13 @@ struct SettingsView: View {
         }
     }
 
+    /* 2.53: true on every device — the cards themselves are shown on the iPhone only. */
+    static func suggestionsLine(on: Bool) -> String {
+        guard on else { return "Off" }
+        return Device.isPhone ? "On \u{2014} the app suggests, you decide"
+                              : "On \u{2014} the cards show on your iPhone; what you take there changes the plan here too"
+    }
+
     private static func format(_ pattern: String) -> DateFormatter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_GB")
@@ -311,7 +334,7 @@ struct SettingsView: View {
 
     private var readLine: String {
         guard let at = store.readAt else { return "Not read yet" }
-        let prefix = store.fromCache ? "Copy on this phone, read " : "Read "
+        let prefix = store.fromCache ? "Copy on this \(Device.word), read " : "Read "
         if Date().timeIntervalSince(at) < 60 { return prefix + "just now" }
         let f = RelativeDateTimeFormatter()
         f.unitsStyle = .full
@@ -333,7 +356,7 @@ struct SettingsView: View {
 
     private var zonesSub: String {
         guard let z = store.zones else { return "The app reads the Test Results & Zones sheet for what Z2 means. This workbook has none." }
-        return (z.latestTest.isEmpty ? "" : "From " + z.latestTest + ". ") + "Tap a session’s Z2 or Z4–Z5 for what it means for you."
+        return (z.latestTest.isEmpty ? "" : "From " + z.latestTest + ". ") + Words253.here("Tap a session’s Z2 or Z4–Z5 for what it means for you.")
     }
 
     private var version: String {

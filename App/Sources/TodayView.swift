@@ -478,6 +478,7 @@ struct TodayView: View {
                     .accessibilityIdentifier("today-plan-on-its-way")
             }
             else if !store.planLivesHere && !store.canLog { DropboxChip(action: goToSettings) }
+            TodayTools253()   // 2.53 lane find: "Key" and, on the iPhone, the Settings gear (Find253Settings.swift)
         }
         .padding(.top, 12)
     }
@@ -651,7 +652,7 @@ struct WeekCard: View {
                                     ForEach(day.training) { w in
                                         let seconds = Plan.plannedSeconds(w, view.mapping) ?? 0
                                         let barHeight = max(9, geo.size.height * seconds / tallest - 3)
-                                        StateFill(sport: w.discipline.id, state: w.state)
+                                        LookFill(workout: w, store: store)   // 2.53 lane find: a past day without a mark is drawn Missed (Look253.swift)
                                             .frame(height: barHeight)
                                             .overlay(alignment: .topTrailing) {
                                                 if w.state == .done { DoneMarkView(small: barHeight < 16).padding(2.5) }

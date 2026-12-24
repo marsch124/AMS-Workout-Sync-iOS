@@ -79,7 +79,7 @@ enum SystemTarget {
 
 /*
  * The hook the two roots (phone and wide) share: amsworkoutsync://today, amsworkoutsync://session/<key>, a
- * Spotlight result, and the keeping of Spotlight up to date as the plan changes.
+ * reminder's link (2.53), a Spotlight result, and the keeping of Spotlight up to date as the plan changes.
  */
 private struct SystemLinks: ViewModifier {
     @EnvironmentObject var store: Store
@@ -89,6 +89,9 @@ private struct SystemLinks: ViewModifier {
         content
             .onOpenURL { url in
                 if url.host == "today" { open(.today) }
+                // 2.53: a reminder's own link (…session?key=…&log=1, from a click on it or on "It is done") opens the
+                // session on every device. The wide layout did not read it: the click only brought the window forward.
+                else if let key = ReminderCentre.shared.sessionKey(from: url) { open(.session(key)) }
                 else if let key = SystemLink.sessionKey(host: url.host, path: url.path) { open(.session(key)) }
                 else if let page = SystemLink.page(host: url.host) { open(.page(page)) }
             }

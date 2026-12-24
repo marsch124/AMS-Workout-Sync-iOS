@@ -29,6 +29,11 @@ struct SessionView: View {
         && moreSheet == nil && !poolOpen && notWell == nil }
     @ObservedObject private var neighbours = Neighbours.shared
 
+    /* Pictures: the choice the Change sheet opens on (AMSWS_MOVE=swap|shorten|rest; anything else is Move). */
+    private static var debugChangeKind: ChangeKind253 {
+        ChangeKind253(rawValue: ProcessInfo.processInfo.environment["AMSWS_MOVE"] ?? "") ?? .move
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
@@ -43,6 +48,7 @@ struct SessionView: View {
                             Text(Dates.long(w.dayKey)).font(.subheadline).foregroundStyle(Theme.secondary)
                         }
                         Spacer()
+                        KeyButton253(page: .session, tint: Theme.plan)   // 2.53: what the marks on this page mean
                         if w.state == .done { DoneTick() }
                     }
 
@@ -124,7 +130,7 @@ struct SessionView: View {
                     }
 
                     if let label = w.waitingLabel {
-                        Text("Logged on this phone · " + label.lowercased()).font(.headline).foregroundStyle(Theme.secondary)
+                        Text("Logged on this \(Device.word) · " + label.lowercased()).font(.headline).foregroundStyle(Theme.secondary)
                     }
                     if store.canLog, w.discipline.id != "rest" {
                         if w.state == .done {
@@ -170,42 +176,51 @@ struct SessionView: View {
                              * planned" shortens to "Done" only so that all four
                              * fit a 390-point screen without shrinking.
                              */
-                            HStack(spacing: 6) {
-                                if let planned = Plan.plannedSeconds(w, mapping), planned > 0 {
-                                    Button {
-                                        store.logAsPlanned(w)
-                                    } label: {
-                                        HStack(spacing: 4) {
-                                            Glyph(name: "icon-check", size: 12)
-                                            Text("Done · \(formatDuration(planned))")
+                            /*
+                             * 2.53: Done is the biggest button and reads as one — the words "Mark done · 35m", no tick
+                             * (a tick before "Done" read as "it is done already"). Log details beside it; Missed is the
+                             * smaller one, in a calm grey (red is for alarm only). Under them, equally wide: Change
+                             * (Move · Swap · Shorten · Rest day, only for a session of today or later) and More.
+                             */
+                            VStack(spacing: 6) {
+                                HStack(spacing: 6) {
+                                    if let planned = Plan.plannedSeconds(w, mapping), planned > 0 {
+                                        Button {
+                                            store.logAsPlanned(w)
+                                        } label: {
+                                            Text("Mark done \u{00B7} \(formatDuration(planned))")
+                                                .font(.subheadline.weight(.bold))
+                                                .frame(maxWidth: .infinity, minHeight: 30)
                                         }
+                                        .buttonStyle(.borderedProminent).tint(Theme.mainButton)
+                                        // Space = this button, but only while nothing is laid over the page: a space typed
+                                        // in a box on a sheet or an alert (the missed note) must never log the session.
+                                        .keyboardShortcut(spaceLogs ? KeyboardShortcut(.space, modifiers: []) : nil)
+                                        .accessibilityIdentifier("session-done-as-planned")
                                     }
-                                    .mainSmallButton()
-                                    // Space = this button, but only while nothing is laid over the page: a space typed
-                                    // in a box on a sheet or an alert (the missed note) must never log the session.
-                                    .keyboardShortcut(spaceLogs ? KeyboardShortcut(.space, modifiers: []) : nil)
-                                    .accessibilityIdentifier("session-done-as-planned")
-                                }
-                                // 2.50 (T7): Done is the main button; Log details and Missed are
-                                // equally wide beside it; everything else is in More.
-                                Button { logging = true } label: {
-                                    HStack(spacing: 5) {
-                                        if !healthMatches.isEmpty { Glyph(name: "icon-heart", size: 13) }
-                                        Text(w.missed ? "Log it after all" : "Log details")
+                                    Button { logging = true } label: {
+                                        HStack(spacing: 5) {
+                                            if !healthMatches.isEmpty { Glyph(name: "icon-heart", size: 13) }
+                                            Text(w.missed ? "Log it after all" : "Log details")
+                                        }
+                                        .font(.subheadline.weight(.semibold))
+                                        .frame(minHeight: 30)
                                     }
-                                    .frame(maxWidth: .infinity)
+                                    .buttonStyle(.bordered).tint(Theme.today)
+                                    .accessibilityIdentifier("session-log-details")
+                                    if !w.missed {
+                                        Button {
+                                            missedNote = ""
+                                            askingMissed = true
+                                        } label: { Text("Missed").font(.footnote.weight(.semibold)) }
+                                        .buttonStyle(.bordered).controlSize(.small).tint(Theme.missed)
+                                        .accessibilityIdentifier("session-missed")
+                                    }
                                 }
-                                .settingsButton(tint: Theme.today)
-                                .accessibilityIdentifier("session-log-details")
-                                if !w.missed {
-                                    Button {
-                                        missedNote = ""
-                                        askingMissed = true
-                                    } label: { Text("Missed").frame(maxWidth: .infinity) }
-                                    .settingsButton(tint: Theme.danger)
-                                    .accessibilityIdentifier("session-missed")
+                                HStack(spacing: 6) {
+                                    ChangeButton253(workout: w, style: .half)
+                                    moreMenu(w, mapping, wide: true)
                                 }
-                                moreMenu(w, mapping)
                             }
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
@@ -238,8 +253,14 @@ struct SessionView: View {
                     }
                     HurtsAsk(workout: w)
 
+                    // 2.53: grey, never red. A day that passed without a mark is missed too, and says so.
                     if w.missed {
-                        Text("Marked missed").font(.headline).foregroundStyle(Theme.danger)
+                        Text("Marked missed").font(.headline).foregroundStyle(Theme.missed)
+                            .accessibilityIdentifier("session-marked-missed")
+                    } else if w.look(store) == .missed {
+                        Text("Missed \u{00B7} the day passed without a mark").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.missed)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("session-passed")
                     }
 
                     let figures = Self.figures(w, mapping)
@@ -343,19 +364,21 @@ struct SessionView: View {
                 }).environmentObject(store)
             }
         }
+        // 2.53: the one Change sheet (Move · Swap · Shorten · Rest day). Only the picture switch AMSWS_MOVE opens it from
+        // here; AMSWS_MOVE=swap|shorten|rest opens it on that choice.
         .sheet(isPresented: $moving) {
             if let w = store.workout(key) {
-                MoveView(workout: w).environmentObject(store)
+                ChangeSheet253(workout: w, start: Self.debugChangeKind).environmentObject(store)
             }
         }
         .alert("Mark this session as missed?", isPresented: $askingMissed) {
             TextField("Why? (optional)", text: $missedNote)
-            Button("Mark missed", role: .destructive) {
+            Button("Mark missed") {
                 if let w = store.workout(key) { store.markMissed(w, note: missedNote) }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Only the missed marker and your note are written. Nothing else in the row changes, and you can still log it later if you did it after all.")
+            Text("Only the Missed mark and your note are saved. Nothing is owed for it, and you can still log it later if you did it after all.")
         }
         .alert("Take this session back to not done?", isPresented: $askingNotDone) {
             Button("Not done after all", role: .destructive) {
@@ -418,31 +441,40 @@ struct SessionView: View {
     }
 
     /* ONE button with a word: every action of the page that is not Done, Log details or Missed. */
-    private func moreMenu(_ w: Workout, _ mapping: Mapping) -> some View {
-        Menu {
-            moreEntries(w, mapping)
-        } label: {
-            Text("More")
+    private func moreMenu(_ w: Workout, _ mapping: Mapping, wide: Bool = false) -> some View {
+        Group {
+            if wide {
+                // 2.53: an equal half of the row it shares with Change.
+                Menu {
+                    moreEntries(w, mapping)
+                } label: {
+                    Text("More").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 30)
+                }
+                .buttonStyle(.bordered).tint(Theme.plan)
+            } else {
+                Menu {
+                    moreEntries(w, mapping)
+                } label: {
+                    Text("More")
+                }
+                .settingsButton(tint: Theme.plan)
+                .fixedSize()
+            }
         }
-        .settingsButton(tint: Theme.plan)
-        .fixedSize()
         .accessibilityIdentifier("session-more")
     }
 
     /*
      * The entries, in words, each with its old identifier. A missed session is gone for ever:
-     * no Move. Destructive last, in red: "Not done after all" (it still asks first).
+     * no Move (2.53: Move is in the Change button, which a missed or past session does not get). Destructive last, in red: "Not done after all" (it still asks first).
      */
     @ViewBuilder private func moreEntries(_ w: Workout, _ mapping: Mapping) -> some View {
-        let open = w.state != .done && !w.missed
         let sport = w.discipline.id
         Section {
-            if store.canLog, sport != "rest", open {
-                Button("Move to another day") { moving = true }
-                    .accessibilityIdentifier("session-move")
-            }
+            // 2.53: Move left More: it is in the one "Change" button beside it (Move · Swap · Shorten · Rest day),
+            // and only for a session of today or later. "Change" here was the edit page; it says so now.
             if store.canChangePlan {
-                Button("Change") { changing = true }
+                Button("Edit the session\u{2026}") { changing = true }
                     .accessibilityIdentifier("session-change")
                 Button("Repeat\u{2026}") { moreSheet = .repeatIt }
                     .accessibilityIdentifier("session-repeat")

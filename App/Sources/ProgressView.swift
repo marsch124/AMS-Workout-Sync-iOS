@@ -105,6 +105,7 @@ struct ProgressView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Progress").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
                         .accessibilityIdentifier("progress-title")
+                        .modifier(KeyAtTrailing253(page: .progress, tint: Theme.progress))   // 2.53 lane find: the "Key" button (KeySheet253.swift)
                     let breaks = BreakInfo.now(store)
                     let progress = store.progress
                     let facts = progress == nil ? nil : store.mapping.map { ProgressFacts.make(store, mapping: $0, breaks: breaks) }
