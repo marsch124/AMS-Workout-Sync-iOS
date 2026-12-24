@@ -15,8 +15,12 @@ final class DoneTable233UITests: XCTestCase {
         app.launchEnvironment["AMSWS_RESET"] = "1"
         app.launch()
         let any = app.descendants(matching: .any)
+        // 2.53: Table is in the More menu at the top right of Sessions.
+        let menu = any["sessions-menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 15))
+        menu.tap()
         let button = any["sessions-table"]
-        XCTAssertTrue(button.waitForExistence(timeout: 15))
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()
         XCTAssertTrue(any["done-table-row-0"].waitForExistence(timeout: 10))
         // 2.34: a heading sorts, the totals row and the Excel button are there.
@@ -25,6 +29,6 @@ final class DoneTable233UITests: XCTestCase {
         XCTAssertTrue(any["done-table-totals"].exists)
         XCTAssertTrue(any["done-table-excel"].exists)
         app.buttons["done-table-close"].tap()
-        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
     }
 }

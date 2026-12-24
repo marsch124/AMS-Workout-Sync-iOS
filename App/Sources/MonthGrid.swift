@@ -311,10 +311,12 @@ struct MonthChip: View {
                 switch look {
                 case .missed: Rectangle().fill(Color.clear).overlay(Hatch().stroke(sport, lineWidth: 1.2))
                 case .onBreak: Rectangle().fill(Theme.onBreak)
-                case .toDo, .done: Rectangle().fill(sport)   // the edge names the sport; the tick says done
+                // As everywhere (the Key): pale = to do, full colour = done.
+                case .toDo: Rectangle().fill(Theme.stillToDo(workout.discipline.id))
+                case .done: Rectangle().fill(sport)
                 }
             }
-            .frame(width: 3)
+            .frame(width: 4)
             .clipped()
         }
         .clipShape(shape)

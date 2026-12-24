@@ -2,7 +2,7 @@ import UIKit
 import XCTest
 
 /*
- * 2.50 (T15), iPad and Mac: Plan and Sessions are one page. One side row "Plan"; its switch List · Week · Month ·
+ * 2.50 (T15), iPad and Mac: Plan and Sessions are one page. One side row (named "Sessions" since 2.53, its identifier is still side-plan); its switch List · Week · Month ·
  * Year; List shows the list of sessions with its filter. Found by identifier only. Written and compiled; not run here.
  */
 final class PlanSwitch250UITests: XCTestCase {

@@ -81,6 +81,7 @@ struct ProgressView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Progress").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
                         .accessibilityIdentifier("progress-title")
+                        .modifier(KeyAtTrailing253(page: .progress, tint: Theme.progress))   // 2.53 lane find: the "Key" button (KeySheet253.swift)
                     // 2.50 (T3): the page starts with the season's hours, week by week (it was the At a glance page's chart).
                     let season = store.progress == nil ? nil : GlanceData.make(store)
                     if let season { GlanceChart(data: season, compact: !two) }

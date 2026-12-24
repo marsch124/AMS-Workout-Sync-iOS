@@ -33,7 +33,7 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["suggestion-headline"].waitForExistence(timeout: 2), "the card stayed")
         XCTAssertFalse(card.exists)
 
-        app.buttons["tab-settings"].tap()
+        app.buttons["today-settings"].tap()
         let row = app.buttons["settings-suggestions"]
         for _ in 0..<6 where !row.isHittable { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Settings has no Suggestions row")

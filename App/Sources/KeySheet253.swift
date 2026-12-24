@@ -194,3 +194,20 @@ struct NotReadLatelyMark253: View {
             .accessibilityHidden(true)
     }
 }
+
+/*
+ * The hook for a page whose title another lane owns (Progress, Body): ONE line after the title,
+ * `.modifier(KeyAtTrailing253(page: .progress, tint: Theme.progress))`. The title takes the page's
+ * width and keeps its place (left, or centred); "Key" stands at its right end, on its last line.
+ */
+struct KeyAtTrailing253: ViewModifier {
+    let page: KeyPage
+    var tint: Color = Theme.today
+    var centred = false
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
+            .overlay(alignment: .bottomTrailing) { KeyButton253(page: page, tint: tint).padding(.bottom, 4) }
+    }
+}

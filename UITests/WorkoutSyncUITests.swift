@@ -38,8 +38,8 @@ final class WorkoutSyncUITests: XCTestCase {
            copies, so a mis-tap must not be able to take them. */
     func testDeletingEveryPhotographAsksFirst() {
         let app = launch(canLog: true)
-        XCTAssertTrue(app.buttons["tab-settings"].waitForExistence(timeout: 15))
-        app.buttons["tab-settings"].tap()
+        XCTAssertTrue(app.buttons["today-settings"].waitForExistence(timeout: 15))
+        app.buttons["today-settings"].tap()
 
         // A settings row is a composite: its identifier reaches its children
         // too, so take the first rather than insisting on one.
@@ -59,8 +59,8 @@ final class WorkoutSyncUITests: XCTestCase {
            behind a toggle — so a silent refusal is visible. */
     func testSettingsSaysWhatHealthHandsOver() {
         let app = launch(garmin: true)
-        XCTAssertTrue(app.buttons["tab-settings"].waitForExistence(timeout: 15))
-        app.buttons["tab-settings"].tap()
+        XCTAssertTrue(app.buttons["today-settings"].waitForExistence(timeout: 15))
+        app.buttons["today-settings"].tap()
         // 2.50: Apple Health is set up from Settings › Connections.
         let connections = app.descendants(matching: .any)["settings-connections"]
         XCTAssertTrue(connections.waitForExistence(timeout: 10))
@@ -164,11 +164,8 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(app.buttons["tab-plan"].waitForExistence(timeout: 15))
         app.buttons["tab-plan"].tap()
 
-        // 2.50: All sits behind More.
-        let more = app.buttons["sessions-more"]
-        XCTAssertTrue(more.waitForExistence(timeout: 5))
-        more.tap()
-        let all = app.buttons["sessions-more-all"]
+        // 2.53: All is one of four filters in a row.
+        let all = app.buttons["sessions-filter-all"]
         XCTAssertTrue(all.waitForExistence(timeout: 5))
         all.tap()
 
@@ -268,23 +265,22 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertLessThan(line(containing: "7h 24m").frame.height, 40, "the morning line is meant to be a single row")
     }
 
-    /* 16. 2.50 (T11): the list offers Upcoming and Done with their counts; Missed and
-           All sit behind More, and the whole-plan bar is gone from this page. */
-    func testTheSessionsListHasTwoChoicesAndMore() {
+    /* 16. 2.53 (his pick): the list offers four filters in a row — Upcoming, Done, Missed, All — each with its
+           count; the whole-plan bar stays gone from this page (2.50). */
+    func testTheSessionsListHasFourFiltersInARow() {
         let app = launch()
         app.buttons["tab-plan"].tap()
 
         let done = app.buttons["sessions-filter-done"]
         XCTAssertTrue(done.waitForExistence(timeout: 10), "the Sessions list has no Done")
-        XCTAssertTrue(app.buttons["sessions-filter-upcoming"].exists)
-        XCTAssertFalse(app.buttons["sessions-filter-missed"].exists, "Missed is a choice of its own again")
+        for name in ["upcoming", "missed", "all"] {
+            XCTAssertTrue(app.buttons["sessions-filter-\(name)"].exists, "no \(name) filter")
+        }
         XCTAssertFalse(app.descendants(matching: .any)["sessions-bar"].exists, "the whole-plan bar is still on the list")
-        app.buttons["sessions-more"].tap()
-        XCTAssertTrue(app.buttons["sessions-more-missed"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["sessions-more-all"].exists)
+        XCTAssertFalse(app.buttons["sessions-more"].exists, "Missed and All are still behind More")
     }
 
-    /* 15. +1 in the Move sheet puts the session on tomorrow in one tap. The
+    /* 15. "Tomorrow" in the Change sheet (2.53; it was +1 in the Move sheet) puts the session on tomorrow in one tap. The
            move he makes most often, so it must not need the date wheel. */
     func testPlusOneMovesTheSessionToTomorrow() {
         let app = launch(canLog: true)
@@ -295,11 +291,16 @@ final class WorkoutSyncUITests: XCTestCase {
                        "the fixture must not already hold a run on the 17th")
         today.tap()
 
-        app.buttons["session-more"].tap()
-        app.buttons["Move to another day"].tap()
+        // 2.53: Move is in the one Change sheet; its quick button says "Tomorrow" and keeps its identifier.
+        let change = app.buttons["change-open-2026-09-16-run"]
+        XCTAssertTrue(change.waitForExistence(timeout: 10), "a session of today offers no Change")
+        change.tap()
         let plusOne = app.buttons["move-tomorrow"]
-        XCTAssertTrue(plusOne.waitForExistence(timeout: 10), "the Move sheet offers no +1")
+        XCTAssertTrue(plusOne.waitForExistence(timeout: 10), "the Change sheet offers no Tomorrow")
         plusOne.tap()
+        // The sheet says what it did, with Undo; Done closes it.
+        XCTAssertTrue(app.buttons["change-done-main"].waitForExistence(timeout: 5))
+        app.buttons["change-done-main"].tap()
 
         // The sheet closes onto the session's own screen, which carries none of
         // the day's rows; the Today tab, tapped while already on Today, goes
@@ -318,7 +319,7 @@ final class WorkoutSyncUITests: XCTestCase {
         run.tap()
 
         XCTAssertTrue(app.buttons["session-missed"].waitForExistence(timeout: 5), "a session to do offers Missed")
-        XCTAssertTrue(app.buttons["session-more"].exists, "a session to do offers More (Move is in it)")
+        XCTAssertTrue(app.buttons["session-more"].exists, "a session to do offers More")
         XCTAssertFalse(app.buttons["session-adjust"].exists, "Adjust is for a session already logged")
 
         app.buttons["session-done-as-planned"].tap()
@@ -391,7 +392,7 @@ final class WorkoutSyncUITests: XCTestCase {
 
         let title = app.staticTexts["settings-title"]
         XCTAssertFalse(title.exists && title.isHittable, "Settings is already on screen before its tab was tapped")
-        app.buttons["tab-settings"].tap()
+        app.buttons["today-settings"].tap()
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         let shown = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: title)
         wait(for: [shown], timeout: 5)

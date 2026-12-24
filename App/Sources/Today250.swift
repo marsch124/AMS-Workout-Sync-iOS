@@ -34,11 +34,9 @@ struct TodayDoneButton250: View {
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
                 Button { store.logAsPlanned(workout) } label: {
-                    HStack(spacing: 6) {
-                        Glyph(name: "icon-check", size: 14)
-                        // The planned length stays on it, as on the session's page: nothing is invented.
-                        Text("Done \u{00B7} \(formatDuration(planned))")
-                    }
+                    // 2.53 lane find: "Mark done · 35m", no tick — a tick before "Done" read as a status ("it is done already").
+                    // The planned length stays on it, as on the session's page: nothing is invented.
+                    Text("Mark done \u{00B7} \(formatDuration(planned))")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     .padding(.horizontal, inCard ? 14 : 18)
                     .frame(minHeight: inCard ? 34 : 38)

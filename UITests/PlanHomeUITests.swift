@@ -19,8 +19,8 @@ final class PlanHomeUITests: XCTestCase {
         app.launchEnvironment["AMSWS_RESET"] = "1"
         app.launch()
 
-        XCTAssertTrue(app.buttons["tab-settings"].waitForExistence(timeout: 15))
-        app.buttons["tab-settings"].tap()
+        XCTAssertTrue(app.buttons["today-settings"].waitForExistence(timeout: 15))
+        app.buttons["today-settings"].tap()
 
         let start = app.buttons["plan-move-in"]
         XCTAssertTrue(start.waitForExistence(timeout: 10), "Settings has no way to start the move")

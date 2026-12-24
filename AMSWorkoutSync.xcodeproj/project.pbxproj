@@ -240,6 +240,7 @@
 		CDD21ADA5CF5698A08BF5372 /* Body29WorkoutsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDDA160CDB65F23569E3E9B /* Body29WorkoutsUITests.swift */; };
 		CF2044C1DC2BB66227A6EB49 /* PlanChangeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8489D52D209D180EBB3BED9 /* PlanChangeUITests.swift */; };
 		CFB5629FD0291B55CE501A48 /* WorkoutSyncUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901F20941815D8CBD3B54485 /* WorkoutSyncUITests.swift */; };
+		D002BF46F5A30CD29D3B5795 /* Find253UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7B4526C4B60914E4C7839E /* Find253UITests.swift */; };
 		D104A1252A37F1ACC775AE76 /* RaceplanViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D629C2F6684AC76678CB07EF /* RaceplanViews.swift */; };
 		D171E15835B63110D0786D23 /* guide-notwell-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BCAF4DAC993064C45E056C38 /* guide-notwell-day.jpg */; };
 		D1B3CF6C1C812D872B5308CF /* ICloudUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95682B3A73FFB74EA927FA9E /* ICloudUITests.swift */; };
@@ -383,6 +384,7 @@
 		3BFFF43913961BBC438C16AF /* LogFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFormView.swift; sourceTree = "<group>"; };
 		3C6729FED8BCF92C80094274 /* ConnectionsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsPage.swift; sourceTree = "<group>"; };
 		3CD21785F71109598A32492D /* GarminMorningUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminMorningUITests.swift; sourceTree = "<group>"; };
+		3D7B4526C4B60914E4C7839E /* Find253UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Find253UITests.swift; sourceTree = "<group>"; };
 		3D7F4424E6C28ACF1B6CD0DC /* GearLimit230UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GearLimit230UITests.swift; sourceTree = "<group>"; };
 		3DD2BBE3B6BF41FAE08429C0 /* plan-done.xlsx */ = {isa = PBXFileReference; path = "plan-done.xlsx"; sourceTree = "<group>"; };
 		3E761F4FA612AABC7C820139 /* SessionEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionEditView.swift; sourceTree = "<group>"; };
@@ -653,6 +655,7 @@
 				659245A28A7F49B74B91F3D1 /* DoneTable233UITests.swift */,
 				3A190B1AB035CA6BDF46BF1F /* FavouritesUITests.swift */,
 				62546944BDC0F336DFE992B6 /* FeelNote210UITests.swift */,
+				3D7B4526C4B60914E4C7839E /* Find253UITests.swift */,
 				6250E17146FDA8B1E88FC553 /* GarminActivityUITests.swift */,
 				3CD21785F71109598A32492D /* GarminMorningUITests.swift */,
 				5E029A020B794AB3CDB66BA9 /* GarminTick217UITests.swift */,
@@ -1360,6 +1363,7 @@
 				0B8C957EC87FFD91130E22E4 /* DoneTable233UITests.swift in Sources */,
 				25373DDA23B843ADB5C10401 /* FavouritesUITests.swift in Sources */,
 				56849CD6E19D0F6E102E58A3 /* FeelNote210UITests.swift in Sources */,
+				D002BF46F5A30CD29D3B5795 /* Find253UITests.swift in Sources */,
 				EF8316DBAF2759355B4C2501 /* GarminActivityUITests.swift in Sources */,
 				1DAF8A7B8F008223FA81CAC4 /* GarminMorningUITests.swift in Sources */,
 				262052E7C125765E04FCCC17 /* GarminTick217UITests.swift in Sources */,

@@ -28,7 +28,7 @@ final class PlanMaker30UITests: XCTestCase {
     /* From Settings › Your plan (2.21, his ask): the plan maker's form, then a draft beside his plan, then one week of it. */
     func testMakingADraftFromThePlanPage() {
         let app = launch([:])
-        let tab = app.buttons["tab-settings"]
+        let tab = app.buttons["today-settings"]
         XCTAssertTrue(tab.waitForExistence(timeout: 15))
         tab.tap()
         let open = any(app, "plan-maker-open")
