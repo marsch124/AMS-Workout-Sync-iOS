@@ -195,7 +195,8 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
             let list = Reminders.schedule(sessions: self.sessions(store), today: store.today,
                                           nowMinutes: (c.hour ?? 0) * 60 + (c.minute ?? 0),
                                           settings: self.settings, paused: self.paused,
-                                          quietDays: CoachBreak253Now.quietDays())
+                                          quietDays: CoachBreak253Now.quietDays(),
+                                          device: Device.word)   // the last quiet notice names this device
             for r in list {
                 // A newer plan of the reminders has started: it lays its own, this one stops (no stale ones left behind).
                 guard !Task.isCancelled else { return }

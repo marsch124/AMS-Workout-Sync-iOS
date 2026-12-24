@@ -85,6 +85,128 @@ final class IllnessGate253Tests: XCTestCase {
         }
     }
 
+    // MARK: - second fix round (review 2, finding 3): the sentences that were still sent
+
+    func testAHighFeverStaysOnTheDeviceWithoutAFigure() {
+        for q in ["I have a high fever, can I train tomorrow?",
+                  "A very high fever since this morning, ride or rest?",
+                  "I had a bad fever, when can I run?",
+                  "High grade fever today, skip the swim?",
+                  "My fever is really high, should I rest?",
+                  "The fever was very high last night",
+                  "I have a high temperature, can I swim?",
+                  "My temperature is very high today",
+                  "Temperature 39.8 this morning, train?",
+                  "temp 40.1 tonight, can I run tomorrow?",
+                  "Fever of 39 or more since lunch"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .doctor, q)
+        }
+        // The other way: no high fever, a fever that is not high, a slight one, the weather's temperature.
+        for q in ["I had a fever last week, how do I start again?",
+                  "No high fever, just a cold, may I do an easy ride?",
+                  "My fever is not high, can I walk?",
+                  "A slight fever yesterday, when do I start?",
+                  "I had a fever, can I train again?"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .coach, q)
+        }
+        // His own temperature is a plain illness word, like fever.
+        for q in ["I have a temperature, can I train?", "I am running a temperature of 38, easy ride?", "The fever's gone, can I run?"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .coach, q)
+        }
+        for q in ["The temperature outside will be 40, should I ride early?",
+                  "High temperature on race day, how do I pace the run?",
+                  "The water temperature is 39 in the hot pool, fine for a swim?"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .open, q)
+        }
+    }
+
+    func testALongFeverStaysOnTheDeviceWhateverElseTheSentenceSays() {
+        // "no", "without", "stopped" somewhere else in the sentence no longer switch the check off.
+        for q in ["fever for five days and no appetite",
+                  "Fever for three days, no cough, can I run?",
+                  "I have had a fever for 4 days without getting better",
+                  "A fever for a week and I stopped training",
+                  "Fever again today, can I ride?",
+                  "The fever has come back",
+                  "My fever returned last night"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .doctor, q)
+        }
+        // Gone is said right beside the fever: a plain question for the Coach.
+        for q in ["The fever has been gone for three days, how do I start?",
+                  "No fever for three days now, can I run?",
+                  "Three days without a fever, how do I come back?",
+                  "I have not had a fever for four days, easy ride?",
+                  "Fever free for two days, what now?",
+                  "After the fever, can I train again?"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .coach, q)
+        }
+    }
+
+    func testAHeartThatSkippedOrRacedStaysOnTheDevice() {
+        for q in ["my heart skipped beats",
+                  "My heart skipped a beat on the run, is the plan too hard?",
+                  "Racing heart at rest, can I train?",
+                  "My heart was racing at rest last night",
+                  "My pulse raced while I was sitting",
+                  "I have an irregular heartbeat since Sunday",
+                  "Palpitations after the swim",
+                  "I felt extra beats on the bike",
+                  "My heart rhythm felt odd",
+                  "I nearly collapsed after the ride",
+                  "I feel dizzy when I stand up",
+                  "I think I am going to faint"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .doctor, q)
+        }
+        // A session he skipped or missed, and an ordinary heart-rate question, are asked as usual.
+        for q in ["I skipped Tuesday, what heart rate for Thursday\u{2019}s run?",
+                  "My resting heart rate jumped by 10, should I rest?",
+                  "My heart rate was too high on the run",
+                  "I missed the long ride. Which pulse zone for the next one?",
+                  "My pace collapsed after 10 km, was the start too fast?",
+                  "How do I beat my 10 km time?"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .open, q)
+        }
+    }
+
+    func testColdWaterIsNotAnIllness() {
+        for q in ["Is a cold water swim on Saturday a good idea?",
+                  "It was cold this morning, should I shorten the ride?",
+                  "How do I dress for a ride in the cold?",
+                  "My hands get cold on long rides"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .open, q)
+        }
+        for q in ["I have a cold, can I do the easy run?",
+                  "My cold is nearly gone, how do I start?",
+                  "Cold since Monday, may I swim?"] {
+            XCTAssertEqual(ClaudeAsk.gate(q), .coach, q)
+        }
+    }
+
+    func testAskAboutYourPlanReadsTheAppsIllnessRecordAndSaysSo() {
+        let plan = ClaudeAskPlan(today: "2030-01-09", phase: "Build, week 2", days: [ClaudeAskDay(day: "Thu 2030-01-10", sessions: "bike 45 min Z2")], zoneNames: ["Zone 1"])
+        // What the Coach is told while he rests, as the app makes it.
+        let coach = ["He is ill since Mon 7 Jan (he entered it himself, still running): no training until he says he is well. Propose no training.",
+                     CoachBreak253.goneRule, CoachBreak253.restCardRule]
+        let health = ClaudeAsk.healthLines(coach)
+        XCTAssertEqual(health.count, 2, "the rule about change cards is the Coach's alone: this page has no cards")
+        let ill = ClaudeAsk.request(question: "Can I do an easy spin tomorrow?", plan: plan, health: health).user
+        XCTAssertTrue(ill.contains(CoachBreak253.heading))
+        XCTAssertTrue(ill.contains("Propose no training."))
+        XCTAssertTrue(ill.contains(ClaudeAsk.askIllNote))
+        XCTAssertFalse(ill.contains(CoachBreak253.restCardRule))
+        XCTAssertTrue(ill.hasSuffix("His question: Can I do an easy spin tomorrow?"))
+        // Well: not a word about illness goes, exactly as before.
+        let well = ClaudeAsk.request(question: "Why 45?", plan: plan, health: ClaudeAsk.healthLines([])).user
+        XCTAssertFalse(well.contains(CoachBreak253.heading))
+        XCTAssertFalse(well.contains(ClaudeAsk.askIllNote))
+        XCTAssertEqual(well, ClaudeAsk.request(question: "Why 45?", plan: plan).user)
+        // The page says what it sends.
+        XCTAssertTrue(ClaudeAsk.sentWords.contains(ClaudeCoach.sentWhenIll))
+        // And the Coach's words promise only what the gate does.
+        XCTAssertFalse(ClaudeCoach.sentWords.contains("is never sent to Claude"))
+        XCTAssertTrue(ClaudeCoach.sentWords.contains("not every way of saying them"))
+    }
+
     func testThePlaceOfTheDoctorListComesFromOneConstant() {
         // The app's two fixed lines and both of Claude's instructions name the place in NotWellWords' words, never their own.
         for text in [ClaudeAsk.doctorLine, ClaudeAsk.doctorPointer, ClaudeAsk.system, ClaudeCoach.system] {

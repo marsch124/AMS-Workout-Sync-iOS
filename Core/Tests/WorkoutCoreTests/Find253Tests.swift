@@ -222,8 +222,26 @@ final class Find253Tests: XCTestCase {
         XCTAssertNil(refuse("2026-12-21", "2026-12-21"), "its words and length can still be mended")
         XCTAssertNil(refuse("2026-12-24", "2026-12-28"))
         XCTAssertEqual(refuse("2026-12-26", "2026-12-20"), SessionRules253.pastDayWords)
-        XCTAssertNil(refuse("2026-12-21", "2026-12-20", logged: true), "a done session's day may be corrected")
         XCTAssertNil(SessionRules253.dayStays(day: "2026-12-24", today: today, logged: false, missed: false))
+    }
+
+    func testEdit253ADonePassedSessionKeepsItsDayToo() {
+        // Monday's run passed and is done. Edit › Day = Thursday, then "Not done after all", left an open run on Thursday.
+        let today = "2026-12-24"
+        func refuse(_ from: String, _ to: String) -> String? {
+            SessionRules253.refuseDay(from: from, to: to, today: today, logged: true, missed: false)
+        }
+        XCTAssertEqual(SessionRules253.dayStays(day: "2026-12-21", today: today, logged: true, missed: false), SessionRules253.passedStaysWords,
+                       "the Edit page shows the day as words, no picker")
+        XCTAssertEqual(refuse("2026-12-21", "2026-12-28"), SessionRules253.passedStaysWords, "not to a later day")
+        XCTAssertNotNil(refuse("2026-12-21", "2026-12-20"), "nor to an earlier one: it has passed, it stays")
+        XCTAssertNil(refuse("2026-12-21", "2026-12-21"), "its words and length can still be mended")
+        // Done today, or done early on a coming day: the day is not past, it may still be corrected.
+        XCTAssertNil(SessionRules253.dayStays(day: "2026-12-24", today: today, logged: true, missed: false))
+        XCTAssertNil(refuse("2026-12-24", "2026-12-23"))
+        XCTAssertNil(refuse("2026-12-26", "2026-12-24"))
+        // The words are the same as for a passed session that is not done: one sentence for one thing.
+        XCTAssertEqual(SessionRules253.dayStays(day: "2026-12-21", today: today, logged: false, missed: false), SessionRules253.passedStaysWords)
     }
 
     func testTabs253TheSettingsLinkLeavesSettingsOpen() {

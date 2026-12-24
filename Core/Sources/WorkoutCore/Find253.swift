@@ -57,27 +57,35 @@ public enum SessionRules253 {
     public static func whyNot(day: String, today: String, logged: Bool, missed: Bool, isRest: Bool) -> String? {
         if isRest { return "A rest day has nothing to move." }
         if logged && !missed { return "This session is done. It stays on its day." }
-        if day < today { return "This day has passed. The session stays where it was." }
+        if day < today { return passedStaysWords }
         if missed { return "This session is marked missed. It stays on its day." }
         return nil
     }
 
     /*
      * "Edit the session…" and its day: the reason the day cannot be changed there, or nil when it can. A session
-     * that is past and not done (or marked missed) keeps its day, as on the Change sheet; everything else on the
-     * page can still be mended. One that is done may have its day corrected: nothing is caught up by that.
+     * whose day has passed keeps its day, done or not (and so does one marked missed), as on the Change sheet;
+     * everything else on the page can still be mended. Second fix round: a DONE passed session too — its day
+     * could be set to a later one and the session then taken back with "Not done after all", which left an open
+     * session on a later day: catching up by a side door. Only a session done today or on a coming day may
+     * still have its day corrected.
      */
     public static func dayStays(day: String, today: String, logged: Bool, missed: Bool) -> String? {
+        if day < today { return passedStaysWords }
         if logged && !missed { return nil }
         return whyNot(day: day, today: today, logged: logged, missed: missed, isRest: false)
     }
 
     /* Save on that page: why the new day is refused; nil when it may be saved (the same day always may). */
     public static func refuseDay(from day: String, to new: String, today: String, logged: Bool, missed: Bool) -> String? {
-        if new == day || (logged && !missed) { return nil }
+        if new == day { return nil }
         if let why = dayStays(day: day, today: today, logged: logged, missed: missed) { return why }
+        if logged && !missed { return nil }
         return canLand(on: new, today: today) ? nil : pastDayWords
     }
+
+    /* One sentence for a passed day, done or not. */
+    public static let passedStaysWords = "This day has passed. The session stays where it was."
 
     /* Said when a drag ends on a day that has passed. */
     public static let pastDayWords = "That day has passed. Pick today or a later day."

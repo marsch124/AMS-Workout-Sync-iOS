@@ -56,6 +56,8 @@ struct LogFormView: View {
     /* 2.53: the watch's activity that filled the boxes, and what it filled in. */
     @State private var fromGarmin: GarminActivitySummary?
     @State private var watchFilled: [String: String] = [:]
+    /* The unit the watch's distance came in (km, or m for a swim); nil when it filled no distance. */
+    @State private var watchUnit: String?
     /* 2.53: "Apple Health is not connected" is said once; after that it lives in Settings › Connections. */
     @AppStorage("log.healthOffSaid") private var healthOffSaid = false
     @State private var showHealthOff = false
@@ -410,7 +412,7 @@ struct LogFormView: View {
         let has = Set(fields.all.map(\.id))
         var filled: [String: String] = [:]
         if has.contains("actualDuration"), let t = entry.actualDuration { filled["actualDuration"] = t }
-        if has.contains("actualDistance"), let d = entry.actualDistance { filled["actualDistance"] = d; distanceUnit = entry.distanceUnit ?? distanceUnit }
+        if has.contains("actualDistance"), let d = entry.actualDistance { filled["actualDistance"] = d; distanceUnit = entry.distanceUnit ?? distanceUnit; watchUnit = distanceUnit }
         if has.contains("avgHr"), let hr = entry.avgHr { filled["avgHr"] = hr }
         for (id, v) in filled { values[id] = v }
         watchFilled = filled
@@ -467,9 +469,18 @@ struct LogFormView: View {
             var entry = LogForm.entry(from: changes, distanceUnit: distanceUnit)
             // The watch's numbers, saved as they came: the activity is used, so it marks no other session.
             // (While any of time, distance or pulse is still the watch's, and no other session took the activity meanwhile.)
-            if let fromGarmin, !adjusting, !NeighbourRules.garminIdsUsed(store.displayed).contains(fromGarmin.id),
-               ["actualDuration", "actualDistance", "avgHr"].contains(where: { !(watchFilled[$0] ?? "").isEmpty && values[$0] == watchFilled[$0] }) {
-                entry.tickedFrom = NeighbourRules.garminSource(fromGarmin)
+            var own: LogEntry?
+            if let fromGarmin, !adjusting, !NeighbourRules.garminIdsUsed(store.displayed).contains(fromGarmin.id) {
+                let kept = LogHand253.stillWatch(values: values, watch: watchFilled, unit: distanceUnit, watchUnit: watchUnit)
+                let source = NeighbourRules.garminSource(fromGarmin)
+                let parts = LogHand253.entries(changes: changes, kept: kept, distanceUnit: distanceUnit, source: source)
+                if store.planLivesHere, parts.count == 2 {
+                    // A number he corrected, his effort and his note are his own hand: they travel right after the
+                    // watch's boxes, so each keeps its own time (LogHand253).
+                    entry = parts[0]; own = parts[1]
+                } else if !kept.isEmpty {
+                    entry.tickedFrom = source
+                }
             }
             // 2.49: a session logged with details for the first time is "Marked done" on Today, with Undo;
             // a correction of one already done is not a new action. Saved with the watch's numbers it is
@@ -479,6 +490,7 @@ struct LogFormView: View {
                                            today: store.today)
             }
             store.log(workout, entry)
+            if let own { store.log(workout, own) }
             saved = true
             dismiss()
         }

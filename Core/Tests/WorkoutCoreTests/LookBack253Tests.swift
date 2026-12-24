@@ -91,7 +91,9 @@ final class LookBack253Tests: XCTestCase {
         XCTAssertEqual(LookBack.chip("Missed", plan, today: today, breakDays: breakDays), 2)
         XCTAssertEqual(soFar.missed, 2)
         XCTAssertEqual(soFar.planned - soFar.done, soFar.missed)
-        XCTAssertEqual([soFar.planned, soFar.done, soFar.doneInBreak, soFar.passedInBreak], [8, 6, 1, 2])
+        // Planned = every session outside the break with an outcome: 7 done (one of them today) and the 2 missed.
+        XCTAssertEqual([soFar.planned, soFar.done, soFar.doneInBreak, soFar.passedInBreak], [9, 7, 1, 2])
+        XCTAssertEqual(soFar.done + soFar.doneInBreak, soFar.doneAll, "the sentence and the Done figure are one number")
         // The same rule behind the ★ tile: the ★ run that passed while ill is not due and not missed.
         let keys = LookBack.keys(plan, today: today, breakDays: breakDays)
         XCTAssertEqual([keys.done, keys.due, keys.missed], [1, 2, 1])
@@ -100,6 +102,28 @@ final class LookBack253Tests: XCTestCase {
         XCTAssertEqual(LookBack.soFar(plan, today: today, breakDays: []).missed, 4)
         XCTAssertEqual(LookBack.keys(plan, today: today, breakDays: []).missed, 2)
         XCTAssertNil(LookBack.chip("Upcoming", plan, today: today, breakDays: breakDays))
+    }
+
+    func testSoFarNeverShowsTwoNumbersForMissedOrDone() throws {
+        // He marks TODAY's open session missed: "missed" counts it at once — and so does "N of M planned sessions were done".
+        var marked = plan
+        let i = try XCTUnwrap(marked.firstIndex { $0.dayKey >= today && !LookBack.isDone($0) && LookBack.isSession($0) })
+        marked[i] = session(today, "run", planned: 40, missed: true)
+        for (name, p) in [("as it stands", plan), ("today marked missed", marked)] {
+            for days in [breakDays, []] {
+                let s = LookBack.soFar(p, today: today, breakDays: days)
+                XCTAssertEqual(s.planned - s.done, s.missed, "\(name): planned less done is the Missed figure")
+                XCTAssertEqual(s.done + s.doneInBreak, s.doneAll, "\(name): done outside and inside a break is the Done figure")
+                XCTAssertEqual(s.missed, LookBack.chip("Missed", p, today: today, breakDays: days), name)
+            }
+        }
+        let before = LookBack.soFar(plan, today: today, breakDays: breakDays), after = LookBack.soFar(marked, today: today, breakDays: breakDays)
+        XCTAssertEqual(after.missed, before.missed + 1)
+        XCTAssertEqual(after.planned, before.planned + 1, "the session he marked missed today is planned too")
+        XCTAssertEqual(after.done, before.done)
+        // A coming session without a mark has no outcome yet: in neither number.
+        let open = plan + [session("2031-04-20", "bike", planned: 60)]
+        XCTAssertEqual(LookBack.soFar(open, today: today, breakDays: breakDays), before)
     }
 
     func testThisWeeksSportRowsAddUpToTheLineAboveThem() {

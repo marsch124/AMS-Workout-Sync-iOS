@@ -58,7 +58,7 @@ struct SessionEditView: View {
                             intensity: zone.trimmingCharacters(in: .whitespacesAndNewlines),
                             purpose: purpose, isKey: isKey)
     }
-    /* 2.53: a session that is past and not done keeps its day (Core SessionRules253.dayStays); the reason, or nil. */
+    /* 2.53: a session whose day has passed keeps its day, done or not (Core SessionRules253.dayStays); the reason, or nil. */
     private var dayStays: String? {
         guard let key, let w = store.workout(key) else { return nil }
         return SessionRules253.dayStays(day: w.dayKey, today: store.today, logged: w.logged, missed: w.missed)

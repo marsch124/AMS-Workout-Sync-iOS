@@ -57,9 +57,17 @@ final class ClaudeAskModel: ObservableObject {
         await send(question, plan: ClaudeAsk.plan(book: book, today: today))
     }
 
+    /*
+     * 2.53, second fix round: this door knows what the Coach knows. While the app has him ill, resting or on the
+     * way back, Claude reads the app's own record with the question (so "an easy spin tomorrow?" is answered
+     * inside it), and the app's doctor line stands under the answer — the same state and the same line as on
+     * the Coach page (CoachBreak253Now).
+     */
     private func send(_ question: String, plan: ClaudeAskPlan) async {
         let client = ClaudeClient.shared
-        let request = ClaudeAsk.request(question: question, plan: plan)
+        let health = ClaudeAsk.healthLines(CoachBreak253Now.coachLines())
+        let pointer = CoachBreak253Now.needsDoctorLine()
+        let request = ClaudeAsk.request(question: question, plan: plan, health: health)
         busy = true
         let result = await client.run(kind: "ask", label: "Answered a question", detail: String(question.prefix(80)),
                                       body: ClaudeAsk.body(system: request.system, user: request.user),
@@ -67,7 +75,8 @@ final class ClaudeAskModel: ObservableObject {
         busy = false
         switch result {
         case .answer(let answer):
-            keep(ClaudeAskItem(at: Date(), question: question, answer: answer))
+            let under = pointer && !answer.contains(ClaudeAsk.doctorPointer) ? "\n\n" + ClaudeAsk.doctorPointer : ""
+            keep(ClaudeAskItem(at: Date(), question: question, answer: answer + under))
             text = ""
         case .notPassed:
             message = ClaudeAsk.didNotPass
