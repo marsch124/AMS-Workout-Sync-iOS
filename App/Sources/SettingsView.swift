@@ -127,7 +127,7 @@ struct SettingsView: View {
                         SectionHeading(text: "Waiting to sync")
                         if store.queue.isEmpty {
                             SettingsRow(title: "Nothing waiting",
-                                        sub: store.syncing ? "Sending…" : "Everything logged on this phone is in Dropbox")
+                                        sub: store.syncing ? "Sending…" : "Everything logged on this \(Device.word) is in Dropbox")
                         } else {
                             ForEach(store.queue) { q in
                                 SettingsRow(title: q.extra.map { Extras.activity($0.activity).label

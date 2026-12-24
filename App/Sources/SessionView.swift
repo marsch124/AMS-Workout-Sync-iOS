@@ -29,6 +29,11 @@ struct SessionView: View {
         && moreSheet == nil && !poolOpen && notWell == nil }
     @ObservedObject private var neighbours = Neighbours.shared
 
+    /* Pictures: the choice the Change sheet opens on (AMSWS_MOVE=swap|shorten|rest; anything else is Move). */
+    private static var debugChangeKind: ChangeKind253 {
+        ChangeKind253(rawValue: ProcessInfo.processInfo.environment["AMSWS_MOVE"] ?? "") ?? .move
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
@@ -359,10 +364,11 @@ struct SessionView: View {
                 }).environmentObject(store)
             }
         }
-        // 2.53: the one Change sheet (Move · Swap · Shorten · Rest day). Only the picture switch AMSWS_MOVE opens it from here.
+        // 2.53: the one Change sheet (Move · Swap · Shorten · Rest day). Only the picture switch AMSWS_MOVE opens it from
+        // here; AMSWS_MOVE=swap|shorten|rest opens it on that choice.
         .sheet(isPresented: $moving) {
             if let w = store.workout(key) {
-                ChangeSheet253(workout: w).environmentObject(store)
+                ChangeSheet253(workout: w, start: Self.debugChangeKind).environmentObject(store)
             }
         }
         .alert("Mark this session as missed?", isPresented: $askingMissed) {
