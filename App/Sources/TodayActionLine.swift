@@ -56,8 +56,9 @@ final class TodayActionLog: ObservableObject {
         record(TodayAction(day: today, kind: .missed, subject: w.key, name: name(w)))
     }
 
-    func notDone(_ w: Workout, today: String) {
-        record(TodayAction(day: today, kind: .notDone, subject: w.key, name: name(w)))
+    /* `restAgain`: the session turns back into the rest day it was (a session the watch had brought back), so there is nothing to open. */
+    func notDone(_ w: Workout, today: String, restAgain: Bool = false) {
+        record(TodayAction(day: today, kind: .notDone, subject: w.key, name: name(w), detail: restAgain ? TodayActions.restAgainDetail : nil))
     }
 
     func moved(_ w: Workout, to day: String, today: String, changeID: String? = nil) {

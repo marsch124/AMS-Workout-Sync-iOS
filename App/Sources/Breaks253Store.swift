@@ -48,6 +48,8 @@ struct BackNow: Equatable {
     /* Fix round (14b): it waits because the look at Garmin ended without an answer. */
     var garminSilent = false
     var stopped = false
+    /* Fix round 2: he took the lighter days of this return back; the set is only offered ("Make the days lighter now"). */
+    var offered = false
     /* The before → after lines of the lighter days still ahead, and the sets they belong to. */
     var rows: [BackRow253] = []
     var standing: [String] = []
@@ -158,6 +160,14 @@ struct BreakEntrySheet253: View {
                         .accessibilityIdentifier("break-from")
                     Toggle("Still running", isOn: $running).tint(Theme.today)
                         .accessibilityIdentifier("break-running")
+                    // Fix round 2: "Still running" with a session after the first day cannot stay. The sheet says why,
+                    // before he saves — never a silent change afterwards.
+                    if running, let f = dayKey(from), let session = keeper.firstSession(after: f) {
+                        Text(Breaks253.cannotRunWords(session: session))
+                            .font(.footnote).foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("break-running-ends")
+                    }
                     if !running {
                         DatePicker("To", selection: $to, in: from...todayDate, displayedComponents: .date)
                             .accessibilityIdentifier("break-to")

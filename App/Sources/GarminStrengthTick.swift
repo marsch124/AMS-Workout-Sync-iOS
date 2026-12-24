@@ -45,12 +45,22 @@ enum GarminStrengthTick {
      * this and says "Garmin did not answer." with its button "Make the days lighter now".
      */
     private(set) static var lastLookFailed = false
+    /*
+     * Fix round 2: "Garmin did not answer" is true only while a Garmin key is saved here. Before, the line
+     * stayed for good after he removed the key in Settings: no look runs without a key, so nothing ever
+     * cleared it, and the lighter days were never made by themselves until the app was started anew.
+     * A later look that is answered clears it too (in `run`).
+     */
+    static var silentForBack: Bool {
+        guard GarminKey.isSaved else { lastLookFailed = false; return false }
+        return lastLookFailed
+    }
     static var settledForBack: Bool {
         guard GarminKey.isSaved else { return true }
         guard let at = lastSettled else { return false }
         // A look without an answer stays settled until one is answered (the card then says "Garmin did not answer."
         // and keeps asking, once a minute at most) — so the card and the question do not come and go.
-        if lastLookFailed { return true }
+        if silentForBack { return true }
         let age = Date().timeIntervalSince(at)
         return age >= 0 && age < 15 * 60
     }
@@ -67,7 +77,7 @@ enum GarminStrengthTick {
             return
         }
         if !GarminKey.isFake, let last = UserDefaults.standard.object(forKey: lastKey) as? Date,
-           Date().timeIntervalSince(last) < readEvery, Date() >= last { lastSettled = last; return }
+           Date().timeIntervalSince(last) < readEvery, Date() >= last { lastSettled = last; lastLookFailed = false; return }
         running = true
         defer { running = false }
         let day = store.today

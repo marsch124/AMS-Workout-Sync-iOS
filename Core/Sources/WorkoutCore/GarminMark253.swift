@@ -207,7 +207,8 @@ public enum GarminMark {
     public static let backWhy = BackPlan253.whyPrefix + "you did this session, so it is back in your plan"
 
     /* The name of that change: made from the session, so two devices that bring it back write the same line. */
-    public static func backID(_ session: String) -> String { "back253done#" + session }
+    static let backPrefix = "back253done#"
+    public static func backID(_ session: String) -> String { backPrefix + session }
 
     /*
      * A mark for one of `rested`: the session is back as it was, at the WATCH's length (the lighter plan
@@ -230,6 +231,58 @@ public enum GarminMark {
                                      after: c.after, why: c.why, undo: c.undo, afterDay: c.afterDay, logAt: c.logAt)
         book = copy
         return backID(mark.key)
+    }
+
+    /*
+     * Fix round 2 (second reviewer, finding 5): he says a brought-back session was not done after all. It
+     * turns back into the rest it was ("Rest (lighter days)") — in the plan itself, so every door does the
+     * same (Today's Undo, More › Not done after all, the Undo of a one-tap Done) and one save holds both
+     * the log taken out and the session at rest again.
+     *
+     *   · The bring-back still stands and is the newest change of the session: it is taken back the usual way.
+     *   · The bring-back is already taken back but the session still stands open as it was brought back —
+     *     two devices each brought it back before they met, he said "not done" on one, and the other's
+     *     later copy of the session won the join: it is laid at rest again here, with a new mark, so the
+     *     same plan comes out whichever device he tapped on.
+     * A session that is done or marked missed, one he changed himself since, and one that was never
+     * brought back are left exactly as they are. True when the plan changed.
+     */
+    @discardableResult
+    public static func restAgain(_ key: String, in book: inout PlanBook, now: Date = Date()) -> Bool {
+        guard let c = book.changes.first(where: { $0.id == backID(key) }), let i = book.sessions.firstIndex(where: { $0.key == key }) else { return false }
+        let w = book.sessions[i]
+        guard !Plan.isLogged(w.results), !w.missed, w.discipline.id != "rest" else { return false }
+        if !c.undone {
+            guard book.canUndo(c.id) else { return false }
+            var copy = book
+            guard (try? copy.undo(c.id, now: now)) != nil else { return false }
+            book = copy
+            return true
+        }
+        // Taken back already, and the session stands open all the same. Only while the lighter days' own change
+        // is still the newest one standing on it (nothing of his since), and it reads as the session brought back.
+        guard var rest = c.undo, rest.discipline.id == "rest",
+              let newest = book.changes.last(where: { $0.key == key && !$0.undone }), BackPlan253.setKey(of: newest.id) != nil,
+              let was = newest.undo, was.discipline.id == w.discipline.id, was.title == w.title else { return false }
+        rest.results = w.results
+        rest.loggedInSheet = false
+        rest.logged = false
+        rest.missed = false
+        rest.pending = nil
+        rest.pendingMove = nil
+        if w.dayKey != rest.dayKey { rest = rest.on(w.date, w.dayKey) }
+        book.sessions[i] = rest
+        book.sessions = PlanBook.inOrder(book.sessions)
+        book.stamps[key] = book.mark(key, now: now)
+        return true
+    }
+
+    /* The sessions `restAgain` would lay at rest now without his tap: only the two-device case above. */
+    public static func standingOpenAfterTakenBack(in book: PlanBook) -> [String] {
+        book.changes.filter { $0.id.hasPrefix(backPrefix) && $0.undone }.map(\.key).filter { key in
+            var copy = book
+            return restAgain(key, in: &copy)
+        }
     }
 
     // MARK: what a mark writes

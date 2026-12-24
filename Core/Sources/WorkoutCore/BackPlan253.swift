@@ -58,6 +58,11 @@ public struct BackSet253: Equatable, Sendable {
     public var to: String
     /* Sessions in these days he changed himself: left as they are. */
     public var kept: [String]
+    /*
+     * Fix round 2: he took the lighter days of this very return back, so they are never made by themselves
+     * again — the set is only OFFERED ("Make the days lighter now" on the Welcome back card) and made by his tap.
+     */
+    public var offered = false
 
     public init(kind: Kind, key: String, moves: [Move], title: String, why: String, from: String, to: String, kept: [String]) {
         self.kind = kind; self.key = key; self.moves = moves; self.title = title; self.why = why
@@ -75,7 +80,21 @@ public struct BackFacts253: Equatable, Sendable {
     public var own: Set<String> = []
     /* Sessions a standing set has already made lighter: never cut twice. */
     public var lightened: Set<String> = []
+    /* Fix round 2. Set → the day it was made (the newest of its lines, by this device's calendar). */
+    public var madeOn: [String: String] = [:]
+    /* Sets with a line that was taken back. */
+    public var tookBack: Set<String> = []
+    /* Set → the last day one of its lines still stands on. */
+    public var standsUntil: [String: String] = [:]
     public init() {}
+
+    /*
+     * He took this set back: a line of it was taken back, and none still stands on `today` or later.
+     * (His Undo leaves the days that have passed as he lived them, so lines on past days may stand.)
+     */
+    public func takenBack(_ set: String, today: String) -> Bool {
+        tookBack.contains(set) && (standsUntil[set] ?? "") < today
+    }
 }
 
 /* One line of the before → after page. */
@@ -146,6 +165,9 @@ public enum BackPlan253 {
     /* Fix round: the look at Garmin ended without an answer (no internet, or its key was refused). */
     public static let garminSilent = "Garmin did not answer. The app cannot yet see what you trained while away."
     public static let undoneLine = "You took the lighter days back. Your plan is as it was."
+    /* Fix round 2: on the Welcome back card after his Undo, above the button "Make the days lighter now". */
+    public static let offeredLine = "The coming days are as planned. One tap makes them lighter."
+    public static let lightenNowButton = "Make the days lighter now"
     public static let goneLine = "They are gone, not owed. Nothing to make up."
     public static let nothingToLighten = "No session in the coming days needed a change."
 
@@ -272,10 +294,18 @@ public enum BackPlan253 {
     public static func facts(_ book: PlanBook) -> BackFacts253 {
         var f = BackFacts253()
         var newest: [String: PlanChange] = [:]
+        var dayOf: [String: String]?
         for c in book.changes {
             if let set = setKey(of: c.id) {
                 f.applied.insert(set)
-                if !c.undone { f.live[set, default: []].append(c.id) }
+                f.madeOn[set] = max(f.madeOn[set] ?? "", PlanView.todayKey(c.at))
+                if c.undone {
+                    f.tookBack.insert(set)
+                } else {
+                    f.live[set, default: []].append(c.id)
+                    if dayOf == nil { dayOf = Dictionary(book.sessions.map { ($0.key, $0.dayKey) }, uniquingKeysWith: { a, _ in a }) }
+                    if let day = dayOf?[c.key] { f.standsUntil[set] = max(f.standsUntil[set] ?? "", day) }
+                }
             }
             if !c.undone { newest[c.key] = c }
         }
@@ -483,8 +513,37 @@ public enum BackPlan253 {
             }
             for s in left where s.id != keep?.id { moves.append(.drop(session: s.id)); gone.insert(s.id) }
         }
-        return finish(kind: .away, key: "away|" + r.lastBefore, moves: moves, tests: testDrops(input, from: today, to: all.last ?? today),
-                      title: "Lighter days after \(away) days away", why: why, from: today, to: all.last ?? today, input: input, facts: facts)
+        let name = awayName(r, facts, today: today)
+        var set = finish(kind: .away, key: name.key, moves: moves, tests: testDrops(input, from: today, to: all.last ?? today),
+                         title: "Lighter days after \(away) days away", why: why, from: today, to: all.last ?? today, input: input, facts: facts)
+        set?.offered = name.offered
+        return set
+    }
+
+    /*
+     * The name of the days-away set for this return — the same on every device.
+     *
+     * "away|<last session before>" as long as no set was made for these days away. A name that was ever
+     * made is never made again, also when he took it back. Fix round 2 (second reviewer, finding 6): that
+     * left the day he REALLY came back with nothing and no button. Example (invented): last session
+     * 12 Dec, he opens the app on 21 Dec (lighter days made), takes them back on 22 Dec, trains on 25 Dec.
+     *   · He took the newest set of these days away back, and his first session back is later than the
+     *     day that set was made: a new return. Its own set, named with the first day back
+     *     ("away|12 Dec|back25 Dec"), made by itself like any first one.
+     *   · He took it back and the same return still runs: never by itself again, but offered — a fresh
+     *     name ("…|again1", "…|again2") that only his tap on "Make the days lighter now" makes.
+     *   · The newest set still stands: that name (it is in the change list, so nothing is due).
+     */
+    static func awayName(_ r: Return253, _ facts: BackFacts253, today: String) -> (key: String, offered: Bool) {
+        let base = "away|" + r.lastBefore
+        let family = facts.applied.filter { $0 == base || $0.hasPrefix(base + "|") }
+        guard let newest = family.max(by: { a, b in
+            let x = facts.madeOn[a] ?? "", y = facts.madeOn[b] ?? ""
+            return x != y ? x < y : (a.count != b.count ? a.count < b.count : a < b)
+        }) else { return (base, false) }
+        guard facts.takenBack(newest, today: today) else { return (newest, false) }
+        if let back = r.firstBack, back > (facts.madeOn[newest] ?? "") { return (base + "|back" + back, false) }
+        return (base + "|again\(family.count)", true)
     }
 
     // MARK: into the plan, and back out

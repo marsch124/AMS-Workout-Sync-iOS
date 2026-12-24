@@ -52,8 +52,13 @@ final class CoachBreak253Tests: XCTestCase {
         XCTAssertTrue(cold[0].hasPrefix("He has a cold since Thu 7 Feb"), cold[0])
         XCTAssertFalse(cold.joined().contains("Travel"))
         let flu = TrainingBreak(id: "t3", kind: .ill, from: "2030-01-28", to: "2030-02-03")
+        // Fix round 2: for 7 days after its last day he is "coming back" (FixE253Tests); from the 8th day it is only listed.
+        XCTAssertEqual(CoachBreak253.lines(health: RBHealthTaps(), entered: [flu], today: "2030-02-11"),
+                       ["His illness breaks of the last 30 days: Ill \u{00B7} 28 Jan\u{2013}3 Feb (7 days).", CoachBreak253.goneRule])
         let lines = CoachBreak253.lines(health: RBHealthTaps(), entered: [flu], today: "2030-02-08")
-        XCTAssertEqual(lines, ["His illness breaks of the last 30 days: Ill \u{00B7} 28 Jan\u{2013}3 Feb (7 days).", CoachBreak253.goneRule])
+        XCTAssertEqual(lines, ["He was ill until Sun 3 Feb (he entered it himself) and is coming back: treat the days until Sun 10 Feb as the first week back, easy and no longer than planned.",
+                               "His illness breaks of the last 30 days: Ill \u{00B7} 28 Jan\u{2013}3 Feb (7 days).",
+                               CoachBreak253.goneRule, CoachBreak253.lighterCardRule, CoachBreak253.noTestRule])
         let stop = CoachBreak253.lines(health: RBHealthTaps(stopSignSince: "2030-02-06"), today: "2030-02-08")
         XCTAssertTrue(stop[0].hasPrefix("The Stop sign is on since Wed 6 Feb"), stop[0])
         XCTAssertTrue(stop.contains(CoachBreak253.restCardRule))

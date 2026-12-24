@@ -96,7 +96,7 @@ struct TodayView: View {
             IllnessStatusArea(open: $wayBackOpen) { header(view, today) }
             PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
             // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
-            if keeper.back.returned != nil || keeper.back.tests != nil { WelcomeBackCard253() }
+            if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 

@@ -111,12 +111,6 @@ final class SuggestionKeeper: ObservableObject {
                 DispatchQueue.main.async { self.check(.morning) }
             }
             .store(in: &bag)
-        // Fix round: the morning answers arriving (from iCloud too) let a kept "well since" day be read again (repairWellDay, in refreshBack).
-        Diary.shared.$feel
-            .dropFirst()
-            .map { _ in () }
-            .sink { [weak self] _ in DispatchQueue.main.async { self?.refreshBack() } }
-            .store(in: &bag)
         // Back to the front in the morning with Today already open: it does not "appear" again.
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in self?.todayAppeared() }
@@ -592,9 +586,44 @@ final class SuggestionKeeper: ObservableObject {
     /* A break he entered or changed; `old` is the one it replaces. Shared with his other devices. */
     func saveBreak(_ b: TrainingBreak, replacing old: TrainingBreak? = nil) {
         guard readable else { return }
-        keep.breaks = Breaks253.join(keep.breaks, [Breaks253.entered(b, replacing: old, today: today, now: Date())])
+        let saved = Breaks253.entered(b, replacing: old, today: today, now: Date())
+        keep.breaks = Breaks253.join(keep.breaks, [saved])
+        // Fix round 2: saved as "Still running" with a session after its first day. The sheet has just told him
+        // why it ends (Breaks253.cannotRunWords), so Today does not say it a second time.
+        if saved.to == nil, let first = firstSession(after: saved.from) {
+            keep.said["breakend|\(saved.id)|\(first)"] = Date(timeIntervalSince1970: 1)
+        }
         shareNotes()
         refreshBack()
+    }
+
+    /* His first counted session after `day`, as far as this device knows (the break's sheet says why "Still running" will not stay). */
+    func firstSession(after day: String) -> String? {
+        guard readable, let done = keep.health.done else { return nil }
+        return Breaks253.firstSession(after: day, done: done.days, today: today)
+    }
+
+    /*
+     * Fix round 2 (second reviewer, finding 4): a break ended by itself. ONE quiet line on Today, on the day
+     * the app saw it and the day after (a device he opens only the next morning still says it), with
+     * "Change" (the Breaks page). The moment is kept in the shared notes, so every device counts from the
+     * same day and the line never comes back later.
+     */
+    var breakEndedNote: String? {
+        #if DEBUG
+        // AMSWS_BREAK_ENDED=1: the line with an invented day, for the picture.
+        if ProcessInfo.processInfo.environment["AMSWS_BREAK_ENDED"] != nil {
+            return Breaks253.endedWords(TrainingBreak(id: "sample", kind: .ill, from: PlanView.addDays(today, -4), to: PlanView.addDays(today, -1), endedBy: today))
+        }
+        #endif
+        guard readable else { return nil }
+        let t = today
+        return keep.breaks.sorted { ($0.to ?? "", $0.id) > ($1.to ?? "", $1.id) }.lazy.compactMap { b -> String? in
+            guard let key = Breaks253.endedKey(b), let at = self.keep.said[key] else { return nil }
+            let told = PlanView.todayKey(at)
+            guard told == t || PlanView.addDays(told, 1) == t else { return nil }
+            return Breaks253.endedWords(b)
+        }.first
     }
 
     /*
@@ -645,33 +674,10 @@ final class SuggestionKeeper: ObservableObject {
         return true
     }
 
-    /*
-     * Fix round (finding 3): a "well since" day kept from before 2.53 can be a day he answered Not well
-     * (2.52 took any day). It is read again by the rule new taps follow (RuleBook.repairedWellDay), once
-     * per kept day, and the day put right is shared like a tap — so the steps of the way back are not
-     * early on any device. One line says what changed.
-     */
-    private func repairWellDay() {
-        guard readable, let ill = keep.health.illSince, let free = keep.health.symptomFreeSince,
-              keep.said["wellfix|\(ill)|\(free)"] == nil, keep.illStamp.at.timeIntervalSince1970 > 0,
-              let well = RuleBook.repairedWellDay(keep.health, notWellDays: notWellDays,
-                                                  saidBy: PlanView.todayKey(keep.illStamp.at), today: today) else { return }
-        let was = keep.pause
-        keep.health.symptomFreeSince = well
-        keep.said["wellfix|\(ill)|\(well)"] = Date()
-        tapsChanged(from: was)
-        lastCheck = nil
-        if backNotice == nil {
-            backNotice = "You answered Not well on \(ReturnLadder.dayWords(PlanView.addDays(well, -1))), so your first well day is now \(ReturnLadder.dayWords(well))."
-        }
-    }
-
     func removeBreak(_ b: TrainingBreak) {
         guard readable else { return }
-        var gone = b
-        gone.removed = true
-        gone.at = Date()
-        keep.breaks = Breaks253.join(keep.breaks, [gone])
+        // Fix round 2: stamped later than the version it replaces also with this clock behind, and marked as his own hand.
+        keep.breaks = Breaks253.join(keep.breaks, [Breaks253.removed(b, now: Date())])
         shareNotes()
         refreshBack()
     }
@@ -713,7 +719,6 @@ final class SuggestionKeeper: ObservableObject {
             return
         }
         #endif
-        repairWellDay()
         guard readable, let store, let book = store.book, store.canChangePlan, var input = input(.morning) else {
             if back != BackNow() { back = BackNow() }
             return
@@ -721,9 +726,22 @@ final class SuggestionKeeper: ObservableObject {
         let today = store.today
         let done = RBDoneDays(days: BackPlan253.doneDays(input), asOf: today)
         if keep.health.done != done { keep.health.done = done }
-        // Fix round (finding 8): a break entered as "Still running" ends the day before his first session after it began.
-        let ended = Breaks253.endedBySession(keep.breaks, done: done.days, today: today, now: Date())
-        if !ended.isEmpty { keep.breaks = Breaks253.join(keep.breaks, ended) }
+        // Fix round 2 (5c): two devices each brought a rested session back before they met, and he said "not done"
+        // on one of them. The join can leave it open; it is laid at rest again here, on whichever device sees it.
+        let open = GarminMark.standingOpenAfterTakenBack(in: book).filter { !store.isWaiting($0) }
+        if !open.isEmpty, store.changeByTheApp({ book in
+            var changed = false
+            for key in open where GarminMark.restAgain(key, in: &book) { changed = true }
+            return changed
+        }) { return }   // the plan changed: this is looked at again with it
+        // A break entered as "Still running" ends the day before his first session after it began (fix round 1, finding 8).
+        // Fix round 2: the end is the app's own and never stands over his hand; when that session is taken back the
+        // break runs again (Breaks253.settled). Said once, on the day it ended (breakEndedNote).
+        let ended = Breaks253.settled(keep.breaks, done: done.days, today: today, caughtUp: cloudCaughtUp)
+        if !ended.isEmpty {
+            keep.breaks = Breaks253.join(keep.breaks, ended)
+            for b in ended { if let key = Breaks253.endedKey(b), keep.said[key] == nil { keep.said[key] = Date() } }
+        }
         // Fix round (finding 12): illnesses that are over, kept before this version on this device only, go into the shared note.
         if keepOldIllnesses() || !ended.isEmpty { shareNotes() }
         input.health = keep.health
@@ -736,11 +754,17 @@ final class SuggestionKeeper: ObservableObject {
         var plan = book
         // Fix round (14b): the look at Garmin ended without an answer. The lighter days are then not made by
         // themselves (what he trained while away may still be unmarked); the card says so, with his own button.
-        let garminSilent = GarminStrengthTick.settledForBack && GarminStrengthTick.lastLookFailed
+        // Fix round 2: only while a Garmin key is saved here, and only until a look is answered (silentForBack).
+        let garminSilent = GarminStrengthTick.settledForBack && GarminStrengthTick.silentForBack
         if keep.isOn, let set = BackPlan253.due(input, facts: BackPlan253.facts(book), seen: seen) {
             if set.moves.isEmpty {
                 // Nothing to change: remembered, so the same days are not looked at again tomorrow.
                 say(set.key)
+            } else if set.offered {
+                // Fix round 2 (finding 6): he took the lighter days of this very return back. Never by itself again;
+                // the card offers "Make the days lighter now".
+                now.due = set
+                now.offered = true
             } else if now.stopped && set.kind != .away {
                 now.due = set
             } else if !cloudCaughtUp || !GarminStrengthTick.settledForBack || garminSilent {

@@ -10,6 +10,7 @@ import Foundation
  *   · the step he is on ("On the way back after illness: step 4 of 5, Three
  *     quarters, until Tue 29 Dec"), or that he is resting;
  *   · a break of kind Ill he entered himself that still runs: the same as resting;
+ *   · one that ended in the last 7 days: coming back (lighter only, no test) — fix round 2;
  *   · his illnesses of the last 30 days by their label ("Ill · 2–23 Dec"). Breaks
  *     named Travel or Other are never sent: the Coach does not need them;
  *   · and what follows from them: sessions that passed are gone, nobody is
@@ -48,11 +49,41 @@ public enum CoachBreak253 {
         return entered.filter(runs).min { ($0.from, $0.id) < ($1.from, $1.id) }
     }
 
-    /* The plan's input as a Coach card is judged: with an entered illness running it stands on the rest step. */
-    public static func judged(_ input: RuleBookInput, illBreak: TrainingBreak?) -> RuleBookInput {
-        guard let b = illBreak, ![.paused, .rest].contains(RuleBook.ladderStep(input).step) else { return input }
+    /*
+     * Fix round 2 (second reviewer, finding 4): a break of kind Ill he entered himself that ENDED — by
+     * itself on his first session, or by his own hand — in the last `comingBackDays` days. For the Coach he
+     * is coming back: a change card may only make things lighter, no test, and the app's doctor line goes
+     * under the answer. Before, the Coach treated him as fully well from the minute the break ended.
+     * Nil while an Ill break still runs (that is `enteredIll`, the rest step), and for Travel and Other.
+     */
+    public static let comingBackDays = 7
+
+    public static func comingBack(entered: [TrainingBreak], breaks: [TrainingBreak], today: String) -> TrainingBreak? {
+        if breaks.contains(where: { !$0.removed && $0.kind == .ill && $0.from <= today && $0.isRunning(today: today) }) { return nil }
+        let first = PlanView.addDays(today, -comingBackDays)
+        return entered.filter { b in
+            guard !b.removed, b.kind == .ill, Breaks253.isHisOwn(b), let to = b.to else { return false }
+            return to < today && to >= first
+        }.max { (($0.to ?? ""), $0.id) < (($1.to ?? ""), $1.id) }
+    }
+
+    /*
+     * The plan's input as a Coach card is judged: with an entered illness running it stands on the rest step.
+     * Fix round 2: with one that ended in the last 7 days (`back`) it stands on a step where a card may only
+     * make things lighter — the app's own way-back handling (CoachChange.problem), nothing new.
+     */
+    public static func judged(_ input: RuleBookInput, illBreak: TrainingBreak?, back: TrainingBreak? = nil) -> RuleBookInput {
+        let step = RuleBook.ladderStep(input).step
+        if let b = illBreak {
+            guard ![.paused, .rest].contains(step) else { return input }
+            var out = input
+            out.health = RBHealthTaps(illSince: b.from, illness: .belowNeck)
+            return out
+        }
+        // Only where his own taps do not already hold him on a step: none, or "Back on your plan".
+        guard let b = back, [.none, .back].contains(step) else { return input }
         var out = input
-        out.health = RBHealthTaps(illSince: b.from, illness: .belowNeck)
+        out.health = RBHealthTaps(illSince: b.from, illness: .aboveNeck)   // the lighter-only step, with no last day of its own
         return out
     }
 
@@ -61,7 +92,9 @@ public enum CoachBreak253 {
                                        breaks: [TrainingBreak] = [], entered: [TrainingBreak] = [], today: String) -> Bool {
         if let stop = health.stopSignSince, stop <= today, PauseShare.stopOn(health) { return true }
         if ReturnLadder.stairs(health: health, settings: settings, today: today).contains(where: { $0.state == .current }) { return true }
-        return enteredIll(entered: entered, breaks: breaks, today: today) != nil
+        if enteredIll(entered: entered, breaks: breaks, today: today) != nil { return true }
+        // Fix round 2: and in the 7 days after an illness he entered himself ended.
+        return comingBack(entered: entered, breaks: breaks, today: today) != nil
     }
 
     /* From a list of breaks already made (the app's shared list). Empty when there is nothing to tell. */
@@ -106,6 +139,13 @@ public enum CoachBreak253 {
                 if let next, !next.title.isEmpty { line += " Then step \(next.number): \(next.title)." }
                 out.append(line)
             }
+        }
+
+        // Fix round 2: an illness he entered himself ended in the last 7 days, and his own taps hold him on no
+        // lighter step: he is coming back all the same.
+        if !resting, !lighterOnly, let b = comingBack(entered: entered, breaks: breaks, today: today), let to = b.to {
+            wayBack = true; lighterOnly = true
+            out.append("He was ill until \(day(to)) (he entered it himself) and is coming back: treat the days until \(day(PlanView.addDays(to, comingBackDays))) as the first week back, easy and no longer than planned.")
         }
 
         let from = PlanView.addDays(today, -lookBackDays)

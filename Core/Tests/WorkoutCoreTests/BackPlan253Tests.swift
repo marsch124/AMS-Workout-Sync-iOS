@@ -251,8 +251,11 @@ final class BackPlan253Tests: XCTestCase {
         XCTAssertEqual(result.undone, ids.count)
         XCTAssertEqual(result.kept, 0)
         for s in before.sessions { XCTAssertEqual(phone.draft(of: s.key), before.draft(of: s.key), s.key) }
-        // Taken back is still "made": it does not come again the next morning.
-        XCTAssertNil(BackPlan253.due(RuleBook.input(book: phone, today: today), facts: BackPlan253.facts(phone)))
+        // Taken back is still "made": it is never made by itself again. Fix round 2: for the same return it is only
+        // OFFERED, under a name of its own, for his tap on "Make the days lighter now" (FixE253Tests).
+        let again = BackPlan253.due(RuleBook.input(book: phone, today: today), facts: BackPlan253.facts(phone))
+        XCTAssertEqual(again?.offered, true)
+        XCTAssertNotEqual(again?.key, set.key)
 
         // A session he changed after the set keeps his change when the rest goes back.
         var edited = mac

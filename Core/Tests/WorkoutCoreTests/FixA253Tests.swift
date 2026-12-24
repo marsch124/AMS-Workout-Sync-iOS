@@ -23,28 +23,8 @@ final class FixA253Tests: XCTestCase {
         return (f, today)
     }
 
-    func testTheWellDayIsReadAgainByTheRuleForNewTaps() {
-        let ill = d(2, 1), named = PlanView.addDays(ill, 6), tapped = PlanView.addDays(ill, 8), today = PlanView.addDays(ill, 20)
-        let h = RBHealthTaps(illSince: ill, illness: .belowNeck, symptomFreeSince: named)
-        // He answered Not well on the very day he later named: the day after is kept instead.
-        XCTAssertEqual(RuleBook.repairedWellDay(h, notWellDays: [named], saidBy: tapped, today: today), PlanView.addDays(named, 1))
-        // A Not well before the illness, or before the named day, changes nothing.
-        XCTAssertNil(RuleBook.repairedWellDay(h, notWellDays: [PlanView.addDays(ill, -2), PlanView.addDays(named, -1)], saidBy: tapped, today: today))
-        // A Not well answered AFTER he said he was well only records: it never moves the day, never sends him back to rest.
-        XCTAssertNil(RuleBook.repairedWellDay(h, notWellDays: [PlanView.addDays(tapped, 5)], saidBy: tapped, today: today))
-        // A later "Just not right yet" was tapped after the well day was said: mornings after it do not count either.
-        var later = h; later.stillNotRight = [PlanView.addDays(named, 3)]
-        XCTAssertNil(RuleBook.repairedWellDay(later, notWellDays: [PlanView.addDays(named, 4)], saidBy: today, today: today))
-        // Not ill, or not well yet: nothing to read again.
-        XCTAssertNil(RuleBook.repairedWellDay(RBHealthTaps(), notWellDays: [named], saidBy: tapped, today: today))
-        // The steps then start a day later (here: the two rest days end a day later).
-        var fixed = h; fixed.symptomFreeSince = PlanView.addDays(named, 1)
-        let s = RuleBookSettings()
-        XCTAssertEqual(RuleBook.wayBack(fixed, s).first?.to, PlanView.addDays(RuleBook.wayBack(h, s).first?.to ?? "", 1))
-    }
-
     func testDaysAwayComeFirstOnAStepOfTheWayBack() throws {
-        // With the well day put right (day 8): "Half and all easy" has waited since day 13 — nothing was done on it.
+        // With day 8 as the well day: "Half and all easy" has waited since day 13 — nothing was done on it.
         let (f, today) = away(wellDay: PlanView.addDays(d(2, 1), 7))
         let input = f.input(today)
         XCTAssertEqual(RuleBook.ladderStep(input).step, .week1)
@@ -214,25 +194,26 @@ final class FixA253Tests: XCTestCase {
     // MARK: 8a — a break entered as "Still running" ends by itself
 
     func testARunningEnteredBreakEndsTheDayBeforeTheFirstSession() throws {
-        let t0 = Date(timeIntervalSince1970: 1_900_000_000), t1 = Date(timeIntervalSince1970: 1_900_500_000)
+        // Fix round 2: the rule is Breaks253.settled now (the end is the app's own and leaves his moment alone); its
+        // joins with his own hand and with Undo are in FixE253Tests.
+        let t0 = Date(timeIntervalSince1970: 1_900_000_000)
         let trip = TrainingBreak(id: "t1", kind: .travel, from: "2031-02-03", to: nil, at: t0)
         let closed = TrainingBreak(id: "t2", kind: .other, from: "2031-01-02", to: "2031-01-06", at: t0)
         let today = "2031-02-20"
         // Nothing done since it began (a session on its first day or before does not end it): it runs on.
-        XCTAssertTrue(Breaks253.endedBySession([trip, closed], done: ["2031-01-30", "2031-02-03"], today: today, now: t1).isEmpty)
-        // His first session after it began, on the 12th: the break ends on the 11th, stamped later so every device takes it.
-        let ended = Breaks253.endedBySession([trip, closed], done: ["2031-01-30", "2031-02-12", "2031-02-14"], today: today, now: t1)
+        XCTAssertTrue(Breaks253.settled([trip, closed], done: ["2031-01-30", "2031-02-03"], today: today).isEmpty)
+        // His first session after it began, on the 12th: the break ends on the 11th, and every device takes it.
+        let ended = Breaks253.settled([trip, closed], done: ["2031-01-30", "2031-02-12", "2031-02-14"], today: today)
         XCTAssertEqual(ended.map(\.id), ["t1"])
         XCTAssertEqual(ended.first?.to, "2031-02-11")
-        XCTAssertGreaterThan(try XCTUnwrap(ended.first).at, trip.at)
         let joined = Breaks253.join([trip, closed], ended)
         let list = Breaks253.list(health: RBHealthTaps(), entered: joined, today: today)
         XCTAssertEqual(list.last?.label(today: today), "Travel \u{00B7} 3\u{2013}11 Feb")
         XCTAssertFalse(Breaks253.breakDays(list, today: today).contains("2031-02-15"))
         // Done once: nothing more to end. An illness from his Not well taps is never ended here.
-        XCTAssertTrue(Breaks253.endedBySession(joined, done: ["2031-02-12"], today: today, now: t1).isEmpty)
+        XCTAssertTrue(Breaks253.settled(joined, done: ["2031-02-12", "2031-02-14"], today: today).isEmpty)
         let ill = TrainingBreak(id: "ill|2031-02-01", kind: .ill, from: "2031-02-01", to: nil)
-        XCTAssertTrue(Breaks253.endedBySession([ill], done: ["2031-02-12"], today: today, now: t1).isEmpty)
+        XCTAssertTrue(Breaks253.settled([ill], done: ["2031-02-12"], today: today).isEmpty)
     }
 
     // MARK: 10 — the lighter days and what he then does (the real plan of the fixture)

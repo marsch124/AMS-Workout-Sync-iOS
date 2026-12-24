@@ -55,6 +55,10 @@ public enum TodayActions {
     /* The detail of a "Keep my plan" tapped on the Next week card. */
     public static let nextWeekDetail = "next week"
 
+    /* The detail of a "not done after all" that turned the session back into the rest day it was (lighter days). */
+    public static let restAgainDetail = "rest again"
+    public static let restAgainWords = "that day is a rest day again"
+
     // MARK: the list
 
     /* "Tue run": the weekday and the sport, the way a suggestion names a session. */
@@ -165,7 +169,8 @@ public enum TodayActions {
         guard !canUndo else { return nil }
         switch a.kind {
         case .missed: return "to change it, open the session and tap \u{201C}Log it after all\u{201D}"
-        case .notDone: return "to mark it done again, open the session"
+        // Fix round 2: a session the watch had brought back is a rest day again, so there is no session to open.
+        case .notDone: return a.detail == restAgainDetail ? restAgainWords : "to mark it done again, open the session"
         case .kept:
             return a.detail == nextWeekDetail ? "the card is closed" : "the card is closed; it is listed in Settings \u{203A} Suggestions"
         case .done: return "to take it back, open the session and tap \u{201C}Not done after all\u{201D}"

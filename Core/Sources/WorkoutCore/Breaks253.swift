@@ -50,13 +50,27 @@ public struct TrainingBreak: Codable, Equatable, Identifiable, Sendable {
     public var at: Date
     /* He removed it: kept as a mark so another device does not bring it back. */
     public var removed: Bool
+    /*
+     * Fix round 2 (second reviewer, finding 4). The APP ended it: he entered it as "Still running" and this
+     * is the day of his first session after its first day (the break's last day is the day before). Nil:
+     * the last day is as he entered it, or it still runs.
+     */
+    public var endedBy: String?
+    /*
+     * How often the app itself has rewritten this version of HIS (ended it, moved its end, opened it
+     * again). 0: exactly as he saved it. The app never touches `at`, so anything he does himself — a
+     * Change, a Remove, on any device, before or after — carries a later `at` and always stands
+     * (Breaks253.join).
+     */
+    public var auto: Int
 
     public init(id: String = UUID().uuidString, kind: BreakKind, from: String, to: String?,
-                at: Date = Date(timeIntervalSince1970: 0), removed: Bool = false) {
+                at: Date = Date(timeIntervalSince1970: 0), removed: Bool = false, endedBy: String? = nil, auto: Int = 0) {
         self.id = id; self.kind = kind; self.from = from; self.to = to; self.at = at; self.removed = removed
+        self.endedBy = endedBy; self.auto = auto
     }
 
-    enum CodingKeys: String, CodingKey { case id, kind, from, to, at, removed }
+    enum CodingKeys: String, CodingKey { case id, kind, from, to, at, removed, endedBy, auto }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -66,6 +80,21 @@ public struct TrainingBreak: Codable, Equatable, Identifiable, Sendable {
         to = try c.decodeIfPresent(String.self, forKey: .to)
         at = try c.decodeIfPresent(Date.self, forKey: .at) ?? Date(timeIntervalSince1970: 0)
         removed = try c.decodeIfPresent(Bool.self, forKey: .removed) ?? false
+        endedBy = (try? c.decodeIfPresent(String.self, forKey: .endedBy)) ?? nil
+        auto = (try? c.decodeIfPresent(Int.self, forKey: .auto)) ?? 0
+    }
+
+    /* The two new marks are written only when they say something, so a break he entered reads in the file as before. */
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(kind, forKey: .kind)
+        try c.encode(from, forKey: .from)
+        try c.encodeIfPresent(to, forKey: .to)
+        try c.encode(at, forKey: .at)
+        try c.encode(removed, forKey: .removed)
+        try c.encodeIfPresent(endedBy, forKey: .endedBy)
+        if auto != 0 { try c.encode(auto, forKey: .auto) }
     }
 
     /* Still running on `today` (no last day yet, or one that lies ahead). */
@@ -194,20 +223,68 @@ public enum Breaks253 {
     }
 
     /*
-     * Fix round (finding 8): a break he entered as "Still running" ends by itself on the day before the
-     * first session done after its first day (`done`: BackPlan253.doneDays — a run, ride, swim, strength
-     * or brick, or an extra entered as training). Returned: the breaks that changed, stamped later than
-     * they were, ready to join into the shared note. Before, such a break never ended: every later day
-     * stayed grey and reminders stayed off for good.
+     * A break he entered as "Still running" ends by itself on the day before the first session done after
+     * its first day (`done`: BackPlan253.doneDays — a run, ride, swim, strength or brick, or an extra
+     * entered as training). Without this such a break never ended: every later day stayed grey and
+     * reminders stayed off for good (fix round 1, finding 8).
+     *
+     * Fix round 2 (second reviewer, finding 4): the end is the APP's, never his, and is kept apart from
+     * what he entered:
+     *   · it carries the day of the session that ended it (`endedBy`) and leaves `at` alone — so his own
+     *     Change or Remove, made on any device before or after, always stands over it (`join`);
+     *   · it follows the sessions: an earlier session moves the end earlier; when the session that ended
+     *     it is taken back ("Not done after all", Undo) the break ends before the next one, or runs
+     *     again when there is none. That way back is taken only on a device that knows what the others
+     *     did (`caughtUp`), and only in the `reopenDays` after that session — a plan taken in anew
+     *     months later must never open an old break;
+     *   · a break whose last day he set himself is never touched.
+     * Returned: the breaks to rewrite, ready to join into the shared note. Empty: all stand right.
      */
-    public static func endedBySession(_ entered: [TrainingBreak], done: Set<String>, today: String, now: Date) -> [TrainingBreak] {
+    public static let reopenDays = 7
+
+    public static func settled(_ entered: [TrainingBreak], done: Set<String>, today: String, caughtUp: Bool = true) -> [TrainingBreak] {
         entered.compactMap { b in
-            guard !b.removed, b.to == nil, isHisOwn(b), let first = done.filter({ $0 > b.from && $0 <= today }).min() else { return nil }
+            guard !b.removed, isHisOwn(b), b.to == nil || b.endedBy != nil else { return nil }
+            let first = firstSession(after: b.from, done: done, today: today)
+            guard first != b.endedBy else { return nil }
+            if let was = b.endedBy, first.map({ $0 > was }) ?? true {
+                // Open again, or a later end: only where the taken-back session is known for sure, and soon after it.
+                guard caughtUp, RuleBook.daysBetween(was, today) <= reopenDays else { return nil }
+            }
             var out = b
-            out.to = PlanView.addDays(first, -1)
-            out.at = max(now, b.at.addingTimeInterval(0.001))
+            out.endedBy = first
+            out.to = first.map { PlanView.addDays($0, -1) }
+            out.auto = b.auto + 1
             return out
         }
+    }
+
+    /* His first counted session after `from`, up to today: a break that begins on `from` cannot still be running after it. */
+    public static func firstSession(after from: String, done: Set<String>, today: String) -> String? {
+        done.filter { $0 > from && $0 <= today }.min()
+    }
+
+    /* What he is told ONCE when a break ended by itself: the name the answer is kept under (shared), and the words. */
+    public static func endedKey(_ b: TrainingBreak) -> String? {
+        guard !b.removed, let by = b.endedBy, b.to != nil else { return nil }
+        return "breakend|\(b.id)|\(by)"
+    }
+
+    /* "Your break ended on Sat 19 Dec, the day before your first session." (then the button "Change") */
+    public static func endedWords(_ b: TrainingBreak) -> String? {
+        guard endedKey(b) != nil, let to = b.to else { return nil }
+        return "Your break ended on \(ReturnLadder.dayWords(to)), the day before your first session."
+    }
+
+    /* Under its row on the Breaks page, for as long as the end is the app's own. */
+    public static func endedByWords(_ b: TrainingBreak) -> String? {
+        guard endedKey(b) != nil, let by = b.endedBy else { return nil }
+        return "It ended by itself: you trained on \(ReturnLadder.dayWords(by)). Change it if that is not right."
+    }
+
+    /* In the break's sheet, under "Still running", when a session lies after its first day: why it will not stay open. */
+    public static func cannotRunWords(session: String) -> String {
+        "You trained on \(ReturnLadder.dayWords(session)), so this break ends on \(ReturnLadder.dayWords(PlanView.addDays(session, -1))), the day before."
     }
 
     private static func touches(_ a: TrainingBreak, _ b: TrainingBreak, today: String) -> Bool {
@@ -258,24 +335,42 @@ public enum Breaks253 {
         out.from = min(b.from, today)
         if let to = b.to { out.to = max(out.from, min(to, today)) }
         out.at = max(now, (old?.at ?? Date(timeIntervalSince1970: 0)).addingTimeInterval(0.001))
+        // His own hand: nothing of the app's own end is carried over.
+        out.endedBy = nil
+        out.auto = 0
+        return out
+    }
+
+    /* He removes a break: stamped later than the version it replaces (also with this clock behind), and his own. */
+    public static func removed(_ b: TrainingBreak, now: Date) -> TrainingBreak {
+        var out = b
+        out.removed = true
+        out.at = max(now, b.at.addingTimeInterval(0.001))
+        out.endedBy = nil
+        out.auto = 0
         return out
     }
 
     /*
      * The entered breaks of two devices, joined: by id, the later change stands
      * (a removal too); on the same moment the same one wins on both devices.
+     * Fix round 2: `at` is only ever set by HIS hand. Of two versions with the same `at` — the same
+     * version of his — the one the app has rewritten more often stands (its end by a session, or open
+     * again). So the app's own end can never stand over a Change or a Remove of his, whichever came first.
      */
     public static func join(_ a: [TrainingBreak], _ b: [TrainingBreak]) -> [TrainingBreak] {
         var by: [String: TrainingBreak] = [:]
         for x in a + b {
             guard let have = by[x.id] else { by[x.id] = x; continue }
-            if x.at > have.at || (x.at == have.at && order(have) < order(x)) { by[x.id] = x }
+            if x.at != have.at { if x.at > have.at { by[x.id] = x }; continue }
+            if x.auto != have.auto { if x.auto > have.auto { by[x.id] = x }; continue }
+            if order(have) < order(x) { by[x.id] = x }
         }
         return by.values.sorted { ($0.from, $0.id) < ($1.from, $1.id) }
     }
 
     private static func order(_ b: TrainingBreak) -> String {
-        (b.removed ? "1" : "0") + "|" + b.from + "|" + (b.to ?? "") + "|" + b.kind.rawValue
+        (b.removed ? "1" : "0") + "|" + b.from + "|" + (b.to ?? "") + "|" + b.kind.rawValue + "|" + (b.endedBy ?? "")
     }
 
     // MARK: the gap he is asked about

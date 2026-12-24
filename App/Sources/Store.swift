@@ -506,14 +506,28 @@ final class Store: ObservableObject {
     func notDone(_ workout: Workout) {
         guard canLog, workout.logged, !workout.missed else { return }
         queue.removeAll { $0.extra == nil && $0.workoutKey == workout.key && $0.entry.moveTo == nil }
+        // Fix round 2 (second reviewer, finding 5): a session the lighter days had turned into rest, brought back
+        // because the watch recorded it, is a rest day again when he says it was not done — here, the ONE place,
+        // so Today's Undo, More › Not done after all and the Undo of a one-tap Done all do the same.
+        let restAgain = broughtBack(workout.key)
         if workout.loggedInSheet {
             var entry = LogEntry()
             entry.notDone = true
             queue.append(QueuedEntry(workout: workout, entry: entry))
+        } else if restAgain {
+            // Its log never reached the plan (it was still waiting on this device): only the plan's side goes back.
+            _ = changeByTheApp { book in GarminMark.restAgain(workout.key, in: &book) }
         }
         saveQueue()
-        TodayActionLog.shared.notDone(workout, today: today)
+        TodayActionLog.shared.notDone(workout, today: today, restAgain: restAgain)
+        // Where the plan lives here, the log taken out and the session at rest again are written in ONE save (writeHere).
         syncNow()
+    }
+
+    /* The watch brought this session back into the lighter days, and that change still stands (GarminMark.bringBack). */
+    private func broughtBack(_ key: String) -> Bool {
+        guard canChangePlan, let book else { return false }
+        return book.changes.contains { $0.id == GarminMark.backID(key) && !$0.undone } && book.canUndo(GarminMark.backID(key))
     }
 
     /*
@@ -830,6 +844,9 @@ final class Store: ObservableObject {
         for var entry in queue {
             do {
                 _ = try book.apply(entry)
+                // "Not done after all" on a session the watch had brought back: at rest again, in this same save
+                // (see notDone). So the app closed between two saves can never leave it open.
+                if entry.extra == nil, entry.entry.notDone, !goingBack { GarminMark.restAgain(entry.workoutKey, in: &book) }
             } catch {
                 entry.attempts += 1
                 entry.lastError = error.localizedDescription

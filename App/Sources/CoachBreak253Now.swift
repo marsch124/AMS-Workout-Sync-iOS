@@ -36,11 +36,14 @@ enum CoachBreak253Now {
                                              entered: keeper.keep.breaks, today: keeper.today)
     }
 
-    /* The input a Coach card is judged by: an illness he entered as a break, still running, counts as resting. */
+    /* The input a Coach card is judged by: an illness he entered as a break counts as resting while it runs, and as coming back for 7 days after. */
     static func input(_ moment: RBMoment) -> RuleBookInput? {
         let keeper = SuggestionKeeper.shared
+        let list = breaks()
         return keeper.input(moment).map {
-            CoachBreak253.judged($0, illBreak: CoachBreak253.enteredIll(entered: keeper.keep.breaks, breaks: breaks(), today: keeper.today))
+            // Fix round 2: an illness he entered that ended in the last 7 days counts as coming back (lighter only).
+            CoachBreak253.judged($0, illBreak: CoachBreak253.enteredIll(entered: keeper.keep.breaks, breaks: list, today: keeper.today),
+                                 back: CoachBreak253.comingBack(entered: keeper.keep.breaks, breaks: list, today: keeper.today))
         }
     }
 

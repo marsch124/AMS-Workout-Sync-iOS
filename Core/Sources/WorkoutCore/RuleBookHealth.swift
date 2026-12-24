@@ -337,24 +337,6 @@ extension RuleBook {
         return min(max(day, first), today)
     }
 
-    /*
-     * Fix round (finding 3): a "well since" day kept from before the rule above (2.52 took any day he named,
-     * also one he had answered Not well on) is read again by the same rule: a day he answered Not well, and
-     * any day before it, is not a well day. The day that should be kept instead, or nil when the kept day is
-     * fine (or no day up to today may be named).
-     *
-     * Only the mornings up to the day he SAID he felt well count (`saidBy`: the day his illness taps last
-     * changed; a later "Just not right yet" or "Move on" was tapped after it). A Not well answered after
-     * that only records how he felt — it never moves the day, and never sends him back to rest.
-     */
-    public static func repairedWellDay(_ h: RBHealthTaps, notWellDays: Set<String>, saidBy: String, today: String) -> String? {
-        guard let ill = h.illSince, let free = h.symptomFreeSince, free <= today else { return nil }
-        let by = ([saidBy, today] + h.stillNotRight.filter { $0 >= free } + h.movedOn.filter { $0 >= free }).min() ?? today
-        guard let last = notWellDays.filter({ $0 >= ill && $0 >= free && $0 <= by }).max() else { return nil }
-        let day = PlanView.addDays(last, 1)
-        return day <= today ? day : nil
-    }
-
     /* Why today cannot be a well day, said where the choice would be. */
     public static let notWellTodayWords = "You answered Not well this morning. Say you feel well tomorrow, or change this morning\u{2019}s answer first."
 

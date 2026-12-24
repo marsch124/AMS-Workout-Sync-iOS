@@ -70,6 +70,7 @@ struct WelcomeBackCard253: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @State private var showingPage = WelcomeBackCard253.startOpen
     @State private var entering: BreakDraft253?
+    @State private var showingBreaks = false
 
     /* DEBUG only: AMSWS_BACK_PAGE=1 opens "While you were away"; AMSWS_BACK_ENTRY=1 the break sheet. */
     private static var startOpen: Bool {
@@ -85,8 +86,10 @@ struct WelcomeBackCard253: View {
         VStack(alignment: .leading, spacing: 14) {
             if let r = now.returned { card(r, now) }
             if let offer = now.tests { tests(offer) }
+            if let words = keeper.breakEndedNote { breakEnded(words) }
         }
         .sheet(isPresented: $showingPage) { BackPage253() }
+        .sheet(isPresented: $showingBreaks) { BreaksPage253(tint: Theme.today) }
         .sheet(item: $entering) { d in BreakEntrySheet253(kind: d.kind, from: d.from, to: d.to) }
         #if DEBUG
         .onAppear {
@@ -118,7 +121,15 @@ struct WelcomeBackCard253: View {
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-waiting-line")
-                BackButton253(title: "Make the days lighter now", id: "back-lighten-now", filled: true) { keeper.lightenNow() }
+                BackButton253(title: BackPlan253.lightenNowButton, id: "back-lighten-now", filled: true) { keeper.lightenNow() }
+            } else if now.offered, now.due != nil {
+                // Fix round 2 (finding 6): after his Undo the lighter days are never made by themselves for this
+                // return, but the same button offers them (before: nothing, and no way back to them).
+                Text(BackPlan253.offeredLine)
+                    .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("back-offered-line")
+                BackButton253(title: BackPlan253.lightenNowButton, id: "back-lighten-now", filled: true) { keeper.lightenNow() }
             }
             if let note = now.note ?? keeper.backNotice {
                 Text(note).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
@@ -152,6 +163,24 @@ struct WelcomeBackCard253: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.16)))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("back-welcome")
+    }
+
+    /*
+     * Fix round 2 (finding 4): a break he entered as "Still running" ended by itself. One quiet line on the
+     * day it happened, with "Change" (opens the Breaks page, where he can set its days himself).
+     */
+    private func breakEnded(_ words: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(words).font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("break-ended-line")
+            Button("Change") { showingBreaks = true }
+                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("break-ended-change")
+        }
+        .padding(.horizontal, 2)
     }
 
     private func tests(_ offer: TestsAgain253) -> some View {
@@ -366,6 +395,13 @@ struct BreakRows253: View {
                 .disabled(!keeper.notesReadable)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("back-break-row")
+                // Fix round 2: an end the app made itself says so, for as long as it is the app's own.
+                if let words = Breaks253.endedByWords(b) {
+                    Text(words).font(.footnote).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, -4)
+                        .accessibilityIdentifier("back-break-ended-by")
+                }
             }
         }
         .sheet(item: $editing) { e in BreakEntrySheet253(old: e.b, from: e.b.from, to: e.b.to) }
