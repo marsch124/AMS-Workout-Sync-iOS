@@ -111,7 +111,7 @@ struct ProgressTiles: View {
                 }
             }
             // The tap is not obvious on a tile: the screen says it (his rule, 19 Nov 2026).
-            Text("Tap a tile to jump to that part").font(.caption).foregroundStyle(Theme.secondary)
+            Text((Device.isMac ? "Click" : "Tap") + " a tile to jump to that part").font(.caption).foregroundStyle(Theme.secondary)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("progress-tiles")

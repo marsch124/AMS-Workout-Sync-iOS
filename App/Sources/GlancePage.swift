@@ -500,8 +500,11 @@ struct GlanceData {
             tiles.append(Tile(id: "race", figure: days >= 0 ? "\(days)" : "\u{2014}",
                               label: days >= 0 ? (road.isRace ? "days to race" : "days to go") : "the race has been",
                               note: name + " \u{00B7} " + Dates.short(road.raceDay)))
-            tiles.append(Tile(id: "done", figure: Glance.hours(road.doneSeconds),
-                              label: "done of " + Glance.hours(road.plannedSoFar) + " planned so far", note: ""))
+            // 2.53 (D5): the same two figures as the race card on Progress (the break left out of planned so far; extras said beside).
+            let season = LookBack.season(view.plan, extras: view.extras, mapping: view.mapping, today: today, breakDays: breaks.days)
+            tiles.append(Tile(id: "done", figure: Glance.hours(season.planSeconds),
+                              label: "done of " + Glance.hours(season.plannedSoFar) + " planned so far",
+                              note: season.extraSeconds > 0 ? "+ " + Glance.hours(season.extraSeconds) + " extras that count" : ""))
         }
         let keys = LookBack.keys(view.plan, today: today, breakDays: breaks.days)
         let anyKey = view.plan.contains { $0.isKey }

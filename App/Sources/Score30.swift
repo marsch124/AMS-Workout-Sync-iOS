@@ -375,7 +375,7 @@ struct FitterCard: View {
                 Text("Reading your runs and rides…").font(.subheadline).foregroundStyle(.white)
                     .accessibilityIdentifier("fitter-reading")
             } else if notAnswered {
-                Text("Garmin did not answer just now. Tap to try again.").font(.subheadline).foregroundStyle(.white)
+                Text("Garmin did not answer just now. \(Device.isMac ? "Click" : "Tap") to try again.").font(.subheadline).foregroundStyle(.white)
                     .accessibilityIdentifier("fitter-failed")
             } else {
                 Text(data == nil ? "Your pace at the same pulse shows once your zones are in the plan."
@@ -383,7 +383,7 @@ struct FitterCard: View {
                     .font(.subheadline).foregroundStyle(.white)
             }
             if !notAnswered {
-                Text("Tap for run and ride side by side").font(.caption).foregroundStyle(.white.opacity(0.85))
+                Text((Device.isMac ? "Click" : "Tap") + " for run and ride side by side").font(.caption).foregroundStyle(.white.opacity(0.85))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

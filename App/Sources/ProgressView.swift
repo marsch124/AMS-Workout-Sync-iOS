@@ -823,8 +823,9 @@ struct SoFarCard: View {
                 }
             }
             if breaks.any, let names = breaks.allNames {
-                BreakKeyLine(names: names, words: "not counted. Outside it \(s.done) of \(s.planned) planned sessions were done"
-                             + (s.doneInBreak > 0 ? "; in it \(s.doneInBreak) \(s.doneInBreak == 1 ? "was" : "were") done all the same" : ""),
+                let it = breaks.list.filter { !$0.removed }.count == 1 ? "it" : "them"
+                BreakKeyLine(names: names, words: "not counted. Outside \(it), \(s.done) of \(s.planned) planned sessions were done"
+                             + (s.doneInBreak > 0 ? "; in \(it), \(s.doneInBreak) \(s.doneInBreak == 1 ? "was" : "were") done all the same and \(s.doneInBreak == 1 ? "counts" : "count")" : "") + ".",
                              id: "sofar-break-line")
             }
             if s.missed > 0 {
