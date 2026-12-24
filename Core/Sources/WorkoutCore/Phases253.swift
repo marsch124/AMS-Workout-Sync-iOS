@@ -192,7 +192,10 @@ public enum Phases253 {
         let next = all.first { $0.first > after }
         let days = raceDay.map { Stats.daysBetween(today, $0) }
         let startsOn = sorted.first.flatMap { $0.monday > today ? $0.monday : nil }
-        return PhaseNow253(phases: all, phase: phase, weekNumber: place.map { $0 + 1 }, weekCount: sorted.count,
+        // "week 14 of 28": the season runs to the race week, as Progress counts it; weeks the plan holds after the race are not in the count.
+        let toRace = raceDay.map { r in sorted.filter { $0.monday <= r }.count } ?? sorted.count
+        let count = max(toRace > 0 ? toRace : sorted.count, (place ?? -1) + 1)
+        return PhaseNow253(phases: all, phase: phase, weekNumber: place.map { $0 + 1 }, weekCount: count,
                            weekInPhase: inPhase, weekKind: kind, daysToRace: days.flatMap { $0 >= 0 ? $0 : nil },
                            next: next, startsOn: startsOn)
     }

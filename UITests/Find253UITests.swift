@@ -100,7 +100,12 @@ final class Find253UITests: XCTestCase {
         for kind in ["move", "swap", "shorten", "rest"] {
             XCTAssertTrue(app.buttons["change-pick-\(kind)"].waitForExistence(timeout: 5), "Change has no \(kind)")
         }
-        XCTAssertTrue(app.buttons["change-move-go"].exists)
+        // The main button is never grey: pressed before a day is picked it changes nothing and says what is missing.
+        let go = app.buttons["change-move-go"]
+        XCTAssertTrue(go.exists && go.isEnabled, "the main button is missing or disabled")
+        go.tap()
+        XCTAssertTrue(app.staticTexts["change-missing"].waitForExistence(timeout: 5), "an early press says nothing")
+        XCTAssertTrue(app.buttons["change-pick-rest"].exists, "an early press closed the sheet")
         app.buttons["change-pick-rest"].tap()
         XCTAssertTrue(app.buttons["change-rest-go"].waitForExistence(timeout: 5))
         app.buttons["change-cancel"].tap()

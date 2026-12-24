@@ -51,7 +51,7 @@ struct SettingsView: View {
                         if let onDone {
                             Button("Done", action: onDone)
                                 .font(.subheadline.weight(.semibold))
-                                .buttonStyle(.borderedProminent).controlSize(.small).tint(Theme.settings)
+                                .buttonStyle(.borderedProminent).controlSize(.small).tint(Theme.today)   // the main button is full colour, never grey (Settings' own colour is slate)
                                 .accessibilityIdentifier("settings-done")
                         }
                     }

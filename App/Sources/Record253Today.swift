@@ -95,7 +95,7 @@ struct Record253TodayArea: View {
             VStack(alignment: .leading, spacing: 6) {
                 if marks.count >= 3 {
                     GarminMarkedLine(text: GarminMark.words(names: marks.map(\.name)), id: "garmin-marked-all") {
-                        Button("Look at them") { listing = true }
+                        Button("Show them") { listing = true }
                             .settingsButton(tint: Theme.plan)
                             .accessibilityIdentifier("garmin-marked-look")
                     }

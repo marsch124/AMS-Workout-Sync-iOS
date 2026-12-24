@@ -152,7 +152,9 @@ struct WelcomeBackCard253: View {
                 }
             }
             if now.lighter || now.passed > 0 {
-                BackButton253(title: now.lighter ? BackPlan253.seeButton : BackPlan253.pageTitle, id: "back-open-page", filled: true) {
+                // One main button on the card: while "Make the days lighter now" stands above, this one is quiet.
+                BackButton253(title: now.lighter ? BackPlan253.seeButton : BackPlan253.pageTitle, id: "back-open-page",
+                              filled: now.lighter || !(now.waiting || (now.offered && now.due != nil))) {
                     keeper.clearBackNotice()
                     showingPage = true
                 }

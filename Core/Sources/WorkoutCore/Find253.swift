@@ -112,7 +112,9 @@ public enum Shorten253 {
 public extension Workout {
     /* How this session is drawn (SessionRules253.look). */
     func look(today: String, breakDays: Set<String> = []) -> SessionLook {
-        SessionRules253.look(day: dayKey, today: today, logged: logged, missed: missed, breakDays: breakDays)
+        // A rest day cannot be missed: once its day has passed it is still just a rest day.
+        if discipline.id == "rest" && !logged && !missed { return breakDays.contains(dayKey) ? .onBreak : .toDo }
+        return SessionRules253.look(day: dayKey, today: today, logged: logged, missed: missed, breakDays: breakDays)
     }
 
     /* Whether Change (move, swap, shorten, rest day, drag) is offered for it (SessionRules253.canChange). */

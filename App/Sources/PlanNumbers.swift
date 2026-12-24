@@ -130,7 +130,7 @@ struct PlanNumbers: View {
                     Text(LookBack.time(f.doneSeconds) + " done").font(.footnote.monospacedDigit()).foregroundStyle(Theme.secondary)
                 }
             } else {
-                Text("Nothing planned yet").font(.footnote).foregroundStyle(Theme.secondary)
+                Text("Nothing was planned up to today").font(.footnote).foregroundStyle(Theme.secondary)
             }
             // The break days in the stretch are not counted, and the card says so (F6).
             if let ill = LookBack.breakDaysWords(f.breakDays, away: breaks.away(from: from, to: to)) {

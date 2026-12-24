@@ -145,6 +145,10 @@ struct RootView: View {
 
             if settingsDoor.open {
                 SettingsView(path: $settingsPath, onDone: { settingsDoor.close() })
+                    // The room the bottom bar takes did not reach Settings' own pages (the end of each page lay
+                    // under the bar, and a tap on its last button hit the bar): give it to them here.
+                    // One point of padding keeps the page from stretching under the bar by itself, so it ends at the bar's top.
+                    .padding(.bottom, 1)
                     .background(Theme.bg.ignoresSafeArea())
                     .transition(.move(edge: .trailing))
                     .zIndex(1)
