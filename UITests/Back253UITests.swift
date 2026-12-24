@@ -45,6 +45,22 @@ final class Back253UITests: XCTestCase {
         XCTAssertFalse(any(app, "earlier-next").exists, "the cards of earlier days are back")
     }
 
+    /* A3: "Look at them" opens Sessions on its Missed list — also on a fresh start, when Sessions has not been shown yet. */
+    func testLookAtThemOpensTheMissedList() {
+        let app = launch()
+        let look = app.buttons["passed-look"]
+        XCTAssertTrue(app.buttons["tab-today"].waitForExistence(timeout: 15))
+        reveal(look, in: app)
+        XCTAssertTrue(look.exists && look.isHittable, "Today has no Look at them button for the sessions that passed without a mark")
+        look.tap()
+        let missed = app.buttons["sessions-filter-missed"]
+        XCTAssertTrue(missed.waitForExistence(timeout: 10), "Look at them did not open Sessions")
+        let chosen = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: missed)
+        XCTAssertEqual(XCTWaiter.wait(for: [chosen], timeout: 5), .completed,
+                       "Look at them opened Sessions, but not on its Missed list (Upcoming chosen: \(app.buttons["sessions-filter-upcoming"].isSelected))")
+        XCTAssertTrue(any(app, "sessions-session-2026-09-13-strength").waitForExistence(timeout: 5), "the Missed list does not show a session that passed")
+    }
+
     /* The break sheet: kind, From, To, Cancel and Save. */
     func testTheBreakSheetHasCancelAndSave() {
         let app = launch(["AMSWS_BACK": "welcome"])

@@ -41,7 +41,13 @@ final class BodyUITests: XCTestCase {
             XCTAssertTrue(scrolled(app, to: "body-tile-" + name).exists, "no tile for \(name)")
         }
 
-        any(app, "body-tile-hrv").tap()
+        // The grid is lazy: after scrolling down to the last tile, the HRV tile has left the screen tree.
+        // Scroll back up until it is there and can be tapped (repair of 24 Dec 2026; the test tapped a tile that was gone).
+        let hrv = any(app, "body-tile-hrv")
+        var back = 0
+        while !(hrv.exists && hrv.isHittable) && back < 8 { app.swipeDown(); back += 1 }
+        XCTAssertTrue(hrv.exists && hrv.isHittable, "the HRV tile did not come back on screen")
+        hrv.tap()
         XCTAssertTrue(any(app, "body-peek-row-0").waitForExistence(timeout: 5), "the seven days did not open")
         XCTAssertTrue(any(app, "body-peek-row-0").label.contains("64 ms"), "the newest day should be 64 ms")
         XCTAssertTrue(any(app, "body-peek-row-6").exists, "seven rows were expected")

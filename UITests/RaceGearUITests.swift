@@ -12,13 +12,33 @@ final class RaceGearUITests: XCTestCase {
     }
 
     /* The race page is longer since 2.18 (the forecast and age-group cards sit above the leg tiles), and the screen shows only
-       part of it: scroll until the element is on screen (up first, then back down). */
+       part of it: scroll until the element is on screen (down the page first, then back up).
+       Repair of 24 Dec 2026 (the test failed the same way on 2.52 and 2.53, "no tile for bike", with the tile on the page):
+       - "on screen" is read from the element's frame, not from isHittable. This page is laid over Today by its picture
+         switch, and for some places on it isHittable answers false for a tile that is plainly there (measured: Bike at
+         y 343 of 874, not hittable; at y 698, hittable).
+       - the steps are slow drags of a fifth of the screen with no flick. A flick moved the page by 350 points and more,
+         and the tiles stand in a lazy grid: a row that has left the screen is not in the screen tree. */
+    private func onScreen(_ app: XCUIApplication, _ el: XCUIElement) -> Bool {
+        guard el.exists else { return false }
+        let screen = app.windows.firstMatch.frame
+        return el.frame.midY > screen.minY + 110 && el.frame.midY < screen.maxY - 50
+    }
+
     private func reveal(_ app: XCUIApplication, _ id: String) -> XCUIElement {
         let el = any(app, id)
+        func drag(from: CGFloat, to: CGFloat) {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
+            let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to))
+            a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
         var n = 0
-        while !(el.exists && el.isHittable) && n < 10 { app.swipeUp(); n += 1 }
+        while !onScreen(app, el) && n < 30 {
+            if el.exists && el.frame.midY < 110 { break }      // it is above: no need to go further down the page
+            drag(from: 0.6, to: 0.4); n += 1
+        }
         n = 0
-        while !(el.exists && el.isHittable) && n < 10 { app.swipeDown(); n += 1 }
+        while !onScreen(app, el) && n < 30 { drag(from: 0.4, to: 0.6); n += 1 }
         return el
     }
 

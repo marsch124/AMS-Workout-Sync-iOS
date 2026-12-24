@@ -91,9 +91,12 @@ final class WideLayoutUITests: XCTestCase {
     /* On the iPhone nothing of the wide look appears: the tabs, no side list. */
     func testThePhoneLookIsUnchanged() {
         let app = launch()
-        for tab in ["today", "plan", "progress", "settings"] {
+        // 2.53 (C1): five tabs; Settings is the gear at the top right of Today, not a tab.
+        for tab in ["today", "plan", "progress", "body", "coach"] {
             XCTAssertTrue(app.buttons["tab-\(tab)"].waitForExistence(timeout: 15), "tab-\(tab) is missing")
         }
+        XCTAssertFalse(app.buttons["tab-settings"].exists, "Settings is still a tab on the phone")
+        XCTAssertTrue(app.buttons["today-settings"].waitForExistence(timeout: 10), "no gear for Settings on Today")
         for row in ["today", "plan", "body", "coach", "progress", "settings"] {
             XCTAssertFalse(app.buttons["side-\(row)"].exists, "side-\(row) showed on the phone")
         }
