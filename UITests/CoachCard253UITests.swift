@@ -14,6 +14,9 @@ final class CoachCard253UITests: XCTestCase {
         app.launchEnvironment["AMSWS_FILE"] = plan.path
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
+        // The invented card is made from the sessions the app may change (SuggestionKeeper.input), and that needs the
+        // app to be the plan's home. Without this line no card was made at all (first run of these tests, 24 Dec 2026).
+        app.launchEnvironment["AMSWS_HOME"] = "app"
         app.launchEnvironment["AMSWS_FAKE_CLAUDE"] = "1"
         app.launchEnvironment["AMSWS_TAB"] = "coach"
         for (k, v) in extra { app.launchEnvironment[k] = v }

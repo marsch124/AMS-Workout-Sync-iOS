@@ -34,6 +34,26 @@ final class WorkoutSyncUITests: XCTestCase {
         return app
     }
 
+    /*
+     * 2.53 (A3, his pick "One line with a button"): past sessions without a mark are no cards on Today any more;
+     * they stand under Sessions › Missed, where one he did train can still be opened and logged. This opens such a
+     * session (e.g. "2026-09-13-strength") through the Sessions tab and its Missed filter.
+     * (Today's "Look at them" button has its own test, Back253UITests.testLookAtThemOpensTheMissedList.)
+     */
+    private func openPassedSession(_ app: XCUIApplication, _ dayAndSport: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.buttons["tab-plan"].waitForExistence(timeout: 15), file: file, line: line)
+        XCTAssertFalse(app.buttons["today-session-" + dayAndSport].exists, "an earlier day's card is back on Today", file: file, line: line)
+        app.buttons["tab-plan"].tap()
+        let missed = app.buttons["sessions-filter-missed"]
+        XCTAssertTrue(missed.waitForExistence(timeout: 10), "Sessions has no Missed filter in its row", file: file, line: line)
+        missed.tap()
+        let row = app.descendants(matching: .any).matching(identifier: "sessions-session-" + dayAndSport).firstMatch
+        var down = 0
+        while !(row.exists && row.isHittable) && down < 8 { app.swipeUp(); down += 1 }
+        XCTAssertTrue(row.exists && row.isHittable, "the session behind today is not on the Missed list", file: file, line: line)
+        row.tap()
+    }
+
     /* 14. Deleting every photograph asks first. The pictures are the only
            copies, so a mis-tap must not be able to take them. */
     func testDeletingEveryPhotographAsksFirst() {
@@ -98,9 +118,7 @@ final class WorkoutSyncUITests: XCTestCase {
         let app = launch(canLog: true, garmin: true)
         // The strength session of 13 September: behind him, and none of the
         // day's Health workouts is a strength session.
-        let strength = app.buttons["today-session-2026-09-13-strength"]
-        XCTAssertTrue(strength.waitForExistence(timeout: 15), "the strength session behind today is not on Today")
-        strength.tap()
+        openPassedSession(app, "2026-09-13-strength")
         let details = app.buttons["session-log-details"]
         XCTAssertTrue(details.waitForExistence(timeout: 5))
         details.tap()
@@ -206,9 +224,8 @@ final class WorkoutSyncUITests: XCTestCase {
     /* 5. The app never works out a pace: Use fills time, distance and heart rate, and the pace stays his. */
     func testUseFromGarminLeavesThePaceAlone() {
         let app = launch(canLog: true, garmin: true)
-        let swim = app.buttons["today-session-2026-09-14-swim"]
-        XCTAssertTrue(swim.waitForExistence(timeout: 15), "the swim behind today is not on Today")
-        swim.tap()
+        // The swim of 14 September, behind him: reached through Sessions › Missed (2.53).
+        openPassedSession(app, "2026-09-14-swim")
         let details = app.buttons["session-log-details"]
         XCTAssertTrue(details.waitForExistence(timeout: 5))
         details.tap()
@@ -307,10 +324,20 @@ final class WorkoutSyncUITests: XCTestCase {
         // the day's rows; the Today tab, tapped while already on Today, goes
         // back to its first screen.
         app.buttons["tab-today"].tap()
-        XCTAssertTrue(app.buttons["today-session-2026-09-17-run"].waitForExistence(timeout: 10),
-                      "the session did not land on tomorrow")
-        XCTAssertFalse(app.buttons["today-session-2026-09-16-run"].exists,
-                       "it is no longer today's session")
+        let gone = expectation(for: NSPredicate(format: "exists == false"),
+                               evaluatedWith: app.buttons["today-session-2026-09-16-run"])
+        wait(for: [gone], timeout: 10)              // it is no longer today's session
+        // Since 2.51 Tomorrow is one folded line at the foot of Today: it names the sport, and a tap unfolds the card.
+        let line = app.buttons["tomorrow-line"]
+        var down = 0
+        while !(line.exists && line.isHittable) && down < 8 { app.swipeUp(); down += 1 }
+        XCTAssertTrue(line.exists && line.isHittable, "no Tomorrow line on Today after the move")
+        XCTAssertTrue(line.label.contains("Run"), "the Tomorrow line does not name the moved run: \(line.label)")
+        let moved = app.buttons["today-session-2026-09-17-run"]
+        if !moved.exists { line.tap() }             // the fold is remembered on the device
+        down = 0
+        while !moved.exists && down < 4 { app.swipeUp(); down += 1 }
+        XCTAssertTrue(moved.waitForExistence(timeout: 10), "the session did not land on tomorrow")
     }
 
     func testLoggingLeavesOnlyAdjust() {

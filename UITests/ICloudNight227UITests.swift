@@ -25,12 +25,21 @@ final class ICloudNight227UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["icloud-title"].waitForExistence(timeout: 10))
         XCTAssertGreaterThan(brightness(app), 0.8, "by day the page is light")
         XCUIDevice.shared.appearance = .dark
-        Thread.sleep(forTimeInterval: 2)
+        // Repair of 24 Dec 2026: the simulator itself needs longer than two seconds to change its look on a busy Mac
+        // (in the failed run the status bar and the tab bar were still light too). Wait for it, up to 20 seconds.
+        settle(app) { $0 < 0.3 }
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "icloud-night"; shot.lifetime = .keepAlways; add(shot)
         XCTAssertLessThan(brightness(app), 0.3, "at night the page is dark")
         XCUIDevice.shared.appearance = .light
-        Thread.sleep(forTimeInterval: 2)
+        settle(app) { $0 > 0.8 }
         XCTAssertGreaterThan(brightness(app), 0.8, "and light again by day")
+    }
+
+    /* Gives the look up to 20 seconds to arrive; the assertion after it still decides. */
+    private func settle(_ app: XCUIApplication, _ arrived: (CGFloat) -> Bool) {
+        Thread.sleep(forTimeInterval: 2)
+        var waited = 2.0
+        while !arrived(brightness(app)) && waited < 20 { Thread.sleep(forTimeInterval: 1); waited += 1 }
     }
 
     /* The page's background, sampled low on the screen, left edge (no words there). */
