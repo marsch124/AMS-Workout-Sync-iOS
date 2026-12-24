@@ -452,7 +452,7 @@ enum GuideContent {
             .plain("It sees your plan, recent sessions with your notes, morning answers, Garmin morning numbers, your answers to its cards, and an illness with your step back; not your name, photographs, session titles, tests, weight or other breaks. What is sent, under the field, lists it all."),
             .plain("On an empty chat four starter questions show, such as Make this week lighter; tap one to ask it."),
             .plain("When a change would help, it shows a card, Change to your plan; nothing changes until you tap Change my plan."),
-            .plain("A plain question about being ill is sent, and the app adds its own line about seeing a doctor; with pain, an injury or a warning sign only that line comes, and nothing is sent."),
+            .plain("A plain question about being ill is sent, and the app adds its own line about seeing a doctor; with pain, an injury or a warning sign the app knows, only that line comes and nothing is sent."),
             .plain("The same chat shows on your iPhone, iPad and Mac through iCloud."),
             .plain("New chat, top right, clears the chat on every device; nothing is deleted, older messages are only hidden."),
             .plain("When you open the app, from Sunday 17:00 on the iPhone, from Monday 06:00 on iPad and Mac, it writes one message, Sunday check-in: your week and what next week should focus on, with at most one change card."),
