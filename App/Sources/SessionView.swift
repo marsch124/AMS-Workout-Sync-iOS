@@ -25,9 +25,11 @@ struct SessionView: View {
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var coachClient = ClaudeClient.shared
     /* Round 28 safety: the Space key on "Done" only while no sheet, alert or dialog of this page is up. */
-    private var spaceLogs: Bool { !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil
+    private var spaceLogs: Bool { door.isQuiet && !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil
         && moreSheet == nil && !poolOpen && notWell == nil }
     @ObservedObject private var neighbours = Neighbours.shared
+    /* 2.53: this page's Change sheet, and whether its Key is open. */
+    @StateObject private var door = PageDoor253()
 
     /* Pictures: the choice the Change sheet opens on (AMSWS_MOVE=swap|shorten|rest; anything else is Move). */
     private static var debugChangeKind: ChangeKind253 {
@@ -371,6 +373,7 @@ struct SessionView: View {
                 ChangeSheet253(workout: w, start: Self.debugChangeKind).environmentObject(store)
             }
         }
+        .changeSheet253(door)   // on the page, not on the button: the button goes when the session becomes a rest day
         .alert("Mark this session as missed?", isPresented: $askingMissed) {
             TextField("Why? (optional)", text: $missedNote)
             Button("Mark missed") {

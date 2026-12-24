@@ -145,7 +145,9 @@ final class Find253Tests: XCTestCase {
                    seen("iPad", "2.34", daysAgo: 19), seen("iPad", "2.11", daysAgo: 61)]
         XCTAssertEqual(DeviceVersions253.shown(all, now: now).map(\.version), ["2.53", "2.53", "2.34"],
                        "not seen for more than 60 days: off the list")
-        XCTAssertEqual(DeviceVersions253.lines(all, now: now), ["Your iPad runs 2.34. Update it."])
+        let utc = TimeZone(identifier: "UTC")!
+        XCTAssertEqual(DeviceVersions253.lines(all, now: now, timeZone: utc), ["Your iPad ran 2.34 when last seen, 4 Dec. Update it."],
+                       "only what is known: it may have been updated since")
         let mine = [seen("Mac", "2.51.1", daysAgo: 0, this: true), seen("iPhone", "2.53", daysAgo: 1)]
         XCTAssertEqual(DeviceVersions253.lines(mine, now: now), ["This Mac runs 2.51.1. Update it."])
         XCTAssertTrue(DeviceVersions253.lines([seen("iPhone", "2.53", daysAgo: 0, this: true)], now: now).isEmpty)
@@ -196,5 +198,38 @@ final class Find253Tests: XCTestCase {
             XCTAssertTrue(KeyTable253.marks(on: page).contains(.missed), page.rawValue)
         }
         XCTAssertFalse(KeyMark.missed.meaning.lowercased().contains("to do"))
+        // Drawn as the page draws it: no two marks of a page read the same, green round a thing is never Today,
+        // and hatching is named only where something is hatched.
+        for page in KeyPage.allCases {
+            let names = KeyTable253.marks(on: page).map { $0.name(on: page) }
+            XCTAssertEqual(Set(names).count, names.count, page.rawValue)
+            XCTAssertFalse(KeyMark.today.name(on: page).lowercased().contains("green outline"), page.rawValue)
+        }
+        XCTAssertEqual(KeyMark.missed.name(on: .sessionsList), "Grey frame")
+        XCTAssertFalse(KeyTable253.marks(on: .session).contains(.missed), "said in words there")
+    }
+
+    // MARK: "Edit the session…" and links
+
+    func testEdit253APastSessionNotDoneKeepsItsDay() {
+        let today = "2026-12-24"
+        func refuse(_ from: String, _ to: String, logged: Bool = false, missed: Bool = false) -> String? {
+            SessionRules253.refuseDay(from: from, to: to, today: today, logged: logged, missed: missed)
+        }
+        XCTAssertNotNil(SessionRules253.dayStays(day: "2026-12-21", today: today, logged: false, missed: false))
+        XCTAssertNotNil(refuse("2026-12-21", "2026-12-28"), "no catching up")
+        XCTAssertNotNil(refuse("2026-12-24", "2026-12-28", missed: true), "marked missed is gone too")
+        XCTAssertNil(refuse("2026-12-21", "2026-12-21"), "its words and length can still be mended")
+        XCTAssertNil(refuse("2026-12-24", "2026-12-28"))
+        XCTAssertEqual(refuse("2026-12-26", "2026-12-20"), SessionRules253.pastDayWords)
+        XCTAssertNil(refuse("2026-12-21", "2026-12-20", logged: true), "a done session's day may be corrected")
+        XCTAssertNil(SessionRules253.dayStays(day: "2026-12-24", today: today, logged: false, missed: false))
+    }
+
+    func testTabs253TheSettingsLinkLeavesSettingsOpen() {
+        let landing = PhoneTabs253.landing(page: "settings")
+        XCTAssertTrue(landing.settings)
+        XCTAssertFalse(PhoneTabs253.closesSettings(turningTo: landing.tab), "turning to its own tab must not close it")
+        for tab in PhoneTabs253.tabs where tab != landing.tab { XCTAssertTrue(PhoneTabs253.closesSettings(turningTo: tab)) }
     }
 }

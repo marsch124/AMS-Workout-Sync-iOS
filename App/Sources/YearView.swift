@@ -8,7 +8,7 @@ import WorkoutCore
  * in the colour of its main session's sport, filled the way the week strip
  * fills its bars: solid once recorded, pale while still to do, hatched when
  * missed; an empty square is a rest day. Race day is in the race's colour,
- * today is outlined. A tap on a month opens it in the Month view.
+ * today has a dark outline (green round a thing is Done). A tap on a month opens it in the Month view.
  *
  * 2.53: a day that passed without a mark is drawn Missed (never pale "to do"); the days of a named
  * break (`breakDays`, ill or away) are plain grey with the break's word in the key; the weekday
@@ -53,7 +53,7 @@ struct YearView: View {
                         }
                     }
                 }
-                key(hasRace: raceDay != nil, hasBreak: keys.contains { breakDays.contains($0) })
+                key(hasRace: raceDay != nil, hasBreak: breakDays.contains { $0 >= (keys.min() ?? "") && $0 <= (keys.max() ?? "") })
                 SeasonPhases(columns: narrow ? 1 : 2)
             }
             .accessibilityElement(children: .contain)
@@ -119,22 +119,26 @@ struct YearView: View {
                 Color.clear
             } else if day == raceDay {
                 shape.fill(Theme.sport("race"))
-            } else if let main = PlanOverview.main(sessions, mapping) {
-                // 2.53: by its look — a past day without a mark is Missed, a day of a break is grey.
-                LookFill(sport: main.discipline.id, look: main.look(today: store.today, breakDays: breakDays), corner: 2.5)
             } else {
-                shape.strokeBorder(Theme.border, lineWidth: 1)
+                // 2.53: the one Core rule (LookBack.yearDay) — done as soon as anything was done, a past day without a mark
+                // Missed, a day of a break grey, its rest days too.
+                switch LookBack.yearDay(day, sessions: sessions, mapping: mapping, today: store.today, breakDays: breakDays) {
+                case .session(let sport, let look): LookFill(sport: sport, look: look, corner: 2.5)
+                case .onBreak: shape.fill(Theme.onBreak)
+                case .rest: shape.strokeBorder(Theme.border, lineWidth: 1)
+                }
             }
         }
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: .infinity)
         .overlay {
-            if inMonth && day == store.today {
-                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                    .strokeBorder(Theme.today, lineWidth: 1.5)
-                    .padding(-2)
-            }
+            if inMonth && day == store.today { Self.todayMark.padding(-2) }
         }
+    }
+
+    /* Today in the Year: a dark outline, for its squares carry no day to turn green. */
+    static var todayMark: some View {
+        RoundedRectangle(cornerRadius: 3.5, style: .continuous).strokeBorder(Theme.text, lineWidth: 1.5)
     }
 
     /* The meanings in words, small and grey, with the same squares. One square, one meaning (Core KeyTable253 says the same). */
@@ -146,7 +150,7 @@ struct YearView: View {
             if hasBreak { keyItem(LookFill(sport: "run", look: .onBreak, corner: 2.5), breakWord + ", not counted") }
             keyItem(RoundedRectangle(cornerRadius: 2.5).strokeBorder(Theme.border, lineWidth: 1), "Rest day")
             if hasRace { keyItem(RoundedRectangle(cornerRadius: 2.5).fill(Theme.sport("race")), "Race day") }
-            keyItem(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.today, lineWidth: 1.5), "Today")
+            keyItem(Self.todayMark, "Today")
             Text(HereWords253.here("Colour = the day's main sport \u{00B7} Tap a month to open it"))
                 .font(.caption2).foregroundStyle(Theme.secondary)
         }

@@ -18,7 +18,11 @@ import WorkoutCore
 final class BackDoor253: ObservableObject {
     static let shared = BackDoor253()
     @Published private(set) var missedAsk = 0
-    func openMissed() { missedAsk += 1 }
+    /* Kept until the Sessions page takes it: on the iPad and the Mac that page is not there yet when he asks. */
+    private var waiting = false
+    func openMissed() { waiting = true; missedAsk += 1 }
+    /* True once per ask. */
+    func takeMissed() -> Bool { defer { waiting = false }; return waiting }
 }
 
 private struct BreakDraft253: Identifiable {

@@ -48,7 +48,7 @@ public enum KeyMark: String, CaseIterable, Sendable {
         case .onBreak: return "Plain grey"
         case .restDay: return "Thin grey line or empty square"
         case .extra: return "Dotted outline, paler tick"
-        case .today: return "Green outline or green day"
+        case .today: return "Green day on pale green"
         case .raceDay: return "Race colour"
         case .sportColours: return "The colours"
         case .fromApp: return "Green pill with an arrow"
@@ -64,6 +64,25 @@ public enum KeyMark: String, CaseIterable, Sendable {
         case .bodyYesterday: return "Thin dark line"
         case .bodyBand: return "Shaded band"
         case .bodyLoadDot: return "Dot on the load bar"
+        }
+    }
+
+    /*
+     * The same, as `page` draws it: a page that draws a mark its own way says so. Green round a card is Done only;
+     * today is the green day on pale green, and in the Year, whose squares carry no day, a dark outline.
+     */
+    public func name(on page: KeyPage) -> String {
+        switch (self, page) {
+        case (.done, .sessionsList): return "Green frame, green tick"
+        case (.done, .session): return "Green tick"
+        case (.done, .sessionsYear): return "Full colour"
+        case (.missed, .sessionsList): return "Grey frame"
+        case (.onBreak, .sessionsList): return "Pale grey frame"
+        case (.restDay, .sessionsYear): return "Empty square"
+        case (.restDay, _): return "Thin grey line"
+        case (.extra, .sessionsList): return "Paler tick"
+        case (.today, .sessionsYear): return "Dark outline"
+        default: return name
         }
     }
 
@@ -112,7 +131,8 @@ public enum KeyTable253 {
         case .sessionsYear:
             return [.done, .toDo, .missed, .onBreak, .restDay, .raceDay, .today, .sportColours, .phaseColours]
         case .session:
-            return [.done, .missed, .sportColours, .zonePill, .watchHeart, .fromApp, .pen]
+            // Missed is said in words there, so it needs no line.
+            return [.done, .sportColours, .zonePill, .watchHeart, .fromApp, .pen]
         case .progress:
             return [.sportColours, .phaseColours, .mainStar]
         case .body:

@@ -35,7 +35,7 @@ final class RemindersTests: XCTestCase {
                     s("c", "2026-03-11", "rest", "Rest"), s("d", "2026-03-12", "bike", "Bike", min: 420)]
         XCTAssertEqual(Reminders.sundayLine(week), "Next week: 3 sessions \u{00B7} 8h\u{00A0}40m")
         // 2.53: laid two days ahead at most, so on Saturday (was any day of the week).
-        let out = Reminders.schedule(sessions: week, today: "2026-03-07", nowMinutes: 600, settings: ReminderSettings(sundayOn: true), paused: false)
+        let out = Reminders.schedule(sessions: week, today: "2026-03-07", nowMinutes: 600, settings: ReminderSettings(sundayOn: true), paused: false).filter { $0.kind == .sunday }
         XCTAssertEqual(out.map(\.day), ["2026-03-08"])
         XCTAssertEqual(out.first?.minutes, 18 * 60)
         XCTAssertEqual(Reminders.cardWeek(today: "2026-03-08", nowMinutes: 18 * 60, settings: ReminderSettings(sundayOn: true)), "2026-03-09")

@@ -182,7 +182,6 @@ struct PlanTab: View {
             .background(Theme.bg.ignoresSafeArea())
             .refreshable { store.refresh() }
             .navigationDestination(for: String.self) { key in SessionView(key: key) }
-            .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in path = NavigationPath(); phoneMode = .list; range = .missed }   // 2.53 lane back: "Look at them"
             .sheet(item: $addingOn) { day in
                 SessionEditView(key: nil, draft: SessionDraft(dayKey: day.id, sport: "run"))
                     .environmentObject(store)
@@ -208,6 +207,18 @@ struct PlanTab: View {
             }
             #endif
         }
+        // 2.53: "Look at them". The page may be here already, or (iPad, Mac) appear only because he asked.
+        .onAppear { openMissedIfAsked() }
+        .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in openMissedIfAsked() }
+        .changeSheetHere253()   // one Change sheet for every row and card of this page
+    }
+
+    private func openMissedIfAsked() {
+        guard BackDoor253.shared.takeMissed() else { return }
+        path = NavigationPath()
+        phoneMode = .list
+        range = .missed
+        query = ""   // words left in the search box would hide the list
     }
 
     /* The List: the search box, then what it found — or the four filters (pinned) and the list they choose. */
@@ -294,12 +305,13 @@ struct PlanTab: View {
      * wide, each with the length of its list under its word. (2.50 had two, with Missed and All behind a "More".)
      */
     private func filters(_ view: PlanView) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let counts = LookBack.listCounts(view, today: store.today, breakDays: ProgressBreaks.days(today: store.today))
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 ForEach(Range.allCases) { r in
                     let chosen = r == range
                     Button { withAnimation(.easeInOut(duration: 0.12)) { range = r } } label: {
-                        chip(word: r.rawValue, count: filterCount(r, view), chosen: chosen)
+                        chip(word: r.rawValue, count: counts.number(r.rawValue), chosen: chosen)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(chosen ? .isSelected : [])
@@ -307,9 +319,14 @@ struct PlanTab: View {
                 }
             }
             // 2.53, at the merge: the number above leaves break days out; the list still shows them (one he did train can be marked).
-            if range == .missed, let note = Self.breakNote(inBreak: list(.missed, view).filter { BreakDays253.days.contains($0.dayKey) }.count) {
+            if range == .missed, let note = Self.breakNote(inBreak: counts.passedInBreak) {
                 Text(note).font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("sessions-missed-break-note")
+            }
+            // What the list holds beside its number (extras, rest days), so the number and the rows never disagree unsaid.
+            if let note = listNote(view, counts) {
+                Text(note).font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("sessions-list-note")
             }
         }
         .padding(.horizontal, 16)
@@ -368,21 +385,22 @@ struct PlanTab: View {
     }
 
     private func list(_ range: Range, _ view: PlanView) -> [Workout] {
-        let today = store.today
-        switch range {
-        case .upcoming:
-            return view.visible.filter { $0.dayKey >= today && $0.state == .todo }
-        case .done:
-            return view.plan.filter { $0.state == .done }.reversed()
-        case .missed:
-            let marked = view.plan.filter { $0.state == .missed }
-            let marks = Set(marked.map(\.key))
-            let never = view.outstanding(before: today).filter { !marks.contains($0.key) }
-            return (marked + never).sorted { $0.dayKey > $1.dayKey }
-        case .all:
-            return view.visible
-        }
+        LookBack.listed(range.rawValue, view, today: store.today)
     }
+
+    /* "Also listed, not counted: 22 extras." and, for a long Upcoming, how many of it are shown. */
+    private func listNote(_ view: PlanView, _ counts: LookBack.ListCounts) -> String? {
+        var parts: [String] = []
+        if range == .upcoming {
+            let ahead = list(.upcoming, view)
+            if ahead.count > Self.mostUpcoming {
+                parts.append("The next \(ahead.prefix(Self.mostUpcoming).filter(LookBack.isSession).count) are listed.")
+            }
+        }
+        if let also = counts.alsoListed(range.rawValue) { parts.append(also) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+    private static let mostUpcoming = 120
 
     /*
      * Done is the one segment whose question an extra answers, and All has to
@@ -391,18 +409,10 @@ struct PlanTab: View {
      * moment it is made.
      */
     /*
-     * The number on a filter. Rest days are not sessions anybody does, so no
-     * number counts them (the lists still show them), and All is the other
-     * three added up: the numbers can never disagree.
+     * The numbers on the filters are Core's (LookBack.listCounts): All is the
+     * other three added up, Done and Missed are the ones on Progress (D5), and
+     * a grey line names what a list holds beside its number.
      */
-    private func filterCount(_ range: Range, _ view: PlanView) -> Int {
-        if let n = LookBack.chip(range.rawValue, view.plan, today: store.today, breakDays: ProgressBreaks.days(today: store.today)) { return n }   // 2.53 (D5): Done and Missed are one number here and on Progress
-        func count(_ r: Range) -> Int {
-            PlanOverview.countedInAll(disciplineIds: list(r, view).map(\.discipline.id), extras: r == .done ? view.extras.count : 0)
-        }
-        return range == .all ? count(.done) + count(.missed) + count(.upcoming) : count(range)
-    }
-
     private func rows(_ range: Range, _ view: PlanView) -> [Row] {
         let sessions = list(range, view).map(Row.session)
         guard range == .done || range == .all else { return sessions }
@@ -412,7 +422,7 @@ struct PlanTab: View {
     /* The list as shown. Only the length of Upcoming is capped, never its count. */
     private func shown(_ view: PlanView) -> [Row] {
         let all = rows(range, view)
-        return range == .upcoming ? Array(all.prefix(120)) : all
+        return range == .upcoming ? Array(all.prefix(Self.mostUpcoming)) : all
     }
 
     /* Done and Missed are read backwards from now; the other two read forwards. */

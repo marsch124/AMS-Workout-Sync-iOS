@@ -10,7 +10,8 @@ import WorkoutCore
  * and whenever the app comes to the front.
  *
  * 2.53 (A8): a notice laid here cannot be taken back from another device, so only
- * today's and tomorrow's are laid (`Reminders.eveningDaysAhead`). They are laid
+ * today's and tomorrow's are laid (`Reminders.eveningDaysAhead`), and for the
+ * third evening one last quiet one that says they stop. They are laid
  * again at every opening, and at once when an illness, a pause or a break arrives
  * from another device while the app runs (`attach` listens to SuggestionKeeper).
  * While ANY break runs (Ill, Travel, Other) nothing is laid.
@@ -207,7 +208,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
                 let content = UNMutableNotificationContent()
                 content.title = r.title
                 content.body = r.body
-                content.sound = .default
+                content.sound = r.kind == .last ? nil : .default   // the last one is quiet
                 content.userInfo = ["kind": r.kind.rawValue, "key": r.sessionKey ?? ""]
                 // 2.53: Done and Missed only on a question about ONE session; about several, a tap opens Today.
                 if r.kind == .missed, !r.actions.isEmpty {

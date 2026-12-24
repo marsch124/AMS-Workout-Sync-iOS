@@ -22,15 +22,40 @@ final class Reminders253Tests: XCTestCase {
             let today = PlanView.addDays("2026-03-02", offset)
             let out = Reminders.schedule(sessions: plan, today: today, nowMinutes: 6 * 60, settings: all, paused: false)
             XCTAssertFalse(out.isEmpty)
-            XCTAssertTrue(out.allSatisfy { $0.day == today || $0.day == PlanView.addDays(today, 1) }, today)
+            XCTAssertTrue(out.filter { $0.kind != .last }.allSatisfy { $0.day == today || $0.day == PlanView.addDays(today, 1) }, today)
             XCTAssertEqual(out.filter { $0.kind == .evening }.map(\.day), [today, PlanView.addDays(today, 1)])
         }
         // The Sunday notice: not yet on Thursday, laid on Saturday and on Sunday morning; never the Sunday after next.
         let sunday = ReminderSettings(sundayOn: true)
-        XCTAssertTrue(Reminders.schedule(sessions: plan, today: "2026-03-05", nowMinutes: 600, settings: sunday, paused: false).isEmpty)
-        XCTAssertEqual(Reminders.schedule(sessions: plan, today: "2026-03-07", nowMinutes: 600, settings: sunday, paused: false).map(\.day), ["2026-03-08"])
-        XCTAssertEqual(Reminders.schedule(sessions: plan, today: "2026-03-08", nowMinutes: 600, settings: sunday, paused: false).map(\.day), ["2026-03-08"])
-        XCTAssertTrue(Reminders.schedule(sessions: plan, today: "2026-03-08", nowMinutes: 19 * 60, settings: sunday, paused: false).isEmpty)
+        XCTAssertTrue(Reminders.schedule(sessions: plan, today: "2026-03-05", nowMinutes: 600, settings: sunday, paused: false).filter { $0.kind == .sunday }.isEmpty)
+        func sundays(_ today: String, _ minutes: Int) -> [String] {
+            Reminders.schedule(sessions: plan, today: today, nowMinutes: minutes, settings: sunday, paused: false).filter { $0.kind == .sunday }.map(\.day)
+        }
+        XCTAssertEqual(sundays("2026-03-07", 600), ["2026-03-08"])
+        XCTAssertEqual(sundays("2026-03-08", 600), ["2026-03-08"])
+        XCTAssertEqual(sundays("2026-03-08", 19 * 60), [])
+    }
+
+    func testOneLastQuietNoticeOnTheThirdEvening() {
+        let plan = (0..<10).map { s("k\($0)", PlanView.addDays("2026-03-02", $0), "run", "Run") }
+        let all = ReminderSettings(eveningOn: true, eveningMinutes: 19 * 60, sundayOn: true, missedOn: true)
+        func last(_ sessions: [ReminderSession], _ set: ReminderSettings, paused: Bool = false, quiet: Set<String> = []) -> [PlannedReminder] {
+            Reminders.schedule(sessions: sessions, today: "2026-03-02", nowMinutes: 600, settings: set, paused: paused, quietDays: quiet)
+                .filter { $0.kind == .last }
+        }
+        // Opened on Monday: Wednesday evening, once, and it is the very last one laid.
+        let one = last(plan, all)
+        XCTAssertEqual(one.map(\.day), ["2026-03-04"])
+        XCTAssertEqual(one.first?.minutes, 19 * 60)
+        XCTAssertEqual(one.first?.body, "No more reminders until you open the app.")
+        XCTAssertEqual(one.first?.actions, [])
+        XCTAssertEqual(Reminders.schedule(sessions: plan, today: "2026-03-02", nowMinutes: 600, settings: all, paused: false).last?.kind, .last)
+        XCTAssertEqual(last(plan, ReminderSettings(missedOn: true)).count, 1, "whichever reminder is on")
+        // Not with reminders off, not during a break, not when the plan has nothing left to remind him of.
+        XCTAssertTrue(last(plan, ReminderSettings()).isEmpty)
+        XCTAssertTrue(last(plan, all, paused: true).isEmpty)
+        XCTAssertTrue(last(plan, all, quiet: ["2026-03-04"]).isEmpty)
+        XCTAssertTrue(last(Array(plan.prefix(2)), all).isEmpty)
     }
 
     func testNothingWhileAnyBreakRuns() {

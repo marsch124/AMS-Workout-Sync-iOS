@@ -9,16 +9,16 @@ import Foundation
  *
  *   Done     every session of the plan recorded as done, whatever its day.
  *            Extras are counted beside it ("+18 extras"), never inside it.
- *   Missed   a planned session on a day before today that was not recorded as
- *            done (marked missed, or never marked) — outside a named break.
+ *   Missed   a planned session not recorded as done that he marked missed, or
+ *            whose day has passed without a mark — outside a named break.
  *   A break  days named Ill, Travel or Other. A session that PASSED on a break
  *            day is left out of every count (not planned, not missed, not due).
  *            A session he DID on a break day stays: what was done is never lost.
  *   Training done (hours)  the plan's done sessions (the watch's time, else the
  *            planned time) plus the extras that count as training, said so.
  *   Weeks trained  a week with at least one session or training extra done.
- *            A week with four or more break days is a break week (grey): it
- *            neither adds nor takes away.
+ *            Any other week with four or more break days is a break week
+ *            (grey): it neither adds nor takes away.
  *
  * Every function takes `breakDays` (day keys, "yyyy-mm-dd") from
  * Breaks253.breakDays; an empty set counts as before. Pure: no clock but the
@@ -55,9 +55,12 @@ public enum LookBack {
     /* Done: the one figure on Sessions and on Progress. */
     public static func done(_ plan: [Workout]) -> Int { plan.filter(isDone).count }
 
+    /* Marked missed, or its day passed without a mark (a break is not looked at here). */
+    static func isMissed(_ w: Workout, today: String) -> Bool { isSession(w) && !isDone(w) && (w.missed || w.dayKey < today) }
+
     /* Missed: the one figure on Sessions and on Progress. */
     public static func missed(_ plan: [Workout], today: String, breakDays: Set<String>) -> Int {
-        plan.filter { isSession($0) && $0.dayKey < today && !isDone($0) && !breakDays.contains($0.dayKey) }.count
+        plan.filter { isMissed($0, today: today) && !breakDays.contains($0.dayKey) }.count
     }
 
     /*
@@ -72,12 +75,83 @@ public enum LookBack {
         }
     }
 
+    // MARK: the four lists on Sessions and their numbers
+
+    /*
+     * The sessions a filter lists. Every session of the plan stands in exactly one of Upcoming, Done and
+     * Missed, so the three numbers add up to All. Upcoming and All keep their rest days, which no number counts.
+     */
+    public static func listed(_ name: String, _ view: PlanView, today: String) -> [Workout] {
+        switch name {
+        case "Upcoming": return view.visible.filter { $0.dayKey >= today && !$0.logged && !$0.missed }
+        case "Done": return view.plan.filter(isDone).reversed()
+        case "Missed": return view.plan.filter { isMissed($0, today: today) }.sorted { $0.dayKey > $1.dayKey }
+        default: return view.visible
+        }
+    }
+
+    public struct ListCounts: Equatable {
+        public let upcoming: Int, done: Int, missed: Int
+        /* Listed without being counted: extras (Done, All), sessions that passed in a break (Missed, All), rest days (Upcoming, All). */
+        public let extras: Int, passedInBreak: Int
+        public let restAhead: Bool, restAnywhere: Bool
+        public var all: Int { upcoming + done + missed }
+
+        public func number(_ name: String) -> Int {
+            switch name {
+            case "Upcoming": return upcoming
+            case "Done": return done
+            case "Missed": return missed
+            default: return all
+            }
+        }
+
+        /* The grey line: what the list holds beside its number. Missed has its own line about the break. Nil: number = rows. */
+        public func alsoListed(_ name: String) -> String? {
+            var parts: [String] = []
+            if name == "Done" || name == "All", extras > 0 { parts.append("\(extras) extra\(extras == 1 ? "" : "s")") }
+            if name == "All", passedInBreak > 0 { parts.append("\(passedInBreak) that passed in a break") }
+            if (name == "Upcoming" && restAhead) || (name == "All" && restAnywhere) { parts.append("rest days") }
+            return parts.isEmpty ? nil : "Also listed, not counted: " + parts.joined(separator: ", ") + "."
+        }
+    }
+
+    public static func listCounts(_ view: PlanView, today: String, breakDays: Set<String>) -> ListCounts {
+        let ahead = listed("Upcoming", view, today: today)
+        let gone = listed("Missed", view, today: today)
+        return ListCounts(upcoming: ahead.filter(isSession).count, done: done(view.plan),
+                          missed: missed(view.plan, today: today, breakDays: breakDays),
+                          extras: view.extras.count, passedInBreak: gone.filter { breakDays.contains($0.dayKey) }.count,
+                          restAhead: ahead.contains { !isSession($0) }, restAnywhere: view.visible.contains { !isSession($0) })
+    }
+
+    // MARK: a day of the Year
+
+    /* What one square of the Year shows. */
+    public enum YearDay: Equatable {
+        case session(sport: String, look: SessionLook)
+        case onBreak
+        case rest
+    }
+
+    /*
+     * Something was done that day: the day is done, in the colour of the longest session done. Else its main
+     * session by its look. A day without a session is a break day inside a break, else a rest day.
+     */
+    public static func yearDay(_ day: String, sessions: [Workout], mapping: Mapping, today: String, breakDays: Set<String>) -> YearDay {
+        if let did = PlanOverview.main(sessions.filter(isDone), mapping) { return .session(sport: did.discipline.id, look: .done) }
+        if let main = PlanOverview.main(sessions, mapping) {
+            return .session(sport: main.discipline.id, look: main.look(today: today, breakDays: breakDays))
+        }
+        return breakDays.contains(day) ? .onBreak : .rest
+    }
+
     public struct SoFar: Equatable {
         /* Done, every day (the figure named "Done"). */
         public let doneAll: Int
         /* Before today, outside a break: planned, and how many of those were done. */
         public let planned: Int, done: Int
-        /* Planned and not done, before today, outside a break (the figure named "Missed"). */
+        /* The figure named "Missed": the one rule above, outside a break. */
         public let missed: Int
         /* On break days: done all the same, and passed (not counted anywhere). */
         public let doneInBreak: Int, passedInBreak: Int
@@ -299,7 +373,8 @@ public enum LookBack {
         var out: [WeekMark] = []
         var week = first
         while week <= now, out.count < 600 {
-            let kind: WeekKind = isBreakWeek(week, breakDays: breakDays) ? .away : (trained.contains(week) ? .trained : .open)
+            // Trained first: a break entered later never takes back a week he trained in.
+            let kind: WeekKind = trained.contains(week) ? .trained : (isBreakWeek(week, breakDays: breakDays) ? .away : .open)
             out.append(WeekMark(start: week, kind: kind, isNow: week == now))
             week = PlanView.addDays(week, 7)
         }
@@ -316,7 +391,7 @@ public enum LookBack {
         public let trained: Int, away: Int
     }
 
-    /* Over the whole plan so far. Both figures only grow. */
+    /* Over the whole plan so far. Weeks trained only grows: neither time nor a break entered later lowers it. */
     public static func weekTally(_ plan: [Workout], extras: [ExtraSummary], today: String, breakDays: Set<String>) -> WeekTally {
         let all = allWeekMarks(plan, extras: extras, today: today, breakDays: breakDays)
         return WeekTally(trained: all.filter { $0.kind == .trained }.count, away: all.filter { $0.kind == .away }.count)
@@ -544,5 +619,28 @@ public enum LookBack {
     /* "137 km" from ten kilometres up, "9.4 km" below. */
     public static func kmText(_ km: Double) -> String {
         km >= 10 ? "\(Int(km.rounded())) km" : jsNumberString((km * 10).rounded() / 10) + " km"
+    }
+}
+
+/*
+ * The break days, worked out once per change of the break list (or of the day) and reused: every card, row and
+ * square asks for them, several times each.
+ */
+public struct BreakDayCache {
+    private var list: [TrainingBreak] = []
+    private var today = ""
+    private var days = Set<String>()
+    /* How often they were really worked out (for the data test). */
+    public private(set) var rounds = 0
+
+    public init() {}
+
+    public mutating func days(_ list: [TrainingBreak], today: String) -> Set<String> {
+        if rounds > 0, today == self.today, list == self.list { return days }
+        self.list = list
+        self.today = today
+        days = Breaks253.breakDays(list, today: today)
+        rounds += 1
+        return days
     }
 }

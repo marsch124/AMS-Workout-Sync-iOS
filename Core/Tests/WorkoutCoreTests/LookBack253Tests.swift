@@ -168,20 +168,93 @@ final class LookBack253Tests: XCTestCase {
 
     func testWeeksTrainedAndABreakWeekIsGrey() {
         let marks = LookBack.weekMarks(plan, extras: extras, today: today, breakDays: breakDays)
-        // No square before the plan began; the ill week is grey although one ride was done in it.
-        XCTAssertEqual(marks.map(\.kind), [.trained, .trained, .away, .trained])
+        // No square before the plan began; one ride was done in the ill week, so it stays trained.
+        XCTAssertEqual(marks.map(\.kind), [.trained, .trained, .trained, .trained])
+        // Without that ride it is the break's: grey.
+        let idle = plan.filter { $0.dayKey != "2031-03-19" }
+        XCTAssertEqual(LookBack.weekMarks(idle, extras: [], today: today, breakDays: breakDays).map(\.kind), [.trained, .trained, .away, .trained])
         XCTAssertEqual(marks.last?.isNow, true)
-        let tally = LookBack.weekTally(plan, extras: extras, today: today, breakDays: breakDays)
+        let tally = LookBack.weekTally(idle, extras: [], today: today, breakDays: breakDays)
         XCTAssertEqual(LookBack.weekWords(tally, away: LookBack.awayWord(breaks.map(\.kind))), "3 weeks trained \u{00B7} 1 week ill")
         // Three break days do not make a break week; four do.
         XCTAssertFalse(LookBack.isBreakWeek("2031-03-17", breakDays: ["2031-03-17", "2031-03-18", "2031-03-19"]))
         XCTAssertTrue(LookBack.isBreakWeek("2031-03-17", breakDays: ["2031-03-17", "2031-03-18", "2031-03-19", "2031-03-23"]))
         // A healthy week with nothing done is open, and the count of trained weeks never falls for it.
-        let later = LookBack.weekTally(plan, extras: extras, today: "2031-04-09", breakDays: breakDays)
+        let later = LookBack.weekTally(idle, extras: [], today: "2031-04-09", breakDays: breakDays)
         XCTAssertEqual([later.trained, later.away], [3, 1])
         XCTAssertEqual(LookBack.weekMarks(plan, extras: extras, today: "2031-04-09", breakDays: breakDays).suffix(2).map(\.kind), [.open, .open])
         XCTAssertEqual(LookBack.awayWord([.ill, .travel]), "on a break")
         XCTAssertEqual(LookBack.awayWord([.travel]), "away")
+    }
+
+    func testEnteringABreakNeverLowersAGrowingFigure() {
+        // A break over everything so far: the worst case.
+        let whole = Breaks253.breakDays([TrainingBreak(id: "x", kind: .ill, from: "2031-03-03", to: "2031-03-26")], today: today)
+        for days in [breakDays, whole] {
+            XCTAssertEqual(LookBack.weekTally(plan, extras: extras, today: today, breakDays: days).trained,
+                           LookBack.weekTally(plan, extras: extras, today: today, breakDays: []).trained)
+            let with = LookBack.built(plan, extras: extras, mapping: mapping, today: today, breakDays: days)
+            let without = LookBack.built(plan, extras: extras, mapping: mapping, today: today, breakDays: [])
+            XCTAssertEqual(with.sessions, without.sessions)
+            XCTAssertEqual(with.seconds, without.seconds)
+            XCTAssertEqual(LookBack.season(plan, extras: extras, mapping: mapping, today: today, breakDays: days).training,
+                           LookBack.season(plan, extras: extras, mapping: mapping, today: today, breakDays: []).training)
+            XCTAssertEqual(LookBack.twelve(plan, mapping, today: today, breakDays: days).actual,
+                           LookBack.twelve(plan, mapping, today: today, breakDays: []).actual)
+            XCTAssertEqual(LookBack.month(plan, extras: extras, mapping: mapping, month: "2031-03", today: today, breakDays: days).daysTrained,
+                           LookBack.month(plan, extras: extras, mapping: mapping, month: "2031-03", today: today, breakDays: []).daysTrained)
+        }
+    }
+
+    // MARK: the four lists on Sessions
+
+    func testTheFourNumbersAddUpAndEqualTheirRows() {
+        // One marked missed for today as well: it stands under Missed at once, and is counted at once.
+        let view = PlanView(plan: plan + [session("2031-03-26", "swim", missed: true), session("2031-03-29", "rest", planned: 0)],
+                            mapping: mapping, extras: extras)
+        for days in [breakDays, []] {
+            let n = LookBack.listCounts(view, today: today, breakDays: days)
+            func rows(_ name: String) -> Int { LookBack.listed(name, view, today: today).filter(LookBack.isSession).count }
+            XCTAssertEqual(n.all, n.upcoming + n.done + n.missed)
+            XCTAssertEqual(rows("Upcoming"), n.upcoming)
+            XCTAssertEqual(rows("Done"), n.done)
+            XCTAssertEqual(rows("Missed"), n.missed + n.passedInBreak, "the rest is named in the break line")
+            XCTAssertEqual(rows("All"), n.all + n.passedInBreak)
+            XCTAssertEqual(n.done, LookBack.done(view.plan), "the number on Progress")
+            XCTAssertEqual(n.missed, LookBack.missed(view.plan, today: today, breakDays: days), "the number on Progress")
+        }
+        let n = LookBack.listCounts(view, today: today, breakDays: breakDays)
+        XCTAssertEqual([n.missed, n.passedInBreak], [3, 2])
+        XCTAssertEqual(n.alsoListed("Done"), "Also listed, not counted: \(extras.count) extras.")
+        XCTAssertEqual(n.alsoListed("All"), "Also listed, not counted: \(extras.count) extras, 2 that passed in a break, rest days.")
+        XCTAssertEqual(n.alsoListed("Upcoming"), "Also listed, not counted: rest days.")
+        XCTAssertNil(n.alsoListed("Missed"))
+    }
+
+    // MARK: a day of the Year, and the break days kept
+
+    func testADayOfTheYear() {
+        func day(_ d: String, _ sessions: [Workout], _ days: Set<String>) -> LookBack.YearDay {
+            LookBack.yearDay(d, sessions: sessions, mapping: mapping, today: today, breakDays: days)
+        }
+        let short = session("2031-03-12", "swim", planned: 20, did: 20), long = session("2031-03-12", "bike", planned: 90)
+        XCTAssertEqual(day("2031-03-12", [short, long], []), .session(sport: "swim", look: .done), "something was trained")
+        XCTAssertEqual(day("2031-03-12", [long], []), .session(sport: "bike", look: .missed))
+        let rest = session("2031-03-18", "rest", planned: 0)
+        XCTAssertEqual(day("2031-03-18", [rest], breakDays), .onBreak)
+        XCTAssertEqual(day("2031-03-18", [rest], []), .rest)
+        XCTAssertEqual(day("2031-03-17", [session("2031-03-17", "run")], breakDays), .session(sport: "run", look: .onBreak))
+    }
+
+    func testBreakDaysAreWorkedOutOncePerChange() {
+        var cache = BreakDayCache()
+        for _ in 0..<50 { XCTAssertEqual(cache.days(breaks, today: today), breakDays) }
+        XCTAssertEqual(cache.rounds, 1)
+        let running = [TrainingBreak(id: "r", kind: .ill, from: "2031-03-25", to: nil)]
+        XCTAssertEqual(cache.days(running, today: today), ["2031-03-25", "2031-03-26"])
+        XCTAssertEqual(cache.days(running, today: "2031-03-27").count, 3, "a new day, a running break is a day longer")
+        XCTAssertEqual(cache.days([], today: "2031-03-27"), [])
+        XCTAssertEqual(cache.rounds, 4)
     }
 
     // MARK: D4 — the month, the Plan page's stretch, twelve weeks
