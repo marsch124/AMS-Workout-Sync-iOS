@@ -57,15 +57,21 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["today-action-0"].waitForExistence(timeout: 2), "Undo left the Changed line")
     }
 
-    /* 2.35: Unwell, the first of the six faces at the top of Today, opens the plate (no pill at the foot any more);
-       Stop sign opens the page with its fixed heading; 2.49: only its button pauses, "I tapped this by mistake" takes it back. */
+    /* 2.53 (his pick "One button, one sheet"): the ONE Not well button beside Today's title opens the one sheet;
+       the red face only records. "When to see a doctor" opens the Stop sign page with its fixed heading;
+       2.49: only its button pauses, "I tapped this by mistake" takes it back. */
     func testStopSignPageOpens() {
         let app = launch(suggest: nil)
-        let pill = app.buttons["feel-0"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 15), "no Unwell face in How do you feel?")
+        let face = app.buttons["feel-0"]
+        XCTAssertTrue(face.waitForExistence(timeout: 15), "no Not well face in How do you feel?")
         XCTAssertTrue(app.buttons["feel-5"].exists, "six faces: Great is the last")
         XCTAssertFalse(app.buttons["not-well"].exists, "Today has one place for it: no Not well? pill")
+        face.tap()
+        XCTAssertFalse(app.buttons["stop-sign"].waitForExistence(timeout: 2), "the red face only records: no sheet")
+        let pill = app.buttons["ill-not-well"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 5), "no Not well button beside the title")
         pill.tap()
+        XCTAssertTrue(app.buttons["not-well-rest"].waitForExistence(timeout: 5), "no Rest today on the sheet")
         let stop = app.buttons["stop-sign"]
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "no Stop sign on the plate")
         stop.tap()
@@ -78,7 +84,7 @@ final class SuggestionUITests: XCTestCase {
         app.buttons["stop-mistake"].tap()
         XCTAssertFalse(app.staticTexts["stop-title"].waitForExistence(timeout: 2))
         XCTAssertFalse(app.buttons["stop-sign"].exists)
-        app.buttons["feel-0"].tap()
+        app.buttons["ill-not-well"].tap()
         XCTAssertTrue(app.buttons["ill-button"].waitForExistence(timeout: 5), "\u{201C}I\u{2019}m ill\u{201D} has its own row on the plate")
     }
 }

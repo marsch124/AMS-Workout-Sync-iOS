@@ -9,15 +9,24 @@ import WorkoutCore
  * laid with iOS; they are worked out again whenever the plan or a pause changes
  * and whenever the app comes to the front.
  *
+ * 2.53 (A8): a notice laid here cannot be taken back from another device, so only
+ * today's and tomorrow's are laid (`Reminders.eveningDaysAhead`). They are laid
+ * again at every opening, and at once when an illness, a pause or a break arrives
+ * from another device while the app runs (`attach` listens to SuggestionKeeper).
+ * While ANY break runs (Ill, Travel, Other) nothing is laid.
+ *
  * The switches and times are kept per device (UserDefaults): the iPhone, the
  * iPad and the Mac each have their own. A later round may move them behind
  * `ReminderSettingsStore` to a synced place; nothing else knows where they live.
  *
- * The missed-session question's three buttons call the very functions the
- * in-app buttons call (`Store.markMissed`, `Store.move`): no new way to write
- * the plan. They open the app first (foreground actions) so the plan is loaded;
- * if it is not loaded in a few seconds, or the action is not safe any more, the
- * app opens on that session instead and he taps there.
+ * The morning-after question ("Yesterday: Run. Done or missed?") comes once a
+ * morning. About ONE session its two buttons, Done and Missed, call the very
+ * functions the in-app buttons call (the log form, `Store.markMissed`): no new
+ * way to write the plan. They open the app first (foreground actions) so the
+ * plan is loaded; if it is not loaded in a few seconds, or the action is not
+ * safe any more, the app opens on that session instead and he taps there.
+ * About several sessions it has no buttons: a tap opens Today, nothing is
+ * marked in bulk.
  */
 
 /* Where the switches live. One small door, so a synced store can replace it. */
@@ -57,7 +66,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
     private weak var store: Store?
     private var bag: Set<AnyCancellable> = []
     private var planning: Task<Void, Never>?
-    /* The session whose log form the next opening of its page shows (from "It is done"). */
+    /* The session whose log form the next opening of its page shows (from "Done" on a notice). */
     private var logFormKey: String?
 
     private override init() {
@@ -74,7 +83,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         func action(_ a: ReminderAction) -> UNNotificationAction {
             UNNotificationAction(identifier: a.rawValue, title: a.title, options: [.foreground])
         }
-        let buttons = [action(.skip), action(.itIsDone)]
+        let buttons = [action(.itIsDone), action(.skip)]   // 2.53: "Done", "Missed" (were "It is done", "Skip it")
         // "reminder-missed-move" stays registered only for notices an older version laid (same two buttons).
         center.setNotificationCategories(Set(["reminder-missed", "reminder-missed-move"].map {
             UNNotificationCategory(identifier: $0, actions: buttons, intentIdentifiers: [], options: [])
@@ -161,6 +170,8 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return false }
         if PauseShare.stopOn(keeper.keep.health) { return true }
+        // 2.53: while ANY break runs (Ill, Travel, Other) — also one he entered himself, on any device.
+        if CoachBreak253Now.breakRuns() { return true }
         // 2.49: while ill and on the way back — not for ever after it. Before, an illness once tapped kept the
         // reminders off until "I tapped this by mistake", so after the way back they never came again.
         guard PauseShare.illOn(keeper.keep.health) else { return false }
@@ -182,7 +193,8 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
             let c = Calendar.current.dateComponents([.hour, .minute], from: now)
             let list = Reminders.schedule(sessions: self.sessions(store), today: store.today,
                                           nowMinutes: (c.hour ?? 0) * 60 + (c.minute ?? 0),
-                                          settings: self.settings, paused: self.paused)
+                                          settings: self.settings, paused: self.paused,
+                                          quietDays: CoachBreak253Now.quietDays())
             for r in list {
                 // A newer plan of the reminders has started: it lays its own, this one stops (no stale ones left behind).
                 guard !Task.isCancelled else { return }
@@ -197,7 +209,8 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
                 content.body = r.body
                 content.sound = .default
                 content.userInfo = ["kind": r.kind.rawValue, "key": r.sessionKey ?? ""]
-                if r.kind == .missed {
+                // 2.53: Done and Missed only on a question about ONE session; about several, a tap opens Today.
+                if r.kind == .missed, !r.actions.isEmpty {
                     content.categoryIdentifier = "reminder-missed"
                 }
                 let trigger = UNCalendarNotificationTrigger(dateMatching: d, repeats: false)
@@ -244,7 +257,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         return key
     }
 
-    /* SessionView asks once when it appears: true if "It is done" brought him here. */
+    /* SessionView asks once when it appears: true if "Done" on a notice brought him here. */
     func takeLogForm(for key: String) -> Bool {
         guard logFormKey == key else { return false }
         logFormKey = nil

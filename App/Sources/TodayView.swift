@@ -95,6 +95,8 @@ struct TodayView: View {
             // 2.50.1: the area draws the title row too, so "Not well after all" sits beside the title, not on a row of its own.
             IllnessStatusArea(open: $wayBackOpen) { header(view, today) }
             PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
+            // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
+            if keeper.back.returned != nil || keeper.back.tests != nil { WelcomeBackCard253() }
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 
@@ -194,7 +196,7 @@ struct TodayView: View {
                         feelFrom: changingFeel ? nil : feelFrom,
                         weather: resting ? nil : sessions.first(where: { OutdoorSession.isOutdoor(disciplineId: $0.discipline.id, text: $0.title + " " + $0.planned.description) }),
                         mapping: view.mapping,
-                        unwell: store.planLivesHere ? { diary.setFeel(.unwell, on: today); notWell = .plate } : nil)
+                        unwell: store.planLivesHere ? { diary.setFeel(.unwell, on: today) } : nil)
             // The morning question stays all day (2.36): whole until it is answered and while a few
             // words are added, then one slim row of small faces. Nothing else on this screen reacts
             // to the answer. A face saves at once; the card then stays whole for "Anything to add?".
@@ -208,8 +210,8 @@ struct TodayView: View {
                          pick: { f in
                              diary.setFeel(f, on: today)
                              withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true }
-                             // Unwell is an answer like the others, and the one way on Today to Stop sign and I'm ill.
-                             if f == .unwell, store.planLivesHere { notWell = .plate }
+                             // 2.53 (his pick "One button, one sheet"): the red face only records how he feels.
+                             // Rest, illness and the doctor list are behind the ONE Not well button beside the title.
                          },
                          saveNote: { text in
                              diary.setFeelNote(text, on: today)
@@ -217,6 +219,14 @@ struct TodayView: View {
                          },
                          skip: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false } },
                          editNote: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } })
+            }
+
+            if answer == .unwell, store.planLivesHere, ill == nil {
+                Text(NotWellWords.faceOnlyRecords)
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 2).padding(.top, -6)
+                    .accessibilityIdentifier("feel-unwell-line")
             }
 
             // 2.19, his ask: the Extra workout pill on its own line, right above the week
@@ -244,31 +254,10 @@ struct TodayView: View {
                 WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil)
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
-            TodayNotes250 {
-                if !behind.isEmpty, !resting {
-                    // 2.49: "behind" means one thing (time against the plan, on the week card); this list is of earlier days.
-                    SectionHeading(text: "Earlier days, not marked")
-                    if let oldest = behind.map(\.dayKey).min() {
-                        NextLine(text: TodayNext.earlier(oldestDay: oldest), id: "earlier-next").padding(.top, -8).padding(.horizontal, 2)
-                    }
-                    ForEach(behind) { w in
-                        let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                        ZStack(alignment: .bottomTrailing) {
-                            NavigationLink(value: w.key) {
-                                SessionCard(workout: w, mapping: view.mapping, showDay: true,
-                                            cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
-                            }
-                            .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
-                            .buttonStyle(.plain)
-                            if !shots.isEmpty {
-                                HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
-                                    .padding(14)
-                                    .allowsHitTesting(false)
-                            }
-                        }
-                    }
-                }
-            }
+            // 2.53 (his pick "One line with a button"): past sessions without a mark are no longer cards here.
+            // They show under Sessions › Missed by themselves; Today says so in one quiet line.
+            TodayNotes250 { }
+            if !resting { PassedLine253(unmarked: behind.count) }
             // Takes no room; starts the Garmin read for the zones card (was inside TuningTodayCards).
             TuningReader(spacing: 14)
             if rested > 0, !resting {
@@ -580,6 +569,7 @@ struct RestCard: View {
  */
 struct WeekCard: View {
     @EnvironmentObject var store: Store
+    @ObservedObject private var keeper = SuggestionKeeper.shared
     let view: PlanView
     let today: String
     /* 2.50.1: "+ Extra workout" at the right of the title row. */
@@ -633,7 +623,9 @@ struct WeekCard: View {
                     Spacer(minLength: 0)
                     if let extraButton { extraButton }
                 }
-                Text(WeekLine250.words(done: done, planned: planned, paceDelta: done - pace.due))
+                // 2.53: after a break and on a way back the week counts forward from today — never what was not done.
+                Text(keeper.back.weekSessions.map { BackPlan253.weekLine(sessions: $0, seconds: keeper.back.weekSeconds) }
+                     ?? WeekLine250.words(done: done, planned: planned, paceDelta: done - pace.due))
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -681,7 +673,7 @@ struct WeekCard: View {
             }
             // 2.49: "behind" ends with what happens next.
             // 2.51: only from 30 minutes behind (before: from 5 minutes).
-            if planned > 0, WeekPace.showsNextLine(done: done, dueByToday: pace.due) {
+            if planned > 0, keeper.back.weekSessions == nil, WeekPace.showsNextLine(done: done, dueByToday: pace.due) {
                 NextLine(text: TodayNext.weekBehind(today: today), id: "week-next")
             }
             if unfolded {

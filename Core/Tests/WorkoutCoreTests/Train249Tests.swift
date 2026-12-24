@@ -10,7 +10,7 @@ final class Train249Tests: XCTestCase {
     func testEasyMeansOnlyOnAnEasyOnlyStepAndASessionStillToDo() {
         let on = EasyMeans.lines(sport: "run", easyOnly: true, done: false, missed: false, day: "2030-03-05", today: "2030-03-05", stepEnds: "2030-03-06")
         XCTAssertEqual(on, ["Easy = you can speak in full sentences the whole time.",
-                            "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well on Today."])
+                            "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well beside the title on Today."])
         XCTAssertNil(RuleBook.l13Words(on + [EasyMeans.easyLine(sport: "swim"), EasyMeans.easyLine(sport: "strength")]))
         func lines(easyOnly: Bool = true, sport: String = "run", done: Bool = false, missed: Bool = false, day: String = "2030-03-05", ends: String? = "2030-03-06") -> [String] {
             EasyMeans.lines(sport: sport, easyOnly: easyOnly, done: done, missed: missed, day: day, today: "2030-03-05", stepEnds: ends)
@@ -98,12 +98,12 @@ final class Train249Tests: XCTestCase {
         taper.weeks[4].isTaper = true
         XCTAssertNil(taper.suggest(d(5, 0)))
 
-        // Ill in week 3, well again on its Thursday: weeks 3 and 4 are illness weeks and left out; today is still on the way back.
+        // Ill in week 3, well again in week 4: since 2.53 those weeks count with what he did in them; today is still on the way back.
         var ill = jumpFixture(did: [2: 200, 3: 200, 4: 200], planned: 300)
         ill.health = RBHealthTaps(illSince: d(2, 6), illness: .aboveNeck, symptomFreeSince: d(4, 0))
         let input = ill.input(d(5, 0))
         XCTAssertTrue(input.illnessWeek(3) && input.illnessWeek(4))
-        XCTAssertNil(input.weekJumpVerdict())
+        XCTAssertEqual(input.weekJumpVerdict(), WeekJump.Verdict(planned: 300, mean: 200, weeks: 3))
         XCTAssertNil(RuleBook.weekJump(input))
     }
 

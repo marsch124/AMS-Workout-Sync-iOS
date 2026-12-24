@@ -25,6 +25,8 @@ public struct RBLadderState: Equatable, Sendable {
     public let to: String
     /* The fixed sentence the plan shows for this step. */
     public var text: String { RuleBookWords.ladderText(step) }
+
+    public init(step: RBLadder, from: String, to: String) { self.step = step; self.from = from; self.to = to }
 }
 
 /* 2.49 "Not well after all": the plain answers to "What is it?". */
@@ -179,7 +181,80 @@ extension RuleBook {
                 continue
             }
         }
+        return held(segs, h)
+    }
+
+    /* The steps he trains on: each moves on only after a session done on it, or his own "Move on". */
+    static let trainingSteps: Set<RBLadder> = [.easyDays, .week1, .week2]
+
+    /*
+     * 2.53 (fault: the way back walked on by the calendar alone). A training step whose days have
+     * passed with NO session done on it has not been done: it waits. It then lasts its own number of
+     * days from the first session he does on it, and everything after moves back with it. His own
+     * "Move on" tap ends the wait on that day. A step with a session done inside its days ends on its
+     * day as before. Without the days he trained (`h.done`, handed in by the app) nothing is held.
+     */
+    static func held(_ steps: [RBLadderState], _ h: RBHealthTaps) -> [RBLadderState] {
+        guard let done = h.done else { return steps }
+        var segs = steps
+        for i in segs.indices {
+            let seg = segs[i]
+            guard trainingSteps.contains(seg.step), seg.to < done.asOf,
+                  !done.days.contains(where: { $0 >= seg.from && $0 <= seg.to }) else { continue }
+            let length = daysBetween(seg.from, seg.to) + 1
+            let first = done.days.filter { $0 > seg.to && $0 <= done.asOf }.min()
+            let tap = h.movedOn.filter { $0 > seg.to && $0 <= done.asOf && (first == nil || $0 <= first!) }.min()
+            let to: String
+            if let tap { to = PlanView.addDays(tap, -1) }
+            else if let first { to = PlanView.addDays(first, length - 1) }
+            else { to = PlanView.addDays(done.asOf, length - 1) }
+            let more = daysBetween(seg.to, to)
+            guard more > 0 else { continue }
+            segs[i] = RBLadderState(step: seg.step, from: seg.from, to: to)
+            for j in (i + 1)..<segs.count {
+                segs[j] = RBLadderState(step: segs[j].step, from: PlanView.addDays(segs[j].from, more), to: PlanView.addDays(segs[j].to, more))
+            }
+        }
         return segs
+    }
+
+    /*
+     * 2.53: the step that waits for him on `today` — its days have passed, nothing was done on it, and
+     * he has not tapped "Move on". Nil when no step waits (or the days he trained are not known).
+     */
+    public static func waitingStep(_ h: RBHealthTaps, _ s: RuleBookSettings, today: String) -> RBLadderState? {
+        guard h.done != nil, h.illSince != nil, h.symptomFreeSince != nil else { return nil }
+        var plain = h; plain.done = nil
+        let byCalendar = wayBack(plain, s), now = wayBack(h, s)
+        guard let on = now.first(where: { today >= $0.from && today <= $0.to }), trainingSteps.contains(on.step),
+              let was = byCalendar.first(where: { $0.step == on.step && $0.from == on.from }), was.to < today,
+              !(h.done?.days.contains(where: { $0 >= on.from && $0 <= today }) ?? false) else { return nil }
+        return on
+    }
+
+    /* 2.53: his own "Move on" on a step that waits: the next step starts today. Nothing changes when no step waits. */
+    public static func moveOn(_ h: RBHealthTaps, today: String, settings: RuleBookSettings) -> RBHealthTaps {
+        guard waitingStep(h, settings, today: today) != nil, !h.movedOn.contains(today) else { return h }
+        var next = h
+        next.movedOn.append(today)
+        return next
+    }
+
+    /*
+     * 2.53 (fault: a 30-minute all-out run test stood on the first day "Back on your plan"). No test —
+     * swim, bike or run — inside a way back or the 7 days after its last lighter step. The first and
+     * last day of that time; nil without a way back. While he is still ill its end is not known: "".
+     */
+    public static let testFreeDaysAfter = 7
+    public static func testFree(_ h: RBHealthTaps, _ s: RuleBookSettings) -> (from: String, to: String)? {
+        guard let ill = h.illSince else { return nil }
+        guard h.symptomFreeSince != nil else { return (ill, "") }
+        let steps = wayBack(h, s)
+        guard let last = steps.last(where: { $0.step != .back })?.to ?? steps.last?.to else {
+            // A short cold with no steps: the week after the well day.
+            return (ill, PlanView.addDays(h.symptomFreeSince ?? ill, testFreeDaysAfter))
+        }
+        return (ill, PlanView.addDays(last, testFreeDaysAfter))
     }
 
     /*
@@ -219,8 +294,51 @@ extension RuleBook {
         next.symptomFreeSince = nil
         next.stillNotRight = []
         next.illBack = []
+        next.movedOn = []
         return next
     }
+
+    /*
+     * 2.53 (fault: "ill since" was always today; "well since" could be a day he had answered Not well).
+     *
+     * The first day he may name as "ill since": up to `illSinceBackDays` back, and never before a
+     * session he did while well... he may have trained into it, so only the range limits it.
+     */
+    public static let illSinceBackDays = 60
+
+    public static func illSinceChoices(today: String) -> ClosedRange<String> {
+        PlanView.addDays(today, -illSinceBackDays)...today
+    }
+
+    /* "I am ill since `day`": the same as fallIll on that day, with the day held inside the allowed range. */
+    public static func fallIll(_ h: RBHealthTaps, kind: RBIllness, since day: String, today: String, settings: RuleBookSettings) -> RBHealthTaps {
+        let range = illSinceChoices(today: today)
+        return fallIll(h, kind: kind, today: min(max(day, range.lowerBound), range.upperBound), settings: settings)
+    }
+
+    /*
+     * The first day he may name as "well since": not before the illness began, not before "The illness
+     * is back", and — new — after the last day he answered "Not well" in the morning (a day he told the
+     * app he was not well can never be a well day, nor can a day before it). Nil: no day up to today
+     * may be named (he answered Not well today).
+     */
+    public static func earliestWellDay(_ h: RBHealthTaps, notWellDays: Set<String>, today: String) -> String? {
+        guard let ill = h.illSince else { return nil }
+        var first = max(ill, h.illBack.max() ?? ill)
+        if let lastNotWell = notWellDays.filter({ $0 >= ill && $0 <= today }).max() {
+            first = max(first, PlanView.addDays(lastNotWell, 1))
+        }
+        return first <= today ? first : nil
+    }
+
+    /* The day kept for "well since `day`": never earlier than `earliestWellDay`, never after today; nil when none may be named. */
+    public static func wellDay(_ day: String, _ h: RBHealthTaps, notWellDays: Set<String>, today: String) -> String? {
+        guard let first = earliestWellDay(h, notWellDays: notWellDays, today: today) else { return nil }
+        return min(max(day, first), today)
+    }
+
+    /* Why today cannot be a well day, said where the choice would be. */
+    public static let notWellTodayWords = "You answered Not well this morning. Say you feel well tomorrow, or change this morning\u{2019}s answer first."
 
     /* 2.49 "Not well after all": what he can say on the step he is on (none while he has not said he feels well). */
     public static func notWellChoices(_ h: RBHealthTaps, _ s: RuleBookSettings, today: String) -> [RBNotWell] {

@@ -8,7 +8,10 @@ import Foundation
  * the system prompt with a cache mark, so follow-up questions the same day
  * reuse it cheaply. The conversation (last `keptTurns` messages) follows.
  * The Coach explains and advises; it never changes the plan (2.39 adds that).
- * Illness and pain never leave the phone: the app answers with ClaudeAsk.doctorLine.
+ * A warning sign, pain or an injury never leaves the phone: the app answers with
+ * ClaudeAsk.doctorLine. 2.53: a plain "I have been ill" is put to the Coach, who is
+ * told the break and the step he is on (CoachBreak253) and speaks about training
+ * only; the app adds ClaudeAsk.doctorPointer under the answer.
  */
 
 public struct CoachMessage: Codable, Equatable, Identifiable, Sendable {
@@ -136,8 +139,8 @@ public enum ClaudeCoach {
                                   "What should I focus on in Saturday\u{2019}s long session?",
                                   "Make this week lighter"]
 
-    public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. Never your name, photographs, session titles, tests or weight."
-    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap Change my plan, and one Undo puts it back."
+    public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. When you are ill, resting or coming back, also the step you are on and your breaks of the last 30 days (kind and dates). Never your name, photographs, session titles, tests or weight."
+    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you choose \(RuleBookWords.takeIt), and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."
 
@@ -147,10 +150,20 @@ public enum ClaudeCoach {
     public static let system = """
     You are the personal triathlon coach of ONE athlete, inside his training app. Speak plain British English, warm and direct, like a good coach talking to him: short paragraphs, at most 180 words unless he asks for more, no headings, no tables, at most one short list.
     You get his plan, his done sessions with his own notes, his morning answers and his Garmin morning numbers below. Use them: point to the actual days and figures. Say what you see, what it likely means, and one or two concrete things to do. If the data is thin or missing, say so plainly; never invent numbers.
-    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with Change my plan. Respect the rule book below; a card that breaks it is shown to him as not allowed.
+    You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with \(RuleBookWords.takeIt). Respect the rule book below; a card that breaks it is shown to him as not allowed.
     \(CoachChange.instructions)
     \(missedIsGone)
-    No medical advice: for illness, pain or injury say only that it is a question for a doctor and that the Stop sign page is under Not well at the top of Today. Never promise or guess race times.
+    \(illness)
+    Never promise or guess race times.
+    """
+
+    /*
+     * 2.53: "I've been ill" gets a coach's answer, not only a refusal. The Coach speaks about
+     * training; everything medical stays a doctor's. The place of the doctor list comes from NotWellWords.
+     */
+    public static let illness = """
+    ILLNESS: You are his coach, not a doctor. Never diagnose, never judge symptoms, never name or advise medicine or treatment, and never say whether he is well enough to train: that is a question for a doctor, and \(NotWellWords.whereStopSign). For pain or an injury say only that.
+    When he says he is ill or has been ill, answer about TRAINING only: how to come back (easy first, shorter, no tests, nothing made up), what the app's own steps say (under ILLNESS AND BREAKS below, when there is something), and that he tells the app he is ill, or well again, under \(NotWellWords.door). The app adds its own doctor line under your answer; do not write one yourself.
     """
 
     // MARK: the gate
@@ -165,10 +178,17 @@ public enum ClaudeCoach {
 
     // MARK: what is sent
 
-    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings(), changeable: String? = nil, choices: String? = nil) -> String {
+    /* 2.53: `health` = what the app knows of an illness, a rest or a break (CoachBreak253.lines); empty when nothing. */
+    public static func backgroundText(_ b: CoachBackground, settings: RuleBookSettings = RuleBookSettings(), changeable: String? = nil, choices: String? = nil,
+                                      health: [String] = []) -> String {
         var lines: [String] = []
         lines.append("Today is \(b.plan.today).")
         if !b.plan.phase.isEmpty { lines.append("The phase: \(b.plan.phase).") }
+        if !health.isEmpty {
+            lines.append("")
+            lines.append(CoachBreak253.heading)
+            lines.append(contentsOf: health)
+        }
         lines.append("")
         lines.append("The app's rule book, in words:")
         lines.append(ClaudeAsk.rulesInWords(settings))
@@ -288,6 +308,10 @@ public enum ClaudeCoach {
         CoachMessage(role: .you, text: "And the swim on Monday?"),
         CoachMessage(role: .coach, text: "Keep it. It is short and easy, and swimming helps the legs recover. Focus on long, relaxed strokes rather than pace."),
     ]
+
+    /* 2.53 pictures: a question about having been ill, the Coach's training answer, and the app's own doctor line under it. Invented. */
+    public static let inventedIllQuestion = "I\u{2019}ve been sick for two weeks. How do I start again?"
+    public static let inventedIllAnswer = "Welcome back. Start small: the first days are easy only and shorter, with no tests and nothing made up. The sessions that passed are gone, and that is fine.\n\nThe app\u{2019}s steps do this for you: about half your planned time first, then three quarters, then your plan again. If a day feels wrong, take the step again rather than push on."
 }
 
 extension Array where Element == CoachMessage {

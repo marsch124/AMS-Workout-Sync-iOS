@@ -34,7 +34,8 @@ final class RemindersTests: XCTestCase {
         let week = [s("a", "2026-03-09", "run", "Run", min: 60), s("b", "2026-03-10", "swim", "Swim", min: 40),
                     s("c", "2026-03-11", "rest", "Rest"), s("d", "2026-03-12", "bike", "Bike", min: 420)]
         XCTAssertEqual(Reminders.sundayLine(week), "Next week: 3 sessions \u{00B7} 8h\u{00A0}40m")
-        let out = Reminders.schedule(sessions: week, today: "2026-03-05", nowMinutes: 600, settings: ReminderSettings(sundayOn: true), paused: false)
+        // 2.53: laid two days ahead at most, so on Saturday (was any day of the week).
+        let out = Reminders.schedule(sessions: week, today: "2026-03-07", nowMinutes: 600, settings: ReminderSettings(sundayOn: true), paused: false)
         XCTAssertEqual(out.map(\.day), ["2026-03-08"])
         XCTAssertEqual(out.first?.minutes, 18 * 60)
         XCTAssertEqual(Reminders.cardWeek(today: "2026-03-08", nowMinutes: 18 * 60, settings: ReminderSettings(sundayOn: true)), "2026-03-09")
@@ -54,14 +55,17 @@ final class RemindersTests: XCTestCase {
                     s("b", "2026-03-03", "swim", "Swim", min: 30),
                     s("c", "2026-03-03", "bike", "Bike", done: true)]
         let out = Reminders.schedule(sessions: plan, today: "2026-03-04", nowMinutes: 6 * 60, settings: set, paused: false)
-        XCTAssertEqual(out.count, 2)
-        let run = out.first { $0.sessionKey == "a" }, swim = out.first { $0.sessionKey == "b" }
-        XCTAssertEqual(run?.body, "Yesterday\u{2019}s Run was not logged.")
-        XCTAssertEqual(run?.actions, [.skip, .itIsDone])
-        XCTAssertEqual(swim?.actions, [.skip, .itIsDone])
+        // 2.53: one question a morning (was one per session, up to three); about two sessions it has no buttons.
+        XCTAssertEqual(out.count, 1)
+        XCTAssertEqual(out.first?.body, "Yesterday: Run and Swim. Done or missed?")
+        XCTAssertEqual(out.first?.actions, [])
+        let single = Reminders.schedule(sessions: [plan[0], plan[2]], today: "2026-03-04", nowMinutes: 6 * 60, settings: set, paused: false)
+        XCTAssertEqual(single.first?.body, "Yesterday: Run. Done or missed?")
+        XCTAssertEqual(single.first?.actions, [.itIsDone, .skip])
+        XCTAssertEqual(single.first?.sessionKey, "a")
         // Today's own sessions are asked about tomorrow morning, once the day has ended.
         let next = Reminders.schedule(sessions: plan, today: "2026-03-03", nowMinutes: 12 * 60, settings: set, paused: false)
-        XCTAssertEqual(next.map(\.day), ["2026-03-04", "2026-03-04"])
+        XCTAssertEqual(next.map(\.day), ["2026-03-04"])
     }
 
     func testSilentWhilePaused() {

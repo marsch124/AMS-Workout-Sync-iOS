@@ -42,6 +42,11 @@ final class SuggestionKeeper: ObservableObject {
     /* False when suggestions.json is there but cannot be read: then nothing is shown or written. */
     @Published private(set) var readable = true
     @Published private(set) var notice: Notice?
+    /* 2.53: he is back, a step waits, the lighter days (BackNow), and the one line after an Undo. */
+    @Published private(set) var back = BackNow()
+    @Published private(set) var backNotice: String?
+    /* 2.53: "I said it too early" tapped today (its one line on the rest card). */
+    private(set) var tookBackOn: String?
 
     private weak var store: Store?
     private var bag: Set<AnyCancellable> = []
@@ -95,6 +100,8 @@ final class SuggestionKeeper: ObservableObject {
                     // The plan has just been read: Today is on screen.
                     DispatchQueue.main.async { self.todayAppeared() }
                 }
+                // 2.53: coming back, the way back, the lighter days: looked at again with every change of the plan.
+                DispatchQueue.main.async { self.refreshBack() }
             }
             .store(in: &bag)
         Diary.shared.$feel
@@ -107,6 +114,11 @@ final class SuggestionKeeper: ObservableObject {
         // Back to the front in the morning with Today already open: it does not "appear" again.
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in self?.todayAppeared() }
+            .store(in: &bag)
+        // 2.53: the lighter days are made once iCloud has caught up.
+        store.cloud.$status.removeDuplicates().map { _ in () }
+            .merge(with: store.cloud.$planState.removeDuplicates().map { _ in () })
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.refreshBack() } }
             .store(in: &bag)
     }
 
@@ -148,6 +160,7 @@ final class SuggestionKeeper: ObservableObject {
         #if DEBUG
         debugSeed()
         #endif
+        refreshBack()
         let hour = Calendar.current.component(.hour, from: Date())
         let sunday = utc.component(.weekday, from: parseDayKey(today) ?? Date()) == 1
         if sunday && hour >= 18 {
@@ -262,6 +275,8 @@ final class SuggestionKeeper: ObservableObject {
         base.hurtDays = keep.hurtDays
         base.away = AwayStore.current(today: store.today)
         base.stillSore = keep.stillSore(on: store.today)
+        // 2.53: the days after an illness or a break are made lighter by the app itself, so the two way-back cards rest.
+        base.backByItself = true
         return base
     }
 
@@ -464,21 +479,28 @@ final class SuggestionKeeper: ObservableObject {
         check(.morning)
     }
 
-    func ill(_ kind: RBIllness) {
+    /* 2.53: `since` — the first ill day may be an earlier day (before: always today). */
+    func ill(_ kind: RBIllness, since: String? = nil) {
         guard readable else { return }
         let was = keep.pause
         // 2.49: an illness on top of a way back counts from the first ill day (RuleBook.fallIll).
-        let next = RuleBook.fallIll(keep.health, kind: kind, today: today, settings: keep.settings)
+        let next = RuleBook.fallIll(keep.health, kind: kind, since: since ?? today, today: today, settings: keep.settings)
+        // The day of the tap itself, so "by mistake" still works when the first ill day is an earlier one.
+        if let day = next.illSince { keep.said["illtap|" + day] = Date() }
         // 2.48: an earlier illness stays in the list of ways back (Progress).
         keep.illReplacedOn = keep.rememberIllness(keep.health, replacedBy: next) ? today : nil
         keep.health = next
         keep.putAwayOpen(.paused, on: today)
         tapsChanged(from: was)
         check(.morning)
+        refreshBack()
     }
 
     /* "I tapped this by mistake": only while no day has passed since he said he was ill. */
-    var mayUndoIll: Bool { readable && keep.health.illSince == today }
+    var mayUndoIll: Bool {
+        guard readable, let ill = keep.health.illSince else { return false }
+        return ill == today || keep.said["illtap|" + ill].map { PlanView.todayKey($0) == today } ?? false
+    }
 
     func illByMistake() {
         guard mayUndoIll else { return }
@@ -489,6 +511,7 @@ final class SuggestionKeeper: ObservableObject {
         keep.health.stillNotRight = []
         keep.health.wayBackFrom = nil
         keep.health.illBack = []
+        keep.health.movedOn = []
         // 2.48: the mistaken tap replaced an earlier illness today: that one comes back as it was.
         if keep.illReplacedOn == today, let before = keep.pastIllness.popLast() {
             keep.health.illSince = before.illSince; keep.health.illness = before.illness
@@ -507,9 +530,25 @@ final class SuggestionKeeper: ObservableObject {
     func symptomFree(since day: String) {
         guard readable, keep.health.illSince != nil else { return }
         let was = keep.pause
-        keep.health.symptomFreeSince = max(day, keep.health.illSince ?? day, keep.health.illBack.max() ?? day)
+        // 2.53: never a day he answered "Not well" in the morning, nor a day before the last such day.
+        guard let well = RuleBook.wellDay(day, keep.health, notWellDays: notWellDays, today: today) else {
+            notice = Notice(day: today, text: RuleBook.notWellTodayWords, id: "ill-well-refused")
+            return
+        }
+        keep.health.symptomFreeSince = well
         tapsChanged(from: was)
         check(.morning)
+        refreshBack()
+    }
+
+    /* The mornings he answered "Not well". */
+    private var notWellDays: Set<String> {
+        Set(Diary.shared.feel.days.filter { $0.value == Feel.unwell.rawValue }.keys)
+    }
+
+    /* 2.53: the first day he may name as "well since"; nil: none up to today (he answered Not well this morning). */
+    var earliestWellDay: String? {
+        readable ? RuleBook.earliestWellDay(keep.health, notWellDays: notWellDays, today: today) : nil
     }
 
     /* 2.49 "Not well after all": what he may answer on the step he is on (empty: no button). */
@@ -524,10 +563,208 @@ final class SuggestionKeeper: ObservableObject {
         let next = RuleBook.notWell(keep.health, what, today: today, settings: keep.settings)
         guard next != keep.health else { return }
         keep.health = next
+        if what == .tooEarly { tookBackOn = today }
         keep.putAwayOpen(.paused, on: today)
         tapsChanged(from: was)
         check(.morning)
+        refreshBack()
     }
+
+    // MARK: 2.53 — breaks, answers, and the lighter days the app makes itself
+
+    /* Every break, oldest first: the illnesses from his taps, and the ones he entered (Ill, Travel, Other). */
+    var breaks: [TrainingBreak] {
+        guard readable else { return [] }
+        return Breaks253.list(health: keep.health, past: keep.pastIllness, settings: keep.settings, entered: keep.breaks, today: today)
+    }
+
+    /* A break he entered or changed; `old` is the one it replaces. Shared with his other devices. */
+    func saveBreak(_ b: TrainingBreak, replacing old: TrainingBreak? = nil) {
+        guard readable else { return }
+        keep.breaks = Breaks253.join(keep.breaks, [Breaks253.entered(b, replacing: old, today: today, now: Date())])
+        shareNotes()
+        refreshBack()
+    }
+
+    func removeBreak(_ b: TrainingBreak) {
+        guard readable else { return }
+        var gone = b
+        gone.removed = true
+        gone.at = Date()
+        keep.breaks = Breaks253.join(keep.breaks, [gone])
+        shareNotes()
+        refreshBack()
+    }
+
+    /* An answer every device must agree on: kept once, with its moment. */
+    func say(_ key: String) {
+        guard readable, keep.said[key] == nil else { return }
+        keep.said[key] = Date()
+        shareNotes()
+    }
+
+    func said(_ key: String) -> Bool { keep.said[key] != nil }
+
+    private func shareNotes() {
+        save()
+        store?.cloud.localChanged()
+    }
+
+    /* The plan here and in iCloud are the same (or iCloud is off): only then is the plan changed by the app itself. */
+    private var cloudCaughtUp: Bool {
+        guard let cloud = store?.cloud else { return false }
+        switch cloud.status {
+        case .same, .noted: return true
+        // "Off" is also what the state reads before iCloud has been looked for: only a real "off" counts.
+        case .off: return cloud.planState == .off
+        default: return false
+        }
+    }
+
+    /*
+     * Looked at with every change of the plan, of his taps, and when iCloud has caught up:
+     * is he back after days away, does a step wait, and is a set of lighter days due?
+     * A due set is made here, by itself, once — on whichever device sees it first.
+     */
+    func refreshBack() {
+        #if DEBUG
+        if let sample = BackNow.sample(today: today) {
+            if back != sample { back = sample }
+            return
+        }
+        #endif
+        guard readable, let store, let book = store.book, store.canChangePlan, var input = input(.morning) else {
+            if back != BackNow() { back = BackNow() }
+            return
+        }
+        let today = store.today
+        let done = RBDoneDays(days: BackPlan253.doneDays(input), asOf: today)
+        if keep.health.done != done { keep.health.done = done }
+        input.health = keep.health
+        var now = BackNow()
+        let r = BackPlan253.returned(input)
+        now.returned = r
+        now.passed = r.map { BackPlan253.passed($0, input).count } ?? 0
+        let seen = Set(keep.said.keys)
+        now.stopped = BackPlan253.stopKey(keep.health).map(seen.contains) ?? false
+        var plan = book
+        if keep.isOn, let set = BackPlan253.due(input, facts: BackPlan253.facts(book), seen: seen) {
+            if set.moves.isEmpty {
+                // Nothing to change: remembered, so the same days are not looked at again tomorrow.
+                say(set.key)
+            } else if now.stopped && set.kind != .away {
+                now.due = set
+            } else if !cloudCaughtUp {
+                now.due = set
+                now.waiting = true
+            } else if make(set, input: input), let after = store.book {
+                plan = after
+                input = self.input(.morning) ?? input
+                input.health = keep.health
+            } else {
+                now.due = set
+                now.note = "The lighter days could not be written into your plan. Nothing changed."
+            }
+        }
+        now.rows = BackPlan253.rows(plan, from: today)
+        now.standing = BackPlan253.standing(plan, today: today)
+        now.kept = now.standing.reduce(0) { sum, set in
+            sum + (keep.said.keys.first { $0.hasPrefix("kept") && $0.hasSuffix("|" + set) }
+                .flatMap { Int($0.dropFirst(4).prefix { $0.isNumber }) } ?? 0)
+        }
+        now.waitingStep = RuleBook.waitingStep(keep.health, keep.settings, today: today)
+        if keep.isOn { now.tests = BackPlan253.testsAgain(input, book: plan, seen: seen) }
+        if r != nil || [.easyDays, .cold, .week1, .week2].contains(ladder.step) {
+            let sunday = BackPlan253.sunday(of: today)
+            let open = input.sessions.filter { $0.day >= today && $0.day <= sunday && $0.counts && $0.status == .open }
+            now.weekSessions = open.count
+            now.weekSeconds = Double(open.reduce(0) { $0 + $1.plannedMin }) * 60
+        }
+        if let r, !said("gapask|" + r.gapFrom) {
+            let named = Breaks253.breakDays(breaks, today: today)
+            if !named.contains(r.gapFrom) || !named.contains(r.gapTo) { now.gapFrom = r.gapFrom; now.gapTo = r.gapTo }
+        }
+        if back != now { back = now }
+    }
+
+    /* The set written into the plan (one save), then told to every device. */
+    private func make(_ set: BackSet253, input: RuleBookInput) -> Bool {
+        guard let store else { return false }
+        let ok = store.changeByTheApp { book in try !BackPlan253.apply(set, input: input, to: &book).isEmpty }
+        guard ok else { return false }
+        keep.said[set.key] = Date()
+        if !set.kept.isEmpty { keep.said["kept\(set.kept.count)|" + set.key] = Date() }
+        shareNotes()
+        return true
+    }
+
+    /* ONE Undo: every lighter day still ahead goes back. After it, later steps of this illness are not made lighter by themselves. */
+    func undoBack() {
+        guard readable, let store, !back.standing.isEmpty else { return }
+        let sets = back.standing
+        var result = (undone: 0, kept: 0)
+        _ = store.changeByTheApp { book in
+            result = BackPlan253.undo(sets, in: &book)
+            return result.undone > 0
+        }
+        if result.undone > 0, ladder.step != .none, let stop = BackPlan253.stopKey(keep.health) { say(stop) }
+        backNotice = result.undone + result.kept > 0 ? BackPlan253.undoLine(undone: result.undone, kept: result.kept)
+            : "Nothing could be taken back. Your plan is unchanged."
+        refreshBack()
+    }
+
+    /* His own tap on "Make the days lighter now": the set that waits (for iCloud, or after his Undo) is made. */
+    func lightenNow() {
+        guard readable, let set = back.due, let input = input(.morning) else { return }
+        backNotice = make(set, input: input) ? nil : "The lighter days could not be written into your plan. Nothing changed."
+        refreshBack()
+    }
+
+    /* "Move on" on a step that waits for a session. */
+    func moveOn() {
+        guard readable else { return }
+        let was = keep.pause
+        let next = RuleBook.moveOn(keep.health, today: today, settings: keep.settings)
+        guard next != keep.health else { return }
+        keep.health = next
+        tapsChanged(from: was)
+        check(.morning)
+        refreshBack()
+    }
+
+    /* Today's sessions that "Rest today" would turn into rest (never the race). */
+    var restTodayCount: Int {
+        guard readable, let input = input(.morning), !input.sessions.contains(where: { $0.day == today && RuleBook.labels($0).race }) else { return 0 }
+        return input.sessions.filter { $0.day == today && $0.counts && $0.status == .open }.count
+    }
+
+    /* "Rest today": today's open sessions become rest, as his own choice (the same path as a card he took). */
+    func restToday() -> Bool {
+        guard readable, restTodayCount > 0, let store, let input = input(.morning) else { return false }
+        let ids = store.applySuggestion([.extraRestDay(day: today)], input: input, why: SuggestionApply.why(NotWellWords.sheetRest)) { _ in true }
+        refreshBack()
+        return !(ids ?? []).isEmpty
+    }
+
+    /* "Your tests were dropped by the break. Do them in the week of …?" */
+    func answerTests(_ yes: Bool) {
+        guard readable, let offer = back.tests, let store else { return }
+        if yes, !store.changeByTheApp({ book in try !BackPlan253.putTestsBack(offer, in: &book).isEmpty }) {
+            backNotice = "The tests could not be put back. Your plan is unchanged."
+            return
+        }
+        say(offer.key)
+        refreshBack()
+    }
+
+    /* He was asked what the days away were and said "Not now". */
+    func skipGapQuestion() {
+        guard let from = back.gapFrom else { return }
+        say("gapask|" + from)
+        refreshBack()
+    }
+
+    func clearBackNotice() { backNotice = nil }
 
     // MARK: the same pause on all his devices (pause.json in iCloud, PlanCloud)
 
@@ -556,6 +793,7 @@ final class SuggestionKeeper: ObservableObject {
         // 2.48: a new illness tapped on another device: the one before it stays in the list of ways back.
         keep.rememberIllness(was.health, replacedBy: now.health)
         keep.takePause(now)
+        keep.health.done = was.health.done
         // 2.49: a new illness tapped on a device still on 2.48 came without its first ill day: counted here, by the same rule.
         if let ill = now.health.illSince, let before = was.health.illSince, before < ill, now.health.wayBackFrom == nil, let kind = now.health.illness {
             keep.health.wayBackFrom = RuleBook.fallIll(was.health, kind: kind, today: ill, settings: keep.settings).wayBackFrom
@@ -566,6 +804,7 @@ final class SuggestionKeeper: ObservableObject {
         // Held here even if the file cannot be written just now: a pause from another device is never dropped.
         save()
         lastCheck = nil
+        DispatchQueue.main.async { [weak self] in self?.refreshBack() }
         return now
     }
 

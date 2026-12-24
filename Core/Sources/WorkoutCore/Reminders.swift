@@ -11,9 +11,15 @@ import Foundation
  *   - the evening reminder: tomorrow's session(s) in one line;
  *   - the Sunday card: next week in one line, and a card on Today from then
  *     until Monday morning;
- *   - the missed-session question: the morning after a planned session whose day
- *     ended with no log and no "missed".
- * While a pause or an illness is on, nothing is scheduled at all (no nagging).
+ *   - the morning-after question: ONE a morning, about yesterday's planned
+ *     session(s) that have neither a log nor a "missed" ("Yesterday: Run. Done
+ *     or missed?"). Never about a day inside a break or a rest day of an illness.
+ * While a pause, an illness or any break is on, nothing is scheduled at all (no nagging).
+ *
+ * 2.53 (A8): a notice laid on one device cannot be taken back from another, so
+ * only TWO days are laid ahead (today's and tomorrow's). "Not well" tapped on
+ * the Mac can then leave at most two days of notices on an iPhone that is not
+ * opened — before, a week of evenings and two Sundays.
  */
 
 public struct ReminderSettings: Equatable, Codable, Sendable {
@@ -76,9 +82,9 @@ public enum ReminderAction: String, Equatable, Sendable {
 
     public var title: String {
         switch self {
-        case .skip: return "Skip it"
+        case .skip: return "Missed"          // 2.53: was "Skip it"
         case .moveToToday: return "Move to today"
-        case .itIsDone: return "It is done"
+        case .itIsDone: return "Done"        // 2.53: was "It is done"
         }
     }
 }
@@ -94,7 +100,7 @@ public struct PlannedReminder: Equatable, Sendable {
     public var title: String
     public var body: String
     public var actions: [ReminderAction]
-    /* The session a missed question is about. */
+    /* The session a morning-after question is about; nil when it asks about several (a tap then opens Today). */
     public var sessionKey: String?
 }
 
@@ -117,8 +123,26 @@ public struct SundayCard: Equatable, Sendable {
 public enum Reminders {
 
     public static let idPrefix = "reminder-"
-    /* Days of evening reminders laid ahead, so the app need not be opened every day. */
-    public static let eveningDaysAhead = 7
+    /*
+     * 2.53: how many days of notices are laid ahead, today included: today's and tomorrow's.
+     * They are laid again at every opening, and whenever the plan or a break changes while the app runs.
+     * Was 7 evenings and 2 Sundays (up to 13 days), which kept coming after "Not well" on another device.
+     */
+    public static let eveningDaysAhead = 2
+    /* The Sunday notice keeps the same short reach: it is laid on Saturday or on Sunday itself. */
+    public static let sundayDaysAhead = 2
+    /* The longest any notice lies ahead. */
+    public static var daysAhead: Int { max(eveningDaysAhead, sundayDaysAhead, 2) }
+
+    /* Whether a notice for `fireDay` may be laid on `today` with a reach of `days` days (today counts as the first). */
+    public static func withinReach(_ fireDay: String, today: String, days: Int) -> Bool {
+        fireDay >= today && RuleBook.daysBetween(today, fireDay) < days
+    }
+
+    /* 2.53: a break that covers today (Ill, Travel or Other; still running, or on its last day) keeps every notice back. */
+    public static func breakRuns(_ breaks: [TrainingBreak], today: String) -> Bool {
+        Breaks253.breakOn(today, in: breaks, today: today) != nil
+    }
     /* The Sunday card stays until this minute on Monday. */
     public static let cardUntilMinutes = 8 * 60
 
@@ -156,7 +180,20 @@ public enum Reminders {
         return total > 0 ? "Next week: \(count) \u{00B7} \(formatDuration(total))" : "Next week: \(count)"
     }
 
-    public static func missedLine(_ s: ReminderSession) -> String { "Yesterday\u{2019}s \(s.sport) was not logged." }
+    /*
+     * 2.53: the morning after, in one line and without a backlog. "Yesterday: Run. Done or missed?",
+     * "Yesterday: Run and Swim. Done or missed?", "Yesterday: 3 sessions. Done or missed?".
+     * Was "Yesterday's Run was not logged.", up to three a morning.
+     */
+    public static func missedLine(_ sessions: [ReminderSession]) -> String {
+        let what: String
+        switch sessions.count {
+        case 1: what = sessions[0].sport
+        case 2: what = sessions[0].sport + " and " + sessions[1].sport
+        default: what = "\(sessions.count) sessions"
+        }
+        return "Yesterday: \(what). Done or missed?"
+    }
 
     // MARK: days
 
@@ -168,10 +205,11 @@ public enum Reminders {
     /*
      * Every notification to have waiting, soonest first. `nowMinutes` is the
      * clock today in minutes after midnight: a time already gone is not laid.
-     * While `paused` (stop sign or illness) the answer is empty.
+     * While `paused` (Stop sign, illness or any break that runs) the answer is empty.
+     * `quietDays`: days inside a break and rest days of an illness — never asked about the morning after.
      */
     public static func schedule(sessions: [ReminderSession], today: String, nowMinutes: Int,
-                                settings: ReminderSettings, paused: Bool) -> [PlannedReminder] {
+                                settings: ReminderSettings, paused: Bool, quietDays: Set<String> = []) -> [PlannedReminder] {
         guard !paused, settings.anyOn else { return [] }
         var out: [PlannedReminder] = []
         func future(_ day: String, _ minutes: Int) -> Bool { day > today || (day == today && minutes > nowMinutes) }
@@ -189,10 +227,10 @@ public enum Reminders {
         }
 
         if settings.sundayOn {
-            // This coming Sunday (today when it is Sunday and the time has not passed) and the one after.
+            // This coming Sunday, once it is within reach (2.53: laid on Saturday, or on Sunday before its time).
             let firstSunday = PlanView.addDays(PlanView.weekStart(today), 6)
             for sunday in [firstSunday, PlanView.addDays(firstSunday, 7)] {
-                guard future(sunday, settings.sundayMinutes) else { continue }
+                guard withinReach(sunday, today: today, days: sundayDaysAhead), future(sunday, settings.sundayMinutes) else { continue }
                 let monday = PlanView.addDays(sunday, 1)
                 let week = sessions.filter { $0.dayKey >= monday && $0.dayKey <= PlanView.addDays(monday, 6) }
                 guard week.contains(where: { !$0.isRest }) else { continue }
@@ -207,18 +245,16 @@ public enum Reminders {
             for fireDay in [today, PlanView.addDays(today, 1)] {
                 guard future(fireDay, settings.missedMinutes) else { continue }
                 let yesterday = PlanView.addDays(fireDay, -1)
-                // Days older than yesterday that were never answered are asked once, today only.
-                let open = sessions.filter { s in
-                    !s.isRest && !s.done && !s.missed &&
-                    (fireDay == today ? s.dayKey < today && s.dayKey >= PlanView.addDays(today, -1) : s.dayKey == yesterday)
-                }
-                for s in open.prefix(3) {
-                    // 2.49.3: a missed session is gone for ever, so the notice never offers to move it to today.
-                    let actions: [ReminderAction] = [.skip, .itIsDone]
-                    out.append(PlannedReminder(id: idPrefix + "missed-" + fireDay + "-" + s.key, kind: .missed, day: fireDay,
-                                               minutes: settings.missedMinutes, title: "Training", body: missedLine(s),
-                                               actions: actions, sessionKey: s.key))
-                }
+                // Only yesterday is ever asked about: an older day is gone, and nothing is asked twice.
+                guard !quietDays.contains(yesterday) else { continue }
+                let open = sessions.filter { !$0.isRest && !$0.done && !$0.missed && $0.dayKey == yesterday }
+                guard !open.isEmpty else { continue }
+                // 2.53: ONE question a morning. About one session, Done and Missed act on it; about several,
+                // there are no buttons and a tap opens Today — nothing is ever marked in bulk.
+                let one = open.count == 1 ? open[0] : nil
+                out.append(PlannedReminder(id: idPrefix + "missed-" + fireDay, kind: .missed, day: fireDay,
+                                           minutes: settings.missedMinutes, title: "Training", body: missedLine(open),
+                                           actions: one == nil ? [] : [.itIsDone, .skip], sessionKey: one?.key))
             }
         }
         return out.sorted { ($0.day, $0.minutes, $0.id) < ($1.day, $1.minutes, $1.id) }

@@ -6,9 +6,12 @@ import Foundation
  * He types a question; Claude explains the plan and the rule book INSIDE the
  * rule book. It never changes the plan, and its answer has no button that
  * does: when he asks for a change it says what the rule book allows and points
- * to the app's own buttons (Move, Change, the suggestion card). Anything about
- * illness or pain never leaves the phone: the app answers it itself with one
- * fixed line. Everything Claude writes passes the same word check as the rest.
+ * to the app's own buttons (Move, Change, the suggestion card). A question
+ * with a warning sign (chest, breath, dizzy, a racing heart, a fever that came
+ * back), pain or an injury never leaves the phone: the app answers it itself
+ * with one fixed line. 2.53: a plain "I have been ill" is put to the Coach,
+ * who speaks about training only; the app adds the doctor line under it
+ * (see `gate`). Everything Claude writes passes the same word check as the rest.
  */
 
 /* One coming or past day of the plan, as one short line ("Tue bike 60 min Z2; strength 30 min"). */
@@ -59,29 +62,73 @@ public enum ClaudeAsk {
     public static let didNotPass = "Claude\u{2019}s answer did not pass the app\u{2019}s check \u{2014} nothing shown."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let noChange = "Claude explains only. To change something, use Move or Change on a session, or the suggestion card on Today."
-    /* Illness and pain are never put to Claude. */
-    public static let doctorLine = "That is a question for a doctor. The app\u{2019}s Stop sign page is under Not well, the first face at the top of Today."
+    /* A warning sign, pain or an injury is never put to Claude: the app says this instead. The place comes from NotWellWords. */
+    public static let doctorLine = "That is a question for a doctor. In the app, \(NotWellWords.whereStopSign)."
+    /* 2.53: the app's own line under every Coach answer to "I have been ill". */
+    public static let doctorPointer = "For the illness itself, ask a doctor. In the app, \(NotWellWords.whereStopSign)."
+    /* 2.53: what Claude reads with a question that speaks of being ill (never shown to him). */
+    public static let coachIllNote = "He speaks of being ill or having been ill. Answer as his coach about training only: how to come back, and what the app's own steps say. No diagnosis, no medicine. The app adds the doctor line under your answer."
 
     public static let system = """
     You explain ONE athlete's training plan and the app's rule book, in plain British English, in at most 120 words. Answer only from the plan and rules you are given, inside them. You never change the plan.
     If he wants a change, say what the rule book allows and point to the app's own buttons: Move or Change on a session, or the suggestion card on Today. Never offer a button or a step of your own.
-    No medical advice: for illness or pain say only "That is a question for a doctor; the app's Stop sign page is under Not well at the top of Today". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
+    No medical advice: for illness or pain say only "That is a question for a doctor; \(NotWellWords.whereStopSign)". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
     Reply with the JSON only: {"answer": "<text>"}.
     """
 
     // MARK: the gate
 
-    private static let illWords: Set<String> = ["ill", "illness", "sick", "fever", "flu", "cold", "covid", "cough", "nausea", "faint",
-                                                 "dizzy", "dizziness", "doctor", "hurt", "hurts", "hurting", "pain", "painful", "ache",
-                                                 "aches", "aching", "sore", "niggle", "symptom", "symptoms", "breathless", "breathlessness"]
-    private static let illPrefixes = ["injur", "medic", "diagnos", "infect", "chest"]
+    /*
+     * 2.53: three answers to "is this about illness or pain?".
+     *   .open   no such word: asked as it is;
+     *   .coach  a plain illness word only (ill, sick, a cold, flu, fever, a sore throat, not well):
+     *           the Coach is asked and speaks about training; the app adds `doctorPointer` under the answer;
+     *   .doctor a warning sign (chest, breath, dizzy or faint, a racing or uneven heart, blood, a fever
+     *           that came back, an illness getting worse), pain, an injury or a question about medicine:
+     *           the app answers with `doctorLine`, and nothing is sent.
+     * A doctor word always wins over a plain one.
+     */
+    public enum IllnessGate: Equatable, Sendable { case open, coach, doctor }
 
-    /* Whether the question is about illness or pain: then it is answered here and never sent. */
-    public static func isAboutIllness(_ question: String) -> Bool {
-        let words = question.lowercased().split(whereSeparator: { !($0.isLetter || $0 == "\u{2019}" || $0 == "'") }).map(String.init)
-        return words.contains { illWords.contains($0) || illPrefixes.contains(where: $0.hasPrefix) }
-            || NotWellWords.saysNotWell(question)   // 2.50 (T10): "unwell" and "not well", old and new word
+    /* Plain illness: the Coach may speak about the training around it. */
+    private static let plainIll: Set<String> = ["ill", "illness", "sick", "sickness", "fever", "feverish", "flu", "cold", "colds",
+                                                 "covid", "cough", "coughs", "coughing"]
+    /* A doctor's business, never a coach's. */
+    private static let doctorWords: Set<String> = ["nausea", "doctor", "hurt", "hurts", "hurting", "pain", "pains", "painful", "ache",
+                                                    "aches", "aching", "niggle", "niggles", "symptom", "symptoms", "blood", "heartbeat"]
+    private static let doctorPrefixes = ["injur", "medic", "diagnos", "infect", "chest", "faint", "dizz", "breathless", "palpitat", "bleed"]
+    private static let heartWords: Set<String> = ["heart", "pulse", "heartbeat"]
+    private static let unevenWords: Set<String> = ["racing", "races", "uneven", "irregular", "skipping", "skips", "flutter", "fluttering", "pounding"]
+    private static let backWords: Set<String> = ["back", "again", "returned", "returns"]
+    private static let worseWords: Set<String> = ["worse", "worsening"]
+
+    private static func words(_ text: String) -> [String] {
+        text.lowercased().split(whereSeparator: { !($0.isLetter || $0 == "\u{2019}" || $0 == "'") }).map(String.init)
     }
+
+    public static func gate(_ question: String) -> IllnessGate {
+        let w = words(question)
+        let has = Set(w)
+        let plain = !has.isDisjoint(with: plainIll) || NotWellWords.saysNotWell(question)   // 2.50 (T10): "unwell" and "not well"
+        var soreThroat = false, soreElse = false, feverBack = false
+        for (i, word) in w.enumerated() {
+            if word == "sore" {
+                if i + 1 < w.count, w[i + 1] == "throat" { soreThroat = true } else { soreElse = true }
+            }
+            // "the fever came back", "fever again": within the next four words.
+            if word == "fever" || word == "feverish", w[(i + 1)...].prefix(4).contains(where: backWords.contains) { feverBack = true }
+        }
+        let doctor = w.contains { doctorWords.contains($0) || doctorPrefixes.contains(where: $0.hasPrefix) }
+            || soreElse || feverBack
+            || (!has.isDisjoint(with: heartWords) && !has.isDisjoint(with: unevenWords))
+            || (has.contains("breath") && (has.contains("short") || has.contains("shortness")))
+            || ((plain || soreThroat) && !has.isDisjoint(with: worseWords))
+        if doctor { return .doctor }
+        return plain || soreThroat ? .coach : .open
+    }
+
+    /* Whether the question touches illness or pain at all (either kind). "Ask about your plan" and the Sunday check-in read this. */
+    public static func isAboutIllness(_ question: String) -> Bool { gate(question) != .open }
 
     /* The question as it is sent: one line, control marks gone, not too long; nil when nothing is left. */
     public static func cleanQuestion(_ raw: String) -> String? {

@@ -21,7 +21,7 @@ public enum EasyMeans {
         }
     }
 
-    public static let stopLine = "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well on Today."
+    public static let stopLine = "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well beside the title on Today."
 
     /*
      * The two lines on a session's page, or none. Shown only while he is on an
@@ -94,7 +94,13 @@ extension RuleBookInput {
     public func weekJumpVerdict() -> WeekJump.Verdict? {
         let w = todayWeek
         guard w > WeekJump.weeksBack else { return nil }
-        let done = ((w - WeekJump.weeksBack)..<w).filter { !illnessWeek($0) }.map { countedMinutes(week: $0) }.filter { $0 > 0 }
+        // 2.53 (fault): a week of an illness or its way back counts with what he did in it, nothing included.
+        // Before, such weeks were left out, so after three ill weeks a full week was measured against the weeks
+        // BEFORE the illness and never looked like a jump.
+        let done = ((w - WeekJump.weeksBack)..<w).compactMap { n -> Int? in
+            let minutes = countedMinutes(week: n)
+            return minutes > 0 || illnessWeek(n) ? minutes : nil
+        }
         guard done.count >= WeekJump.weeksNeeded else { return nil }
         return WeekJump.Verdict(planned: plannedMinutes(week: w, in: sessions),
                                 mean: Double(done.reduce(0, +)) / Double(done.count), weeks: done.count)
@@ -112,7 +118,8 @@ extension RuleBook {
      */
     static func weekJump(_ input: RuleBookInput) -> [Candidate]? {
         let today = input.today, w = input.todayWeek
-        guard input.moment == .morning, !input.easyStretch(today), ladderStep(input).step == .none else { return nil }
+        // 2.53: also in the week "Back on your plan" — the first full week after an illness is the one that jumps.
+        guard input.moment == .morning, !input.easyStretch(today), [.none, .back].contains(ladderStep(input).step) else { return nil }
         if let ill = input.health.illSince, ill <= today, (input.health.symptomFreeSince ?? "9") > today { return nil }
         let tag = input.tag(w)
         if tag == .easy || tag == .race || tag == .wrapup || input.isTaper(w) { return nil }

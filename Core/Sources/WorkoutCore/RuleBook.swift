@@ -38,12 +38,15 @@ public enum RuleBook {
     public static func suggest(_ input: RuleBookInput) -> Suggestion? { evaluate(input).suggestion }
 
     public static func evaluate(_ input: RuleBookInput) -> Outcome {
-        let order: [(RuleBookInput) -> [Candidate]?] = [
+        var order: [(RuleBookInput) -> [Candidate]?] = [
             // 2.49.1: t2MissedKey is no longer asked (his principle, 14 Dec 2026: a missed session is gone for ever —
             // the app never offers to do a missed main session on a later day). Old T2 entries in the log still read.
             section5, cameInBreaking, away, t3BackAfterBreak, hurtsOn, hurts, t1Tired, t4LongTooFar, t5BigWeek,
             weekJump, t6Behind, backToBack
         ]
+        // 2.53 (his pick "By itself, with Undo"): the days after an illness or a break are made lighter by the app
+        // itself (BackPlan253), on every device. The two way-back cards are then not offered; every other card is.
+        if input.backByItself { order.remove(at: 3); order.remove(at: 0) }
         // A trigger whose every candidate fails gives the next one its turn,
         // unless the calm rules (L10, L11) said no: then the day stays silent.
         var silent: Outcome?

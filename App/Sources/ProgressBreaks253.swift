@@ -18,7 +18,7 @@ enum ProgressBreaks {
         // Pictures and screen tests: AMSWS_BREAK253="ill:2026-09-14:2026-09-20" (kind:first:last; several with a comma; no last day = still running).
         if let raw = ProcessInfo.processInfo.environment["AMSWS_BREAK253"] { return parse(raw) }
         #endif
-        return []   // SEAM — at the merge: `return BreaksNow.list`
+        return BreaksNow.list   // joined at the merge: lane back's shared list (Breaks253Store.swift)
     }
 
     /* The days inside any break, up to today: what every count is handed. */

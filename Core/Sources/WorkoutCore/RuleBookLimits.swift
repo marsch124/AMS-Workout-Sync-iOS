@@ -177,6 +177,9 @@ extension RuleBook {
 
     // L9 · the Monday swim never goes two weeks running.
     static func l9MondaySwim(_ c: LimitCase) -> LimitFailure? {
+        // 2.53: not for the way back after illness or a break (as L6, L10 and L11): a swim he was too ill for
+        // last week must never keep this week's lighter days from being made.
+        guard c.trigger != .section5 else { return nil }
         for (b, s) in c.changed where b?.slot == .swim {
             guard let b else { continue }
             let w = c.input.week(of: b.day)

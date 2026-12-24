@@ -8,7 +8,14 @@ import Foundation
  * The app takes the block out of the words, turns it into rule-book moves
  * (the move menu M1–M7 only), works out before → after per session, and
  * checks the rule book's hard limits. The card shows it; nothing changes
- * until he taps Apply; one Undo puts it all back.
+ * until he taps Change my plan; one Undo puts it all back.
+ *
+ * 2.53 (A7): while he rests after an illness, or the Stop sign is on, a card
+ * that only turns sessions INTO rest (drop, rest day) is allowed — before, it
+ * was refused with "Rest until …", three times in his own chat. Anything else
+ * stays refused then, with a reason that says what is allowed. Claude is told
+ * never to send him to a button: a refused card shows its reason and no
+ * Change my plan.
  */
 
 public struct CoachRow: Codable, Equatable, Sendable {
@@ -93,7 +100,7 @@ public enum CoachChange {
     public static let instructions = """
     CHANGE CARDS: When he asks for a change, or a change would clearly help, you may end your answer with ONE block, exactly:
     <plan-change>{"headline":"Thu bike 60 → 40 min","moves":[ … ]}</plan-change>
-    The app shows it as a card with the buttons Train as planned and Change my plan; nothing changes until he taps Change my plan. In your words, use those two names, never Apply, Cancel, Take it or Keep my plan. Use only these moves, naming sessions by their key from the list "Sessions you may change":
+    The app shows it as a card with the buttons \(RuleBookWords.keepMyPlan) and \(RuleBookWords.takeIt); nothing changes until he taps \(RuleBookWords.takeIt). If you name a button, use those two names and no other. The app checks every card against its rules: if the app refuses a card it shows the reason, and that card has no \(RuleBookWords.takeIt) button. So never tell him to tap a button: say in one sentence what the card would change, and that the card shows it. While he is resting after an illness or the Stop sign is on, the only card the app accepts turns sessions into rest (drop or restDay). Use only these moves, naming sessions by their key from the list "Sessions you may change":
     {"move":"drop","session":KEY} = rest instead · {"move":"shorten","session":KEY,"minutes":N} (fewer minutes only) · {"move":"easier","session":KEY} (optional "instead":"row" or "spin") · {"move":"moveDay","session":KEY,"day":"yyyy-mm-dd"} (same plan week, never a Friday) · {"move":"swap","session":KEY,"easy":KEY2} (exchange days with a later easy session) · {"move":"restDay","day":"yyyy-mm-dd"} · {"move":"easyWeek","from":"yyyy-mm-dd","week":N} · {"move":"longer","session":KEY,"minutes":N} (more minutes) · {"move":"harder","session":KEY,"zone":"Z3–Z4"} (a zone like Z2, Z3–Z4, or "RPE 7" for strength) · {"move":"add","sport":"swim|bike|run|strength","day":"yyyy-mm-dd","minutes":N,"zone":"Z2"}.
     Add "why": one short line (at most 120 characters) naming the numbers or notes that led to it, e.g. "Sleep under 6 h three nights, HRV 41 (usual 52)". Make sessions longer, harder or add one only when his numbers and notes say he is fresh; the rule book (Friday rest, no two hard days in a row, the starred hard sessions) still applies, and the week may never go over its planned minutes: to add minutes, take the same from another session that week on the same card. Never touch a past, done or missed session. The headline is at most 60 characters. In your words, say what the card does in one sentence; never show the block's text otherwise. Only one block per answer, and none when no change is needed.
     """
@@ -203,6 +210,20 @@ public enum CoachChange {
         return f.string(from: d)
     }
 
+    /* 2.53: a card that only turns sessions into rest ("rest instead", "a rest day"). */
+    public static func restOnly(_ moves: [Move]) -> Bool {
+        !moves.isEmpty && moves.allSatisfy {
+            switch $0 {
+            case .drop, .extraRestDay: return true
+            default: return false
+            }
+        }
+    }
+
+    /* 2.53: why a card that is more than rest is refused while he rests / while the Stop sign is on (after "Not allowed: "). */
+    public static let restingWords = "while you rest, a card can only turn sessions into rest."
+    public static let pausedWords = "while the Stop sign is on, a card can only turn sessions into rest."
+
     /* The first reason the moves may not be applied, in plain words; nil when they may. */
     public static func problem(_ moves: [Move], input: RuleBookInput) -> String? {
         let after: [RBSession]
@@ -222,7 +243,8 @@ public enum CoachChange {
             if b.status == .done || b.status == .missed { return "a done or missed session cannot be changed." }
         }
         // 2.48: on the way back after illness (and while ill) the Coach may make things lighter, never longer, harder or more.
-        if [.rest, .easyDays, .cold, .week1, .week2, .paused, .outLong].contains(RuleBook.ladderStep(input).step) {
+        let step = RuleBook.ladderStep(input).step
+        if [.rest, .easyDays, .cold, .week1, .week2, .paused, .outLong].contains(step) {
             for m in moves {
                 switch m {
                 case .lengthen, .setIntensity, .addSession:
@@ -245,7 +267,13 @@ public enum CoachChange {
         for case .lengthen(let id, let n) in moves where (old[id]?.plannedMin ?? Int.max) >= n {
             return "longer must mean more minutes than planned."
         }
-        let failures = RuleBook.limitFailures(moves, trigger: .t1, input: input).filter { $0.limit != .l11 && $0.limit != .l12 && $0.limit != .l7 }
+        // 2.53: while he rests (or the Stop sign is on) a card may turn sessions INTO rest, and nothing else.
+        // Such a card is judged as the illness steps' own cards are: L10 ("rest until …") and the Monday-swim
+        // rule do not stand in the way of resting; a simulation, the race and race week stay protected.
+        let resting = step == .rest || step == .paused
+        if resting, !restOnly(moves) { return step == .paused ? pausedWords : restingWords }
+        let failures = RuleBook.limitFailures(moves, trigger: resting ? .section5 : .t1, input: input)
+            .filter { $0.limit != .l11 && $0.limit != .l12 && $0.limit != .l7 && !(resting && ($0.limit == .l10 || $0.limit == .l9)) }
         if let f = failures.first { return f.reason.prefix(1).lowercased() + f.reason.dropFirst() }
         guard let edits = try? SuggestionApply.edits(for: moves, input: input), !edits.isEmpty else {
             return "it would not change anything."
@@ -297,11 +325,23 @@ public enum CoachChange {
     public static func pastChoices(_ chat: [CoachMessage]) -> String? {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_GB"); f.dateFormat = "d MMM"
         let lines = chat.compactMap { m -> String? in
-            guard let c = m.card, let a = c.answerWords else { return nil }
+            guard let c = m.card else { return nil }
+            // 2.53: a card the app refused had no button; the Coach learns why, so it does not send the same again.
+            if let b = c.broken, c.state != .applied, c.state != .undone {
+                return "- " + f.string(from: m.at) + ", \"" + c.headline + "\": refused by the app (" + refusal(b) + ")"
+            }
+            guard let a = c.answerWords else { return nil }
             return "- " + f.string(from: m.at) + ", \"" + c.headline + "\": " + a
         }.suffix(choicesKept)
         guard !lines.isEmpty else { return nil }
-        return "His answers to your past change cards, oldest first. Learn from them: suggest more like the ones he kept, fewer like the ones he did not take or undid, and never repeat a change he turned down unless his numbers changed:\n" + lines.joined(separator: "\n")
+        return "His answers to your past change cards, oldest first. Learn from them: suggest more like the ones he kept, fewer like the ones he did not take or undid, and never repeat a change he turned down unless his numbers changed. A card marked \"refused by the app\" broke a rule and gave him no choice: do not send the same again:\n" + lines.joined(separator: "\n")
+    }
+
+    /* "Not allowed: rest until …." → "rest until …" */
+    static func refusal(_ broken: String) -> String {
+        var s = broken.hasPrefix(notAllowedPrefix) ? String(broken.dropFirst(notAllowedPrefix.count)) : broken
+        while let last = s.last, last == "." || last == " " { s.removeLast() }
+        return s
     }
 
     /* Apply only when the sessions stand as they did and nothing is broken now. */

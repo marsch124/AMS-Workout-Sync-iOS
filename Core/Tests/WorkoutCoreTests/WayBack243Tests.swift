@@ -13,7 +13,8 @@ final class WayBack243Tests: XCTestCase {
         let now = s.first { $0.state == .current }!
         XCTAssertEqual(ReturnLadder.intro(s), "After an illness you come back in \(s.count) steps, so you don't fall ill again. You are on step \(now.number) of \(s.count).")
         XCTAssertTrue(ReturnLadder.todayLine(.rest).contains("no training"))
-        XCTAssertTrue(ReturnLadder.todayLine(now.step).contains("Make it easier"))
+        // 2.53: the app makes the days lighter itself; the line no longer sends him to a card.
+        XCTAssertTrue(ReturnLadder.todayLine(now.step).contains("by itself"))
     }
 }
 

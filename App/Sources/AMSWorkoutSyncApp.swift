@@ -14,6 +14,12 @@ struct AMSWorkoutSyncApp: App {
         Today250Debug.apply()   // 2.50: AMSWS_NOTES=<n>, invented notes on Today (Today250.swift)
         #endif
         ReminderCentre.shared.start()
+        // 2.53, joined at the merge: the Week, Month and Year views draw his named breaks grey (lane back's list).
+        BreakDays253.source = { MainActor.assumeIsolated { BreaksNow.days } }
+        BreakDays253.word = { MainActor.assumeIsolated {
+            let kinds = Set(BreaksNow.list.filter { !$0.removed }.map(\.kind))
+            return kinds.count == 1 ? (kinds.first == .travel ? "Away" : kinds.first == .ill ? "Ill" : "Break") : (kinds.isEmpty ? "Ill" : "Break")
+        } }
     }
 
     #if DEBUG
@@ -171,6 +177,7 @@ struct RootView: View {
         #endif
         // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
         .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in tab = "coach" }
+        .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in tab = "plan" }   // 2.53 lane back: "Look at them" opens Sessions › Missed
         // Round 28: amsworkoutsync://today, amsworkoutsync://session/<key>, a reminder's link (…session?key=…&log=1)
         // and a Spotlight result open that page; Spotlight is kept up to date.
         .systemLinks { target in

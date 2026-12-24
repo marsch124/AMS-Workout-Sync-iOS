@@ -63,8 +63,14 @@ enum SeasonNow253 {
         default: break
         }
         #endif
-        guard let (status, _) = IllnessNow.status(keeper) else { return nil }
-        return status.resting ? .ill : .wayBack
+        if let (status, _) = IllnessNow.status(keeper) { return status.resting ? .ill : .wayBack }
+        // Joined at the merge: a named break that runs today (lane back, Breaks253).
+        guard let running = Breaks253.breakOn(keeper.today, in: BreaksNow.list, today: keeper.today) else { return nil }
+        switch running.kind {
+        case .ill: return .ill
+        case .travel: return .other("away")
+        case .other: return .other("on a break")
+        }
     }
 
     /*
@@ -73,8 +79,18 @@ enum SeasonNow253 {
      * When `Breaks253.breakDays` is merged, return its days here (and the break's
      * own word: "ill", "away", or nil for "on a break").
      */
-    @MainActor static func breakDays(_ keeper: SuggestionKeeper) -> Set<String> { IllnessNow.restDays(keeper) }
-    @MainActor static func breakWord(_ keeper: SuggestionKeeper, monday: String) -> String? { "ill" }
+    @MainActor static func breakDays(_ keeper: SuggestionKeeper) -> Set<String> { IllnessNow.restDays(keeper).union(BreaksNow.days) }
+    @MainActor static func breakWord(_ keeper: SuggestionKeeper, monday: String) -> String? {
+        // Joined at the merge: the word of the named break that touches this week; an illness's rest days stay "ill".
+        let sunday = PlanView.addDays(monday, 6)
+        let touching = BreaksNow.list.filter { !$0.removed && $0.from <= sunday && $0.lastDay(today: keeper.today) >= monday }
+        guard let kind = touching.last?.kind else { return "ill" }
+        switch kind {
+        case .ill: return "ill"
+        case .travel: return "away"
+        case .other: return nil
+        }
+    }
 
     #if DEBUG
     /* For a picture (AMSWS_PHASES=1 | ill | back): an invented season of 24 weeks, today in week 4 (an easy week) of the second phase. */
