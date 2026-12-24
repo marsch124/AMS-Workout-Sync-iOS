@@ -139,7 +139,9 @@ public enum ClaudeCoach {
                                   "What should I focus on in Saturday\u{2019}s long session?",
                                   "Make this week lighter"]
 
-    public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. When you are ill, resting or coming back, also the step you are on and your breaks of the last 30 days (kind and dates). Never your name, photographs, session titles, tests or weight."
+    public static let sentWords = "With each question and the Sunday check-in: the chat so far, this week and the next two of your plan, the names of your zones, your done sessions of the last 6 weeks with your notes, your morning answers with their notes and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days, and your answers to the Coach\u{2019}s change cards, with the reason when the app refused one. \(sentWhenIll) Never your name, photographs, session titles, tests or weight, nor breaks named Travel or Other. A question with a warning sign, such as chest pain or a high fever, is never sent to Claude."
+    /* 2.53: the part about illness, complete: everything CoachBreak253.lines can say. */
+    public static let sentWhenIll = "When you are ill, resting or coming back, also: the Stop sign and its day, a cold or rest and since when, whether you said you feel well and since when, and your step on the way back. Illness breaks of the last 30 days go too, with their dates."
     public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you choose \(RuleBookWords.takeIt), and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."

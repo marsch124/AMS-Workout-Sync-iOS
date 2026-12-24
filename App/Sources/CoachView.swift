@@ -165,7 +165,7 @@ final class CoachModel: ObservableObject {
 
     func apply(_ id: UUID, store: Store) {
         guard let card = chat.first(where: { $0.id == id })?.card, card.canApply else { return }
-        guard let input = SuggestionKeeper.shared.input(.morning), CoachChange.stillFits(card, input: input) else {
+        guard let input = CoachBreak253Now.input(.morning), CoachChange.stillFits(card, input: input) else {
             message = CoachChange.changedSince
             return
         }
@@ -292,6 +292,8 @@ final class CoachModel: ObservableObject {
         }
         // 2.53: "I have been ill" is asked; Claude is told to coach about training only, and the app adds the doctor line below.
         let ill = gate == .coach
+        // Also while the app knows he is ill, resting or coming back, whatever his sentence says.
+        let pointer = ill || CoachBreak253Now.needsDoctorLine()
         let told = [about?.about, ill ? ClaudeAsk.coachIllNote : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
         put(CoachMessage(role: .you, text: question, about: told.isEmpty ? nil : told, aboutLabel: about?.label))
         busy = true
@@ -307,11 +309,11 @@ final class CoachModel: ObservableObject {
             var card: CoachCard?
             // A session in the past, done or missed: words only (the card check would refuse it anyway).
             if about.map({ $0.state == .open }) ?? true,
-               let block, let parsed = CoachChange.parse(block), let now = SuggestionKeeper.shared.input(.morning) {
+               let block, let parsed = CoachChange.parse(block), let now = CoachBreak253Now.input(.morning) {
                 card = CoachChange.card(headline: parsed.headline, moves: parsed.moves, input: now, why: parsed.why)
             }
             var text = words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words
-            if ill, !text.contains(ClaudeAsk.doctorPointer) { text += "\n\n" + ClaudeAsk.doctorPointer }
+            if pointer, !text.contains(ClaudeAsk.doctorPointer) { text += "\n\n" + ClaudeAsk.doctorPointer }
             put(CoachMessage(role: .coach, text: text, card: card))
         case .notPassed:
             message = ClaudeCoach.didNotPass
@@ -355,6 +357,7 @@ final class CoachModel: ObservableObject {
         let lighter = CoachCheckin.lighterOnly(unwellToday: Diary.shared.feel.answer(on: today) == .unwell, recentNotes: notes)
         let question = CoachCheckin.question(nextMonday: next, cardAllowed: allowed, lighter: lighter)
 
+        let pointer = CoachBreak253Now.needsDoctorLine()
         writingCheckin = true
         defer { writingCheckin = false }
         let background = await background(store: store)
@@ -367,12 +370,13 @@ final class CoachModel: ObservableObject {
         }
         let (words, block) = CoachChange.split(answer)
         var card: CoachCard?
-        if allowed, let block, let parsed = CoachChange.parse(block), let fresh = SuggestionKeeper.shared.input(.morning) {
+        if allowed, let block, let parsed = CoachChange.parse(block), let fresh = CoachBreak253Now.input(.morning) {
             card = CoachCheckin.card(headline: parsed.headline, moves: parsed.moves, input: fresh, why: parsed.why,
                                      nextMonday: next, lighter: lighter)
         }
         var text = words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words
         if lighter, !text.contains(ClaudeAsk.doctorLine) { text += "\n\n" + ClaudeAsk.doctorLine }
+        else if pointer, !text.contains(ClaudeAsk.doctorPointer) { text += "\n\n" + ClaudeAsk.doctorPointer }
         // Another device's may have arrived while this one was writing: the first one stays.
         guard doc.checkin(week: week) == nil else { return }
         put(CoachCheckin.message(week: week, text: text, card: card))
@@ -384,6 +388,7 @@ struct CoachView: View {
     @ObservedObject private var client = ClaudeClient.shared
     @ObservedObject private var model = CoachModel.shared
     @State private var showClaude = false
+    @State private var showSent = false
     @FocusState private var typing: Bool
     /* On with a key and the switch; DEBUG pictures with the fake key count as on. */
     private var on: Bool { client.isOn || ClaudeKey.isFake }
@@ -474,6 +479,7 @@ struct CoachView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showSent) { sentSheet }
             .sheet(isPresented: $showClaude) {
                 NavigationStack {
                     ClaudeSettingsView()
@@ -487,6 +493,33 @@ struct CoachView: View {
             }
         }
         .tint(Theme.coach)
+    }
+
+    private var sentWords: some View {
+        Text(ClaudeCoach.sentWords + " " + ClaudeCoach.neverChanges)
+            .font(.footnote).foregroundStyle(Theme.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("coach-sent")
+    }
+
+    /* 2.53: the same words as on an empty chat, reachable at any time. */
+    private var sentSheet: some View {
+        NavigationStack {
+            ScrollView {
+                sentWords.frame(maxWidth: .infinity, alignment: .leading).padding(16)
+            }
+            .background(Theme.coachGround.ignoresSafeArea())
+            .navigationTitle("What is sent")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showSent = false }.keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("coach-sent-close")
+                }
+            }
+        }
+        .tint(Theme.coach)
+        .presentationDetents([.medium, .large])
     }
 
     private var head: some View {
@@ -519,10 +552,7 @@ struct CoachView: View {
 
     private var starters: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(ClaudeCoach.sentWords + " " + ClaudeCoach.neverChanges)
-                .font(.footnote).foregroundStyle(Theme.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("coach-sent")
+            sentWords
             Text(HereWords253.here("Tap a question to start, or type your own below."))
                 .font(.footnote.weight(.semibold)).foregroundStyle(Theme.coach)
                 .padding(.top, 4)
@@ -636,9 +666,21 @@ struct CoachView: View {
                 .keyboardShortcut(.return, modifiers: .command)
                 .accessibilityIdentifier("coach-send")
             }
-            Text(client.monthLine).font(.caption2).foregroundStyle(Theme.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
-                .accessibilityIdentifier("coach-month")
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(client.monthLine).font(.caption2).foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("coach-month")
+                // 2.53: on an empty chat the words stand on the page; with a chat, they are one tap away.
+                if !model.chat.isEmpty {
+                    Button { showSent = true } label: {
+                        Text("What is sent").font(.caption.weight(.semibold)).foregroundStyle(Theme.coach)
+                            .padding(.vertical, 4).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("coach-sent-open")
+                }
+            }
+            .padding(.horizontal, 4)
         }
         .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 6)
         .background(Theme.coachGround)

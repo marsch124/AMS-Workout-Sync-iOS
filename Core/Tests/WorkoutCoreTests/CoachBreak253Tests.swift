@@ -35,7 +35,7 @@ final class CoachBreak253Tests: XCTestCase {
         XCTAssertTrue(lines[0].hasPrefix("On the way back after illness: step 4 of 5, Three quarters, until Sun 17 Feb."), lines[0])
         XCTAssertTrue(lines[0].contains(ReturnLadder.plain(.week2)))
         XCTAssertTrue(lines[0].hasSuffix("Then step 5: Back on your plan."))
-        XCTAssertEqual(lines[1], "His breaks of the last 30 days: Ill \u{00B7} 2\u{2013}22 Jan (21 days).")
+        XCTAssertEqual(lines[1], "His illness breaks of the last 30 days: Ill \u{00B7} 2\u{2013}22 Jan (21 days).")
         XCTAssertEqual(Array(lines.suffix(3)), [CoachBreak253.goneRule, CoachBreak253.lighterCardRule, CoachBreak253.noTestRule])
         // On "Back on your plan" the app lets a card do more again; tests stay out.
         let back = CoachBreak253.lines(health: h, today: "2030-02-19")
@@ -46,8 +46,14 @@ final class CoachBreak253Tests: XCTestCase {
 
     func testABreakHeEnteredAndTheStopSign() {
         let trip = TrainingBreak(id: "t2", kind: .travel, from: "2030-01-28", to: "2030-02-03")
-        let lines = CoachBreak253.lines(health: RBHealthTaps(), entered: [trip], today: "2030-02-08")
-        XCTAssertEqual(lines, ["His breaks of the last 30 days: Travel \u{00B7} 28 Jan\u{2013}3 Feb (7 days).", CoachBreak253.goneRule])
+        // Travel and Other are never sent, well or ill.
+        XCTAssertEqual(CoachBreak253.lines(health: RBHealthTaps(), entered: [trip], today: "2030-02-08"), [])
+        let cold = CoachBreak253.lines(health: RBHealthTaps(illSince: "2030-02-07", illness: .aboveNeck), entered: [trip], today: "2030-02-08")
+        XCTAssertTrue(cold[0].hasPrefix("He has a cold since Thu 7 Feb"), cold[0])
+        XCTAssertFalse(cold.joined().contains("Travel"))
+        let flu = TrainingBreak(id: "t3", kind: .ill, from: "2030-01-28", to: "2030-02-03")
+        let lines = CoachBreak253.lines(health: RBHealthTaps(), entered: [flu], today: "2030-02-08")
+        XCTAssertEqual(lines, ["His illness breaks of the last 30 days: Ill \u{00B7} 28 Jan\u{2013}3 Feb (7 days).", CoachBreak253.goneRule])
         let stop = CoachBreak253.lines(health: RBHealthTaps(stopSignSince: "2030-02-06"), today: "2030-02-08")
         XCTAssertTrue(stop[0].hasPrefix("The Stop sign is on since Wed 6 Feb"), stop[0])
         XCTAssertTrue(stop.contains(CoachBreak253.restCardRule))
@@ -90,6 +96,44 @@ final class CoachBreak253Tests: XCTestCase {
         f.health = RBHealthTaps()
         XCTAssertNil(CoachChange.problem([.drop(session: run)], input: f.input(today)))
         XCTAssertNotNil(CoachChange.problem([.drop(session: f.id(1, "Drill swim with pull sets"))], input: f.input(today)))
+    }
+
+    func testAnEnteredIllnessStillRunningCountsAsResting() {
+        let f = Fixture.standard()
+        let today = Fixture.day(1, 1)
+        let run = f.id(1, "Steady easy run with pickups")
+        let own = TrainingBreak(id: "own", kind: .ill, from: Fixture.day(1, 0), to: nil)
+        let trip = TrainingBreak(id: "trip", kind: .travel, from: Fixture.day(1, 0), to: nil)
+        let lines = CoachBreak253.lines(health: RBHealthTaps(), entered: [own], today: today)
+        XCTAssertTrue(lines[0].contains("still running") && lines[0].hasSuffix("Propose no training."), lines[0])
+        XCTAssertTrue(lines.contains(CoachBreak253.restCardRule))
+
+        let found = CoachBreak253.enteredIll(entered: [own, trip], breaks: [own, trip], today: today)
+        XCTAssertEqual(found, own)
+        let input = CoachBreak253.judged(f.input(today), illBreak: found)
+        XCTAssertNil(CoachChange.problem([.drop(session: run)], input: input))
+        XCTAssertEqual(CoachChange.problem([.shorten(session: run, minutes: 20)], input: input), CoachChange.restingWords)
+        for m in [Move.lengthen(session: run, minutes: 300), .setIntensity(session: run, intensity: "Z4"),
+                  .addSession(sport: .run, day: Fixture.day(1, 2), minutes: 30, intensity: "Z2")] {
+            XCTAssertEqual(CoachChange.problem([m], input: input), "nothing gets longer, harder or added while you are ill, paused or on the way back.")
+        }
+        // Travel, an illness that ended, and one the app's list no longer holds as running: no rest step.
+        var ended = own; ended.to = Fixture.day(1, 0)
+        XCTAssertNil(CoachBreak253.enteredIll(entered: [trip], breaks: [trip], today: today))
+        XCTAssertNil(CoachBreak253.enteredIll(entered: [ended], breaks: [ended], today: today))
+        XCTAssertNil(CoachBreak253.enteredIll(entered: [own], breaks: [ended], today: today))
+    }
+
+    func testTheDoctorLineFollowsTheAppsStateNotHisSentence() {
+        let today = "2030-02-08"
+        XCTAssertFalse(CoachBreak253.needsDoctorLine(health: RBHealthTaps(), today: today))
+        XCTAssertTrue(CoachBreak253.needsDoctorLine(health: RBHealthTaps(stopSignSince: "2030-02-06"), today: today))
+        XCTAssertTrue(CoachBreak253.needsDoctorLine(health: RBHealthTaps(illSince: "2030-02-06", illness: .belowNeck), today: today))
+        XCTAssertTrue(CoachBreak253.needsDoctorLine(health: RBHealthTaps(illSince: "2030-01-02", illness: .belowNeck, symptomFreeSince: "2030-01-20"), today: today))
+        let own = TrainingBreak(id: "own", kind: .ill, from: "2030-02-06", to: nil)
+        XCTAssertTrue(CoachBreak253.needsDoctorLine(health: RBHealthTaps(), breaks: [own], entered: [own], today: today))
+        let trip = TrainingBreak(id: "trip", kind: .travel, from: "2030-02-06", to: nil)
+        XCTAssertFalse(CoachBreak253.needsDoctorLine(health: RBHealthTaps(), breaks: [trip], entered: [trip], today: today))
     }
 
     func testClaudeIsToldTheButtonsAndNeverToSendHimToOne() {

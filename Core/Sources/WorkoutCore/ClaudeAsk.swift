@@ -7,8 +7,8 @@ import Foundation
  * rule book. It never changes the plan, and its answer has no button that
  * does: when he asks for a change it says what the rule book allows and points
  * to the app's own buttons (Move, Change, the suggestion card). A question
- * with a warning sign (chest, breath, dizzy, a racing heart, a fever that came
- * back), pain or an injury never leaves the phone: the app answers it itself
+ * with a warning sign (chest, breath, dizzy, passed out, a racing heart, a high,
+ * long or returning fever), pain or an injury never leaves the phone: the app answers it itself
  * with one fixed line. 2.53: a plain "I have been ill" is put to the Coach,
  * who speaks about training only; the app adds the doctor line under it
  * (see `gate`). Everything Claude writes passes the same word check as the rest.
@@ -83,10 +83,12 @@ public enum ClaudeAsk {
      *   .open   no such word: asked as it is;
      *   .coach  a plain illness word only (ill, sick, a cold, flu, fever, a sore throat, not well):
      *           the Coach is asked and speaks about training; the app adds `doctorPointer` under the answer;
-     *   .doctor a warning sign (chest, breath, dizzy or faint, a racing or uneven heart, blood, a fever
-     *           that came back, an illness getting worse), pain, an injury or a question about medicine:
+     *   .doctor a warning sign (chest, breath, dizzy, faint or passed out, vomiting, a headache, a racing or
+     *           uneven heart, blood, a fever of 39 or more, one that lasts days or came back, an illness
+     *           getting worse), pain, an injury or a question about medicine (antibiotics too):
      *           the app answers with `doctorLine`, and nothing is sent.
-     * A doctor word always wins over a plain one.
+     * A warning sign always wins over a plain word. The word "doctor" alone is no warning sign: "my doctor
+     * has cleared me", or a doctor beside a plain illness word, goes to the Coach; a doctor who said no does not.
      */
     public enum IllnessGate: Equatable, Sendable { case open, coach, doctor }
 
@@ -94,16 +96,110 @@ public enum ClaudeAsk {
     private static let plainIll: Set<String> = ["ill", "illness", "sick", "sickness", "fever", "feverish", "flu", "cold", "colds",
                                                  "covid", "cough", "coughs", "coughing"]
     /* A doctor's business, never a coach's. */
-    private static let doctorWords: Set<String> = ["nausea", "doctor", "hurt", "hurts", "hurting", "pain", "pains", "painful", "ache",
-                                                    "aches", "aching", "niggle", "niggles", "symptom", "symptoms", "blood", "heartbeat"]
-    private static let doctorPrefixes = ["injur", "medic", "diagnos", "infect", "chest", "faint", "dizz", "breathless", "palpitat", "bleed"]
+    private static let doctorWords: Set<String> = ["nausea", "hurt", "hurts", "hurting", "pain", "pains", "painful", "ache",
+                                                    "aches", "aching", "niggle", "niggles", "symptom", "symptoms", "blood", "heartbeat",
+                                                    "puke", "puked", "puking", "migraine"]
+    private static let doctorPrefixes = ["injur", "medic", "diagnos", "infect", "chest", "faint", "dizz", "breathless", "palpitat", "bleed", "vomit", "antibiotic", "headache"]
     private static let heartWords: Set<String> = ["heart", "pulse", "heartbeat"]
     private static let unevenWords: Set<String> = ["racing", "races", "uneven", "irregular", "skipping", "skips", "flutter", "fluttering", "pounding"]
     private static let backWords: Set<String> = ["back", "again", "returned", "returns"]
     private static let worseWords: Set<String> = ["worse", "worsening"]
 
     private static func words(_ text: String) -> [String] {
-        text.lowercased().split(whereSeparator: { !($0.isLetter || $0 == "\u{2019}" || $0 == "'") }).map(String.init)
+        plainMarks(text).split(whereSeparator: { !($0.isLetter || $0 == "'") }).map(String.init)
+    }
+
+    /* Small letters, straight apostrophes, and "can not" as one word. */
+    private static func plainMarks(_ text: String) -> String {
+        text.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+            .replacingOccurrences(of: "can not ", with: "cannot ").replacingOccurrences(of: "could not ", with: "couldn't ")
+    }
+
+    // MARK: 2.53 warning signs that take more than one word
+
+    private static let cannotWords: Set<String> = ["cannot", "can't", "cant", "couldn't", "couldnt", "unable", "hardly", "barely", "hard",
+                                                   "harder", "difficult", "trouble", "struggle", "struggled", "struggling"]
+    private static let betweenBreath: Set<String> = ["to", "even", "really", "properly", "fully"]
+
+    /* "passed out", "threw up", "I collapsed", "can't breathe", "trouble breathing". A swim question about breathing is none of these. */
+    private static func collapseOrBreath(_ w: [String]) -> Bool {
+        for (i, word) in w.enumerated() {
+            let one = i > 0 ? w[i - 1] : "", two = i > 1 ? w[i - 2] : "", next = i + 1 < w.count ? w[i + 1] : ""
+            switch word {
+            case "out": if ["pass", "passed", "passing", "black", "blacked", "blacking"].contains(one) { return true }
+            case "up": if ["throw", "threw", "throwing", "thrown"].contains(one) { return true }
+            case "collapsed": if one == "i" { return true }
+            case "breathe": if cannotWords.contains(one) || (betweenBreath.contains(one) && cannotWords.contains(two)) { return true }
+            case "breath": if one == "my", two == "catch", w[..<i].suffix(4).contains(where: cannotWords.contains) { return true }
+            case "breathing":
+                if ["trouble", "difficulty", "difficulties", "painful", "laboured", "labored", "stopped"].contains(one)
+                    || ["trouble", "difficulty", "difficulties"].contains(next) { return true }
+            default: break
+            }
+        }
+        return false
+    }
+
+    private static let countWords: Set<String> = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "several", "few", "couple", "many"]
+    /* A number before one of these is no temperature ("40 min"). */
+    private static let figureUnits: Set<String> = ["min", "mins", "minute", "minutes", "m", "metres", "meters", "km", "k", "mi", "mile", "miles", "h", "hour",
+                                                   "hours", "s", "sec", "seconds", "w", "watts", "percent", "bpm", "laps", "reps", "day", "days", "week", "weeks", "years"]
+
+    /* A fever of 39 or more (102 in Fahrenheit), or one that has lasted days. One that is gone is neither. */
+    private static func highOrLongFever(_ text: String, plain: Bool) -> Bool {
+        // Words and figures, a figure apart from its unit: "39,5°C" → "39.5", "c"; "40km" → "40", "km".
+        var t: [String] = []
+        for raw in plainMarks(text).replacingOccurrences(of: "%", with: " percent ")
+            .split(whereSeparator: { !($0.isLetter || $0.isNumber || "'.,".contains($0)) }) {
+            let word = raw.trimmingCharacters(in: CharacterSet(charactersIn: ".,'")).replacingOccurrences(of: ",", with: ".")
+            let figure = word.prefix { $0.isNumber || $0 == "." }
+            if !figure.isEmpty { t.append(String(figure)) }
+            if figure.count < word.count { t.append(String(word.dropFirst(figure.count))) }
+        }
+        func at(_ i: Int) -> String { t.indices.contains(i) ? t[i] : "" }
+        let fevers = t.indices.filter { t[$0] == "fever" || t[$0] == "feverish" }
+        // "My temperature was 39.5", "I have a temperature of 40"; never "a temperature of 30 outside".
+        let ownTemperature = t.indices.contains { i in
+            (t[i] == "temperature" || t[i] == "temp")
+                && (plain || at(i - 1) == "my" || (at(i - 1) == "a" && ["have", "had", "has", "got", "with", "running"].contains(at(i - 2))))
+        }
+        guard !fevers.isEmpty || ownTemperature else { return false }
+
+        for i in t.indices {
+            guard let n = Double(t[i]), (39..<44).contains(n) || (102..<110).contains(n) else { continue }
+            if !figureUnits.contains(at(i + 1)), !["week", "zone", "age", "aged"].contains(at(i - 1)) { return true }
+        }
+
+        guard !t.contains(where: ["gone", "free", "without", "stopped", "no"].contains) else { return false }
+        for i in fevers {
+            // "a fever since Monday"
+            if let s = (i + 1...i + 2).first(where: { at($0) == "since" }), !["", "this", "today", "yesterday", "last"].contains(at(s + 1)) { return true }
+        }
+        for i in t.indices where ["days", "nights", "week", "weeks"].contains(t[i]) {
+            // "for five days", "a couple of days", "a week", "for days"; not "in 3 days", "two weeks later".
+            var c = i - 1
+            if at(c) == "of" { c -= 1 }
+            let counted = countWords.contains(at(c)) || (Double(at(c)) ?? 0) >= 2
+                || (t[i] == "week" && ["a", "one", "whole"].contains(at(c))) || (t[i] != "week" && at(c) == "for")
+            guard counted, !["in", "within", "next"].contains(at(c - 1)), !["later", "after", "before", "off"].contains(at(i + 1)) else { continue }
+            if at(i + 1) == "ago", !t.contains("started"), !t.contains("began") { continue }
+            return true
+        }
+        return false
+    }
+
+    private enum DoctorSaid { case nothing, yes, no, named }
+
+    /* What stands within a few words after "doctor": cleared, not cleared, or only the word. */
+    private static func doctorSaid(_ w: [String]) -> DoctorSaid {
+        guard let i = w.firstIndex(where: { ["doctor", "doctors", "doctor's"].contains($0) }) else { return .nothing }
+        let after = w[(i + 1)...].prefix(6)
+        let no: Set<String> = ["not", "no", "never", "cannot", "can't", "hasn't", "hasnt", "haven't", "didn't", "doesn't", "don't", "mustn't", "shouldn't", "won't", "isn't"]
+        if after.prefix(5).contains(where: no.contains) { return .no }
+        if after.contains(where: ["cleared", "clears", "okayed", "approved", "allowed", "allows"].contains) { return .yes }
+        if after.contains(where: ["say", "says", "said", "told", "thinks"].contains),
+           after.contains(where: ["can", "may", "ok", "okay", "fine", "healthy", "fit"].contains) { return .yes }
+        return .named
     }
 
     public static func gate(_ question: String) -> IllnessGate {
@@ -123,8 +219,17 @@ public enum ClaudeAsk {
             || (!has.isDisjoint(with: heartWords) && !has.isDisjoint(with: unevenWords))
             || (has.contains("breath") && (has.contains("short") || has.contains("shortness")))
             || ((plain || soreThroat) && !has.isDisjoint(with: worseWords))
+            || collapseOrBreath(w)
+            || (plain && !has.isDisjoint(with: ["breath", "breathe", "breathing"]))
+            || highOrLongFever(question, plain: plain)
         if doctor { return .doctor }
-        return plain || soreThroat ? .coach : .open
+        let ill = plain || soreThroat
+        switch doctorSaid(w) {
+        case .no: return .doctor
+        case .yes: return .coach
+        case .named: return ill ? .coach : .doctor
+        case .nothing: return ill ? .coach : .open
+        }
     }
 
     /* Whether the question touches illness or pain at all (either kind). "Ask about your plan" and the Sunday check-in read this. */

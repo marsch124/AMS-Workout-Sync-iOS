@@ -32,7 +32,7 @@ public enum TodayNext {
 
     /* Suggestions paused by the Stop sign: only "A doctor has seen me" ends it (RuleBook.ladderStep). */
     public static func paused(since: String) -> String {
-        "Next: paused since \(dayWords(since)), and it stays so until you tap \u{201C}\(RuleBookWords.doctorSeenButton)\u{201D} on the Stop sign page."
+        "Next: paused since \(dayWords(since)), and it stays so until you tap \u{201C}\(RuleBookWords.doctorSeenButton)\u{201D} under \(NotWellWords.door) \u{203A} \(NotWellWords.sheetDoctor)."
     }
 
     /* The days Today keeps a past, unrecorded session in its list. */

@@ -24,7 +24,24 @@ enum CoachBreak253Now {
     static func coachLines() -> [String] {
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return [] }
-        return CoachBreak253.lines(health: keeper.keep.health, settings: keeper.keep.settings, breaks: breaks(), today: keeper.today)
+        return CoachBreak253.lines(health: keeper.keep.health, settings: keeper.keep.settings, breaks: breaks(),
+                                   entered: keeper.keep.breaks, today: keeper.today)
+    }
+
+    /* The app's own doctor line belongs under the Coach's answer now, whatever his sentence says. */
+    static func needsDoctorLine() -> Bool {
+        let keeper = SuggestionKeeper.shared
+        guard keeper.readable else { return false }
+        return CoachBreak253.needsDoctorLine(health: keeper.keep.health, settings: keeper.keep.settings, breaks: breaks(),
+                                             entered: keeper.keep.breaks, today: keeper.today)
+    }
+
+    /* The input a Coach card is judged by: an illness he entered as a break, still running, counts as resting. */
+    static func input(_ moment: RBMoment) -> RuleBookInput? {
+        let keeper = SuggestionKeeper.shared
+        return keeper.input(moment).map {
+            CoachBreak253.judged($0, illBreak: CoachBreak253.enteredIll(entered: keeper.keep.breaks, breaks: breaks(), today: keeper.today))
+        }
     }
 
     /* A break covers today: no reminder is laid. */
