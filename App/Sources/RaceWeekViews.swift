@@ -183,6 +183,8 @@ struct RaceExtras: View {
         VStack(alignment: .leading, spacing: 10) {
             RaceWeekCard()
             ForEach(RaceWeekTarget.past(store)) { RaceReportCard(target: $0) }
+            // 2.53 (E5): his own result page for every race that is over.
+            ForEach(RaceResults253.targets(store)) { RaceResultCard253(target: $0) }
             tuneUps(list)
         }
         .sheet(isPresented: $adding) { TuneUpEdit(tuneUp: nil, today: store.today) }
@@ -953,6 +955,8 @@ struct RaceTodayCards: View {
                 }
                 RaceWeekCard()
                 ForEach(recent) { RaceReportCard(target: $0) }
+                // 2.53 (E5): for a week after the race, the way to his result page.
+                ForEach(recent) { RaceResultCard253(target: $0) }
             }
         }
     }
@@ -1009,6 +1013,7 @@ struct RaceWeekDebugScreens: View {
                 VStack { RaceReportCard(target: t).padding(12); Spacer() }.background(Theme.bg.ignoresSafeArea()).environmentObject(store)
             }
         }
+        RaceResultDebugScreens253().environmentObject(store)
     }
 }
 #endif

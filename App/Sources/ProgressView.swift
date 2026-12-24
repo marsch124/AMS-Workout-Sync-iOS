@@ -156,6 +156,7 @@ struct ProgressView: View {
                             fitness(p, facts)
                             counts(p, facts, breaks)
                         }
+                        SeasonLooksBack253()   // 2.53 (E3, E5, lane season): "Your weeks" and the race results
                         ProgressRound28(wide: two, breaks: breaks).id("round28")
                         // How the plan is built, tests and zones, the rules, where the hours went.
                         if let season { SeasonParts(data: season, part: .reference, wide: two, width: geo.size.width) }
