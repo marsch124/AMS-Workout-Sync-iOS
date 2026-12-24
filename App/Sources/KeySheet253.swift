@@ -74,7 +74,7 @@ struct KeySheet253: View {
                     .frame(width: 64, alignment: .leading)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(Words253.here(mark.meaning)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    Text(HereWords253.here(mark.meaning)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(mark.name).font(.footnote).foregroundStyle(Theme.secondary)
                 }

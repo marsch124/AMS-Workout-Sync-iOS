@@ -137,7 +137,7 @@ struct SeasonView: View {
                 if !PlanOverview.newYears(barMondays: data.weeks.map(\.monday)).isEmpty { yearStrip(data) }
                 key(data)
                     .padding(.top, 1)
-                Text(Words253.here("Tap a block name to read what it is for")).font(.caption2).foregroundStyle(Theme.secondary)
+                Text(HereWords253.here("Tap a block name to read what it is for")).font(.caption2).foregroundStyle(Theme.secondary)
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("season-view")

@@ -267,7 +267,7 @@ struct SettingsView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-drill-cards")
         NavigationLink { FavouritesSettingsView() } label: {
-            SettingsRow(title: "Favourite sessions", sub: Words253.here("\(FavouritesShelf.list.count) saved \u{2014} fill the New session page in one tap"), chevron: true)
+            SettingsRow(title: "Favourite sessions", sub: HereWords253.here("\(FavouritesShelf.list.count) saved \u{2014} fill the New session page in one tap"), chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-favourites")
@@ -356,7 +356,7 @@ struct SettingsView: View {
 
     private var zonesSub: String {
         guard let z = store.zones else { return "The app reads the Test Results & Zones sheet for what Z2 means. This workbook has none." }
-        return (z.latestTest.isEmpty ? "" : "From " + z.latestTest + ". ") + Words253.here("Tap a session’s Z2 or Z4–Z5 for what it means for you.")
+        return (z.latestTest.isEmpty ? "" : "From " + z.latestTest + ". ") + HereWords253.here("Tap a session’s Z2 or Z4–Z5 for what it means for you.")
     }
 
     private var version: String {

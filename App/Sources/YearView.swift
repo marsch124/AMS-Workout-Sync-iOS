@@ -147,7 +147,7 @@ struct YearView: View {
             keyItem(RoundedRectangle(cornerRadius: 2.5).strokeBorder(Theme.border, lineWidth: 1), "Rest day")
             if hasRace { keyItem(RoundedRectangle(cornerRadius: 2.5).fill(Theme.sport("race")), "Race day") }
             keyItem(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.today, lineWidth: 1.5), "Today")
-            Text(Words253.here("Colour = the day's main sport \u{00B7} Tap a month to open it"))
+            Text(HereWords253.here("Colour = the day's main sport \u{00B7} Tap a month to open it"))
                 .font(.caption2).foregroundStyle(Theme.secondary)
         }
         .accessibilityElement(children: .combine)

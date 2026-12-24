@@ -89,6 +89,6 @@ struct MissedWord: View {
 }
 
 /* The Mac clicks and is no phone (Core DeviceWords253). */
-enum Words253 {
+enum HereWords253 {
     static func here(_ text: String) -> String { DeviceWords253.words(text, mac: Device.isMac) }
 }

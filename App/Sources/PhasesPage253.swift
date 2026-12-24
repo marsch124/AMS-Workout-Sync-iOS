@@ -233,12 +233,12 @@ struct PhasesPage253: View {
                     HStack(spacing: 2) {
                         ForEach(now.phases) { p in
                             RoundedRectangle(cornerRadius: 3, style: .continuous).fill(colour(p, now))
-                                .frame(width: max(2, (geo.size.width - CGFloat(now.phases.count - 1) * 2) * CGFloat(p.weeks) / CGFloat(total)))
+                                .frame(width: Self.bandWidth(full: geo.size.width, bands: now.phases.count, weeks: p.weeks, total: total))
                         }
                     }
                     if now.phase != nil {
                         Capsule().fill(Theme.text).frame(width: 3, height: 26)
-                            .offset(x: min(max(0, geo.size.width * place - 1.5), geo.size.width - 3))
+                            .offset(x: Self.markX(full: geo.size.width, place: place))
                     }
                 }
                 .frame(height: 26)
@@ -251,6 +251,17 @@ struct PhasesPage253: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(now.phases.map { "\($0.short), \(Words253.count($0.weeks, "week"))" }.joined(separator: "; "))
         .accessibilityIdentifier("phases-strip")
+    }
+
+    /* Split out of the bar above so the compiler can type-check it quickly. */
+    private static func bandWidth(full: CGFloat, bands: Int, weeks: Int, total: Int) -> CGFloat {
+        let room: CGFloat = full - CGFloat(bands - 1) * 2
+        let share: CGFloat = CGFloat(weeks) / CGFloat(total)
+        return max(2, room * share)
+    }
+    private static func markX(full: CGFloat, place: Double) -> CGFloat {
+        let x: CGFloat = full * CGFloat(place) - 1.5
+        return min(max(0, x), full - 3)
     }
 
     // MARK: this phase, and what comes next
