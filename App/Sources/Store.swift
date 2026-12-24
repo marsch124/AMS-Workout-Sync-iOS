@@ -208,7 +208,7 @@ final class Store: ObservableObject {
         try? FileManager.default.removeItem(at: kept)
         try? FileManager.default.copyItem(at: queueURL, to: kept)
         lastProblem = recovered.isEmpty
-            ? "The waiting log on this phone could not be read. Nothing has been thrown away — it is kept as queue-unreadable.json."
+            ? HereWords253.here("The waiting log on this phone could not be read. Nothing has been thrown away — it is kept as queue-unreadable.json.")
             : "Part of the waiting log could not be read; \(recovered.count) of it was recovered. The original is kept as queue-unreadable.json."
     }
 
@@ -217,7 +217,7 @@ final class Store: ObservableObject {
             try FileManager.default.createDirectory(at: queueURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(queue).write(to: queueURL, options: .atomic)
         } catch {
-            lastProblem = "Could not save the waiting log on this phone: \(error.localizedDescription)"
+            lastProblem = HereWords253.here("Could not save the waiting log on this phone: \(error.localizedDescription)")
         }
         calendarChanged()
     }
@@ -320,7 +320,7 @@ final class Store: ObservableObject {
                 lastProblem = "The plan in this app could not be opened, so the safety copy of \(rescued.day) was put back. Anything you changed after that day is missing. The file that would not open is kept."
                 return
             }
-            let why = "The plan kept in this app could not be opened, and there is no safety copy on this phone. Nothing was changed. The spreadsheet copies in Files and in Dropbox still hold your plan."
+            let why = HereWords253.here("The plan kept in this app could not be opened, and there is no safety copy on this phone. Nothing was changed. The spreadsheet copies in Files and in Dropbox still hold your plan.")
             lastProblem = why
             phase = .failed(why)
             return
@@ -700,7 +700,7 @@ final class Store: ObservableObject {
             } catch RemoteError.conflict {
                 self.lastProblem = "The plan kept changing in Dropbox while sending. Your logging is still waiting; try again in a moment."
             } catch {
-                self.lastProblem = "Could not send your logging just now: \(error.localizedDescription) It is still waiting on this phone."
+                self.lastProblem = HereWords253.here("Could not send your logging just now: \(error.localizedDescription) It is still waiting on this phone.")
             }
         }
     }
@@ -772,7 +772,7 @@ final class Store: ObservableObject {
             keepSafetyCopy()
             try data.write(to: bookURL, options: .atomic)
         } catch {
-            lastProblem = "That could not be saved on this phone (\(error.localizedDescription)). Nothing was changed. Free some space and try again."
+            lastProblem = HereWords253.here("That could not be saved on this phone (\(error.localizedDescription)). Nothing was changed. Free some space and try again.")
             return false
         }
         publish(book)
@@ -917,7 +917,7 @@ final class Store: ObservableObject {
                 if fresh.data != bytes {
                     self.incoming = try PlanImport.read(fresh.data, fileName: fresh.name, today: self.today)
                     self.incomingBytes = fresh.data
-                    self.homeProblem = "The Excel file changed after it was counted, so it has been counted again. Look at the counts and tap once more."
+                    self.homeProblem = HereWords253.here("The Excel file changed after it was counted, so it has been counted again. Look at the counts and tap once more.")
                     return
                 }
             } catch {
@@ -943,7 +943,7 @@ final class Store: ObservableObject {
             try bytes.write(to: originalURL, options: .atomic)
             try book.encoded().write(to: bookURL, options: .atomic)
         } catch {
-            homeProblem = "The plan could not be saved on this phone: \(error.localizedDescription) Nothing was changed."
+            homeProblem = HereWords253.here("The plan could not be saved on this phone: \(error.localizedDescription) Nothing was changed.")
             return
         }
         let now = Date()

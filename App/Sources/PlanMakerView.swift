@@ -667,7 +667,7 @@ struct PlanDraftPage: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text("THE WEEKS").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(LaneHue.rust.accent)
                 .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 2)
-            Text("Tap a week to see its sessions.").font(.caption).foregroundStyle(Theme.secondary)
+            Text(HereWords253.here("Tap a week to see its sessions.")).font(.caption).foregroundStyle(Theme.secondary)
                 .padding(.horizontal, 12).padding(.bottom, 4)
             ForEach(weeks) { w in
                 NavigationLink { PlanDraftWeekPage(week: w) } label: { DraftWeekRow(week: w, most: most) }
@@ -954,7 +954,7 @@ struct PlanSwitchPage: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("SWITCH TO THIS PLAN").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
             Text(draft.meta.settings.raceWords).font(.title3.weight(.bold))
-            Text("Nothing changes until you tap the button below. A safety copy of your plan is kept first.")
+            Text(HereWords253.here("Nothing changes until you tap the button below. A safety copy of your plan is kept first."))
                 .font(.footnote).opacity(0.92).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)

@@ -30,11 +30,11 @@ struct RemindersSettingsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 head
                 if refused { refusedLine }
-                block("Evening reminder", sends: "Tomorrow\u{2019}s session in one line, like \u{201C}Tomorrow: Run \u{00B7} 45 min easy\u{201D}. Tapping it opens Today.",
+                block("Evening reminder", sends: HereWords253.here("Tomorrow\u{2019}s session in one line, like \u{201C}Tomorrow: Run \u{00B7} 45 min easy\u{201D}. Tapping it opens Today."),
                       on: $draft.eveningOn, minutes: $draft.eveningMinutes, id: "evening")
                 block("Sunday card", sends: "On Sunday evening: \u{201C}Next week: 7 sessions \u{00B7} 8h 40m\u{201D}. From then until Monday morning Today shows next week day by day, with a Close button.",
                       on: $draft.sundayOn, minutes: $draft.sundayMinutes, id: "sunday")
-                block("Missed session", sends: "The morning after a planned session that is neither logged nor marked missed: \u{201C}Yesterday: Run. Done or missed?\u{201D} with Done and Missed. One question a morning at most. A missed session is gone for ever, so there is no Move to today. Each one is your own tap.",
+                block("Missed session", sends: HereWords253.here("The morning after a planned session that is neither logged nor marked missed: \u{201C}Yesterday: Run. Done or missed?\u{201D} with Done and Missed. One question a morning at most. A missed session is gone for ever, so there is no Move to today. Each one is your own tap."),
                       on: $draft.missedOn, minutes: $draft.missedMinutes, id: "missed")
 
                 Button { centre.sendTest() } label: {

@@ -154,7 +154,7 @@ struct DrillCardsPage: View {
                     .accessibilityIdentifier("drill-cards-title")
                 VStack(alignment: .leading, spacing: 2) {
                     Text("A DRAWING AND THREE STEPS").font(.caption.weight(.bold)).tracking(0.8).opacity(0.85)
-                    Text("\(DrillCards.all.count) cards: swim drills, strength and mobility. Tap one to open it.")
+                    Text(HereWords253.here("\(DrillCards.all.count) cards: swim drills, strength and mobility. Tap one to open it."))
                         .font(.subheadline).fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(.white)

@@ -219,7 +219,7 @@ struct BodyView: View {
     }
 
     private var foot: some View {
-        Text("Tap a workout or a tile for more.\nFrom your Garmin watch · shown only, it changes no plan.")
+        Text(HereWords253.here("Tap a workout or a tile for more.\nFrom your Garmin watch · shown only, it changes no plan."))
             .font(.caption).foregroundStyle(Theme.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)

@@ -65,7 +65,7 @@ struct AwayPage: View {
                     .accessibilityIdentifier("away-switch")
                     dayRow("From", $from, id: "away-from")
                     dayRow("Until", $until, id: "away-until")
-                    Text("Until is your last day away. Sessions you cannot do there get a grey note, and the app may suggest a swap; nothing in your plan changes until you tap Change my plan on that card.")
+                    Text(HereWords253.here("Until is your last day away. Sessions you cannot do there get a grey note, and the app may suggest a swap; nothing in your plan changes until you tap Change my plan on that card."))
                         .font(.footnote).foregroundStyle(Theme.secondary)
                 }
                 .padding(12)

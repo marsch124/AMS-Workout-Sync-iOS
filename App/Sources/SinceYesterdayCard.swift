@@ -154,7 +154,7 @@ struct SinceYesterdayCard: View {
                         Text(more).font(.footnote).foregroundStyle(Theme.secondary)
                             .accessibilityIdentifier("since-more")
                     }
-                    NextLine(text: "Next: this list goes when you tap Close, or by itself at midnight.", id: "since-next")
+                    NextLine(text: HereWords253.here("Next: this list goes when you tap Close, or by itself at midnight."), id: "since-next")
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)

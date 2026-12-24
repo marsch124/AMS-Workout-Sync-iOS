@@ -140,7 +140,7 @@ struct TrainingLoadCard: View {
                 }
             } else {
                 Text("No load yet").font(.title3.weight(.semibold)).foregroundStyle(Theme.secondary).padding(.top, 2)
-                Text("Fills from Garmin once workouts have a load. Tap for 12 weeks.")
+                Text(HereWords253.here("Fills from Garmin once workouts have a load. Tap for 12 weeks."))
                     .font(.caption).foregroundStyle(Theme.secondary).lineLimit(3)
             }
         }

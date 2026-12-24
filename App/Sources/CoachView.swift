@@ -523,7 +523,7 @@ struct CoachView: View {
                 .font(.footnote).foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("coach-sent")
-            Text("Tap a question to start, or type your own below.")
+            Text(HereWords253.here("Tap a question to start, or type your own below."))
                 .font(.footnote.weight(.semibold)).foregroundStyle(Theme.coach)
                 .padding(.top, 4)
             ForEach(Array(ClaudeCoach.starters.enumerated()), id: \.offset) { i, s in

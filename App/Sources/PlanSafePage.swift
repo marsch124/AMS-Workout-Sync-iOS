@@ -168,7 +168,7 @@ struct PlanSafePage: View {
         if Device.isPhone {
             SettingsRow(title: "Copy in Dropbox", sub: dropboxCopyLine)
                 .accessibilityIdentifier("plan-dropbox-copy")
-            Text("A spreadsheet named \u{201C}Triathlon plan from the app\u{201D}, saved beside your Excel file. It is a copy outside this phone.")
+            Text(HereWords253.here("A spreadsheet named \u{201C}Triathlon plan from the app\u{201D}, saved beside your Excel file. It is a copy outside this phone."))
                 .font(.caption).foregroundStyle(Theme.secondary).padding(.horizontal, 2)
         }
     }
@@ -189,7 +189,7 @@ struct PlanSafePage: View {
     /* When the copy outside this phone was last written, or why there is none. */
     private var dropboxCopyLine: String {
         guard Dropbox.shared.isConnected, store.dropboxCopyPath != nil else {
-            return "Dropbox is not connected, so there is no copy outside this phone"
+            return HereWords253.here("Dropbox is not connected, so there is no copy outside this phone")
         }
         if let why = store.dropboxCopyProblem { return "Could not be saved just now (\(why)). It will try again when you next open the app." }
         guard let at = store.copiedToDropboxAt else { return "The first comes soon after the plan next changes" }

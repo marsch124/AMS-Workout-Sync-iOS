@@ -38,9 +38,9 @@ final class GlanceTests: XCTestCase {
 
     func testWeekBarsSplitDoneBySportAndMarkTheSimulation() {
         let weeks = Glance.weeks(plan, mapping, weeks: weeksIn)
-        XCTAssertEqual(weeks.map(\.planned), [210 * 60, 180 * 60, 160 * 60])
-        XCTAssertEqual(weeks[0].done, ["swim": 50 * 60, "bike": 100 * 60, "run": 60 * 60])
-        XCTAssertEqual(weeks[1].done, ["strength": 30 * 60])   // the missed swim is not done
+        XCTAssertEqual(weeks.map(\.planned), [210.0 * 60, 180.0 * 60, 160.0 * 60])
+        XCTAssertEqual(weeks[0].done, ["swim": 50.0 * 60, "bike": 100.0 * 60, "run": 60.0 * 60])
+        XCTAssertEqual(weeks[1].done, ["strength": 30.0 * 60])   // the missed swim is not done
         XCTAssertEqual(weeks.map(\.hasSim), [false, false, true])
         XCTAssertTrue(weeks[1].isNow("2026-09-20"))
         XCTAssertFalse(weeks[1].isNow("2026-09-21"))

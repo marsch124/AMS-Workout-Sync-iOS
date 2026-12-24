@@ -294,15 +294,22 @@ struct PlanTab: View {
      * wide, each with the length of its list under its word. (2.50 had two, with Missed and All behind a "More".)
      */
     private func filters(_ view: PlanView) -> some View {
-        HStack(spacing: 6) {
-            ForEach(Range.allCases) { r in
-                let chosen = r == range
-                Button { withAnimation(.easeInOut(duration: 0.12)) { range = r } } label: {
-                    chip(word: r.rawValue, count: filterCount(r, view), chosen: chosen)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(Range.allCases) { r in
+                    let chosen = r == range
+                    Button { withAnimation(.easeInOut(duration: 0.12)) { range = r } } label: {
+                        chip(word: r.rawValue, count: filterCount(r, view), chosen: chosen)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                    .accessibilityIdentifier("sessions-filter-\(r.rawValue.lowercased())")
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(chosen ? .isSelected : [])
-                .accessibilityIdentifier("sessions-filter-\(r.rawValue.lowercased())")
+            }
+            // 2.53, at the merge: the number above leaves break days out; the list still shows them (one he did train can be marked).
+            if range == .missed, let note = Self.breakNote(inBreak: list(.missed, view).filter { BreakDays253.days.contains($0.dayKey) }.count) {
+                Text(note).font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("sessions-missed-break-note")
             }
         }
         .padding(.horizontal, 16)
@@ -354,6 +361,12 @@ struct PlanTab: View {
      * tapped Missed or not, and stands under Missed (newest first) — still there to open and log,
      * should he have done it after all, so nothing falls between the lists.
      */
+    /* "32 of these passed in a break. They are not counted." Nil when none did. */
+    static func breakNote(inBreak n: Int) -> String? {
+        guard n > 0 else { return nil }
+        return n == 1 ? "1 of these passed in a break. It is not counted." : "\(n) of these passed in a break. They are not counted."
+    }
+
     private func list(_ range: Range, _ view: PlanView) -> [Workout] {
         let today = store.today
         switch range {

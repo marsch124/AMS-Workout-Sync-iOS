@@ -240,7 +240,7 @@ struct SleepDebtCard: View {
                 HealthFace(name: "Sleep debt", figure: nil, unit: "", line: noKeyLine) { EmptyView() }
             } else if let balance {
                 HealthFace(name: "Sleep debt", figure: BodyHealth.balanceFigure(balance), unit: "7 nights",
-                           line: BodyHealth.sleepLine(nights, ownNeed: own) + ". Tap for each night.", lines: 2) { NightBars(nights: nights) }
+                           line: BodyHealth.sleepLine(nights, ownNeed: own) + HereWords253.here(". Tap for each night."), lines: 2) { NightBars(nights: nights) }
             } else {
                 HealthFace(name: "Sleep debt", figure: nil, unit: "",
                            line: "No nights recorded this week. The watch fills this once it has slept with you.") { EmptyView() }
@@ -315,7 +315,7 @@ struct WeightCard: View {
             } else if let last = points.last {
                 HealthFace(name: "Weight", figure: BodyHealth.kg(last.kg), unit: "kg",
                            line: BodyHealth.weightLine(dayWords: Dates.short(last.day), change: BodyHealth.weightChange(points), goalKg: trend?.goalKg)
-                                 + ". Tap for each weigh-in.", lines: 2) {
+                                 + HereWords253.here(". Tap for each weigh-in."), lines: 2) {
                     if points.count > 1 { WeightLine(points: points) }
                 }
             } else {

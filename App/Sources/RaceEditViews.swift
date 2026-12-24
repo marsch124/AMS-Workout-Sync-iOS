@@ -279,7 +279,7 @@ struct RaceFuelEdit: View {
             if rows.isEmpty { shelf.remove(for: RaceKeys.fuel(race.day)); return true }
             return shelf.set(RaceFuel(rows: rows), for: RaceKeys.fuel(race.day))
         }) {
-            Text("Hold the three lines and drag a row to where it belongs. Tap a row to change it.")
+            Text(HereWords253.here("Hold the three lines and drag a row to where it belongs. Tap a row to change it."))
                 .font(.footnote).foregroundStyle(Theme.secondary)
             ReorderColumn(items: $rows, handleID: "race-fuel-handle", tint: Theme.plan) { $row, n in
                 HStack(spacing: 8) {

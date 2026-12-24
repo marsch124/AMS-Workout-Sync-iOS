@@ -747,7 +747,7 @@ struct CalendarSettings: View {
             }
             Text(cal.allDay
                  ? "Every session from today to the end of the plan, as an all-day event on its day — the heading carries the sport and its length. The Training calendar is the app’s own: from today onwards it holds the plan and nothing else, and Take them out removes the calendar."
-                 : "Every session from today to the end of the plan, each as long as it is planned, one after the other on a day with two; a rest day is an all-day event. Six in the morning stays six in the morning wherever the phone is. The Training calendar is the app’s own: from today onwards it holds the plan and nothing else, and Take them out removes the calendar.")
+                 : HereWords253.here("Every session from today to the end of the plan, each as long as it is planned, one after the other on a day with two; a rest day is an all-day event. Six in the morning stays six in the morning wherever the phone is. The Training calendar is the app’s own: from today onwards it holds the plan and nothing else, and Take them out removes the calendar."))
                 .font(.caption).foregroundStyle(Theme.secondary)
         } else if cal.status == .denied {
             SettingsRow(title: "Not allowed",

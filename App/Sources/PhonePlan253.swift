@@ -321,7 +321,7 @@ struct PhoneMonth253: View {
             .padding(.top, 4)
             PhoneDayRows253(day: pickedDay, sessions: day.sessions, extras: day.extras, restOnly: day.isRestOnly,
                             mapping: view.mapping, breakDays: breakDays, breakWord: breakWord, place: "month", openExtra: openExtra)
-            Text("Tap a day to see its sessions here.").font(.footnote).foregroundStyle(Theme.secondary)
+            Text(HereWords253.here("Tap a day to see its sessions here.")).font(.footnote).foregroundStyle(Theme.secondary)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("phone-month")

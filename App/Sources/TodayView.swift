@@ -618,7 +618,7 @@ struct WeekCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
                     Text("This week").font(.headline).foregroundStyle(Theme.text)
-                    Button(keyOpen ? "Hide key" : "Key") { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } }
+                    Button(keyOpen ? "Hide bar key" : "Bar key") { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } }
                         .font(.caption.weight(.semibold)).buttonStyle(.bordered).controlSize(.mini).tint(Theme.today)
                         .accessibilityIdentifier("week-key")
                     Spacer(minLength: 0)

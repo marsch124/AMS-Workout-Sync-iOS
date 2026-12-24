@@ -126,7 +126,7 @@ struct ICloudPage: View {
         case .working:
             if let why = cloud.waitingWhy { return why }
             return store.planLivesHere || !Device.isPhone ? "Your plan is on its way between your devices." :
-                "Your plan still lives in Excel on this iPhone, so it is not shared yet."
+                HereWords253.here("Your plan still lives in Excel on this iPhone, so it is not shared yet.")
         case .noted(let at, _):
             return "Last met iCloud " + WaitingForPlanView.when(at) + "."
         case .waiting:

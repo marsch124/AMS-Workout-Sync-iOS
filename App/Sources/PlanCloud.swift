@@ -730,7 +730,7 @@ final class PlanCloud: ObservableObject {
             sync()
             return nil
         case .failure?:
-            return "The plan in iCloud comes from a newer version of Triathlon. Update the app on this iPhone first."
+            return HereWords253.here("The plan in iCloud comes from a newer version of Triathlon. Update the app on this iPhone first.")
         case nil:
             return read == .waiting ? "The plan is still on its way from iCloud. Try again in a moment."
                                     : "The plan in iCloud could not be read. Nothing was changed."

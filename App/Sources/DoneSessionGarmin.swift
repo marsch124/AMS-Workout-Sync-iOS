@@ -240,7 +240,7 @@ struct ZonesWeekCard: View {
             Text("Time in zones · this week").font(.headline).foregroundStyle(Theme.text)
             if reader.zonesFailed && !reader.zonesReading {
                 Button { Task { await reader.loadZones(today: store.today, force: true) } } label: {
-                    Text("Garmin did not answer just now. Tap to try again.").font(.subheadline).foregroundStyle(Theme.secondary)
+                    Text(HereWords253.here("Garmin did not answer just now. Tap to try again.")).font(.subheadline).foregroundStyle(Theme.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

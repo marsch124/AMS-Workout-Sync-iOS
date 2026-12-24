@@ -163,7 +163,7 @@ struct WeekShapePage: View {
         let hue = LaneHue.indigo
         return VStack(alignment: .leading, spacing: 8) {
             Text("THE DAYS").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(hue.accent)
-            Text("Tap a sport to say it fits that day. The rest day holds mobility at most.")
+            Text(HereWords253.here("Tap a sport to say it fits that day. The rest day holds mobility at most."))
                 .font(.caption).foregroundStyle(Theme.secondary)
             ForEach(0..<7, id: \.self) { d in dayRow(d, hue: hue) }
         }

@@ -86,8 +86,8 @@ struct MoveInView: View {
 
     private var useICloud: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your plan is already in iCloud — it was moved into the app on another device. Use it here, and this iPhone shows the same plan as your other devices.")
-            Text("Anything still waiting on this iPhone is written into it. Your Excel file is not changed.")
+            Text(HereWords253.here("Your plan is already in iCloud — it was moved into the app on another device. Use it here, and this iPhone shows the same plan as your other devices."))
+            Text(HereWords253.here("Anything still waiting on this iPhone is written into it. Your Excel file is not changed."))
             Button {
                 guard !usingICloud else { return }
                 usingICloud = true
@@ -120,7 +120,7 @@ struct MoveInView: View {
             Text("Now the plan lives in the Excel file in Dropbox. Here it moves into this app.")
             Text("1 · The app takes in the Excel file and counts both sides.")
             Text("2 · You look at the counts.")
-            Text("3 · You tap Make this app the plan’s home. Until then nothing is saved.")
+            Text(HereWords253.here("3 · You tap Make this app the plan’s home. Until then nothing is saved."))
         }
         .font(.subheadline).foregroundStyle(Theme.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -180,7 +180,7 @@ struct IllnessView: View {
             // 2.49: "Still not right" (week 1 only) is now "Not well after all" on Today's illness status, on every step.
 
             if keeper.mayUndoIll {
-                Button("I tapped this by mistake") { keeper.illByMistake() }
+                Button(HereWords253.here("I tapped this by mistake")) { keeper.illByMistake() }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.secondary)
                     .buttonStyle(.plain)

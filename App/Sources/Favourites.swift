@@ -94,7 +94,7 @@ struct FavouritesBlock: View {
                         }
                     }
                 }
-                Text("Tap one to fill the page. You can still change everything before Save.")
+                Text(HereWords253.here("Tap one to fill the page. You can still change everything before Save."))
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
             .accessibilityElement(children: .contain)

@@ -257,7 +257,7 @@ struct WayBackHistoryPage: View {
                         .accessibilityIdentifier("wayback-history-\(s.illSince)")
                     }
                 } footer: {
-                    Text("Every way back after illness you finished, newest first. Tap one for its figures.")
+                    Text(HereWords253.here("Every way back after illness you finished, newest first. Tap one for its figures."))
                 }
             }
             .navigationTitle("Your ways back")

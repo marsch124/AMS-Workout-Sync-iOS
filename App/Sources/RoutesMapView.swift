@@ -31,7 +31,7 @@ private enum RoutesLook {
     @MainActor static func emptyLine(_ reader: RoutesReader, _ month: String) -> String {
         if let p = reader.progress { return p }
         if reader.isLoading(month) { return "Reading your routes\u{2026}" }
-        if reader.failed.contains(month) { return "Garmin did not answer just now. Tap to try again." }
+        if reader.failed.contains(month) { return HereWords253.here("Garmin did not answer just now. Tap to try again.") }
         return "No outdoor sessions this month yet."
     }
 
@@ -121,7 +121,7 @@ struct RoutesCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .allowsHitTesting(false)
                     Text(RoutesLook.countLine(routes)).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-                    Text(reader.progress ?? "Tap to open the map").font(.caption).foregroundStyle(Theme.secondary)
+                    Text(reader.progress ?? HereWords253.here("Tap to open the map")).font(.caption).foregroundStyle(Theme.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

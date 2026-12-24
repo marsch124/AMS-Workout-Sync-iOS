@@ -191,7 +191,7 @@ struct GymCard: View {
     @ViewBuilder private var empty: some View {
         Text(reader.state == .noFile
              ? "No gym sessions found in that folder yet. They appear once the Workout Companion app has saved one there."
-             : "Your gym sessions come from the Workout Companion app. Tap Choose folder and pick AMS Workout Companion app to Garmin — it is in iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training. Once.")
+             : HereWords253.here("Your gym sessions come from the Workout Companion app. Tap Choose folder and pick AMS Workout Companion app to Garmin — it is in iCloud Drive › Documents › 03 Home › 02 IT › 01 SW › AMS Triathlon Training. Once."))
             .font(.caption).foregroundStyle(Theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("body-gym-empty")
@@ -234,7 +234,7 @@ struct GymCard: View {
         }
         .padding(.top, 6)
         recent(selected: s.id)
-        Text("Tap a session to see it here.").font(.caption2).foregroundStyle(Theme.secondary).padding(.top, 4)
+        Text(HereWords253.here("Tap a session to see it here.")).font(.caption2).foregroundStyle(Theme.secondary).padding(.top, 4)
     }
 
     @ViewBuilder private func recent(selected: String) -> some View {
