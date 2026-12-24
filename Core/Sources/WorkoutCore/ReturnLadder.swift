@@ -68,7 +68,8 @@ public enum ReturnLadder {
         switch s {
         case .rest: return "Today: no training, also not the sessions shown on this page. The app leaves your plan as it is while you rest."
         case .easyDays, .cold, .week1, .week2:
-            return "Today: the app offers a card that makes the coming days lighter. Your plan changes only when you tap \(RuleBookWords.illTake) on that card."
+            // 2.53 (his pick "By itself, with Undo"): the app makes the days lighter itself, on every device.
+            return "Today: the app makes the coming days lighter by itself. One Undo takes it back."
         case .back: return "Today: train as your plan says."
         default: return ""
         }
@@ -199,6 +200,19 @@ public enum ReturnLadder {
         case .took where !e.undone: return "Your plan is made lighter for these days."
         default: return "You kept your plan as it was. Train easy anyway: easy pace and shorter."
         }
+    }
+
+    /*
+     * 2.53: the same line, now that the app makes the days lighter itself on every device (BackPlan253).
+     * `made`: a set stands on the coming days; `stopped`: he took the lighter days back; `waiting`: iCloud
+     * has not caught up, so nothing is made yet. Never says "on your iPhone".
+     */
+    public static func lighterWords(step: RBLadder, made: Bool, stopped: Bool, waiting: Bool) -> String? {
+        guard [.easyDays, .cold, .week1, .week2].contains(step) else { return nil }
+        if made { return "Your plan is made lighter for these days." }
+        if stopped { return "You took the lighter days back. Train easy anyway: easy pace and shorter." }
+        if waiting { return BackPlan253.waitingForICloud }
+        return BackPlan253.nothingToLighten
     }
 
     /* 2.48: every finished way back, newest first: the illness in `health` and the ones before it. */

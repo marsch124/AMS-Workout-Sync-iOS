@@ -528,11 +528,11 @@ public enum SuggestionApply {
     }
 
     /* What the Change page would hold after the edit. */
-    public static func draft(for edit: SuggestionEdit, from base: SessionDraft) -> SessionDraft {
+    public static func draft(for edit: SuggestionEdit, from base: SessionDraft, rest: String = restTitle) -> SessionDraft {
         var d = base
         switch edit {
         case .drop:
-            return restDraft(from: base)
+            return restDraft(from: base, title: rest)
         case .change(_, let day, let minutes, let intensity, let title, let sport, let star):
             if let day { d.dayKey = day }
             if let minutes { d.minutes = Double(minutes) }
@@ -549,9 +549,9 @@ public enum SuggestionApply {
     }
 
     /* A dropped session: rest, on its own day, saying what it was. */
-    public static func restDraft(from base: SessionDraft) -> SessionDraft {
+    public static func restDraft(from base: SessionDraft, title: String = restTitle) -> SessionDraft {
         let length = base.minutes.map { $0 > 0 ? ", \(Int($0.rounded())) min" : "" } ?? ""
-        return SessionDraft(dayKey: base.dayKey, sport: "rest", title: restTitle, minutes: nil, intensity: "",
+        return SessionDraft(dayKey: base.dayKey, sport: "rest", title: title, minutes: nil, intensity: "",
                             purpose: "Instead of: \(base.title)\(length).", isKey: false)
     }
 
@@ -561,7 +561,7 @@ public enum SuggestionApply {
      * Either all of them land or the book is left as it was.
      */
     public static func take(_ moves: [Move], input: RuleBookInput, to book: inout PlanBook, why: String,
-                            now: Date = Date()) throws -> [String] {
+                            rest: String = restTitle, now: Date = Date()) throws -> [String] {
         let edits = try edits(for: moves, input: input)
         var copy = book
         var ids: [String] = []
@@ -572,7 +572,7 @@ public enum SuggestionApply {
                 continue
             }
             guard let base = copy.draft(of: edit.key) else { throw BookError.noSession(edit.key) }
-            let d = draft(for: edit, from: base)
+            let d = draft(for: edit, from: base, rest: rest)
             switch edit {
             case .add:
                 _ = try copy.add(d, why: why, now: now)

@@ -229,16 +229,27 @@ public struct RBHealthTaps: Codable, Equatable, Sendable {
     public var wayBackFrom: String?
     /* 2.49: each "The illness is back" tap of this illness, by day. */
     public var illBack: [String] = []
+    /* 2.53: each "Move on" tap of this illness, by day (a step that waited for a session, ended by his own tap). */
+    public var movedOn: [String] = []
+    /* 2.53: the days he trained, handed in by the app and never kept: a step of the way back moves on only after one (RuleBook.held). */
+    public var done: RBDoneDays? = nil
 
     public init(stopSignSince: String? = nil, doctorSeenOn: String? = nil, illSince: String? = nil,
                 illness: RBIllness? = nil, symptomFreeSince: String? = nil, stillNotRight: [String] = [],
-                wayBackFrom: String? = nil, illBack: [String] = []) {
+                wayBackFrom: String? = nil, illBack: [String] = [], movedOn: [String] = [], done: RBDoneDays? = nil) {
         self.stopSignSince = stopSignSince; self.doctorSeenOn = doctorSeenOn; self.illSince = illSince
         self.illness = illness; self.symptomFreeSince = symptomFreeSince; self.stillNotRight = stillNotRight
-        self.wayBackFrom = wayBackFrom; self.illBack = illBack
+        self.wayBackFrom = wayBackFrom; self.illBack = illBack; self.movedOn = movedOn; self.done = done
     }
 
-    enum CodingKeys: String, CodingKey { case stopSignSince, doctorSeenOn, illSince, illness, symptomFreeSince, stillNotRight, wayBackFrom, illBack }
+    enum CodingKeys: String, CodingKey { case stopSignSince, doctorSeenOn, illSince, illness, symptomFreeSince, stillNotRight, wayBackFrom, illBack, movedOn }
+
+    /* His taps only: the days he trained (`done`) are not a tap and never make two sets of taps differ. */
+    public static func == (a: RBHealthTaps, b: RBHealthTaps) -> Bool {
+        a.stopSignSince == b.stopSignSince && a.doctorSeenOn == b.doctorSeenOn && a.illSince == b.illSince
+            && a.illness == b.illness && a.symptomFreeSince == b.symptomFreeSince && a.stillNotRight == b.stillNotRight
+            && a.wayBackFrom == b.wayBackFrom && a.illBack == b.illBack && a.movedOn == b.movedOn
+    }
 
     /* Strict: a tap that is there and cannot be read throws, so a pause never ends without a word. */
     public init(from decoder: Decoder) throws {
@@ -251,6 +262,7 @@ public struct RBHealthTaps: Codable, Equatable, Sendable {
         stillNotRight = try c.decodeIfPresent([String].self, forKey: .stillNotRight) ?? []
         wayBackFrom = try c.decodeIfPresent(String.self, forKey: .wayBackFrom)
         illBack = try c.decodeIfPresent([String].self, forKey: .illBack) ?? []
+        movedOn = (try? c.decodeIfPresent([String].self, forKey: .movedOn)) ?? []
     }
 
     /* 2.49: the two new keys are written only when they say something, so a file with none of them is the 2.48 file. */
@@ -264,7 +276,15 @@ public struct RBHealthTaps: Codable, Equatable, Sendable {
         try c.encode(stillNotRight, forKey: .stillNotRight)
         try c.encodeIfPresent(wayBackFrom, forKey: .wayBackFrom)
         if !illBack.isEmpty { try c.encode(illBack, forKey: .illBack) }
+        if !movedOn.isEmpty { try c.encode(movedOn, forKey: .movedOn) }
     }
+}
+
+/* 2.53: the days with a session done (or a counted extra), and the day they were read on. */
+public struct RBDoneDays: Equatable, Sendable {
+    public var days: Set<String>
+    public var asOf: String
+    public init(days: Set<String>, asOf: String) { self.days = days; self.asOf = asOf }
 }
 
 // MARK: - everything a check reads
@@ -298,6 +318,8 @@ public struct RuleBookInput {
     public var away: AwayPeriod?
     /* 2.49: he answered "still sore" two mornings running, the second one today (nil otherwise). */
     public var stillSore: HurtFollowUp.Sore? = nil
+    /* 2.53: the days after illness or a break are made lighter by the app itself (BackPlan253), so no card is offered for them. */
+    public var backByItself = false
 
     public init(sessions: [RBSession], weeks: [RBWeek], planStart: String, weekCaps: [Int: Int]? = nil,
                 extras: [RBExtra] = [], feel: FeelLog = FeelLog(), today: String, moment: RBMoment = .morning,
@@ -386,7 +408,9 @@ extension RuleBook {
         for c in book.changes where !c.undone { newest[c.key] = c }
         var out = Set<String>()
         for w in book.sessions where w.discipline.id == "rest" {
-            if w.title == SuggestionApply.restTitle || (newest[w.key].map { $0.why.hasPrefix("Suggestion:") || $0.why.hasPrefix("Coach:") } ?? false) { out.insert(w.key) }
+            // 2.53: also the rest the app itself put in for the lighter days after a break (BackPlan253).
+            if w.title == SuggestionApply.restTitle || w.title == BackPlan253.restTitle
+                || (newest[w.key].map { BackPlan253.byTheApp($0.why) } ?? false) { out.insert(w.key) }
         }
         return out
     }
@@ -420,7 +444,7 @@ extension RuleBook {
      * Spec 1.1: the cap moves only when he accepts a plan edit.
      */
     public static func addedOnPurpose(_ book: PlanBook) -> [Workout] {
-        book.changes.filter { $0.kind == "add" && !$0.undone && !$0.why.hasPrefix("Suggestion:") && !$0.why.hasPrefix("Coach:") }.compactMap { add in
+        book.changes.filter { $0.kind == "add" && !$0.undone && !BackPlan253.byTheApp($0.why) }.compactMap { add in
             guard book.session(add.key) != nil else { return nil }
             let later = book.changes.first { $0.key == add.key && $0.kind != "add" && $0.undo != nil }
             return later?.undo ?? book.session(add.key)

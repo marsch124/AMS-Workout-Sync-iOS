@@ -18,7 +18,19 @@ public enum NotWellWords {
     /* Its second choice, and the title of the page it opens (was "I'm ill"). */
     public static let illnessChoice = "Illness"
     /* Where the Stop sign page is, as said by the app and by Claude. */
-    public static let whereStopSign = "the Stop sign page is under Not well, the first face at the top of Today"
+    public static let whereStopSign = "the doctor list is under Not well, the button beside the title on Today"
+
+    /* 2.53 (his pick "One button, one sheet"): the ONE sheet behind the Not well button at Today's title. */
+    public static let sheetRest = "Rest today"
+    public static let sheetRestLine = "Today\u{2019}s sessions become rest. Nothing is owed."
+    public static let sheetIll = "I am ill"
+    public static let sheetIllLine = "Training stops, and the way back starts when you feel well."
+    public static let sheetDoctor = "When to see a doctor"
+    public static let sheetDoctorLine = "The signs that need a doctor before you train again."
+    /* The red face on the morning question only records how he feels. */
+    public static let faceOnlyRecords = "Recorded. If you want to rest or are ill, tap Not well beside the title."
+    public static let sinceWhen = "Since when?"
+    public static let restDone = "Today is a rest day now."
 
     /*
      * His own words for "not well", old and new, as the illness gate reads them in a note
