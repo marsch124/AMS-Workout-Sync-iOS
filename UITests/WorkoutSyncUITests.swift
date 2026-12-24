@@ -214,17 +214,18 @@ final class WorkoutSyncUITests: XCTestCase {
         details.tap()
 
         let pace = app.textFields["field-avgPace"]
-        let duration = app.textFields["field-actualDuration"]
+        // 2.53: the time is picked, not typed: its row is a button that reads "Time, 47 min".
+        let duration = app.buttons["pick-actualDuration"]
         XCTAssertTrue(pace.waitForExistence(timeout: 5), "the swim form has no pace box")
         let paceBefore = pace.value as? String
-        let durationBefore = duration.value as? String
+        let durationBefore = duration.label
 
         let use = app.buttons["health-use-swim"]
         XCTAssertTrue(use.waitForExistence(timeout: 5), "the form does not offer the pool swim from Health")
         use.tap()
 
-        XCTAssertNotEqual(duration.value as? String, durationBefore, "Use should fill the time")
-        XCTAssertEqual(duration.value as? String, "47")
+        XCTAssertNotEqual(duration.label, durationBefore, "Use should fill the time")
+        XCTAssertEqual(duration.label, "Time, 47 min")
         XCTAssertEqual(pace.value as? String, paceBefore, "the pace must be left for him — never 3:39, never any sum")
     }
 

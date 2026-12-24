@@ -3,7 +3,13 @@ import PhotosUI
 import UIKit
 import WorkoutCore
 
-/* The strip on a session or an extra: thumbnails, then Add from the library or the camera. */
+/*
+ * The strip on a session, an extra or a race result: thumbnails, then — where
+ * it can add — Add photo (the camera or several of his own at once) and, from
+ * two photos on, Change order. 2.53: his order is kept, the first photo is the
+ * one the cards show, and a photo that could not be read is said, not dropped
+ * in silence.
+ */
 struct PhotoStrip: View {
     @ObservedObject private var photos = PhotoStore.shared
     let owner: PhotoOwner
@@ -16,6 +22,12 @@ struct PhotoStrip: View {
     @State private var showCamera = false
     @State private var choosing = false
     @State private var viewing: PhotoMeta?
+    @State private var ordering = false
+    /* One plain line when a photo could not be read or kept. */
+    @State private var problem: String?
+
+    /* 2.53: as many as he may choose in one go (6 before). */
+    static let mostAtOnce = 12
 
     private var mine: [PhotoMeta] { photos.photos(for: owner) }
 
@@ -26,65 +38,140 @@ struct PhotoStrip: View {
             }
             if !mine.isEmpty {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    ForEach(mine) { photo in
+                    ForEach(Array(mine.enumerated()), id: \.element.id) { n, photo in
                         Button { viewing = photo } label: {
                             Thumb(id: photo.id)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Photo \(n + 1) of \(mine.count)")
+                        .accessibilityIdentifier("photo-thumb-\(n + 1)")
                     }
                 }
             }
             if canAdd {
-                // One button, not two: the camera is a choice inside it rather
-                // than a button of its own (his ask, 2026-09-30).
-                Menu {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Button { showCamera = true } label: {
-                            Label { Text("Take one now") } icon: { Glyph(name: "icon-camera", size: 18) }
+                let two = mine.count >= 2
+                HStack(spacing: 8) {
+                    // One button, not two: the camera is a choice inside it rather
+                    // than a button of its own (his ask, 2026-09-30).
+                    Menu {
+                        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                            Button { showCamera = true } label: {
+                                Label { Text("Take a photo") } icon: { Glyph(name: "icon-camera", size: 18) }
+                            }
                         }
+                        Button { choosing = true } label: {
+                            Label { Text("Choose from my photos") } icon: { Glyph(name: "icon-plus", size: 18) }
+                        }
+                    } label: {
+                        Label { Text("Add photo") } icon: { Glyph(name: "icon-plus", size: 18) }
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: two ? .infinity : nil)
                     }
-                    Button { choosing = true } label: {
-                        Label { Text("From my photos") } icon: { Glyph(name: "icon-plus", size: 18) }
+                    .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
+                    .accessibilityIdentifier("photo-add")
+                    .photosPicker(isPresented: $choosing, selection: $picked, maxSelectionCount: Self.mostAtOnce,
+                                  selectionBehavior: .ordered, matching: .images)
+                    // Side by side and equally wide, once there is an order to change.
+                    if two {
+                        Button { ordering = true } label: {
+                            Text("Change order")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
+                        .accessibilityIdentifier("photo-change-order")
                     }
-                } label: {
-                    Label { Text("Add photo") } icon: { Glyph(name: "icon-plus", size: 18) }
-                        .font(.subheadline.weight(.semibold))
                 }
-                .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
-                .accessibilityIdentifier("photo-add")
-                .photosPicker(isPresented: $choosing, selection: $picked, maxSelectionCount: 6, matching: .images)
-                Text("Kept as soon as you add one — on this phone only, not in the workbook, not in Dropbox. Save them out from Settings › Photos.")
+                if let problem {
+                    Text(problem)
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("photo-add-problem")
+                }
+                Text("Kept as soon as you add one, on this \(Device.word) only. Save them all in Settings › Photos.")
                     .font(.caption).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .onChange(of: picked) { _, items in
             guard !items.isEmpty else { return }
+            problem = nil
             Task {
+                // One after the other, so they are kept in the order he chose them.
+                var leftOut = 0
                 for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self) {
-                        photos.add(data, to: owner)
+                    if let data = try? await item.loadTransferable(type: Data.self),
+                       UIImage(data: data) != nil, photos.add(data, to: owner) != nil {
                         onAdded?()
+                    } else {
+                        leftOut += 1
                     }
                 }
+                if leftOut > 0 { problem = Self.leftOutLine(leftOut) }
                 picked = []
             }
         }
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { data in if let data { photos.add(data, to: owner); onAdded?() } }
-                .ignoresSafeArea()
+            CameraPicker { data in
+                guard let data else { return }   // he closed the camera without a photo
+                if photos.add(data, to: owner) != nil {
+                    problem = nil
+                    onAdded?()
+                } else {
+                    problem = "The photo could not be saved. Take it again."
+                }
+            }
+            .ignoresSafeArea()
         }
         .fullScreenCover(item: $viewing) { photo in
             PhotoViewer(photo: photo, all: mine)
         }
+        .sheet(isPresented: $ordering) {
+            PhotoOrderPage(owner: owner)
+        }
+        #if DEBUG
+        .onAppear { debugOpen() }
+        #endif
     }
+
+    /* "1 photo could not be read and was left out." */
+    static func leftOutLine(_ n: Int) -> String {
+        n == 1 ? "1 photo could not be read and was left out." : "\(n) photos could not be read and were left out."
+    }
+
+    #if DEBUG
+    /*
+     * For a picture, with invented photos (four are made for this strip when it has too few):
+     *   AMSWS_PHOTO_ORDER=1   a strip that can add opens the Photo order page
+     *   AMSWS_PHOTO_ADJUST=1  the first strip that shows opens its first photo, and the viewer opens Adjust photo
+     * A moment is waited first, so a page that is itself still opening is not in the way.
+     */
+    private func debugOpen() {
+        let order = PhotoStore.debugWantsOrder && canAdd
+        let adjust = PhotoStore.debugWantsAdjust && !PhotoStore.debugAdjustOpened
+        guard order || adjust else { return }
+        if mine.count < 2 { photos.debugSeed(owner, count: 4) }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            if order, mine.count >= 2 {
+                ordering = true
+            } else if adjust, !PhotoStore.debugAdjustOpened, let first = mine.first {
+                PhotoStore.debugAdjustOpened = true
+                PhotoStore.debugAdjustPending = true
+                viewing = first
+            }
+        }
+    }
+    #endif
 }
 
+/* 2.53: both thumbnails follow the store, so a photo that was cropped or turned shows its new picture at once. */
 struct Thumb: View {
+    @ObservedObject private var photos = PhotoStore.shared
     let id: String
     var body: some View {
         Group {
-            if let image = PhotoStore.shared.image(id) {
+            if let image = photos.image(id) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 Theme.surface2
@@ -98,10 +185,11 @@ struct Thumb: View {
 
 /* Pen-sized, for the corner of a row: a glance at what the day looked like. */
 struct MicroThumb: View {
+    @ObservedObject private var photos = PhotoStore.shared
     let id: String
     var body: some View {
         Group {
-            if let image = PhotoStore.shared.image(id) {
+            if let image = photos.image(id) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 Theme.surface2
@@ -113,7 +201,11 @@ struct MicroThumb: View {
     }
 }
 
-/* Full size, swipe between a session's pictures, share or delete. */
+/*
+ * Full size, swipe between a session's pictures; Send, Adjust or Remove.
+ * 2.53: the list is the live one — `all` says which photos were open, the
+ * store says which of them are still there, in his order and as they look now.
+ */
 struct PhotoViewer: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var photos = PhotoStore.shared
@@ -121,11 +213,18 @@ struct PhotoViewer: View {
     let all: [PhotoMeta]
     @State private var current: String = ""
     @State private var confirmDelete = false
+    @State private var adjusting: PhotoMeta?
+
+    private var live: [PhotoMeta] {
+        let open = Set(all.map(\.id)).union([photo.id])
+        return photos.ordered(photos.index.filter { open.contains($0.id) })
+    }
 
     var body: some View {
+        let shown = live
         NavigationStack {
             TabView(selection: $current) {
-                ForEach(all) { p in
+                ForEach(shown) { p in
                     Group {
                         if let image = photos.image(p.id) {
                             Image(uiImage: image).resizable().scaledToFit()
@@ -133,6 +232,8 @@ struct PhotoViewer: View {
                             Text("This picture could not be read.").foregroundStyle(.white)
                         }
                     }
+                    // A new picture under the same name (cropped, turned, put back) is drawn afresh.
+                    .id("\(p.id)-\(p.bytes)-\(p.width)x\(p.height)")
                     .tag(p.id)
                 }
             }
@@ -140,28 +241,55 @@ struct PhotoViewer: View {
             .background(Color.black.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                        .keyboardShortcut(.cancelAction)   // Escape on the Mac
+                        .accessibilityIdentifier("photo-viewer-close")
+                }
                 ToolbarItemGroup(placement: .primaryAction) {
-                    if let data = photos.data(current), let image = UIImage(data: data) {
+                    let image = photos.image(current)
+                    if let image {
                         ShareLink(item: Image(uiImage: image), preview: SharePreview("Session photo", image: Image(uiImage: image))) {
                             HStack(spacing: 4) { Glyph(name: "icon-share", size: 20); Text("Send").font(.caption.weight(.semibold)) }
                         }
                     }
+                    Button("Adjust") { adjusting = shown.first { $0.id == current } }
+                        .disabled(image == nil)
+                        .accessibilityIdentifier("photo-adjust")
                     Button(role: .destructive) { confirmDelete = true } label: { Text("Remove") }
+                        .accessibilityIdentifier("photo-remove")
                 }
             }
             .confirmationDialog("Remove this photo? It is the only copy.", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Remove", role: .destructive) {
+                    // The one that stood after it is shown next (or the last one), not always the first.
+                    let at = shown.firstIndex { $0.id == current } ?? 0
                     photos.remove(current)
-                    if let next = photos.photos(for: PhotoOwner(key: photo.workoutKey, disciplineId: photo.disciplineId, dayKey: photo.dayKey, title: photo.title, sheet: photo.sheet)).first {
-                        current = next.id
-                    } else {
+                    let left = live
+                    if left.isEmpty {
                         dismiss()
+                    } else {
+                        current = left[min(at, left.count - 1)].id
                     }
                 }
                 Button("Keep it", role: .cancel) {}
             }
-            .onAppear { current = photo.id }
+            .onAppear {
+                // Only the first time: coming back from Adjust must not jump to the photo it was opened on.
+                if current.isEmpty { current = photo.id }
+                #if DEBUG
+                if PhotoStore.debugAdjustPending {
+                    PhotoStore.debugAdjustPending = false
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 800_000_000)
+                        adjusting = photo
+                    }
+                }
+                #endif
+            }
+            .fullScreenCover(item: $adjusting) { p in
+                PhotoAdjustPage(photo: p)
+            }
         }
         .preferredColorScheme(.dark)
     }

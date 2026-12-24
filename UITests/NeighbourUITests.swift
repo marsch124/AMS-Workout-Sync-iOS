@@ -34,7 +34,7 @@ final class NeighbourUITests: XCTestCase {
         let app = launch()
         let done = app.staticTexts["neighbour-done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 15), "no line on today's strength card")
-        XCTAssertEqual(done.label, "Ticked from Workout Companion")
+        XCTAssertEqual(done.label, "Marked from Workout Companion")
         XCTAssertFalse(app.buttons["neighbour-log"].exists, "Log it is offered although the session ticked itself")
 
         let strength = app.buttons["today-session-2026-09-13-strength"]
@@ -43,7 +43,7 @@ final class NeighbourUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["session-title"].waitForExistence(timeout: 5))
         let after = app.staticTexts["neighbour-done"].firstMatch
         XCTAssertTrue(after.waitForExistence(timeout: 5))
-        XCTAssertEqual(after.label, "Ticked from Workout Companion")
+        XCTAssertEqual(after.label, "Marked from Workout Companion")
         // 2.50: an entry of the page's More.
         app.buttons["session-more"].tap()
         XCTAssertTrue(app.buttons["Open Workout Companion"].waitForExistence(timeout: 5), "no Open Workout Companion although the app is there")

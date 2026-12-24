@@ -53,12 +53,16 @@ public enum LogForm {
         defaultDistanceUnit[disciplineId] ?? "km"
     }
 
+    /* 2.53: one name per box on the log form — "Time", "Distance", "Average pulse", "Effort" (never "RPE"). */
+    public static let labels: [String: String] = ["actualDuration": "Time", "actualDistance": "Distance", "avgHr": "Average pulse",
+                                                  "maxHr": "Highest pulse", "rpe": "Effort"]
+
     static func field(_ id: String, _ workout: Workout) -> FormField {
-        let label = Fields.byId[id]?.label ?? id
+        let label = labels[id] ?? Fields.byId[id]?.label ?? id
         switch id {
         case "actualDuration":
             return FormField(id: id, label: label, unit: "", placeholder: "e.g. 45", keys: .text,
-                             hint: "Just a number means minutes — 45 is 45 minutes, 90 is an hour and a half. Or write it out: 1:15, 1h20, 90min.")
+                             hint: "Minutes, or 1:15.")
         case "actualDistance":
             return FormField(id: id, label: label, unit: distanceUnit(for: workout.discipline.id),
                              placeholder: workout.discipline.id == "swim" ? "e.g. 2400" : "e.g. 12.4", keys: .decimal, hint: "")
@@ -66,7 +70,7 @@ public enum LogForm {
             let p = pace(for: workout.discipline.id)
             return FormField(id: id, label: p.label, unit: p.unit, placeholder: p.placeholder, keys: p.keys, hint: "")
         case "rpe":
-            return FormField(id: id, label: label, unit: "1-10", placeholder: "1 easy — 10 all out", keys: .digits, hint: "")
+            return FormField(id: id, label: label, unit: "1 to 10", placeholder: "1 easy — 10 all out", keys: .digits, hint: "")
         case "avgHr":
             // A grey example like every other box.
             return FormField(id: id, label: label, unit: units[id] ?? "", placeholder: "e.g. 135", keys: .digits, hint: "")
@@ -119,7 +123,8 @@ public enum LogForm {
         switch fieldId {
         case "actualDuration":
             guard let n = cell.number, let seconds = durationFromCell(n, mapping.units.duration) else { return cell.text }
-            return jsNumberString((seconds / 60 * 100).rounded() / 100)
+            // 2.53: whole minutes, as the wheels pick them — and "9.25" (9 min 15 s) can never be read as 9 h 25.
+            return String(Int((seconds / 60).rounded()))
         case "actualDistance":
             guard let n = cell.number else { return cell.text }
             let shown = distanceToCell(n, mapping.units.distance, distanceUnit(for: workout.discipline.id))
@@ -146,6 +151,9 @@ public enum LogForm {
         e.avgHr = v("avgHr"); e.maxHr = v("maxHr"); e.avgSpeed = v("avgSpeed"); e.avgPower = v("avgPower")
         e.cadence = v("cadence"); e.elevation = v("elevation"); e.calories = v("calories"); e.rpe = v("rpe")
         e.avgPace = v("avgPace"); e.notes = v("notes")
+        // 2.53: a box handed in empty was emptied on purpose (the form hands in only what changed).
+        let emptied = values.keys.filter { v($0) == nil && Fields.resultFields.contains($0) }.sorted()
+        if !emptied.isEmpty { e.cleared = emptied }
         return e
     }
 

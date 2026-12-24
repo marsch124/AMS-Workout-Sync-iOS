@@ -114,6 +114,11 @@ public enum GarminActivity {
     static func number(_ any: Any?) -> Double? { GarminMorning.number(any) }
 
     /* The "activities" answer: a bare list, or one wrapped a level down. */
+    /* How many activities Garmin's answer lists, whatever can be read from each (99 = a full page: there may be more). */
+    public static func listed(_ json: Any?) -> Int {
+        GarminMorning.list(json, inside: ["activities", "activityList"]).count
+    }
+
     public static func summaries(_ json: Any?) -> [GarminActivitySummary] {
         GarminMorning.list(json, inside: ["activities", "activityList"]).compactMap { a in
             guard let idNumber = number(a["activityId"]) else { return nil }
@@ -146,6 +151,8 @@ public enum GarminActivity {
     /* The sport family a Garmin type word belongs to, in the app's own discipline words. Nil when it fits none. */
     public static func family(ofGarmin typeKey: String) -> String? {
         let t = typeKey.lowercased()
+        // 2.53: a motorcycle ride is not a ride of his plan ("motorcycling" holds the letters of cycling).
+        if t.contains("motor") { return nil }
         if t.contains("swim") { return "swim" }
         if t.contains("cycl") || t.contains("bik") || t.contains("ride") { return "bike" }
         if t.contains("run") { return "run" }

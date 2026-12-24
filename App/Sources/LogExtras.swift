@@ -134,7 +134,7 @@ struct LogExtrasSection: View {
         let a = forced ?? LogExtrasDraft.applies(workout, seconds: seconds)
         VStack(alignment: .leading, spacing: 10) {
             if a.brick || a.stomach || a.water || a.gear || includeNiggle {
-                SectionHeading(text: "Notes beside the log")
+                SectionHeading(text: "More about this session")
             }
             if a.brick { brick }
             if a.gear { gearRow }

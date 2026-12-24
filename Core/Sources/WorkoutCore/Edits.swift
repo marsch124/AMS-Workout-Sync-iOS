@@ -35,6 +35,8 @@ public struct LogEntry: Codable {
     public var tickedFrom: String?
     /* 2.48: "Not done after all" — the session's log is taken out again (PlanBook.takeBack; in Excel the row's result cells are emptied). */
     public var notDone = false
+    /* 2.53: boxes he emptied on purpose in the log form ("avgHr", "notes" …): each one is really emptied, in the plan and on every device. */
+    public var cleared: [String]?
 
     public init() {}
 
@@ -65,6 +67,7 @@ public struct LogEntry: Codable {
         weekdayNames = try? c.decodeIfPresent([Int: String].self, forKey: .weekdayNames)
         tickedFrom = try? c.decodeIfPresent(String.self, forKey: .tickedFrom)
         notDone = (try? c.decodeIfPresent(Bool.self, forKey: .notDone)) ?? false
+        cleared = try? c.decodeIfPresent([String].self, forKey: .cleared)
     }
 
     func number(_ id: String) -> String? {
@@ -118,12 +121,17 @@ private let hourUnits = Pattern("^(h|hr|hrs|hour|hours|std|stunde|stunden)$")
 private let secondUnits = Pattern("^(s|sec|secs|sek|sekunden)$")
 private let paceClock = Pattern("(\\d+):([0-5]?\\d)")
 private let commaDecimal = Pattern("^\\d+,\\d+$")
+/* 2.53: "1.30" and "1,30" — one digit, a point or comma, two digits up to 59 — is a clock time, 1 h 30 min. */
+private let pointClock = Pattern("^(\\d)\\.([0-5]\\d)$")
 
-/* 45, 45min, 1:15, 1:15:30, 1h20, 1,5h, 90 min -> seconds. */
+/* 45, 45min, 1:15, 1:15:30, 1.30, 1h20, 1,5h, 90 min -> seconds. */
 public func parseDuration(_ input: String?) -> Double? {
     guard let input else { return nil }
     let text = firstCommaToDot(jsTrim(input).lowercased())
     if text.isEmpty { return nil }
+
+    // 2.53: "1.30" was read as 1.3 minutes (his log, 24 Dec 2026). Nobody logs a session of 1.3 minutes; "45,5" still is 45.5 minutes.
+    if let m = pointClock.first(text), let a = Double(m[1]!), let b = Double(m[2]!) { return a * 3600 + b * 60 }
 
     if let m = clockDuration.first(text), let a = Double(m[1]!), let b = Double(m[2]!) {
         if let cText = m[3], let c = Double(cText) { return a * 3600 + b * 60 + c }
@@ -263,6 +271,12 @@ extension Plan {
         }
 
         if let notes = entry.notes, !notes.isEmpty { push("notes", .text(jsTrim(notes))) }
+        // 2.53: a box he emptied is emptied — unless the same entry also fills it. Never the done mark or its time.
+        let written = Set(edits.map(\.field))
+        for field in entry.cleared ?? [] where Fields.resultFields.contains(field) && field != "done" && field != "completedAt"
+            && !written.contains(field) && workout.results[field] != nil {
+            push(field, .blank)
+        }
         if columns["done"] != nil {
             let label = entry.doneLabel?.isEmpty == false ? entry.doneLabel! : (mapping.doneValue.isEmpty ? "Yes" : mapping.doneValue)
             push("done", .text(label))

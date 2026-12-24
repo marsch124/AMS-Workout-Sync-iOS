@@ -142,7 +142,7 @@ public enum BackPlan253 {
     public static let seeButton = "See the lighter days"
     public static let lookButton = "Look at them"
     public static let moveOnButton = "Move on"
-    public static let waitingForICloud = "The lighter days follow when iCloud has caught up."
+    public static let waitingForICloud = "The lighter days follow when iCloud and your watch have caught up."
     public static let undoneLine = "You took the lighter days back. Your plan is as it was."
     public static let goneLine = "They are gone, not owed. Nothing to make up."
     public static let nothingToLighten = "No session in the coming days needed a change."

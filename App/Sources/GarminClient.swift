@@ -283,8 +283,16 @@ actor GarminClient {
 
     /* The activities between two days, newest first: the short list, one small read. */
     func activities(from: String, to: String) async throws -> [GarminActivitySummary] {
-        let answer = try await activityList(["startDate": from, "endDate": to, "limit": "99", "start": "0"])
-        return GarminActivity.summaries(answer)
+        // 2.53: Garmin hands over 99 at a time. After weeks away (walks count too) the list is longer, and
+        // the oldest days must not be cut off: read on while a full page comes back — five pages at most.
+        var out: [GarminActivitySummary] = []
+        var seen = Set<Int>()
+        for page in 0..<5 {
+            let answer = try await activityList(["startDate": from, "endDate": to, "limit": "99", "start": String(page * 99)])
+            for a in GarminActivity.summaries(answer) where seen.insert(a.id).inserted { out.append(a) }
+            if GarminActivity.listed(answer) < 99 { break }
+        }
+        return out
     }
 
     /* One session's route, pulse and laps: the recorded file, and where it holds no laps Garmin's own split list. */

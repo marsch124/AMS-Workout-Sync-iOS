@@ -111,12 +111,12 @@ struct SinceYesterdayCard: View {
         if debug, keeper.closedDay != today {
             // Invented, for pictures: eight lines, so "and 2 more" shows.
             let t = Date()
-            let texts = ["Ticked from Garmin: Tue run, 45m.", "Ticked from Workout Companion: Tue strength, 30m.",
+            let texts = ["Marked from Garmin: Tue run, 45m.", "Marked from Workout Companion: Tue strength, 30m.",
                          "A suggestion closed without your answer, so your plan stayed as it was: Thu run: 40 \u{2192} 30 min, easy.",
                          "The way back: \u{201C}Two easy days\u{201D} ended and \u{201C}Half and all easy\u{201D} began on Wed 16 Sep.",
                          "Your plan was changed on another device: Fri swim: 45 min \u{2192} 30 min.",
                          "The Coach wrote your Sunday check-in; it is in Coach.",
-                         "Ticked from Magic Morning: Mon mobility, 15m.", "Ticked from Garmin: Mon bike, 1h."]
+                         "Marked from Magic Morning: Mon mobility, 15m.", "Marked from Garmin: Mon bike, 1h."]
             return ("Since yesterday", texts.enumerated().map { SinceYesterday.Line(id: "sample-\($0.offset)", text: $0.element, at: t.addingTimeInterval(-Double($0.offset))) })
         }
         #endif

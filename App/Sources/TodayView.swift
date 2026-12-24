@@ -184,6 +184,7 @@ struct TodayView: View {
             }
             // 2.49: what he did today, one line each, with Undo where one exists ("Marked done … · Undo").
             TodayActionsArea()
+            Record253TodayArea()   // 2.53: "Marked from Garmin · Undo", then "How hard was it?" once
             WeekRecapCard253()   // 2.53 (E3, lane season): "Your week", Sunday 17:00 to Monday night
 
             // 2.50 (T1): then the night's figures, the morning question, and the week.

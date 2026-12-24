@@ -56,7 +56,7 @@ public enum DoneTable {
 
     /* "Workout Companion" / "Magic Morning" / "Garmin" for a log's `tickedFrom`; "" when logged by hand. */
     public static func fromWord(_ tickedFrom: String?) -> String {
-        NeighbourRules.tickedLine(from: tickedFrom).map { String($0.dropFirst("Ticked from ".count)) } ?? ""
+        NeighbourRules.tickedLine(from: tickedFrom).map { String($0.dropFirst(NeighbourRules.markedFrom.count)) } ?? ""
     }
 
     static func number(_ typed: String) -> Double? {

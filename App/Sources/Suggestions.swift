@@ -654,9 +654,11 @@ final class SuggestionKeeper: ObservableObject {
                 say(set.key)
             } else if now.stopped && set.kind != .away {
                 now.due = set
-            } else if !cloudCaughtUp {
+            } else if !cloudCaughtUp || !GarminStrengthTick.settledForBack {
+                // Also waits for the watch: what he trained while away is marked first (GarminStrengthTick.settledForBack).
                 now.due = set
                 now.waiting = true
+                if !GarminStrengthTick.settledForBack { GarminStrengthTick.kick(store) }
             } else if make(set, input: input), let after = store.book {
                 plan = after
                 input = self.input(.morning) ?? input
@@ -680,7 +682,8 @@ final class SuggestionKeeper: ObservableObject {
             now.weekSessions = open.count
             now.weekSeconds = Double(open.reduce(0) { $0 + $1.plannedMin }) * 60
         }
-        if let r, !said("gapask|" + r.gapFrom) {
+        // The question "What was it?" also waits for the watch: the days may turn out trained.
+        if let r, !said("gapask|" + r.gapFrom), GarminStrengthTick.settledForBack {
             let named = Breaks253.breakDays(breaks, today: today)
             if !named.contains(r.gapFrom) || !named.contains(r.gapTo) { now.gapFrom = r.gapFrom; now.gapTo = r.gapTo }
         }

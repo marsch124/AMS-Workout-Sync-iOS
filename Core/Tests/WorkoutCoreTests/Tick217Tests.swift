@@ -25,7 +25,7 @@ final class Tick217Tests: XCTestCase {
         XCTAssertTrue(NeighbourRules.garminStrengthTicks(todo: todo, activities: list, used: [2, 4], today: today).isEmpty,
                       "an activity already in a log ticks nothing again")
         XCTAssertEqual(NeighbourRules.garminSource(list[3]), "garmin:4")
-        XCTAssertEqual(NeighbourRules.tickedLine(from: "garmin:4"), "Ticked from Garmin")
+        XCTAssertEqual(NeighbourRules.tickedLine(from: "garmin:4"), "Marked from Garmin")
     }
 
     func testTheUsedActivityTravelsWithTheLogAndTheMonthIsCounted() throws {

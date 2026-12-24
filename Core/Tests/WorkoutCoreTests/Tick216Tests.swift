@@ -26,8 +26,8 @@ final class Tick216Tests: XCTestCase {
         XCTAssertEqual(ticks.first.map { NeighbourRules.tickSource($0.note) }, "workouts")
         XCTAssertTrue(NeighbourRules.strengthTicks(todo: todo, notes: notes, used: ["w-tue", "w-thu"], today: today).isEmpty,
                       "each note ticks once")
-        XCTAssertEqual(NeighbourRules.tickedLine(from: "workouts"), "Ticked from Workout Companion")
-        XCTAssertEqual(NeighbourRules.tickedLine(from: "morning"), "Ticked from Magic Morning")
+        XCTAssertEqual(NeighbourRules.tickedLine(from: "workouts"), "Marked from Workout Companion")
+        XCTAssertEqual(NeighbourRules.tickedLine(from: "morning"), "Marked from Magic Morning")
         XCTAssertNil(NeighbourRules.tickedLine(from: nil))
     }
 

@@ -145,23 +145,32 @@ public enum BookMerge {
             }
             var planStamp: Date?, logStampOut: Date?
             let chosen: Workout
+            // 2.53: the log is joined box by box (LogMerge); its box times travel in the marks.
+            let boxes: LogJoined
             switch (wa, wb) {
             case let (x?, y?) where x == y:
                 // The same session on both sides (the usual case): nothing to choose.
                 chosen = x
                 planStamp = later(a.stamps[key], b.stamps[key])
                 logStampOut = later(logStamp(a, x), logStamp(b, y))
+                boxes = LogMerge.joined(LogMerge.side(a.stamps, key: key, results: x.results),
+                                        LogMerge.side(b.stamps, key: key, results: y.results), a.mapping)
             case let (x?, y?):
                 planStamp = later(a.stamps[key], b.stamps[key])
                 logStampOut = later(logStamp(a, x), logStamp(b, y))
                 let planA = aWins(a.stamps[key], b.stamps[key], x.planBytes, y.planBytes)
-                let logA = aWins(logStamp(a, x), logStamp(b, y), x.logBytes, y.logBytes)
-                let plan = planA ? x : y, log = logA ? x : y
-                chosen = planA == logA ? plan : plan.withLog(of: log, a.mapping)
+                let plan = planA ? x : y
+                boxes = LogMerge.joined(LogMerge.side(a.stamps, key: key, results: x.results),
+                                        LogMerge.side(b.stamps, key: key, results: y.results), a.mapping)
+                chosen = boxes.results == plan.results ? plan : plan.withResults(boxes.results, a.mapping)
             case let (x?, nil):
                 chosen = x; planStamp = a.stamps[key]; logStampOut = logStamp(a, x)
+                let side = LogMerge.side(a.stamps, key: key, results: x.results)
+                boxes = LogMerge.joined(side, side, a.mapping)
             case let (nil, y?):
                 chosen = y; planStamp = b.stamps[key]; logStampOut = logStamp(b, y)
+                let side = LogMerge.side(b.stamps, key: key, results: y.results)
+                boxes = LogMerge.joined(side, side, a.mapping)
             default:
                 continue
             }
@@ -186,6 +195,7 @@ public enum BookMerge {
             sessions.append(chosen)
             if let planStamp { stampsOut[key] = planStamp }
             if let logStampOut { stampsOut["log:" + key] = logStampOut }
+            LogMerge.write(LogJoined(results: chosen.results, log: logStampOut, times: boxes.times), into: &stampsOut, key: key)
         }
         // 5. Order: the same on every device.
         sessions.sort {
@@ -257,6 +267,8 @@ public enum BookMerge {
         for source in [a.stamps, b.stamps] {
             for (k, t) in source {
                 if k.hasPrefix("extra:") || (k.hasPrefix("log:") && sessionKeys.contains(String(k.dropFirst(4)))) || sessionKeys.contains(k) { continue }
+                // 2.53: a log's box times ("log:<session>#…") were written with their session above, or went with it.
+                if k.hasPrefix("log:"), let cut = k.lastIndex(of: "#"), sessionKeys.contains(String(k[k.index(k.startIndex, offsetBy: 4)..<cut])) { continue }
                 stampsOut[k] = max(stampsOut[k] ?? t, t)
             }
         }
@@ -442,7 +454,15 @@ extension PlanBook {
             }
             if w == was { continue }
             if w.planBytes != was.planBytes { mark(w.key) }
-            if w.logBytes != was.logBytes { mark("log:" + w.key) }
+            if w.logBytes != was.logBytes {
+                // 2.53: the boxes that changed take the new mark's time; the others keep theirs.
+                // Read from the book BEFORE (its marks belong to its boxes; the new marks would not fit the old boxes).
+                let before = LogMerge.side(old.stamps, key: w.key, results: was.results)
+                mark("log:" + w.key)
+                if let t = book.stamps["log:" + w.key] {
+                    PlanBook.stampBoxes(&book.stamps, key: w.key, before: before, was: was.results, now: w.results, at: t)
+                }
+            }
         }
         for was in old.sessions where !nowKeys.contains(was.key) {
             var m = t
