@@ -28,7 +28,7 @@ final class GarminTick217UITests: XCTestCase {
         let app = launch()
         let line = app.staticTexts["neighbour-done"].firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 20), "no line on today's strength card")
-        XCTAssertEqual(line.label, "Ticked from Garmin")
+        XCTAssertEqual(line.label, "Marked from Garmin")
         XCTAssertFalse(app.buttons["neighbour-log"].exists)
     }
 

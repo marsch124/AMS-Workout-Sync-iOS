@@ -342,12 +342,15 @@ public enum NeighbourRules {
     /* "Ticked from Magic Morning" / "… Workout Companion" / "… Garmin" (2.17) for a log's `tickedFrom`; nil when logged by hand. */
     public static func tickedLine(from: String?) -> String? {
         switch from {
-        case "morning": return "Ticked from Magic Morning"
-        case "workouts": return "Ticked from Workout Companion"
-        case let f? where f == "garmin" || f.hasPrefix("garmin:"): return "Ticked from Garmin"
+        case "morning": return markedFrom + "Magic Morning"
+        case "workouts": return markedFrom + "Workout Companion"
+        case let f? where f == "garmin" || f.hasPrefix("garmin:"): return markedFrom + "Garmin"
         default: return nil
         }
     }
+
+    /* 2.53: one word for it everywhere — "Marked from Garmin" (his pick), and so the two neighbour apps (was "Ticked from"). */
+    public static let markedFrom = "Marked from "
 
     /*
      * Strength ticked from Garmin (2.17): per day up to today, the first strength session still to do gets
@@ -378,10 +381,8 @@ public enum NeighbourRules {
 
     /* The Garmin activities already used by a tick, read from the logs themselves — the same on every device. */
     public static func garminIdsUsed(_ sessions: [Workout]) -> Set<Int> {
-        Set(sessions.compactMap { w in
-            guard let from = tickedFrom(w), from.hasPrefix("garmin:") else { return nil }
-            return Int(from.dropFirst("garmin:".count))
-        })
+        // 2.53: a brick marked from a ride and a run keeps both ids ("garmin:812+813").
+        Set(sessions.flatMap { GarminMark.ids(inSource: tickedFrom($0)) })
     }
 
     /* Progress (2.17): the plan's strength sessions from the 1st of this month up to today — done, of planned. Missed = not done. */

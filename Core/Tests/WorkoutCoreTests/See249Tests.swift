@@ -178,9 +178,9 @@ final class See249Tests: XCTestCase {
         let lines = SinceYesterday.lines(input, since: since, sinceDay: "2026-09-15", today: today)
         XCTAssertEqual(lines.map(\.text), [
             "A suggestion closed without your answer, so your plan stayed as it was: Thu run: 40 \u{2192} 30 min, easy.",
-            "Ticked from Magic Morning: Wed mobility, 15m.",
+            "Marked from Magic Morning: Wed mobility, 15m.",
             "Your plan was changed on another device: Fri swim: 45 min \u{2192} 30 min.",
-            "Ticked from Garmin: Tue run, 45m.",
+            "Marked from Garmin: Tue run, 45m.",
             "The Coach wrote your Sunday check-in; it is in Coach."
         ], "newest first; nothing from before he last looked")
         XCTAssertNil(SinceYesterday.shown(lines).more)

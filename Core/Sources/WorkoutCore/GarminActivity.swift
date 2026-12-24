@@ -146,6 +146,8 @@ public enum GarminActivity {
     /* The sport family a Garmin type word belongs to, in the app's own discipline words. Nil when it fits none. */
     public static func family(ofGarmin typeKey: String) -> String? {
         let t = typeKey.lowercased()
+        // 2.53: a motorcycle ride is not a ride of his plan ("motorcycling" holds the letters of cycling).
+        if t.contains("motor") { return nil }
         if t.contains("swim") { return "swim" }
         if t.contains("cycl") || t.contains("bik") || t.contains("ride") { return "bike" }
         if t.contains("run") { return "run" }

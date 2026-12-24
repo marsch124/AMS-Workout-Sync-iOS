@@ -345,7 +345,7 @@ public struct PlanBook: Codable, Equatable {
         // Two sides, two marks: what was planned (the day) and what was logged (the boxes) are
         // merged apart between devices, so a log never overwrites a change of plan, nor the reverse.
         if movedDay { stamps[w.key] = mark(w.key, now: now) }
-        if wroteLog || !movedDay { stamps["log:" + w.key] = mark("log:" + w.key, now: now) }
+        if wroteLog || !movedDay { stampLog(w.key, was: found.results, now: now) }   // 2.53: the log's mark, and each changed box's time
         remember(queued.id, now: now)
         return .written
     }
@@ -370,7 +370,7 @@ public struct PlanBook: Codable, Equatable {
         w.pending = nil
         w.pendingMove = nil
         sessions[i] = w
-        stamps["log:" + key] = mark("log:" + key, now: now)
+        stampLog(key, was: nil, now: now)   // 2.53: the log's mark; his note keeps its own time
         return true
     }
 
