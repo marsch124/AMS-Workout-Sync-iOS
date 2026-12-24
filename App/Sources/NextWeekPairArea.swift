@@ -50,7 +50,7 @@ struct NextWeekPairArea: View {
             case nil: return .none
             }
         }()
-        let fits = card.flatMap { c in keeper.input(.morning).map { CoachChange.stillFits(c, input: $0) } } ?? false
+        let fits = card.flatMap { c in CoachBreak253Now.input(.morning).map { CoachChange.stillFits(c, input: $0) } } ?? false
         let shown = NextWeekPair.judge(rules: rules, coach: coachState, coachFits: fits)
         let rulesVisible = shown.rules && rulesShown != nil
 
