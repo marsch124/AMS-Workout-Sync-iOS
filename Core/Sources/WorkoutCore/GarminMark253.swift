@@ -56,6 +56,8 @@ public enum GarminMark {
         /* One activity; two for a brick made of a ride and a run. */
         public var activities: [GarminActivitySummary]
 
+        public init(key: String, activities: [GarminActivitySummary]) { self.key = key; self.activities = activities }
+
         public var seconds: Double { activities.reduce(0) { $0 + $1.seconds } }
         public var metres: Double? {
             let all = activities.compactMap(\.metres)

@@ -38,7 +38,8 @@ enum GarminStrengthTick {
         let day = store.today
         let list: [GarminActivitySummary]
         if GarminKey.isFake {
-            list = invented(for: open(store).filter { $0.day == day }, day: day)
+            list = invented(for: open(store).filter { $0.day == day }, day: day,
+                            everySport: ProcessInfo.processInfo.environment["AMSWS_FAKE_GARMIN_MARK"] != nil)
         } else {
             do { list = try await GarminClient.shared.activities(from: first, to: day) } catch {
                 GarminRecent.shared.failed()
@@ -70,10 +71,16 @@ enum GarminStrengthTick {
         }
     }
 
-    /* AMSWS_FAKE_GARMIN: an invented activity for each of today's open sessions — no network, no key. Strength is 40 minutes, as since 2.17. */
-    private static func invented(for sessions: [GarminMark.Session], day: String) -> [GarminActivitySummary] {
+    /*
+     * AMSWS_FAKE_GARMIN: no network, no key — one invented strength activity of today, 40 minutes, as since 2.17.
+     * With AMSWS_FAKE_GARMIN_MARK as well: an invented activity for each of today's open sessions, whatever the sport.
+     */
+    private static func invented(for sessions: [GarminMark.Session], day: String, everySport: Bool) -> [GarminActivitySummary] {
         var out: [GarminActivitySummary] = []
         var id = 917_001
+        guard everySport else {
+            return [GarminActivitySummary(id: id, name: "Strength", typeKey: "strength_training", day: day, startGMT: Date(), seconds: 40 * 60)]
+        }
         func add(_ type: String, _ minutes: Double, km: Double?, hr: Double?) {
             out.append(GarminActivitySummary(id: id, name: type, typeKey: type, day: day, startGMT: Date().addingTimeInterval(Double(out.count) * 60),
                                              seconds: minutes * 60, metres: km.map { $0 * 1000 }, avgHr: hr))
@@ -120,8 +127,8 @@ final class GarminRecent: ObservableObject {
      * The watch's activity for one session that is still open: the same day and sport, not used by another
      * session, the closest in length. Read from what is kept; one small read of that day when it is not covered.
      */
-    func activity(for w: Workout, plannedSeconds: Double?, used: Set<Int>) async -> GarminActivitySummary? {
-        guard GarminKey.isSaved, ["run", "bike", "swim", "strength"].contains(w.discipline.id) else { return nil }
+    func activity(for w: Workout, plannedSeconds: Double?, used: Set<Int>, today: String) async -> GarminActivitySummary? {
+        guard GarminKey.isSaved, w.dayKey <= today, ["run", "bike", "swim", "strength"].contains(w.discipline.id) else { return nil }
         var list = activities
         if !(from <= w.dayKey && w.dayKey <= to) || from.isEmpty {
             #if DEBUG

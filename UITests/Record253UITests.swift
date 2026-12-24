@@ -39,12 +39,17 @@ final class Record253UITests: XCTestCase {
     }
 
     func testARealMarkCanBeUndone() {
-        // An invented Garmin activity for each of today's open sessions marks them; Undo puts one back.
-        let app = launch(["AMSWS_FAKE_GARMIN": "1", "AMSWS_TODAY": "2026-09-13"])
-        let undo = app.buttons["garmin-marked-undo-0"].exists ? app.buttons["garmin-marked-undo-0"] : app.buttons["garmin-marked-look"]
-        XCTAssertTrue(app.staticTexts["garmin-marked-0"].waitForExistence(timeout: 20) || app.staticTexts["garmin-marked-all"].exists,
-                      "nothing was marked from the invented activities")
-        XCTAssertTrue(undo.exists || app.buttons["garmin-marked-undo-0"].waitForExistence(timeout: 5))
+        // An invented Garmin activity for each of today's open sessions marks them; each mark has its Undo.
+        let app = launch(["AMSWS_FAKE_GARMIN": "1", "AMSWS_FAKE_GARMIN_MARK": "1", "AMSWS_TODAY": "2026-09-13"])
+        let one = app.staticTexts["garmin-marked-0"], many = app.staticTexts["garmin-marked-all"]
+        let deadline = Date().addingTimeInterval(25)
+        while !one.exists && !many.exists && Date() < deadline { usleep(300_000) }
+        XCTAssertTrue(one.exists || many.exists, "nothing was marked from the invented activities")
+        if one.exists {
+            XCTAssertTrue(app.buttons["garmin-marked-undo-0"].exists, "a mark without its Undo")
+        } else {
+            XCTAssertTrue(app.buttons["garmin-marked-look"].exists, "many marks without the way to look at them")
+        }
     }
 
     func testTodayAsksHowHardInFiveStepsOrSkip() {

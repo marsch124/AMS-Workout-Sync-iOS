@@ -109,7 +109,7 @@ struct LogFormView: View {
                                  text: binding(field.id),
                                  changed: changes[field.id] != nil,
                                  unitPicker: nil,
-                                 problem: checked ? LogPick.problem(field, values[field.id] ?? "") : nil)
+                                 problem: checked && changes[field.id] != nil ? LogPick.problem(field, values[field.id] ?? "") : nil)
                     }
 
                     // The same for a session: its pictures are added here, behind
@@ -236,11 +236,11 @@ struct LogFormView: View {
                 Picker("Hours", selection: hours) {
                     ForEach(0...max(LogPick.hourChoices.last ?? 12, hours.wrappedValue), id: \.self) { Text("\($0) h").tag($0) }
                 }
-                .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDuration-hours")
+                .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-actualDuration-hours")
                 Picker("Minutes", selection: mins) {
                     ForEach(LogPick.minuteChoices, id: \.self) { Text("\($0) min").tag($0) }
                 }
-                .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDuration-minutes")
+                .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-actualDuration-minutes")
             }
         }
     }
@@ -264,7 +264,7 @@ struct LogFormView: View {
                     Picker("Metres", selection: metres) {
                         ForEach(LogPick.metreChoices, id: \.self) { Text("\($0) m").tag($0) }
                     }
-                    .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDistance-metres")
+                    .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-actualDistance-metres")
                 } else {
                     let km = Binding<Int>(get: { LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).km },
                                           set: { values[id] = LogPick.kmText(km: $0, tenths: LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).tenths) })
@@ -274,11 +274,11 @@ struct LogFormView: View {
                         Picker("Kilometres", selection: km) {
                             ForEach(LogPick.kmChoices, id: \.self) { Text("\($0)").tag($0) }
                         }
-                        .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDistance-km")
+                        .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-actualDistance-km")
                         Picker("Tenths", selection: tenths) {
                             ForEach(LogPick.tenthChoices, id: \.self) { Text(".\($0) km").tag($0) }
                         }
-                        .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDistance-tenths")
+                        .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-actualDistance-tenths")
                     }
                 }
             }
@@ -308,7 +308,7 @@ struct LogFormView: View {
             Picker("Average pulse", selection: pulse) {
                 ForEach(LogPick.pulseChoices, id: \.self) { Text("\($0)").tag($0) }
             }
-            .pickerStyle(.wheel).accessibilityIdentifier("pick-avgHr-wheel")
+            .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-avgHr-wheel")
         }
     }
 
@@ -371,6 +371,7 @@ struct LogFormView: View {
 
     /* 2.53: the watch's numbers, already filled in — only for a session not yet done, and only while he has changed nothing. */
     private func fillFromGarmin() async {
+        load()
         guard !adjusting, !workout.missed else { return }
         var found: GarminActivitySummary?
         #if DEBUG
@@ -380,7 +381,7 @@ struct LogFormView: View {
         #endif
         if found == nil {
             found = await GarminRecent.shared.activity(for: workout, plannedSeconds: Plan.plannedSeconds(workout, mapping),
-                                                       used: NeighbourRules.garminIdsUsed(store.displayed))
+                                                       used: NeighbourRules.garminIdsUsed(store.displayed), today: store.today)
         }
         guard let found, loaded, values == prefilled, !saved else { return }
         let mark = GarminMark.Mark(key: workout.key, activities: [found])
@@ -411,7 +412,9 @@ struct LogFormView: View {
         guard !saved else { return }
         problem = nil; nothing = nil
         // A typed box that is not a number is never saved, and never silently dropped: the box says so and the page stays.
-        if let bad = shown.first(where: { LogPick.problem($0, values[$0.id] ?? "") != nil }) {
+        // Only a box he changed is checked: an old value he did not touch is not written and never stops Save.
+        if let bad = fields.all.first(where: { changes[$0.id] != nil && LogPick.problem($0, values[$0.id] ?? "") != nil }) {
+            if !shown.contains(where: { $0.id == bad.id }) { showAll = true }
             checked = true
             problem = "\(bad.label): " + (LogPick.problem(bad, values[bad.id] ?? "") ?? "") + " Nothing was saved."
             return
@@ -444,8 +447,9 @@ struct LogFormView: View {
                 entry.tickedFrom = NeighbourRules.garminSource(fromGarmin)
             }
             // 2.49: a session logged with details for the first time is "Marked done" on Today, with Undo;
-            // a correction of one already done is not a new action.
-            if !workout.logged || workout.missed {
+            // a correction of one already done is not a new action. Saved with the watch's numbers it is
+            // "Marked from Garmin" there instead (one line for one thing, with its own Undo).
+            if entry.tickedFrom == nil, !workout.logged || workout.missed {
                 TodayActionLog.shared.done(workout, seconds: parseDuration(values["actualDuration"]) ?? Plan.plannedSeconds(workout, mapping),
                                            today: store.today)
             }
