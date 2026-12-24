@@ -76,6 +76,8 @@ struct ProgressRound28: View {
     @ObservedObject private var diary = Diary.shared
     /* A wide window: the month in review on the left, the other cards in a column on the right. */
     var wide = false
+    /* 2.53: the breaks the cards leave out and name. */
+    var breaks = BreakInfo(list: [], today: "")
     private var shownTests: [TestResult] {
         #if DEBUG
         if ProcessInfo.processInfo.environment["AMSWS_FAKE_TESTS"] != nil { return ProgressRound28Debug.sampleTests }
@@ -85,26 +87,26 @@ struct ProgressRound28: View {
 
     var body: some View {
         if let mapping = store.mapping {
-            let plan = store.displayed
+            let plan = store.displayed, extras = store.allExtras
             if wide {
                 HStack(alignment: .top, spacing: 14) {
-                    MonthReviewCard(plan: plan, mapping: mapping, today: store.today, feel: diary.feel,
-                                    zones: store.zones, tests: store.tests).progressPart(.month)
+                    MonthReviewCard(plan: plan, extras: extras, mapping: mapping, today: store.today, feel: diary.feel,
+                                    zones: store.zones, tests: store.tests, breaks: breaks).progressPart(.month)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                     VStack(alignment: .leading, spacing: 14) {
-                        SteadyWeeksCard(plan: plan, today: store.today)
-                        PersonalBestsCard(plan: plan, mapping: mapping, today: store.today).progressPart(.bests)
+                        SteadyWeeksCard(plan: plan, extras: extras, today: store.today, breaks: breaks)
+                        PersonalBestsCard(plan: plan, mapping: mapping, today: store.today, breaks: breaks).progressPart(.bests)
                         TestHistoryCard(tests: shownTests)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
             } else {
-                MonthReviewCard(plan: plan, mapping: mapping, today: store.today, feel: diary.feel,
-                                zones: store.zones, tests: store.tests).progressPart(.month)
-                SteadyWeeksCard(plan: plan, today: store.today)
-                PersonalBestsCard(plan: plan, mapping: mapping, today: store.today).progressPart(.bests)
+                MonthReviewCard(plan: plan, extras: extras, mapping: mapping, today: store.today, feel: diary.feel,
+                                zones: store.zones, tests: store.tests, breaks: breaks).progressPart(.month)
+                SteadyWeeksCard(plan: plan, extras: extras, today: store.today, breaks: breaks)
+                PersonalBestsCard(plan: plan, mapping: mapping, today: store.today, breaks: breaks).progressPart(.bests)
                 TestHistoryCard(tests: shownTests)
             }
         }
@@ -115,7 +117,9 @@ struct ProgressRound28: View {
 /*
  * A picture of the new cards, DEBUG only: AMSWS_MONTH_REVIEW, AMSWS_BESTS,
  * AMSWS_TESTS_CARD, AMSWS_STEADY each show their card, AMSWS_REPORT the page
- * that says what is in the PDF. They use the plan that is open (the UI tests'
+ * that says what is in the PDF. 2.53: AMSWS_BUILT253 shows What you built,
+ * AMSWS_SOFAR253 the So far card; AMSWS_BREAK253="ill:2026-09-21:2026-09-27"
+ * (kind:first day:last day) gives every card an invented break to leave out. They use the plan that is open (the UI tests'
  * invented one, with AMSWS_FILE and AMSWS_TODAY); a month with no morning
  * answers and a store with no tests get invented ones.
  */
@@ -126,8 +130,10 @@ struct ProgressRound28Debug: View {
 
     var body: some View {
         if env["AMSWS_MONTH_REVIEW"] != nil || env["AMSWS_REPORT_MAKE"] != nil || env["AMSWS_BESTS"] != nil || env["AMSWS_TESTS_CARD"] != nil
-            || env["AMSWS_STEADY"] != nil || env["AMSWS_REPORT"] != nil, let mapping = store.mapping {
-            let plan = store.displayed
+            || env["AMSWS_STEADY"] != nil || env["AMSWS_REPORT"] != nil || env["AMSWS_BUILT253"] != nil || env["AMSWS_SOFAR253"] != nil,
+           let mapping = store.mapping {
+            let plan = store.displayed, extras = store.allExtras
+            let breaks = BreakInfo.now(store)
             let tests = Self.sampleTests
             ZStack {
                 Theme.bg.ignoresSafeArea()
@@ -138,12 +144,18 @@ struct ProgressRound28Debug: View {
                                 MonthReportPage(month: MonthReview.months(plan, today: store.today, includingCurrent: true).last ?? PlanOverview.month(of: store.today),
                                                 make: {}, cancel: {})
                             }
-                            if env["AMSWS_MONTH_REVIEW"] != nil {
-                                MonthReviewCard(plan: plan, mapping: mapping, today: store.today, feel: sampleFeel(plan),
-                                                zones: store.zones, tests: tests, includingCurrent: true)
+                            if env["AMSWS_BUILT253"] != nil {
+                                BuiltCard(built: LookBack.built(plan, extras: extras, mapping: mapping, today: store.today, breakDays: breaks.days))
                             }
-                            if env["AMSWS_STEADY"] != nil { SteadyWeeksCard(plan: plan, today: store.today, always: true) }
-                            if env["AMSWS_BESTS"] != nil { PersonalBestsCard(plan: plan, mapping: mapping, today: store.today) }
+                            if env["AMSWS_SOFAR253"] != nil {
+                                SoFarCard(s: LookBack.soFar(plan, today: store.today, breakDays: breaks.days), breaks: breaks)
+                            }
+                            if env["AMSWS_MONTH_REVIEW"] != nil {
+                                MonthReviewCard(plan: plan, extras: extras, mapping: mapping, today: store.today, feel: sampleFeel(plan),
+                                                zones: store.zones, tests: tests, breaks: breaks)
+                            }
+                            if env["AMSWS_STEADY"] != nil { SteadyWeeksCard(plan: plan, extras: extras, today: store.today, breaks: breaks, always: true) }
+                            if env["AMSWS_BESTS"] != nil { PersonalBestsCard(plan: plan, mapping: mapping, today: store.today, breaks: breaks) }
                             if env["AMSWS_TESTS_CARD"] != nil { TestHistoryCard(tests: tests) }
                         }
                         .padding(.horizontal, 16).padding(.vertical, 12)
@@ -154,9 +166,9 @@ struct ProgressRound28Debug: View {
             // AMSWS_REPORT_MAKE: the real PDF is written to the app's temporary folder, for a look.
             .onAppear {
                 guard env["AMSWS_REPORT_MAKE"] != nil else { return }
-                _ = MonthReportMaker.make(plan: plan, mapping: mapping,
+                _ = MonthReportMaker.make(plan: plan, extras: extras, mapping: mapping,
                                           month: MonthReview.months(plan, today: store.today, includingCurrent: true).last ?? PlanOverview.month(of: store.today),
-                                          today: store.today, feel: sampleFeel(plan), zones: store.zones, tests: tests)
+                                          today: store.today, feel: sampleFeel(plan), zones: store.zones, tests: tests, breaks: breaks)
             }
         }
     }

@@ -3,14 +3,17 @@ import WorkoutCore
 
 /*
  * Your bests (his pick 33, round 28): the longest ride, run and swim by time
- * (and the distance when it was logged), the biggest week and the longest row
- * of weeks — each with its date. Only from logged sessions. A session's best
- * opens that session's page.
+ * (and the distance when it was logged) and the biggest week — each with its
+ * date. Only from logged sessions. A session's best opens that session's page.
+ *
+ * 2.53: "Longest row of weeks" is gone (no rows to break). New under the
+ * tiles: How the long ones grew — the longest run, ride and swim of each month.
  */
 struct PersonalBestsCard: View {
     let plan: [Workout]
     let mapping: Mapping
     let today: String
+    var breaks = BreakInfo(list: [], today: "")
 
     var body: some View {
         let bests = PersonalBests.all(plan, mapping, today: today)
@@ -27,6 +30,8 @@ struct PersonalBestsCard: View {
                         }
                     }
                 }
+                GrewLines(grew: LookBack.grew(plan, mapping, today: today, breakDays: breaks.days),
+                          breaks: breaks.today.isEmpty ? BreakInfo(list: [], today: today) : breaks)
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("bests-card")
@@ -46,9 +51,6 @@ struct PersonalBestsCard: View {
             case .week:
                 ProgFigure(figure: formatDuration(b.seconds))
                 ProgNote(text: "Week of \(Dates.short(b.dayKey))")
-            case .row:
-                ProgFigure(figure: "\(b.weeks)", unit: b.weeks == 1 ? "week" : "weeks")
-                ProgNote(text: "Ending the week of \(Dates.short(b.dayKey))")
             }
         }
     }

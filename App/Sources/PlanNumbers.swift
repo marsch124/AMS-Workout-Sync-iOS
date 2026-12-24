@@ -4,8 +4,14 @@ import WorkoutCore
 /*
  * His numbers beside the Plan page's view: time by sport in what is shown
  * (this week, this month or the season), the load of the last twelve weeks,
- * how much of the plan was followed so far, and the weeks to the race. Each
- * figure sits beside its name; no judgement words.
+ * what was done so far, and the weeks to the race. Each figure sits beside its
+ * name; no judgement words.
+ *
+ * 2.53: the card "Plan followed … 74 %" is "Done so far": sessions done of
+ * those planned so far and the hours, with no per cent, and the break days in
+ * the stretch left out and said ("22 days ill, not counted") — it counted ill
+ * days against him. By sport leaves the break out the same way. Load shows the
+ * app's one Load figure (LookBack.loadThisWeek).
  */
 struct PlanNumbers: View {
     @EnvironmentObject var store: Store
@@ -21,9 +27,10 @@ struct PlanNumbers: View {
         if let view = store.view {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: columns),
                       alignment: .leading, spacing: 8) {
-                bySport(view)
+                let breaks = BreakInfo.now(store)
+                bySport(view, breaks)
                 load(view)
-                followed(view)
+                doneSoFar(view, breaks)
                 race(view)
             }
             .accessibilityElement(children: .contain)
@@ -50,8 +57,8 @@ struct PlanNumbers: View {
 
     // MARK: by sport
 
-    private func bySport(_ view: PlanView) -> some View {
-        let sports = PlanOverview.bySport(view.plan, view.mapping, from: from, to: to)
+    private func bySport(_ view: PlanView, _ breaks: BreakInfo) -> some View {
+        let sports = PlanOverview.bySport(LookBack.counted(view.plan, breakDays: breaks.days), view.mapping, from: from, to: to)
         let most = max(sports.map(\.hours.planned).max() ?? 0, 1)
         return card("By sport", note: scope, id: "plan-by-sport") {
             if sports.isEmpty {
@@ -92,7 +99,7 @@ struct PlanNumbers: View {
         let weeks = Load.weeks(items, starts: starts)
         let usual = Load.usual(weeks, firstDay: items.map(\.dayKey).min())
         let tallest = max(weeks.map(\.total).max() ?? 0, 1)
-        let now = weeks.last?.total ?? 0
+        let now = LookBack.loadThisWeek(items, today: store.today)
         // Always about now, whatever week is chosen above: the twelve weeks up to today.
         return card("Load", note: "last 12 weeks, up to today", id: "plan-load") {
             HStack(alignment: .bottom, spacing: 3) {
@@ -112,23 +119,26 @@ struct PlanNumbers: View {
         }
     }
 
-    // MARK: plan followed
+    // MARK: done so far (it was "Plan followed", with a per cent)
 
-    private func followed(_ view: PlanView) -> some View {
-        let f = PlanOverview.followed(view.plan, from: from, to: to, today: store.today)
-        let ahead = PlanOverview.doneAhead(view.plan, from: from, to: to, today: store.today)
-        return card("Plan followed", note: scope, id: "plan-followed") {
-            if let percent = f.percent {
+    private func doneSoFar(_ view: PlanView, _ breaks: BreakInfo) -> some View {
+        let f = LookBack.stretch(view.plan, view.mapping, from: from, to: to, today: store.today, breakDays: breaks.days)
+        return card("Done so far", note: scope, id: "plan-done") {
+            if f.due > 0 || f.done > 0 {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(f.done) of \(f.due) sessions planned so far").font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-                    Text("\(percent) %").font(.footnote.monospacedDigit()).foregroundStyle(Theme.secondary)
+                    Text(LookBack.time(f.doneSeconds) + " done").font(.footnote.monospacedDigit()).foregroundStyle(Theme.secondary)
                 }
             } else {
                 Text("Nothing planned yet").font(.footnote).foregroundStyle(Theme.secondary)
             }
+            // The break days in the stretch are not counted, and the card says so (F6).
+            if let ill = LookBack.breakDaysWords(f.breakDays, away: breaks.away(from: from, to: to)) {
+                Text(ill + ", not counted").font(.caption).foregroundStyle(BreakLook.ink)
+            }
             // A session recorded on a day still to come is not due yet, so it is named, not counted.
-            if ahead > 0 {
-                Text("\(ahead) more done ahead of its day").font(.caption).foregroundStyle(Theme.secondary)
+            if f.ahead > 0 {
+                Text("\(f.ahead) more done ahead of its day").font(.caption).foregroundStyle(Theme.secondary)
             }
         }
     }

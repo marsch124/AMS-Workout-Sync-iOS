@@ -9,9 +9,16 @@ import WorkoutCore
  * Health that is in neither — the hikes and gym sessions the plan never
  * counted. It shows the weeks and says how it was worked out; it gives no
  * advice and draws no warning.
+ *
+ * 2.53 (D5): "Load" is ONE figure in the app — these points. The tile at the
+ * top of Progress, this card and the Plan page's numbers all show this week's
+ * figure from LookBack.loadThisWeek. Garmin's own figure on the Body page is
+ * called "Garmin load", never "Load".
  */
 struct LoadBoard {
     let weeks: [Load.Week]
+    /* This week so far: the one "Load" figure. */
+    let thisWeek: Double
     let usual: Double?
     /* Activities in the weeks drawn, and how many of them carry no number of his own. */
     let counted: Int
@@ -35,6 +42,7 @@ struct LoadBoard {
         let since = PlanView.addDays(today, -13)
         return LoadBoard(
             weeks: Load.weeks(items, starts: starts),
+            thisWeek: LookBack.loadThisWeek(items, today: today),
             usual: Load.usual(Load.weeks(items, starts: starts), firstDay: items.map(\.dayKey).min()),
             counted: shown.count,
             unanswered: shown.filter { $0.score.source != .answered }.count,
@@ -74,17 +82,19 @@ struct LoadCard: View {
         return "Strength: \(n.done) of \(n.planned) this month"
     }
 
-    private func figure(_ n: Double?) -> String {
+    /* "1,671"; a dash where there is none. The one way a Load figure is written. */
+    static func figure(_ n: Double?) -> String {
         guard let n else { return "—" }
-        return Self.number.string(from: NSNumber(value: n.rounded())) ?? "\(Int(n.rounded()))"
+        return number.string(from: NSNumber(value: n.rounded())) ?? "\(Int(n.rounded()))"
     }
+    private func figure(_ n: Double?) -> String { Self.figure(n) }
 
     var body: some View {
         let weeks = board.weeks
         let tallest = max(weeks.map(\.total).max() ?? 0, 1)
         StatCard(title: "Load") {
             HStack(alignment: .top, spacing: 10) {
-                Figure(value: figure(weeks.last?.total), label: "this week so far")
+                Figure(value: figure(board.thisWeek), label: "this week so far")
                     .accessibilityIdentifier("load-this-week")
                 Figure(value: figure(weeks.dropLast().last?.total), label: "last week")
                 Figure(value: figure(board.usual), label: "usual week")
@@ -204,7 +214,7 @@ struct LoadCard: View {
     }
 
     private var explanation: String {
-        var text = "Load = minutes × how hard (1–10). A 60-minute run at 5 counts 300. Hikes and gym sessions come from Apple Health. This is the app\u{2019}s own count: Body \u{203A} Training load is Garmin\u{2019}s figure, counted differently, so the two numbers differ."
+        var text = "Load = minutes × how hard (1–10). A 60-minute run at 5 counts 300. Hikes and gym sessions come from Apple Health. This is the app\u{2019}s own count. Body \u{203A} Garmin load is Garmin\u{2019}s own figure, counted differently."
         if board.unanswered > 0 {
             text += " \(board.unanswered) of \(board.counted) had no number from you: counted from the plan's zone, or as 3 (easy)."
         }

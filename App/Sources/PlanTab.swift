@@ -306,6 +306,7 @@ struct PlanTab: View {
      * three added up: the numbers can never disagree.
      */
     private func filterCount(_ range: Range, _ view: PlanView) -> Int {
+        if let n = LookBack.chip(range.rawValue, view.plan, today: store.today, breakDays: ProgressBreaks.days(today: store.today)) { return n }   // 2.53 (D5): Done and Missed are one number here and on Progress
         func count(_ r: Range) -> Int {
             PlanOverview.countedInAll(disciplineIds: list(r, view).map(\.discipline.id), extras: r == .done ? view.extras.count : 0)
         }

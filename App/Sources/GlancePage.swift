@@ -10,6 +10,10 @@ import WorkoutCore
  * legs and simulations, the phases, how the plan is built, tests and zones, the rules for bending the plan and
  * where the hours went. What Progress already said is not said twice (see `uniqueTiles`). The parts keep their
  * amber and their identifiers. Nothing here can be changed; it only gathers.
+ *
+ * 2.53: counted with the break days left out (LookBack.counted), break weeks drawn grey and named; no per cent
+ * anywhere ("39 % · plan 41 %" under Where the hours went is now hours, sessions and kilometres per sport); the
+ * chart says this week and this month in words; the fixed 8–10 pt letters are Apple's caption size.
  */
 struct SeasonParts: View {
     enum Part { case tiles, race, phases, reference }
@@ -29,7 +33,7 @@ struct SeasonParts: View {
     static let uniqueTiles = ["key", "phase", "extras"]
 
     /* 2.50 (T12): parts with nothing to show yet are left out; Progress counts them in its closing line. */
-    static func sportsWaiting(_ d: GlanceData) -> Bool { !d.shares.contains { $0.done > 0 } }
+    static func sportsWaiting(_ d: GlanceData) -> Bool { !d.built.sports.contains { $0.seconds > 0 } }
     @MainActor static func zonesWaiting(_ d: GlanceData, _ store: Store) -> Bool { d.tests.isEmpty && store.zones == nil }
     static func raceHasMore(_ d: GlanceData) -> Bool { !d.race.legs.isEmpty || !d.race.course.isEmpty || !d.race.sims.isEmpty }
 
@@ -141,7 +145,7 @@ struct SeasonParts: View {
 
     private func builtCard(_ d: GlanceData) -> some View {
         GlanceCard(title: "How the plan is built", id: "glance-built") {
-            ForEach(d.built, id: \.0) { row in NameFigure(name: row.0, figure: row.1) }
+            ForEach(d.builtRows, id: \.0) { row in NameFigure(name: row.0, figure: row.1) }
         }
     }
 
@@ -212,28 +216,36 @@ struct SeasonParts: View {
         }
     }
 
+    /* 2.53: hours, sessions and logged kilometres per sport — figures that grow; the shares in per cent are gone. */
     private func sportsCard(_ d: GlanceData) -> some View {
-        GlanceCard(title: "Where the hours went", id: "glance-sports") {
-                Text("The whole season so far, by sport: the hours done, their share, and the share the plan asked for.")
+        let sports = d.built.sports.filter { $0.seconds > 0 }
+        let all = max(sports.reduce(0) { $0 + $1.seconds }, 1)
+        return GlanceCard(title: "Where the hours went", id: "glance-sports") {
+                Text("The whole season so far, by sport: hours, sessions and the kilometres logged."
+                     + (d.built.extras > 0 ? " Extras that count as training are in the hours and kilometres." : ""))
                     .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                 GeometryReader { geo in
                     HStack(spacing: 1) {
-                        ForEach(d.shares.filter { $0.donePart > 0 }) { s in
-                            Rectangle().fill(GlanceData.colour(s.sport))
-                                .frame(width: max(1, (geo.size.width - CGFloat(d.shares.count)) * s.donePart))
+                        ForEach(sports) { s in
+                            Rectangle().fill(Theme.sport(s.id))
+                                .frame(width: max(1, (geo.size.width - CGFloat(sports.count)) * CGFloat(s.seconds / all)))
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                 }
                 .frame(height: 9)
-                ForEach(d.shares) { s in
+                .accessibilityHidden(true)
+                ForEach(sports) { s in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        RoundedRectangle(cornerRadius: 2).fill(GlanceData.colour(s.sport)).frame(width: 10, height: 10)
-                        Text(GlanceData.sportName(s.sport)).font(.subheadline).foregroundStyle(Theme.text)
-                        Text(Glance.hours(s.done)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.text)
-                        Text("\(Int((s.donePart * 100).rounded())) % \u{00B7} plan \(Int((s.planPart * 100).rounded())) %")
+                        RoundedRectangle(cornerRadius: 2).fill(Theme.sport(s.id)).frame(width: 10, height: 10)
+                        Text(s.label).font(.subheadline).foregroundStyle(Theme.text)
+                        Text(Glance.hours(s.seconds)).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.text)
+                        Text(([s.sessions > 0 ? "\(s.sessions) session\(s.sessions == 1 ? "" : "s")" : nil,
+                               s.km > 0 ? LookBack.kmText(s.km) : nil] as [String?]).compactMap { $0 }.joined(separator: " \u{00B7} "))
                             .font(.caption).foregroundStyle(Theme.secondary).lineLimit(1).minimumScaleFactor(0.8)
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("glance-sport-\(s.id)")
                 }
         }
     }
@@ -329,23 +341,35 @@ struct GlanceChart: View {
         let top = max(data.weeks.map { max($0.planned, $0.doneAll) }.max() ?? 1, 1)
         VStack(alignment: .leading, spacing: 4) {
             Text("Hours, week by week").font(.headline).foregroundStyle(Theme.season)
+            // 2.53: the bars say nothing in numbers, so one line does: this week and this month.
+            if !data.weekLine.isEmpty {
+                Text(data.weekLine).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("glance-week-line")
+            }
             HStack(alignment: .bottom, spacing: compact ? 1.5 : 3) {
                 ForEach(data.weeks) { w in
+                    let away = data.awayWeeks.contains(w.monday)
                     VStack(spacing: 2) {
                         mark(w).frame(height: 13)
                         ZStack(alignment: .bottom) {
                             Color.clear.frame(height: h)
-                            VStack(spacing: 0) {
-                                ForEach(Glance.sportOrder.reversed(), id: \.self) { s in
-                                    if let sec = w.done[s], sec > 0 {
-                                        Rectangle().fill(GlanceData.colour(s)).frame(height: h * CGFloat(sec / top))
+                            if away {
+                                // A break week: one grey block (what was done in it, or a low stub), no outline of planned hours.
+                                Rectangle().fill(BreakLook.fill).frame(height: max(6, h * CGFloat(w.doneAll / top)))
+                            } else {
+                                VStack(spacing: 0) {
+                                    ForEach(Glance.sportOrder.reversed(), id: \.self) { s in
+                                        if let sec = w.done[s], sec > 0 {
+                                            Rectangle().fill(GlanceData.colour(s)).frame(height: h * CGFloat(sec / top))
+                                        }
                                     }
                                 }
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                    .strokeBorder(w.isNow(data.today) ? Theme.today : Theme.secondary.opacity(0.75),
+                                                  lineWidth: w.isNow(data.today) ? 2 : 1)
+                                    .frame(height: max(2, h * CGFloat(w.planned / top)))
                             }
-                            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                                .strokeBorder(w.isNow(data.today) ? Theme.today : Theme.secondary.opacity(0.75),
-                                              lineWidth: w.isNow(data.today) ? 2 : 1)
-                                .frame(height: max(2, h * CGFloat(w.planned / top)))
                         }
                         .frame(height: h)
                         RoundedRectangle(cornerRadius: 1).fill(data.phaseColour(w.phaseIndex)).frame(height: 4)
@@ -356,6 +380,9 @@ struct GlanceChart: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(data.chartWords)
             phaseNames
+            if let names = data.breakNames {
+                BreakKeyLine(names: names, words: "grey weeks, not counted", id: "glance-break")
+            }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
@@ -364,13 +391,12 @@ struct GlanceChart: View {
     }
 
     @ViewBuilder private func mark(_ w: Glance.Week) -> some View {
-        let size: CGFloat = compact ? 8 : 10
         if w.hasRace {
             Glyph(name: "icon-race", size: compact ? 9 : 12).foregroundStyle(Theme.sport("race"))
         } else if w.hasSim {
-            Text("S").font(.system(size: size, weight: .bold)).foregroundStyle(Theme.secondary)
+            Text("S").font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary).fixedSize()
         } else if w.isTest {
-            Text("T").font(.system(size: size, weight: .bold)).foregroundStyle(Theme.season)
+            Text("T").font(.caption2.weight(.bold)).foregroundStyle(Theme.season).fixedSize()
         } else {
             Color.clear
         }
@@ -382,7 +408,7 @@ struct GlanceChart: View {
             HStack(spacing: 0) {
                 ForEach(data.phases) { p in
                     Text(p.name)
-                        .font(compact ? .system(size: 9, weight: .bold) : .caption.weight(.bold))
+                        .font(compact ? .caption2.weight(.bold) : .caption.weight(.bold))
                         .foregroundStyle(p.colour)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .frame(width: geo.size.width * CGFloat(p.weeks) / total, alignment: .leading)
@@ -416,16 +442,21 @@ struct GlanceData {
     let phaseCount: Int
     let tiles: [Tile]
     let race: Race
-    let built: [(String, String)]
+    let builtRows: [(String, String)]
     let tests: [TestWeek]
     let rules: [(title: String, line: String)]
-    let shares: [Glance.Share]
+    /* 2.53: what was done per sport (hours, sessions, logged km), the Mondays of the break weeks, their names, and the chart's line in words. */
+    let built: LookBack.Built
+    let awayWeeks: Set<String>
+    let breakNames: String?
+    let weekLine: String
 
     func phaseColour(_ i: Int) -> Color { Theme.phase(i, of: phaseCount) }
 
     var chartWords: String {
         let done = weeks.filter { $0.doneAll > 0 }.count
         return "Hours for \(weeks.count) weeks: outline is planned, colour is done. \(done) weeks have something done."
+            + (breakNames.map { " Grey weeks are a break, not counted: \($0)." } ?? "")
     }
 
     static func colour(_ sport: String) -> Color { Theme.sport(sport == "other" ? "rest" : sport) }
@@ -437,10 +468,12 @@ struct GlanceData {
     private static let dayMonthFormat = Dates.formatter("dMMM")
     static func dayMonth(_ key: String) -> String { parseDayKey(key).map { dayMonthFormat.string(from: $0) } ?? key }
 
-    @MainActor static func make(_ store: Store) -> GlanceData? {
+    @MainActor static func make(_ store: Store, breaks: BreakInfo) -> GlanceData? {
         guard let view = store.view, let season = SeasonData.make(store) else { return nil }
         let today = store.today
-        let weeks = Glance.weeks(view.plan, view.mapping, weeks: season.weeks.map {
+        // 2.53: every count below runs on the plan with the sessions that passed in a break left out.
+        let counted = LookBack.counted(view.plan, breakDays: breaks.days)
+        let weeks = Glance.weeks(counted, view.mapping, weeks: season.weeks.map {
             Glance.WeekIn(number: $0.number, monday: $0.monday, phaseIndex: $0.phaseIndex, isEasy: $0.isEasy, isTest: $0.isTest)
         })
         let n = season.phases.count
@@ -467,12 +500,10 @@ struct GlanceData {
             tiles.append(Tile(id: "race", figure: days >= 0 ? "\(days)" : "\u{2014}",
                               label: days >= 0 ? (road.isRace ? "days to race" : "days to go") : "the race has been",
                               note: name + " \u{00B7} " + Dates.short(road.raceDay)))
-            let kept = road.plannedSoFar > 0 ? Int((road.doneSeconds / road.plannedSoFar * 100).rounded()) : nil
             tiles.append(Tile(id: "done", figure: Glance.hours(road.doneSeconds),
-                              label: "done of " + Glance.hours(road.plannedSoFar) + " planned so far",
-                              note: kept.map { "\($0) % done" } ?? ""))
+                              label: "done of " + Glance.hours(road.plannedSoFar) + " planned so far", note: ""))
         }
-        let keys = Glance.keys(view.plan, today: today)
+        let keys = LookBack.keys(view.plan, today: today, breakDays: breaks.days)
         let anyKey = view.plan.contains { $0.isKey }
         tiles.append(Tile(id: "key", figure: anyKey ? "\(keys.done) of \(keys.due)" : "\u{2014}", label: "\u{2605} main sessions",
                           note: !anyKey ? "no \u{2605} in this plan" : keys.missed == 0 ? "none missed" : "\(keys.missed) missed"))
@@ -524,8 +555,23 @@ struct GlanceData {
 
         let tests = weeks.filter(\.isTest).map { TestWeek(number: $0.number, past: $0.monday <= today) }
 
+        let away = Set(weeks.map(\.monday).filter { LookBack.isBreakWeek($0, breakDays: breaks.days) })
+        let names = away.isEmpty ? nil : (weeks.first.flatMap { breaks.names(from: $0.monday, to: today) })
+
+        // The chart in words: this week as Today's week line counts it (planned left out when the week holds break days), and this month's hours done.
+        let monday = PlanView.weekStart(today), month = PlanOverview.month(of: today)
+        let week = WeekSoFar.line(plan: view.plan, mapping: view.mapping, today: today)
+        let weekHasBreak = (0..<7).contains { breaks.days.contains(PlanView.addDays(monday, $0)) }
+        let monthDone = PlanOverview.hours(view.plan, view.mapping, from: PlanOverview.firstDay(month), to: PlanOverview.lastDay(month)).done
+        var line = ""
+        if week.planned > 0 || week.done > 0 {
+            line = "This week " + LookBack.time(week.done) + (weekHasBreak || week.planned <= 0 ? "" : " of " + LookBack.time(week.planned))
+                + " \u{00B7} " + ProgressNav.monthName(month) + " " + LookBack.time(monthDone)
+        }
+
         return GlanceData(today: today, weeks: weeks, phases: phases, phaseCount: n, tiles: tiles, race: race,
-                          built: builtRows, tests: tests, rules: Glance.rules(restDay: built.restDay),
-                          shares: Glance.shares(view.plan, view.mapping, today: today))
+                          builtRows: builtRows, tests: tests, rules: Glance.rules(restDay: built.restDay),
+                          built: LookBack.built(view.plan, extras: view.extras, mapping: view.mapping, today: today, breakDays: breaks.days),
+                          awayWeeks: away, breakNames: names, weekLine: line)
     }
 }

@@ -116,13 +116,13 @@ struct TrainingLoadCard: View {
     }
 
     private func label(_ s: BodyLoad.Summary) -> String {
-        guard reader.shown else { return "Training load. No load yet. Opens the last 12 weeks." }
-        return "Training load \(BodyPage.grouped(s.acute)) 7 days. \(BodyLoad.ratioLine(s)). \(s.word ?? ""). Opens the last 12 weeks."
+        guard reader.shown else { return "Garmin load. No load yet. Opens the last 12 weeks." }
+        return "Garmin load \(BodyPage.grouped(s.acute)) 7 days. \(BodyLoad.ratioLine(s)). \(s.word ?? ""). Opens the last 12 weeks."
     }
 
     private func face(_ s: BodyLoad.Summary) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("TRAINING LOAD").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(hue.accent)
+            Text("GARMIN LOAD").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(hue.accent)
                 .lineLimit(1).minimumScaleFactor(0.8)
             if reader.shown {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -211,7 +211,7 @@ struct TrainingLoadSheet: View {
                 .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 12)
             }
             .background(hue.tile.ignoresSafeArea())
-            .navigationTitle("Training load")
+            .navigationTitle("Garmin load")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

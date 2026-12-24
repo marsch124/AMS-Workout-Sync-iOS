@@ -2,20 +2,38 @@ import SwiftUI
 import WorkoutCore
 
 /*
- * Month in review (his pick 32, round 28): a card on Progress for the month
- * that has just ended, shown from the 1st, and any earlier month through
- * "Earlier months". Hours and sessions done of planned, the hours per sport,
- * the longest session, plan followed (the same figure the Plan page shows),
- * and how he felt as a count per word. Worked out each time; nothing stored.
+ * Month in review (his pick 32, round 28): a card on Progress for a month, and
+ * any earlier month through "Earlier months". Sessions and hours done, the
+ * hours per sport, the longest session, and how he felt as a count per word.
+ * Worked out each time; nothing stored.
+ *
+ * 2.53: the month that is still running is here too ("December so far"); it
+ * was only shown once it was over. No per cent: the tile "Plan followed" is
+ * "Days trained". Break days are left out of what was planned and named
+ * ("22 days ill, not counted"); the extras that count as training are said
+ * beside the hours. The counts are Core's LookBack.month.
  */
 struct MonthReviewCard: View {
     let plan: [Workout]
+    let extras: [ExtraSummary]
     let mapping: Mapping
     let today: String
     let feel: FeelLog
     let zones: Zones?
     let tests: [TestResult]
-    var includingCurrent = false
+    let breaks: BreakInfo
+
+    /*
+     * The month the card opens on: the running month, once something in it was due or done; before that
+     * (the first day of a month) the month that has just ended. Nil before the plan has a month at all.
+     */
+    static func shownMonth(_ plan: [Workout], extras: [ExtraSummary], mapping: Mapping, today: String, breakDays: Set<String>) -> String? {
+        let months = MonthReview.months(plan, today: today, includingCurrent: true)
+        guard let newest = months.last else { return nil }
+        let m = LookBack.month(plan, extras: extras, mapping: mapping, month: newest, today: today, breakDays: breakDays)
+        if m.sessionsPlanned + m.sessionsDone + m.extras + m.breakDays > 0 || months.count == 1 { return newest }
+        return months.dropLast().last
+    }
 
     @State private var chosen: String?
     @State private var listing = false
@@ -23,24 +41,31 @@ struct MonthReviewCard: View {
     @State private var sharing: SharePayload?
 
     var body: some View {
-        let months = MonthReview.months(plan, today: today, includingCurrent: includingCurrent)
-        if let newest = months.last {
+        let months = MonthReview.months(plan, today: today, includingCurrent: true)
+        if let newest = Self.shownMonth(plan, extras: extras, mapping: mapping, today: today, breakDays: breaks.days) {
             let month = (chosen.flatMap { months.contains($0) ? $0 : nil }) ?? newest
             let f = MonthReview.facts(plan, mapping, month: month, today: today, feel: feel)
+            let m = LookBack.month(plan, extras: extras, mapping: mapping, month: month, today: today, breakDays: breaks.days)
+            let from = PlanOverview.firstDay(month), to = PlanOverview.lastDay(month)
+            let away = breaks.away(from: from, to: to)
+            let soFar = m.running ? " so far" : ""
             VStack(alignment: .leading, spacing: 8) {
-                head(f, newest: month == newest)
+                head(f, running: m.running, newest: month == newest)
                 ProgTileGrid {
-                    ProgTile(name: "Hours", id: "month-hours") {
-                        ProgFigure(figure: formatDuration(f.hours.done))
-                        ProgNote(text: "done of \(formatDuration(f.hours.planned)) planned")
-                    }
                     ProgTile(name: "Sessions", id: "month-sessions") {
-                        ProgFigure(figure: "\(f.sessionsDone)")
-                        ProgNote(text: "done of \(f.sessionsPlanned) planned")
+                        ProgFigure(figure: "\(m.sessionsDone)")
+                        ProgNote(text: "done of \(m.sessionsPlanned) planned" + soFar)
                     }
-                    ProgTile(name: "Plan followed", id: "month-followed") {
-                        ProgFigure(figure: f.followed.percent.map { "\($0)" } ?? "—", unit: f.followed.percent == nil ? "" : "%")
-                        ProgNote(text: "\(f.followed.done) of \(f.followed.due) sessions, as on the Plan page")
+                    ProgTile(name: "Hours", id: "month-hours") {
+                        ProgFigure(figure: LookBack.time(m.doneSeconds))
+                        ProgNote(text: "done of \(LookBack.time(m.plannedSeconds)) planned" + soFar)
+                        if m.extras > 0 {
+                            ProgNote(text: "+ \(LookBack.time(m.extraSeconds)) in \(m.extras) extra\(m.extras == 1 ? "" : "s") that count\(m.extras == 1 ? "s" : "")")
+                        }
+                    }
+                    ProgTile(name: "Days trained", id: "month-days") {
+                        ProgFigure(figure: "\(m.daysTrained)", unit: m.daysTrained == 1 ? "day" : "days")
+                        ProgNote(text: LookBack.breakDaysWords(m.breakDays, away: away).map { $0 + ", not counted" } ?? "with a session done")
                     }
                     ProgTile(name: "Longest session", id: "month-longest") {
                         if let l = f.longest {
@@ -52,11 +77,16 @@ struct MonthReviewCard: View {
                         }
                     }
                 }
-                if !f.sports.isEmpty { sports(f) }
+                // Hours per sport, counted from the same sessions as the tiles above (the break left out; so far only what was due).
+                let bySport = PlanOverview.bySport(LookBack.monthPlan(plan, month: month, today: today, breakDays: breaks.days), mapping, from: from, to: to)
+                if !bySport.isEmpty { sports(bySport) }
                 felt(f)
-                Text(MonthReview.closing(f, day: Dates.short))
+                Text(LookBack.monthLine(m, away: away) + ". " + MonthReview.longestWords(f, day: Dates.short))
                     .font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("month-closing")
+                if m.breakDays > 0, let names = breaks.names(from: from, to: to) {
+                    BreakKeyLine(names: names, id: "month-break")
+                }
                 actions(months: months, month: month, newest: newest)
                 if listing { earlier(months: months, month: month) }
             }
@@ -65,8 +95,8 @@ struct MonthReviewCard: View {
             .sheet(isPresented: $asking) {
                 MonthReportPage(month: month, make: {
                     asking = false
-                    let url = MonthReportMaker.make(plan: plan, mapping: mapping, month: month, today: today, feel: feel,
-                                                    zones: zones, tests: tests)
+                    let url = MonthReportMaker.make(plan: plan, extras: extras, mapping: mapping, month: month, today: today, feel: feel,
+                                                    zones: zones, tests: tests, breaks: breaks)
                     if let url { sharing = SharePayload(items: [url]) }
                 }, cancel: { asking = false })
             }
@@ -74,9 +104,10 @@ struct MonthReviewCard: View {
         }
     }
 
-    private func head(_ f: MonthReview.Facts, newest: Bool) -> some View {
+    private func head(_ f: MonthReview.Facts, running: Bool, newest: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(newest ? "MONTH IN REVIEW" : "AN EARLIER MONTH").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
+            Text(running ? "THIS MONTH SO FAR" : (newest ? "MONTH IN REVIEW" : "AN EARLIER MONTH")).font(.caption.weight(.bold)).tracking(1).opacity(0.85)
+                .accessibilityIdentifier("month-review-kind")
             Text(MonthReview.name(f.month)).font(.largeTitle.weight(.bold))
                 .accessibilityIdentifier("month-review-title")
         }
@@ -87,10 +118,10 @@ struct MonthReviewCard: View {
     }
 
     /* Hours per sport: its name and figure side by side, a slim bar under. */
-    private func sports(_ f: MonthReview.Facts) -> some View {
+    private func sports(_ list: [PlanOverview.SportHours]) -> some View {
         ProgTile(name: "Hours per sport", id: "month-sports") {
             VStack(alignment: .leading, spacing: 7) {
-                ForEach(f.sports) { s in
+                ForEach(list) { s in
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(s.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)

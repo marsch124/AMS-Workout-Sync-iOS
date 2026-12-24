@@ -355,17 +355,25 @@ public enum LookBack {
         public let breakDays: Int
     }
 
+    /*
+     * The sessions a month counts: those in the month, the break left out, and —
+     * while the month still runs — only what was due before today or is already
+     * done. The month's tiles and its hours per sport are both counted from these.
+     */
+    public static func monthPlan(_ plan: [Workout], month: String, today: String, breakDays: Set<String>) -> [Workout] {
+        let from = PlanOverview.firstDay(month), to = PlanOverview.lastDay(month)
+        return counted(plan, breakDays: breakDays)
+            .filter { isSession($0) && $0.dayKey >= from && $0.dayKey <= to && ($0.dayKey < today || isDone($0)) }
+    }
+
     public static func month(_ plan: [Workout], extras: [ExtraSummary], mapping: Mapping, month: String, today: String,
                              breakDays: Set<String>) -> Month {
         let from = PlanOverview.firstDay(month), to = PlanOverview.lastDay(month)
-        let running = today >= from && today <= to
-        let inMonth = counted(plan, breakDays: breakDays).filter { isSession($0) && $0.dayKey >= from && $0.dayKey <= to }
-        // So far: what was due before today, and anything already done.
-        let due = inMonth.filter { $0.dayKey < today || isDone($0) }
-        let doneOnes = inMonth.filter(isDone)
+        let due = monthPlan(plan, month: month, today: today, breakDays: breakDays)
+        let doneOnes = due.filter(isDone)
         let mine = extras.filter { $0.isTraining && $0.dayKey >= from && $0.dayKey <= min(to, today) }
         let days = Set(doneOnes.map(\.dayKey)).union(mine.map(\.dayKey))
-        return Month(month: month, running: running, sessionsDone: doneOnes.count, sessionsPlanned: due.count,
+        return Month(month: month, running: today >= from && today <= to, sessionsDone: doneOnes.count, sessionsPlanned: due.count,
                      doneSeconds: doneOnes.reduce(0) { $0 + seconds($1, mapping) },
                      plannedSeconds: due.reduce(0) { $0 + (Plan.plannedSeconds($1, mapping) ?? 0) },
                      extras: mine.count, extraSeconds: mine.reduce(0) { $0 + $1.seconds },

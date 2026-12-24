@@ -60,17 +60,29 @@ enum MonthReportMaker {
     static let page = CGSize(width: 595, height: 842)   // A4 in points
     static let linesPerPage = 40
 
-    static func make(plan: [Workout], mapping: Mapping, month: String, today: String, feel: FeelLog,
-                     zones: Zones?, tests: [TestResult]) -> URL? {
+    /* 2.53: no per cent on the paper either; break days are left out of what was planned and named, the extras that count are said. */
+    static func make(plan: [Workout], extras: [ExtraSummary], mapping: Mapping, month: String, today: String, feel: FeelLog,
+                     zones: Zones?, tests: [TestResult], breaks: BreakInfo) -> URL? {
         let facts = MonthReview.facts(plan, mapping, month: month, today: today, feel: feel)
-        let weeks = MonthReport.weeks(plan, mapping, month: month)
+        let counted = LookBack.monthPlan(plan, month: month, today: today, breakDays: breaks.days)
+        let look = LookBack.month(plan, extras: extras, mapping: mapping, month: month, today: today, breakDays: breaks.days)
+        let weeks = MonthReport.weeks(counted, mapping, month: month)
         let lines = MonthReport.lines(plan, mapping, month: month)
         let days = MonthReport.feelDays(feel, month: month)
         let chunks = stride(from: 0, to: max(lines.count, 1), by: linesPerPage).map { Array(lines[$0..<min($0 + linesPerPage, lines.count)]) }
 
-        var pages: [AnyView] = [AnyView(ReportPageOne(facts: facts, weeks: weeks, tests: tests, zones: zones, today: today))]
+        let from = PlanOverview.firstDay(month), to = PlanOverview.lastDay(month)
+        let sports = PlanOverview.bySport(counted, mapping, from: from, to: to)
+        var pages: [AnyView] = [AnyView(ReportPageOne(facts: facts, look: look, away: breaks.away(from: from, to: to),
+                                                      breakNames: look.breakDays > 0 ? breaks.names(from: from, to: to) : nil,
+                                                      sports: sports, weeks: weeks, tests: tests, zones: zones, today: today))]
+        // A session that passed on a break day says the break's word in the Done column, not a dash.
+        var breakWords: [String: String] = [:]
+        for l in lines where l.done == nil && !l.missed {
+            if let b = Breaks253.breakOn(l.dayKey, in: breaks.list, today: today) { breakWords[l.key] = b.kind.word }
+        }
         for (i, chunk) in chunks.enumerated() {
-            pages.append(AnyView(ReportPageTwo(month: month, days: i == 0 ? days : [], lines: chunk, first: i == 0)))
+            pages.append(AnyView(ReportPageTwo(month: month, days: i == 0 ? days : [], lines: chunk, first: i == 0, breakWords: breakWords)))
         }
 
         let name = "Training report \(MonthReview.name(month)).pdf"
@@ -125,6 +137,10 @@ private struct SectionTitle: View {
 
 private struct ReportPageOne: View {
     let facts: MonthReview.Facts
+    let look: LookBack.Month
+    let away: String
+    let breakNames: String?
+    let sports: [PlanOverview.SportHours]
     let weeks: [MonthReport.WeekRow]
     let tests: [TestResult]
     let zones: Zones?
@@ -133,18 +149,20 @@ private struct ReportPageOne: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             ReportHead(title: MonthReview.name(facts.month),
-                       line: MonthReview.closing(facts, day: Dates.short))
+                       line: LookBack.monthLine(look, away: away) + ". " + MonthReview.longestWords(facts, day: Dates.short)
+                        + (breakNames.map { " Not counted: \($0)." } ?? ""))
             SectionTitle("The month")
             HStack(alignment: .top, spacing: 18) {
-                fact("Hours done", formatDuration(facts.hours.done), "of \(formatDuration(facts.hours.planned)) planned")
-                fact("Sessions done", "\(facts.sessionsDone)", "of \(facts.sessionsPlanned) planned")
-                fact("Plan followed", facts.followed.percent.map { "\($0) %" } ?? "—", "\(facts.followed.done) of \(facts.followed.due) planned")
+                fact("Sessions done", "\(look.sessionsDone)", "of \(look.sessionsPlanned) planned" + (look.running ? " so far" : ""))
+                fact("Hours done", LookBack.time(look.doneSeconds), "of \(LookBack.time(look.plannedSeconds)) planned"
+                     + (look.extras > 0 ? ", + \(LookBack.time(look.extraSeconds)) extras" : ""))
+                fact("Days trained", "\(look.daysTrained)", LookBack.breakDaysWords(look.breakDays, away: away).map { $0 + ", not counted" } ?? "with a session done")
                 fact("Longest session", facts.longest.map { formatDuration($0.seconds) } ?? "—",
                      facts.longest.map { "\($0.sport), \(Dates.short($0.dayKey))" } ?? "")
             }
-            if !facts.sports.isEmpty {
+            if !sports.isEmpty {
                 SectionTitle("Hours per sport")
-                ForEach(facts.sports) { s in
+                ForEach(sports) { s in
                     HStack(spacing: 6) {
                         Text(s.label).frame(width: 80, alignment: .leading)
                         Text("\(formatDuration(s.hours.done)) of \(formatDuration(s.hours.planned))").foregroundStyle(Paper.grey)
@@ -273,6 +291,8 @@ private struct ReportPageTwo: View {
     let days: [(day: String, feel: Feel?)]
     let lines: [MonthReport.Line]
     let first: Bool
+    /* 2.53: by session key, the word of the break a session passed in ("Ill"). */
+    var breakWords: [String: String] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -312,7 +332,7 @@ private struct ReportPageTwo: View {
                     Text(l.sport).frame(width: 50, alignment: .leading)
                     Text(l.title.isEmpty ? "—" : l.title).frame(maxWidth: .infinity, alignment: .leading)
                     Text(l.planned.map(formatDuration) ?? "—").frame(width: 56, alignment: .leading)
-                    Text(l.missed ? "Missed" : (l.done.map(formatDuration) ?? "—")).frame(width: 56, alignment: .leading)
+                    Text(l.missed ? "Missed" : (l.done.map(formatDuration) ?? breakWords[l.key] ?? "—")).frame(width: 56, alignment: .leading)
                     Text(l.hard.map { "\($0)" } ?? "—").frame(width: 56, alignment: .leading)
                 }
                 .font(.caption2).foregroundStyle(Paper.ink).lineLimit(1).minimumScaleFactor(0.7)

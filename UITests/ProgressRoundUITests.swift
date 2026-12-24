@@ -26,7 +26,7 @@ final class ProgressRoundUITests: XCTestCase {
     func testMonthInReviewAndItsReportPage() {
         let app = launch("AMSWS_MONTH_REVIEW")
         XCTAssertTrue(element(app, "month-review").waitForExistence(timeout: 15), "no month in review")
-        XCTAssertTrue(element(app, "month-followed").exists)
+        XCTAssertTrue(element(app, "month-days").exists)   // 2.53: "Plan followed" with its per cent is "Days trained"
         let report = app.buttons["report-pdf"]
         XCTAssertTrue(report.exists, "no Report as PDF button")
         report.tap()
@@ -54,6 +54,7 @@ final class ProgressRoundUITests: XCTestCase {
     func testSteadyWeeks() {
         let app = launch("AMSWS_STEADY")
         XCTAssertTrue(element(app, "steady-weeks").waitForExistence(timeout: 15), "no steady weeks")
-        XCTAssertTrue(element(app, "steady-square-12").exists, "twelve squares expected")
+        // 2.53: one square per week since the plan began, twelve at most (weeks before the plan have none).
+        XCTAssertTrue(element(app, "steady-square-1").exists, "no square for a week")
     }
 }
