@@ -525,7 +525,7 @@ final class Store: ObservableObject {
     }
 
     /* The watch brought this session back into the lighter days, and that change still stands (GarminMark.bringBack). */
-    private func broughtBack(_ key: String) -> Bool {
+    func broughtBack(_ key: String) -> Bool {
         guard canChangePlan, let book else { return false }
         return book.changes.contains { $0.id == GarminMark.backID(key) && !$0.undone } && book.canUndo(GarminMark.backID(key))
     }

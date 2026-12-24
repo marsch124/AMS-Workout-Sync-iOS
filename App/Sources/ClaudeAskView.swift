@@ -65,8 +65,10 @@ final class ClaudeAskModel: ObservableObject {
      */
     private func send(_ question: String, plan: ClaudeAskPlan) async {
         let client = ClaudeClient.shared
-        let health = ClaudeAsk.healthLines(CoachBreak253Now.coachLines())
+        // Fix round 3 (finding 8): the illness record goes only while the app has him ill, resting or coming
+        // back, as the page says. (Before: an illness break of the last 30 days went with every question.)
         let pointer = CoachBreak253Now.needsDoctorLine()
+        let health = pointer ? ClaudeAsk.healthLines(CoachBreak253Now.coachLines()) : []
         let request = ClaudeAsk.request(question: question, plan: plan, health: health)
         busy = true
         let result = await client.run(kind: "ask", label: "Answered a question", detail: String(question.prefix(80)),

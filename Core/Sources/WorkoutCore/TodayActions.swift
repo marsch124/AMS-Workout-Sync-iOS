@@ -57,7 +57,7 @@ public enum TodayActions {
 
     /* The detail of a "not done after all" that turned the session back into the rest day it was (lighter days). */
     public static let restAgainDetail = "rest again"
-    public static let restAgainWords = "that day is a rest day again"
+    public static let restAgainWords = "it is rest again \u{00B7} to bring it back: Settings \u{203A} Changes to the plan"
 
     // MARK: the list
 

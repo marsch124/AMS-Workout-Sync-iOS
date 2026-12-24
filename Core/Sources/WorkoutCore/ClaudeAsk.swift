@@ -57,7 +57,7 @@ public enum ClaudeAsk {
                                   "What does this week\u{2019}s easy week change?",
                                   "Can I move Saturday\u{2019}s long run to Sunday?"]
 
-    public static let sentWords = "Your question, this week and the next two weeks of the plan (day, sport, minutes, effort), the phase, the rule book\u{2019}s limits in words, and the names of your zones \u{2014} no figures, no names, no notes. \(ClaudeCoach.sentWhenIll) A question about illness or pain is not sent: the app answers it with the doctor line."
+    public static let sentWords = "Your question, this week and the next two weeks of the plan (day, sport, minutes, effort), the phase, the rule book\u{2019}s limits in words, and the names of your zones \u{2014} no figures, no names, no notes. \(ClaudeCoach.sentWhenIll) A question in which the app finds illness or pain is not sent: the app answers it with the doctor line. It knows the usual words, not every way of saying them."
     public static let costWords = "It counts toward the 12 US dollars a month."
     public static let didNotPass = "Claude\u{2019}s answer did not pass the app\u{2019}s check \u{2014} nothing shown."
     public static let nothingCame = "No answer came back. Try again in a minute."

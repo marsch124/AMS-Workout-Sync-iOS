@@ -389,7 +389,9 @@ struct SessionView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(store.planLivesHere ? "Its logged time, distance, effort and heart rate are removed. Your note stays."
+            // Fix round 3 (finding 3): a session the watch brought back turns into rest again, and the question says so.
+            Text(store.broughtBack(key) ? "It came back because your watch recorded it. Not done after all makes it rest again. To correct a number, use Log details instead."
+                 : store.planLivesHere ? "Its logged time, distance, effort and heart rate are removed. Your note stays."
                                      : "Its logged time, distance, effort, heart rate and note are removed.")
         }
         #if DEBUG

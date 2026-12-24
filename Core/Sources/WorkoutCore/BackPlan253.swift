@@ -527,12 +527,13 @@ public enum BackPlan253 {
      * made is never made again, also when he took it back. Fix round 2 (second reviewer, finding 6): that
      * left the day he REALLY came back with nothing and no button. Example (invented): last session
      * 12 Dec, he opens the app on 21 Dec (lighter days made), takes them back on 22 Dec, trains on 25 Dec.
-     *   · He took the newest set of these days away back, and his first session back is later than the
-     *     day that set was made: a new return. Its own set, named with the first day back
-     *     ("away|12 Dec|back25 Dec"), made by itself like any first one.
-     *   · He took it back and the same return still runs: never by itself again, but offered — a fresh
-     *     name ("…|again1", "…|again2") that only his tap on "Make the days lighter now" makes.
-     *   · The newest set still stands: that name (it is in the change list, so nothing is due).
+     *   · He took the newest set of these days away back: never by itself again, whenever he trains,
+     *     but offered — a fresh name ("…|again1", "…|again2") that only his tap on "Make the days
+     *     lighter now" makes. One Undo holds (fix round 3).
+     *   · The newest set ran out while he was still away and he never took it back: his first session
+     *     back gets its own set, named with that day ("away|12 Dec|back5 Jan"), made by itself.
+     *   · The newest set still stands, or it covered his return: that name (it is in the change list,
+     *     so nothing is due).
      */
     static func awayName(_ r: Return253, _ facts: BackFacts253, today: String) -> (key: String, offered: Bool) {
         let base = "away|" + r.lastBefore
@@ -541,9 +542,22 @@ public enum BackPlan253 {
             let x = facts.madeOn[a] ?? "", y = facts.madeOn[b] ?? ""
             return x != y ? x < y : (a.count != b.count ? a.count < b.count : a < b)
         }) else { return (base, false) }
-        guard facts.takenBack(newest, today: today) else { return (newest, false) }
-        if let back = r.firstBack, back > (facts.madeOn[newest] ?? "") { return (base + "|back" + back, false) }
-        return (base + "|again\(family.count)", true)
+        // Fix round 3 (third reviewer, findings 1 and 2). ONE rule, three cases:
+        //   · he took the newest set back: his Undo holds. Never by itself again for these days away,
+        //     whenever he trains; only offered, under a fresh name his tap makes ("…|again1").
+        //     (Before: a first session one day after the set was made brought the lighter days back by
+        //     themselves, seconds after his Undo.)
+        //   · it ran out (no line on today or later), was never taken back, and his first session back
+        //     came after its last day: the app was opened while he was still away, and the day he really
+        //     returns had nothing. That return gets its own set ("…|back<day>"), made by itself and
+        //     scaled to the whole gap.
+        //   · otherwise it stands, or it covered his return: that name, so nothing is due.
+        if facts.takenBack(newest, today: today) { return (base + "|again\(family.count)", true) }
+        let ranOutOn = max(facts.standsUntil[newest] ?? "", facts.madeOn[newest] ?? "")
+        if !facts.tookBack.contains(newest), ranOutOn < today, let back = r.firstBack, back > ranOutOn {
+            return (base + "|back" + back, false)
+        }
+        return (newest, false)
     }
 
     // MARK: into the plan, and back out

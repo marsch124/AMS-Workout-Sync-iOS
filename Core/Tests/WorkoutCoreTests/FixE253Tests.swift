@@ -219,7 +219,7 @@ final class FixE253Tests: XCTestCase {
 
         // Today's line: on a day that is a rest day again there is no session to open.
         let line = TodayAction(day: made.day, kind: .notDone, subject: made.key, name: "Wed run", detail: TodayActions.restAgainDetail)
-        XCTAssertEqual(TodayActions.sentence(line, canUndo: false), "Marked not done: Wed run \u{00B7} that day is a rest day again")
+        XCTAssertEqual(TodayActions.sentence(line, canUndo: false), "Marked not done: Wed run \u{00B7} it is rest again \u{00B7} to bring it back: Settings \u{203A} Changes to the plan")
         let usual = TodayAction(day: made.day, kind: .notDone, subject: made.key, name: "Wed run")
         XCTAssertEqual(TodayActions.sentence(usual, canUndo: false), "Marked not done: Wed run \u{00B7} to mark it done again, open the session")
     }
@@ -315,7 +315,8 @@ final class FixE253Tests: XCTestCase {
         XCTAssertEqual(BackPlan253.offeredLine, "The coming days are as planned. One tap makes them lighter.")
     }
 
-    func testARealReturnAfterHisUndoGetsItsOwnLighterDays() throws {
+    /* Fix round 3 (finding 1): his Undo holds also when he trains afterwards — offered, never made by itself. */
+    func testAfterHisUndoASessionLaterStillOnlyOffers() throws {
         let made = try undoneLighterDays()
         var book = made.book
         // Four days later he really trains again: the first open session of that day, done.
@@ -325,18 +326,73 @@ final class FixE253Tests: XCTestCase {
         var e = LogEntry(); e.actualDuration = "35"
         try book.apply(QueuedEntry(workout: try XCTUnwrap(book.session(s.id)), entry: e, now: noon(s.day)), now: noon(s.day))
         let input = RuleBook.input(book: book, today: s.day)
-        let r = try XCTUnwrap(BackPlan253.returned(input))
-        XCTAssertEqual(r.firstBack, s.day)
-        // A later first day back than the one the undone set was made for: a set of its own, made by itself.
+        XCTAssertEqual(try XCTUnwrap(BackPlan253.returned(input)).firstBack, s.day)
         let set = try XCTUnwrap(BackPlan253.due(input, facts: BackPlan253.facts(book)))
         XCTAssertEqual(set.kind, .away)
-        XCTAssertFalse(set.offered)
-        XCTAssertEqual(set.key, made.first.key + "|back" + s.day)
-        XCTAssertNotEqual(set.key, made.first.key)
+        XCTAssertTrue(set.offered, "the lighter days he took back came again by themselves")
+        XCTAssertEqual(set.key, made.first.key + "|again1")
         XCTAssertFalse(set.moves.isEmpty)
-        XCTAssertFalse(try BackPlan253.apply(set, input: input, to: &book, now: noon(s.day)).isEmpty)
-        XCTAssertEqual(BackPlan253.standing(book, today: s.day), [set.key])
-        // Made once: the day after, nothing more.
-        XCTAssertNil(BackPlan253.due(RuleBook.input(book: book, today: PlanView.addDays(s.day, 1)), facts: BackPlan253.facts(book)))
+    }
+
+    /* Fix round 3 (finding 1, the reviewer's case): made while away, first session the day after, Undo that day → only offered. */
+    func testUndoOnTheDayOfHisFirstSessionHolds() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures/plan", withExtension: "xlsx"))
+        var book = try PlanImport.read(try Data(contentsOf: url), fileName: "plan.xlsx", today: "2026-09-16").book
+        let first = try XCTUnwrap(RuleBook.input(book: book, today: "2026-09-16").sessions.filter { $0.counts }.min { $0.day < $1.day })
+        var e = LogEntry(); e.actualDuration = "40"
+        try book.apply(QueuedEntry(workout: try XCTUnwrap(book.session(first.id)), entry: e, now: noon(first.day)), now: noon(first.day))
+        let made = PlanView.addDays(first.day, 6)
+        let set = try XCTUnwrap(BackPlan253.due(RuleBook.input(book: book, today: made), facts: BackPlan253.facts(book)))
+        try BackPlan253.apply(set, input: RuleBook.input(book: book, today: made), to: &book, now: noon(made))
+        // The day after: his first session back, then his Undo.
+        let day = PlanView.addDays(made, 1)
+        let s = try XCTUnwrap(RuleBook.input(book: book, today: day).sessions
+            .filter { $0.day >= day && $0.counts && $0.status == .open && BackPlan253.sessionSports.contains($0.sport) }.min { $0.day < $1.day })
+        var back = LogEntry(); back.actualDuration = "30"
+        try book.apply(QueuedEntry(workout: try XCTUnwrap(book.session(s.id)), entry: back, now: noon(s.day)), now: noon(s.day))
+        XCTAssertGreaterThan(BackPlan253.undo([set.key], in: &book, from: s.day, now: noon(s.day)).undone, 0)
+        for today in [s.day, PlanView.addDays(s.day, 1)] {
+            if let again = BackPlan253.due(RuleBook.input(book: book, today: today), facts: BackPlan253.facts(book)) {
+                XCTAssertTrue(again.offered, "made again by itself on \(today), after his Undo")
+                XCTAssertEqual(again.key, set.key + "|again1")
+            }
+        }
+    }
+
+    /*
+     * Fix round 3 (finding 2): the lighter days ran out while he was still away; the day he really returns gets
+     * its own. Invented days: last session 9 Sep, app opened 15 Sep (lighter days 15–21 Sep), first session 1 Oct.
+     */
+    func testLighterDaysThatRanOutWhileAwayComeAgainOnHisReturn() {
+        var facts = BackFacts253()
+        facts.applied = ["away|2026-09-09"]
+        facts.madeOn = ["away|2026-09-09": "2026-09-15"]
+        facts.standsUntil = ["away|2026-09-09": "2026-09-21"]
+        func name(_ firstBack: String?, _ today: String, _ f: BackFacts253) -> (key: String, offered: Bool) {
+            BackPlan253.awayName(Return253(lastBefore: "2026-09-09", firstBack: firstBack, gapDays: 21, gapTo: "2026-09-30"), f, today: today)
+        }
+        // While they stand, and still away after they ran out: the same name, so nothing is due.
+        XCTAssertEqual(name(nil, "2026-09-18", facts).key, "away|2026-09-09")
+        XCTAssertEqual(name(nil, "2026-09-25", facts).key, "away|2026-09-09")
+        // His first session back, after they ran out: a set of its own, made by itself.
+        let own = name("2026-10-01", "2026-10-01", facts)
+        XCTAssertEqual(own.key, "away|2026-09-09|back2026-10-01")
+        XCTAssertFalse(own.offered)
+        // Once that one is made it stands, and after it has run out too nothing more comes for this return.
+        facts.applied.insert(own.key); facts.madeOn[own.key] = "2026-10-01"; facts.standsUntil[own.key] = "2026-10-14"
+        XCTAssertEqual(name("2026-10-01", "2026-10-02", facts).key, own.key)
+        XCTAssertEqual(name("2026-10-01", "2026-10-20", facts).key, own.key)
+        // A set that covered his return (first session on one of its days) never makes a second one when it ends.
+        var covered = BackFacts253()
+        covered.applied = ["away|2026-09-09"]
+        covered.madeOn = ["away|2026-09-09": "2026-09-15"]
+        covered.standsUntil = ["away|2026-09-09": "2026-09-21"]
+        XCTAssertEqual(name("2026-09-16", "2026-09-22", covered).key, "away|2026-09-09")
+        XCTAssertEqual(name("2026-09-21", "2026-09-23", covered).key, "away|2026-09-09")
+        // And his Undo always wins over all of this: taken back → only offered, whenever he trains.
+        covered.tookBack = ["away|2026-09-09"]; covered.standsUntil["away|2026-09-09"] = "2026-09-16"
+        let again = name("2026-10-01", "2026-10-01", covered)
+        XCTAssertEqual(again.key, "away|2026-09-09|again1")
+        XCTAssertTrue(again.offered)
     }
 }
