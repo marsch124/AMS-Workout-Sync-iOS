@@ -149,24 +149,28 @@ public enum LookBack {
     public struct SoFar: Equatable {
         /* Done, every day (the figure named "Done"). */
         public let doneAll: Int
-        /* Before today, outside a break: planned, and how many of those were done. */
+        /*
+         * Outside a break: the sessions that have an outcome ("planned"), and how many of those were done.
+         * An outcome = done (whatever its day), or missed by the one rule (marked missed, or its day passed).
+         * So done + missed = planned, and done + doneInBreak = doneAll: the sentence under the figures can
+         * never show a number the figures do not (second fix round: "missed 5" stood beside "36 of 40").
+         */
         public let planned: Int, done: Int
         /* The figure named "Missed": the one rule above, outside a break. */
         public let missed: Int
-        /* On break days: done all the same, and passed (not counted anywhere). */
+        /* On break days: done all the same, and passed or marked missed there (not counted anywhere). */
         public let doneInBreak: Int, passedInBreak: Int
         public var any: Bool { planned + doneInBreak + passedInBreak > 0 || doneAll > 0 }
     }
 
     public static func soFar(_ plan: [Workout], today: String, breakDays: Set<String>) -> SoFar {
-        let past = plan.filter { isSession($0) && $0.dayKey < today }
-        let outside = past.filter { !breakDays.contains($0.dayKey) }
-        let inside = past.filter { breakDays.contains($0.dayKey) }
-        let doneOutside = outside.filter(isDone).count
-        let doneInside = plan.filter { isDone($0) && breakDays.contains($0.dayKey) }.count
-        return SoFar(doneAll: done(plan), planned: outside.count, done: doneOutside,
+        // One rule for both lines of the card: a session counts once it has an outcome — done, or missed.
+        let settled = plan.filter { isDone($0) || isMissed($0, today: today) }
+        let outside = settled.filter { !breakDays.contains($0.dayKey) }
+        let inside = settled.filter { breakDays.contains($0.dayKey) }
+        return SoFar(doneAll: done(plan), planned: outside.count, done: outside.filter(isDone).count,
                      missed: missed(plan, today: today, breakDays: breakDays),
-                     doneInBreak: doneInside, passedInBreak: inside.filter { !isDone($0) }.count)
+                     doneInBreak: inside.filter(isDone).count, passedInBreak: inside.filter { !isDone($0) }.count)
     }
 
     /* ★ sessions before today, the break left out; "missed" is the one Missed rule. */

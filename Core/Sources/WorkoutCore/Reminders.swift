@@ -140,6 +140,15 @@ public enum Reminders {
     /* The last notice comes on the evening after those days: the third, today counted as the first. */
     public static let lastAfterDays = 2
     public static let lastWords = "No more reminders until you open the app."
+    /*
+     * Second fix round: the notice names its device. Each device lays its own notices, so with the iPhone opened
+     * every day a Mac last opened on Monday says on Wednesday that ITS reminders have stopped — not all of them.
+     * `device` = "iPhone", "iPad" or "Mac" (the app's Device.word); without one, the plain sentence.
+     */
+    public static func lastWords(device: String?) -> String {
+        guard let device, !device.isEmpty else { return lastWords }
+        return "No more reminders on this \(device) until you open the app here."
+    }
     /* The longest any notice lies ahead. */
     public static var daysAhead: Int { max(eveningDaysAhead, sundayDaysAhead, 2, lastAfterDays + 1) }
 
@@ -218,7 +227,8 @@ public enum Reminders {
      * `quietDays`: days inside a break and rest days of an illness — never asked about the morning after.
      */
     public static func schedule(sessions: [ReminderSession], today: String, nowMinutes: Int,
-                                settings: ReminderSettings, paused: Bool, quietDays: Set<String> = []) -> [PlannedReminder] {
+                                settings: ReminderSettings, paused: Bool, quietDays: Set<String> = [],
+                                device: String? = nil) -> [PlannedReminder] {
         guard !paused, settings.anyOn else { return [] }
         var out: [PlannedReminder] = []
         func future(_ day: String, _ minutes: Int) -> Bool { day > today || (day == today && minutes > nowMinutes) }
@@ -269,10 +279,13 @@ public enum Reminders {
 
         // The app was not opened for two days: one last quiet notice, and only while the plan still has sessions
         // to remind him of. An opening before then lays everything again, so it never comes to one who opens the app.
+        // Only when a daily reminder is on (the evening one or the morning question): with the Sunday notice alone
+        // he would get this notice more often than a reminder.
         let lastDay = PlanView.addDays(today, lastAfterDays)
-        if !quietDays.contains(lastDay), sessions.contains(where: { !$0.isRest && !$0.done && !$0.missed && $0.dayKey >= lastDay }) {
+        if settings.eveningOn || settings.missedOn, !quietDays.contains(lastDay),
+           sessions.contains(where: { !$0.isRest && !$0.done && !$0.missed && $0.dayKey >= lastDay }) {
             out.append(PlannedReminder(id: idPrefix + "last-" + lastDay, kind: .last, day: lastDay, minutes: settings.eveningMinutes,
-                                       title: "Training", body: lastWords, actions: [], sessionKey: nil))
+                                       title: "Training", body: lastWords(device: device), actions: [], sessionKey: nil))
         }
         return out.sorted { ($0.day, $0.minutes, $0.id) < ($1.day, $1.minutes, $1.id) }
     }

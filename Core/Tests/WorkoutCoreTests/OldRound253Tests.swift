@@ -217,6 +217,14 @@ final class OldRound253Tests: XCTestCase {
                     if !sameMoments, w.results.isEmpty, ds[i].book.stamps["log:" + key] == nil { try log(&ds[i], key, t, watch(id)) }
                 case 6: let now = at(t); asOld(&ds[i], key) { _ = $0.takeBack(key, now: now) }
                 case 7: if !w.logged { try log(&ds[i], key, t) { $0.missed = true; $0.notes = "Ill" } }
+                case 8:
+                    // Second fix round: after "Not done after all" he saves the log form himself with the watch's
+                    // numbers in (a 2.53 device only) — now and then with an effort, which travels right after.
+                    let id = 5 + dice.roll(2), effort = dice.roll(2) == 0
+                    if !sameMoments, !ds[i].old, w.results[PlanBook.notDoneField] != nil {
+                        try log(&ds[i], key, t, watch(id))
+                        if effort { try log(&ds[i], key, t) { $0.rpe = "7" } }
+                    }
                 default: _ = meet(&ds[i], &cloud)
                 }
             }

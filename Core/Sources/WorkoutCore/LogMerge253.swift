@@ -54,7 +54,13 @@ import Foundation
  *     a third, older copy cannot bring those boxes back;
  *   - a mark a watch or a neighbour app made by itself never beats his own "Not done
  *     after all" or his Missed, however late it comes (a device that had not yet met
- *     iCloud may mark what he already took back elsewhere).
+ *     iCloud may mark what he already took back elsewhere);
+ *   - but a log he saved himself AFTER that "Not done after all" is his own hand and the
+ *     later word, also when it holds only the watch's numbers (the log form fills them
+ *     in): it stays done, with its numbers, on every device. It is known by the time
+ *     the taken-back mark was emptied, which only his own saving does — no watch and
+ *     no neighbour app ever marks a session he took back. A later "Not done after all"
+ *     still takes it back.
  */
 
 struct LogSide: Equatable {
@@ -85,6 +91,14 @@ struct LogSide: Equatable {
         let tick = time(PlanBook.tickedFromField)
         return results.keys.allSatisfy { time($0) <= tick } && own.allSatisfy { results[$0.key] != nil || $0.value <= tick }
     }
+    /*
+     * When he logged this session again himself after a "Not done after all": the time the taken-back mark
+     * was emptied. Only his own saving empties it (PlanBook.apply) — a watch or a neighbour app never marks
+     * a session he took back (NeighbourRules.openForATick, GarminMark.open). Nil when he never did.
+     */
+    var loggedAgain: Date? { emptied(PlanBook.notDoneField) }
+    /* He logged it again himself at or after `t`: what was taken back or emptied until then is answered by his own hand. */
+    func answers(_ t: Date) -> Bool { loggedAgain.map { $0 >= t } ?? false }
 }
 
 struct LogJoined: Equatable {
@@ -187,6 +201,18 @@ enum LogMerge {
     private static func refused(_ r: [String: ResultValue], _ mapping: Mapping) -> Bool {
         r[PlanBook.notDoneField] != nil || missed(r, mapping)
     }
+    /*
+     * A done log against his own no. True: the done log stands. False: his no stands. Nil: neither rule
+     * speaks (not such a pair, or a log with his own later typing in it) — the later log wins, as before.
+     *   - He saved the log himself at or after that very "Not done after all": it stands, whatever the two
+     *     marks say (a join can move a mark 1 ms on; the times of the taken-back mark itself are compared).
+     *   - Else a tick and nothing after it never beats his no, however late it comes.
+     */
+    private static func doneAgainstNo(_ d: LogSide, _ no: LogSide, _ mapping: Mapping) -> Bool? {
+        guard done(d.results, mapping), refused(no.results, mapping) else { return nil }
+        if no.results[PlanBook.notDoneField] != nil, d.answers(no.time(PlanBook.notDoneField)) { return true }
+        return d.tickOnly ? false : nil
+    }
     /* The time of a box both sides hold with the same value: the later — but his own hand's when the other side is a tick. */
     private static func sameValueTime(_ x: LogSide, _ y: LogSide, _ f: String) -> Date {
         let xTick = x.byTick(f), yTick = y.byTick(f)
@@ -238,8 +264,8 @@ enum LogMerge {
         // Not two done logs: the later log as a whole, as before 2.53.
         guard done(x.results, mapping), done(y.results, mapping) else {
             let xWins: Bool
-            if done(x.results, mapping), x.tickOnly, refused(y.results, mapping) { xWins = false }       // a tick never beats his own no
-            else if done(y.results, mapping), y.tickOnly, refused(x.results, mapping) { xWins = true }
+            if let stands = doneAgainstNo(x, y, mapping) { xWins = stands }
+            else if let stands = doneAgainstNo(y, x, mapping) { xWins = !stands }
             else { xWins = BookMerge.aWins(x.log, y.log, PlanBook.bytes(x.results), PlanBook.bytes(y.results)) }
             let win = xWins ? x : y, lose = xWins ? y : x
             out.results = win.results
@@ -274,11 +300,12 @@ enum LogMerge {
                 out.times[f] = xWins ? x.time(f) : y.time(f)
             // One side emptied it by hand: it stays empty against an older value, and against a value a tick
             // filled in, however late (a device that had not met iCloud may mark what he already put right).
-            // His own later typing still comes in.
+            // His own later typing still comes in — and so do the watch's numbers in a log he saved himself
+            // after a "Not done after all" that was as late as the emptying (that Undo emptied these boxes).
             case let (p?, nil):
-                if let gone = y.emptied(f), gone > x.time(f) || x.byTick(f) { out.times[f] = gone } else { out.results[f] = p; out.times[f] = x.time(f) }
+                if let gone = y.emptied(f), gone > x.time(f) || (x.byTick(f) && !x.answers(gone)) { out.times[f] = gone } else { out.results[f] = p; out.times[f] = x.time(f) }
             case let (nil, q?):
-                if let gone = x.emptied(f), gone > y.time(f) || y.byTick(f) { out.times[f] = gone } else { out.results[f] = q; out.times[f] = y.time(f) }
+                if let gone = x.emptied(f), gone > y.time(f) || (y.byTick(f) && !y.answers(gone)) { out.times[f] = gone } else { out.results[f] = q; out.times[f] = y.time(f) }
             default:
                 if let gone = later(x.emptied(f), y.emptied(f)) { out.times[f] = gone }
             }
@@ -328,6 +355,44 @@ extension PlanBook {
             }
         }
         LogMerge.write(joined, into: &stamps, key: key)
+    }
+}
+
+/*
+ * 2.53: the log form saves while the watch's numbers are in.
+ *
+ * A box counts as the watch's when it was written in the same moment as the watch's source. Saved as one
+ * entry, a number he corrected in the form (and his effort and note) would be written in that moment too,
+ * and the corrected number would count as the watch's: a later mark from the watch on another device could
+ * replace it, and a box he emptied elsewhere would keep it out.
+ *
+ * So the form hands in two entries, one right after the other: first the boxes that still hold exactly what
+ * the watch gave, with its source; then everything he changed or added. The second is written at a later
+ * time (a log's mark never stands still), so each of its boxes is his own hand.
+ */
+public enum LogHand253 {
+    /* The boxes a watch fills in. */
+    public static let watchBoxes = ["actualDuration", "actualDistance", "avgHr"]
+
+    /* The boxes of the form that still hold exactly what the watch filled in (the distance also in the watch's unit). */
+    public static func stillWatch(values: [String: String], watch: [String: String], unit: String, watchUnit: String?) -> Set<String> {
+        Set(watchBoxes.filter { id in
+            guard let w = watch[id], !w.isEmpty, values[id] == w else { return false }
+            return id != "actualDistance" || watchUnit == nil || unit == watchUnit
+        })
+    }
+
+    /*
+     * The entries to log, in order. `changes` = what the form changed (LogForm.changedOnly); `kept` = stillWatch.
+     * One entry when nothing but the watch's boxes changed; none of the watch's boxes kept: one entry, by hand, no source.
+     */
+    public static func entries(changes: [String: String], kept: Set<String>, distanceUnit: String, source: String) -> [LogEntry] {
+        let fromWatch = changes.filter { kept.contains($0.key) }
+        guard !fromWatch.isEmpty else { return [LogForm.entry(from: changes, distanceUnit: distanceUnit)] }
+        var first = LogForm.entry(from: fromWatch, distanceUnit: distanceUnit)
+        first.tickedFrom = source
+        let own = changes.filter { !kept.contains($0.key) }
+        return own.isEmpty ? [first] : [first, LogForm.entry(from: own, distanceUnit: distanceUnit)]
     }
 }
 

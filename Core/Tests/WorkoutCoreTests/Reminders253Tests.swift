@@ -50,7 +50,16 @@ final class Reminders253Tests: XCTestCase {
         XCTAssertEqual(one.first?.body, "No more reminders until you open the app.")
         XCTAssertEqual(one.first?.actions, [])
         XCTAssertEqual(Reminders.schedule(sessions: plan, today: "2026-03-02", nowMinutes: 600, settings: all, paused: false).last?.kind, .last)
-        XCTAssertEqual(last(plan, ReminderSettings(missedOn: true)).count, 1, "whichever reminder is on")
+        XCTAssertEqual(last(plan, ReminderSettings(missedOn: true)).count, 1, "the morning question alone: it stops too")
+        // Second fix round: the notice names the device it is laid on (each device lays its own) …
+        for (device, words) in [("iPhone", "No more reminders on this iPhone until you open the app here."),
+                                ("iPad", "No more reminders on this iPad until you open the app here."),
+                                ("Mac", "No more reminders on this Mac until you open the app here.")] {
+            let named = Reminders.schedule(sessions: plan, today: "2026-03-02", nowMinutes: 600, settings: all, paused: false, device: device)
+            XCTAssertEqual(named.filter { $0.kind == .last }.map(\.body), [words])
+        }
+        // … and it is not laid when only the Sunday notice is on: no daily reminder stops then.
+        XCTAssertTrue(last(plan, ReminderSettings(sundayOn: true)).isEmpty)
         // Not with reminders off, not during a break, not when the plan has nothing left to remind him of.
         XCTAssertTrue(last(plan, ReminderSettings()).isEmpty)
         XCTAssertTrue(last(plan, all, paused: true).isEmpty)
