@@ -5,8 +5,10 @@ import WorkoutCore
  * 2.38 Coach: a chat with Claude about his training, on its own tab.
  * 2.42: the chat is shared by all his devices (CoachDoc in iCloud, coach.json
  * beside diary.json); this device keeps its own copy in coach.json under
- * Application Support. It never changes the plan without Apply; illness and
- * pain in his question are answered here with the doctor line, nothing sent.
+ * Application Support. It never changes the plan without his tap on the card.
+ * A warning sign, pain or an injury in his question is answered here with the
+ * doctor line, nothing sent. 2.53: a plain "I have been ill" is put to the Coach
+ * (training only), and the app adds its own doctor line under the answer.
  */
 @MainActor
 final class CoachModel: ObservableObject {
@@ -53,6 +55,16 @@ final class CoachModel: ObservableObject {
             UserDefaults.standard.removeObject(forKey: Self.takenOverKey)
             UserDefaults.standard.removeObject(forKey: Self.triesKey)
             try? FileManager.default.removeItem(at: Self.fileURL)
+        }
+        if ClaudeKey.isFake, env["AMSWS_COACH"] == "ill" {
+            // 2.53 pictures: "I've been ill" — the Coach's training answer with the app's doctor line under it. Invented.
+            let start = Date().addingTimeInterval(-120)
+            doc = CoachDoc(messages: [
+                CoachMessage(role: .you, text: ClaudeCoach.inventedIllQuestion, at: start),
+                CoachMessage(role: .coach, text: ClaudeCoach.inventedIllAnswer + "\n\n" + ClaudeAsk.doctorPointer, at: start.addingTimeInterval(60)),
+            ])
+            inMemory = true
+            return
         }
         if ClaudeKey.isFake, env["AMSWS_COACH"] == "chat" || env["AMSWS_COACH"] == "checkin" {
             doc = CoachDoc(messages: ClaudeCoach.inventedChat)
@@ -190,7 +202,7 @@ final class CoachModel: ObservableObject {
     #if DEBUG
     private var debugFocusShown = false
 
-    /* AMSWS_COACH=card / applied / checkin: an invented card on the first open session of the next days (pictures only). */
+    /* AMSWS_COACH=card / applied / refused / checkin: an invented card on the first open session of the next days (pictures only). */
     func debugCard(store: Store) {
         let env = ProcessInfo.processInfo.environment
         let mode = env["AMSWS_COACH"]
@@ -199,7 +211,7 @@ final class CoachModel: ObservableObject {
             let state = CoachFocus.State(rawValue: raw) ?? .open
             focus = CoachFocus(key: "debug", label: CoachAsk.label(sport: "Run", day: store.today), about: "", state: state)
         }
-        guard ClaudeKey.isFake, mode == "card" || mode == "applied" || mode == "checkin", !doc.messages.contains(where: { $0.card != nil }),
+        guard ClaudeKey.isFake, mode == "card" || mode == "applied" || mode == "refused" || mode == "checkin", !doc.messages.contains(where: { $0.card != nil }),
               let input = SuggestionKeeper.shared.input(.morning) else { return }
         if mode == "checkin" {
             let week = ClaudeReview.week(today: store.today)
@@ -215,9 +227,17 @@ final class CoachModel: ObservableObject {
         }
         guard let s = input.sessions.first(where: { $0.day > input.today && $0.counts && $0.status == .open && $0.plannedMin >= 40
                   && CoachChange.problem([.shorten(session: $0.id, minutes: RuleBook.percent($0.plannedMin, 70))], input: input) == nil }) else { return }
-        let card = CoachChange.card(headline: "A third off one session this week",
+        var card = CoachChange.card(headline: "A third off one session this week",
                                     moves: [.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 70))], input: input,
                                     why: "Sleep under 6 h three nights running, Body Battery 38 this morning")
+        if mode == "refused" {
+            // 2.53 pictures: a card the app refuses — its reason, "Nothing changes", and no Change my plan.
+            card.broken = CoachChange.notAllowedPrefix + CoachChange.restingWords
+            doc = CoachDoc(messages: [])
+            doc.put(CoachMessage(role: .you, text: "Can you shorten tomorrow for me?"))
+            doc.put(CoachMessage(role: .coach, text: "While you rest I would leave training alone. This card would shorten one session; the card shows whether the app allows it.", at: Date().addingTimeInterval(1), card: card))
+            return
+        }
         doc = CoachDoc(messages: ClaudeCoach.inventedChat)
         doc.put(CoachMessage(role: .you, text: "My legs are heavy. Can you make this week a bit lighter?"))
         doc.put(CoachMessage(role: .coach, text: "Yes. Your sleep has been short three nights running, so I would trim one session by about a third and keep the rest as it is. Here is the change:", at: Date().addingTimeInterval(1), card: card))
@@ -247,7 +267,8 @@ final class CoachModel: ObservableObject {
         let input = SuggestionKeeper.shared.input(.morning)
         return ClaudeCoach.backgroundText(CoachBackground(plan: plan, done: done, mornings: mornings),
                                           changeable: input.map(CoachChange.sessionsText),
-                                          choices: CoachChange.pastChoices(doc.messages))
+                                          choices: CoachChange.pastChoices(doc.messages),
+                                          health: CoachBreak253Now.coachLines())
     }
 
     /* 2.42: one of a session's chips. */
@@ -262,19 +283,23 @@ final class CoachModel: ObservableObject {
         text = ""
         let about = focus
         focus = nil
-        // Illness and pain never leave the phone.
-        if ClaudeAsk.isAboutIllness(question) {
+        // A warning sign, pain or an injury never leaves the phone: the doctor line, nothing sent.
+        let gate = ClaudeAsk.gate(question)
+        if gate == .doctor {
             put(CoachMessage(role: .you, text: question, local: true, aboutLabel: about?.label))
             put(CoachMessage(role: .coach, text: ClaudeAsk.doctorLine, at: Date().addingTimeInterval(0.001), local: true))
             return
         }
-        put(CoachMessage(role: .you, text: question, about: about?.about, aboutLabel: about?.label))
+        // 2.53: "I have been ill" is asked; Claude is told to coach about training only, and the app adds the doctor line below.
+        let ill = gate == .coach
+        let told = [about?.about, ill ? ClaudeAsk.coachIllNote : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+        put(CoachMessage(role: .you, text: question, about: told.isEmpty ? nil : told, aboutLabel: about?.label))
         busy = true
         defer { busy = false }
         let background = await background(store: store)
         let body = ClaudeCoach.body(chat: chat, background: background)
         let result = await ClaudeClient.shared.run(kind: "coach", label: "Answered in the Coach", body: body,
-                                                   fake: ClaudeCoach.inventedChat[1].text,
+                                                   fake: ill ? ClaudeCoach.inventedIllAnswer : ClaudeCoach.inventedChat[1].text,
                                                    timeout: ClaudeCoach.requestTimeout, read: ClaudeCoach.read)
         switch result {
         case .answer(let answer):
@@ -285,7 +310,9 @@ final class CoachModel: ObservableObject {
                let block, let parsed = CoachChange.parse(block), let now = SuggestionKeeper.shared.input(.morning) {
                 card = CoachChange.card(headline: parsed.headline, moves: parsed.moves, input: now, why: parsed.why)
             }
-            put(CoachMessage(role: .coach, text: words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words, card: card))
+            var text = words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words
+            if ill, !text.contains(ClaudeAsk.doctorPointer) { text += "\n\n" + ClaudeAsk.doctorPointer }
+            put(CoachMessage(role: .coach, text: text, card: card))
         case .notPassed:
             message = ClaudeCoach.didNotPass
         case .none:
@@ -618,8 +645,15 @@ struct CoachView: View {
     }
 }
 
-/* 2.39: a change the Coach proposes — before → after per session, Cancel and Apply, then one Undo. */
+/*
+ * 2.39: a change the Coach proposes — before → after per session, two buttons, then one Undo.
+ * 2.53 (his "Where is the accept button?"): the two buttons look as on Today's suggestion card —
+ * equally wide, the one that takes the change first and in full colour, the other outlined —
+ * with the same two words (RuleBookWords). A card the app refuses says why in one line, says
+ * that nothing changes, and has no button that takes it: only Close.
+ */
 struct CoachCardView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let card: CoachCard
     let undoable: Bool
     /* 2.42: whether Undo can work on this device (the plan with the change may not have arrived yet). */
@@ -670,6 +704,7 @@ struct CoachCardView: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.coachSurface))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.coach.opacity(0.35), lineWidth: 1))
         .padding(.trailing, 24)
+        .accessibilityElement(children: .contain)   // 2.53: so the buttons and lines inside keep their own identifiers
         .accessibilityIdentifier("coach-card")
     }
 
@@ -692,15 +727,20 @@ struct CoachCardView: View {
     @ViewBuilder private var footer: some View {
         switch card.state {
         case .open:
-            HStack(spacing: 10) {
-                Button(action: cancel) { Text(card.broken == nil ? RuleBookWords.keepMyPlan : "Close").lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered).tint(Theme.coach)
-                    .accessibilityIdentifier("coach-card-cancel")
-                if card.broken == nil {
-                    Button(action: apply) { Text(RuleBookWords.takeIt).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).tint(Theme.coachFill)
-                        .accessibilityIdentifier("coach-card-apply")
+            if card.broken == nil {
+                // Side by side and equally wide; one above the other at the largest text sizes.
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                layout {
+                    CoachEqualButton(title: RuleBookWords.takeIt, id: "coach-card-apply", filled: true, action: apply)
+                    CoachEqualButton(title: RuleBookWords.keepMyPlan, id: "coach-card-cancel", action: cancel)
                 }
+                .padding(.top, 2)
+            } else {
+                // Refused: the reason stands above; here what it means, and the one way to put the card away.
+                Text(CoachCardView.refusedWords).font(.footnote).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("coach-card-refused")
+                CoachEqualButton(title: "Close", id: "coach-card-cancel", action: cancel)
             }
         case .applied:
             VStack(alignment: .leading, spacing: 4) {
@@ -721,11 +761,43 @@ struct CoachCardView: View {
                 }
             }
         case .cancelled:
-            Text("You kept your plan.").font(.footnote).foregroundStyle(Theme.secondary)
+            // A refused card he closed was never his to take: it does not say "You kept your plan".
+            Text(card.broken == nil ? "You kept your plan." : "Closed. Nothing changed.").font(.footnote).foregroundStyle(Theme.secondary)
                 .accessibilityIdentifier("coach-card-cancelled")
         case .undone:
             Text("Undone \u{2014} your plan is as it was.").font(.footnote).foregroundStyle(Theme.secondary)
                 .accessibilityIdentifier("coach-card-undone")
         }
+    }
+}
+
+extension CoachCardView {
+    /* Under the reason of a card the app refused. */
+    static let refusedWords = "Nothing changes. Your plan stays as it is."
+}
+
+/*
+ * 2.53: one look for "take a change", as on Today's suggestion card (SuggestionCard's EqualButton):
+ * equal width, the taking button filled, the other outlined — here in the Coach's indigo.
+ */
+private struct CoachEqualButton: View {
+    let title: String
+    let id: String
+    var filled = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(filled ? Color.white : Theme.coach)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(filled ? Theme.coachFill : Color.clear))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(filled ? Theme.coachFill : Theme.coach, lineWidth: 1.5))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 }

@@ -140,7 +140,7 @@ public enum ClaudeCoach {
                                   "Make this week lighter"]
 
     public static let sentWords = "With each question: the chat so far, this week and the next two of your plan, your done sessions of the last 6 weeks with your notes, your morning answers and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days. When you are ill, resting or coming back, also the step you are on and your breaks of the last 30 days (kind and dates). Never your name, photographs, session titles, tests or weight."
-    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you tap \(RuleBookWords.takeIt), and one Undo puts it back."
+    public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you choose \(RuleBookWords.takeIt), and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."
 
