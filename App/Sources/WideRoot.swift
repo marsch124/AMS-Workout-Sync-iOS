@@ -118,7 +118,7 @@ struct WideRoot: View {
         }
         // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
         .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in selection = .coach }
-        .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in selection = .plan; planMode = .list }   // 2.53 lane back: "Look at them"
+        .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in sessionsPath = NavigationPath(); selection = .plan; planMode = .list }   // 2.53 lane back: "Look at them"
         .systemLinks { target in
             switch target {
             case .today:
@@ -177,6 +177,7 @@ struct WideRoot: View {
         case .plan:
             // 2.50 (T15): the list of sessions is this page's List view.
             PlanPage(mode: $planMode, weekStart: $weekStart, month: $month, path: $planPath, listPath: $sessionsPath)
+                .changeSheetHere253()   // the Week board's cards ask here
         case .body:
             BodyView().id(bodyRound)
         case .coach:

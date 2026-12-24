@@ -358,7 +358,7 @@ struct PhoneMonth253: View {
             .padding(.horizontal, 4).padding(.vertical, 4)
             .frame(maxWidth: .infinity, minHeight: 54, alignment: .top)
             .background(shape.fill(isPicked ? Theme.plan.opacity(0.18) : (isToday ? Theme.todayColumn : Theme.dayColumn)))
-            .overlay(shape.strokeBorder(isPicked ? Theme.plan : (isToday ? Theme.today : Color.clear), lineWidth: isPicked ? 2 : 1.5))
+            .overlay(shape.strokeBorder(isPicked ? Theme.plan : Color.clear, lineWidth: 2))   // today: its green number on pale green, as in the Week; a green outline is Done
             .opacity(inMonth ? 1 : 0.4)
             .contentShape(shape)
         }

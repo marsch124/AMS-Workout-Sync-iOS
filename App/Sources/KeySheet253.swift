@@ -14,6 +14,7 @@ struct KeyButton253: View {
     let page: KeyPage
     var tint: Color = Theme.today
     @State private var open = false
+    @Environment(\.pageDoor253) private var door
 
     var body: some View {
         Button("Key") { open = true }
@@ -22,6 +23,7 @@ struct KeyButton253: View {
             .accessibilityIdentifier("key-open-" + page.rawValue)
             .accessibilityHint("What the marks and colours on this page mean")
             .sheet(isPresented: $open) { KeySheet253(page: page, tint: tint) }
+            .onChange(of: open) { _, now in door?.keyOpen = now }   // Space on a session's page waits while the Key is open
             #if DEBUG
             // Pictures: AMSWS_KEY=today|sessionsList|sessionsWeek|sessionsMonth|sessionsYear|session|progress|body.
             .onAppear { if KeySheet253.debugPage == page, !KeySheet253.debugShown { KeySheet253.debugShown = true; open = true } }
@@ -70,13 +72,13 @@ struct KeySheet253: View {
     private func row(_ mark: KeyMark) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 12) {
-                KeyDrawing253(mark: mark)
+                KeyDrawing253(mark: mark, page: page)
                     .frame(width: 64, alignment: .leading)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(HereWords253.here(mark.meaning)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(mark.name).font(.footnote).foregroundStyle(Theme.secondary)
+                    Text(mark.name(on: page)).font(.footnote).foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -105,26 +107,38 @@ struct KeySheet253: View {
 /* One mark, drawn as its page draws it. Exhaustive on purpose. */
 struct KeyDrawing253: View {
     let mark: KeyMark
+    /* The page the Key belongs to: the list draws frames, the Year squares, the others blocks. */
+    let page: KeyPage
 
     var body: some View {
         switch mark {
         case .done:
-            HStack(spacing: 5) { block(.done); DoneTick().scaleEffect(0.7).frame(width: 18, height: 18) }
+            HStack(spacing: 5) {
+                if page == .sessionsList { frame(Theme.today) } else if page != .session { block(.done) }
+                if page != .sessionsYear { DoneTick().scaleEffect(0.7).frame(width: 18, height: 18) }
+            }
         case .toDo: block(.toDo)
-        case .missed: block(.missed)
-        case .onBreak: block(.onBreak)
+        case .missed: if page == .sessionsList { frame(Theme.missed.opacity(0.7)) } else { block(.missed) }
+        case .onBreak: if page == .sessionsList { frame(Theme.onBreak) } else { block(.onBreak) }
         case .restDay:
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(width: 26, height: 3)
+            if page == .sessionsYear {
                 RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.border, lineWidth: 1).frame(width: 16, height: 16)
+            } else {
+                RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(width: 26, height: 3)
             }
         case .extra:
             HStack(spacing: 5) {
-                DottedFill(colorId: "walk").frame(width: 30, height: 20)
+                if page != .sessionsList { DottedFill(colorId: "walk").frame(width: 30, height: 20) }
                 DoneTick(washed: true).scaleEffect(0.7).frame(width: 18, height: 18)
             }
         case .today:
-            RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.today, lineWidth: 2).frame(width: 30, height: 20)
+            if page == .sessionsYear {
+                YearView.todayMark.frame(width: 16, height: 16)
+            } else {
+                Text(page == .today ? "T" : "24").font(.footnote.weight(.heavy).monospacedDigit()).foregroundStyle(Theme.today)
+                    .frame(width: 30, height: 24)
+                    .background { if page == .today { Circle().fill(Theme.today.opacity(0.18)) } else { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.todayColumn) } }
+            }
         case .raceDay:
             RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Theme.sport("race")).frame(width: 30, height: 20)
         case .sportColours:
@@ -177,6 +191,11 @@ struct KeyDrawing253: View {
                 Circle().fill(Theme.body).frame(width: 12, height: 12).offset(x: 20)
             }
         }
+    }
+
+    /* The frame round a card in the list. */
+    private func frame(_ colour: Color) -> some View {
+        RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(colour, lineWidth: 2).frame(width: 30, height: 20)
     }
 
     private func block(_ look: SessionLook) -> some View {

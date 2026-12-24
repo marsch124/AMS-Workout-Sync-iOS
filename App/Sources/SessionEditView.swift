@@ -58,6 +58,11 @@ struct SessionEditView: View {
                             intensity: zone.trimmingCharacters(in: .whitespacesAndNewlines),
                             purpose: purpose, isKey: isKey)
     }
+    /* 2.53: a session that is past and not done keeps its day (Core SessionRules253.dayStays); the reason, or nil. */
+    private var dayStays: String? {
+        guard let key, let w = store.workout(key) else { return nil }
+        return SessionRules253.dayStays(day: w.dayKey, today: store.today, logged: w.logged, missed: w.missed)
+    }
     private var current: Discipline { Self.sports.first { $0.id == sport } ?? Disciplines.other }
 
     var body: some View {
@@ -72,10 +77,18 @@ struct SessionEditView: View {
                         }
                     }
                     labelled("Day") {
-                        DatePicker("Day", selection: $day, displayedComponents: .date)
-                            .labelsHidden()
-                            .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
-                            .accessibilityIdentifier("edit-day")
+                        if let why = dayStays {
+                            Text(Dates.long(initial.dayKey)).font(.body).foregroundStyle(Theme.text)
+                                .accessibilityIdentifier("edit-day-fixed")
+                            Text(why).font(.footnote).foregroundStyle(Theme.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("edit-day-why")
+                        } else {
+                            DatePicker("Day", selection: $day, displayedComponents: .date)
+                                .labelsHidden()
+                                .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
+                                .accessibilityIdentifier("edit-day")
+                        }
                     }
                     labelled("Sport") {
                         Menu {
@@ -232,8 +245,17 @@ struct SessionEditView: View {
         // swipe pages underneath stuck half-way between two tabs.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         if let key {
-            store.changeSession(key, to: draft)
-            dismiss()
+            guard let w = store.workout(key), let was = store.draft(of: key) else {
+                problem = "This session is no longer in the plan. Nothing was saved."
+                return
+            }
+            if let why = SessionRules253.refuseDay(from: was.dayKey, to: draft.dayKey, today: store.today, logged: w.logged, missed: w.missed) {
+                problem = why
+                return
+            }
+            // Nil is either "nothing was different" (close) or "it could not be saved" (stay, and say why).
+            if store.changeSession(key, to: draft) != nil || Self.same(draft, was) { dismiss() }
+            else { problem = store.lastProblem ?? "The change could not be saved. Nothing was changed." }
         } else if let until = repeatUntil {
             guard !saved else { return }
             if RepeatSession.save(draft, until: until, store: store, includingBase: true) { saved = true; dismiss() }
@@ -245,9 +267,21 @@ struct SessionEditView: View {
         }
     }
 
+    /* As the plan compares them (PlanBook.change): spaces round the words are no change. */
+    private static func same(_ a: SessionDraft, _ b: SessionDraft) -> Bool {
+        var a = a
+        a.title = a.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        a.intensity = a.intensity.trimmingCharacters(in: .whitespacesAndNewlines)
+        a.purpose = a.purpose.trimmingCharacters(in: .whitespacesAndNewlines)
+        return a == b
+    }
+
     private func remove() {
         guard let key else { return }
-        store.removeSession(key)
+        guard store.removeSession(key) != nil else {
+            problem = store.lastProblem ?? "The session could not be taken out. Nothing was changed."
+            return
+        }
         dismiss()
         onRemoved()
     }

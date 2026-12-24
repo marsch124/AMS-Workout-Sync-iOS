@@ -33,6 +33,50 @@ extension Store {
     func offersChange(_ w: Workout) -> Bool { canLog && w.canChange(today: today) }
 }
 
+/*
+ * The door between a page and its Change sheet. The sheet hangs on the PAGE, once: a row that moves to another
+ * day or becomes a rest day takes its button with it, and a sheet on that button would close before he had
+ * read the result or could press Undo. The page also knows from here that its Key is open.
+ */
+@MainActor
+final class PageDoor253: ObservableObject {
+    @Published var asked: Workout?
+    @Published var keyOpen = false
+    /* Neither the Change sheet nor the Key is open. */
+    var isQuiet: Bool { asked == nil && !keyOpen }
+}
+
+private struct PageDoorKey253: EnvironmentKey { static let defaultValue: PageDoor253? = nil }
+
+extension EnvironmentValues {
+    /* The nearest page's door. */
+    var pageDoor253: PageDoor253? {
+        get { self[PageDoorKey253.self] }
+        set { self[PageDoorKey253.self] = newValue }
+    }
+}
+
+private struct ChangeSheetOn253: ViewModifier {
+    @EnvironmentObject var store: Store
+    @ObservedObject var door: PageDoor253
+    func body(content: Content) -> some View {
+        content
+            .environment(\.pageDoor253, door)
+            .sheet(item: $door.asked) { w in ChangeSheet253(workout: w).environmentObject(store) }
+    }
+}
+
+/* The same for a page that need not look at the door itself. */
+private struct ChangeSheetHere253: ViewModifier {
+    @StateObject private var door = PageDoor253()
+    func body(content: Content) -> some View { content.changeSheet253(door) }
+}
+
+extension View {
+    func changeSheet253(_ door: PageDoor253) -> some View { modifier(ChangeSheetOn253(door: door)) }
+    func changeSheetHere253() -> some View { modifier(ChangeSheetHere253()) }
+}
+
 /* The button, in the look its place asks for; always the word "Change". */
 struct ChangeButton253: View {
     enum Style {
@@ -47,23 +91,25 @@ struct ChangeButton253: View {
     @EnvironmentObject var store: Store
     let workout: Workout
     var style: Style = .pill
-    @State private var open = false
+    /* Every page with this button carries .changeSheet253 or .changeSheetHere253. */
+    @Environment(\.pageDoor253) private var door
+    private func open() { door?.asked = workout }
 
     var body: some View {
         if store.offersChange(workout) {
             Group {
                 switch style {
                 case .pill:
-                    Button("Change") { open = true }
+                    Button("Change") { open() }
                         .font(.footnote.weight(.semibold))
                         .buttonStyle(.bordered).controlSize(.small).tint(Theme.plan)
                 case .half:
-                    Button { open = true } label: {
+                    Button { open() } label: {
                         Text("Change").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 30)
                     }
                     .buttonStyle(.bordered).tint(Theme.plan)
                 case .word:
-                    Button("Change") { open = true }
+                    Button("Change") { open() }
                         .font(.caption.weight(.semibold)).foregroundStyle(Theme.plan)
                         .buttonStyle(.plain)
                         .padding(.vertical, 2).padding(.horizontal, 4)
@@ -71,7 +117,6 @@ struct ChangeButton253: View {
                 }
             }
             .accessibilityIdentifier("change-open-\(workout.dayKey)-\(workout.discipline.id)")
-            .sheet(isPresented: $open) { ChangeSheet253(workout: workout).environmentObject(store) }
         }
     }
 }

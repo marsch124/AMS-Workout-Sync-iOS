@@ -14,12 +14,13 @@ import WorkoutCore
 /*
  * The days of his named breaks (ill, away), and the break's word.
  *
- * ONE wiring point for the lead: set `source` (and `word`) once at start, e.g. from the illness
- * episodes. Until then the list is empty and nothing is drawn grey. Views take `breakDays:` with an
+ * ONE wiring point: `source` (the break list and today) and `word`, set once at start. The days are
+ * worked out once per change of that list and reused (Core BreakDayCache). Views take `breakDays:` with an
  * empty default and are handed `BreakDays253.days` by the pages that own them.
  */
 enum BreakDays253 {
-    static var source: () -> Set<String> = { [] }
+    static var source: () -> (list: [TrainingBreak], today: String) = { ([], "") }
+    private static var cache = BreakDayCache()
     static var word: () -> String = { "Ill" }
 
     static var days: Set<String> {
@@ -27,7 +28,8 @@ enum BreakDays253 {
         // Pictures: AMSWS_BREAK=2026-12-01..2026-12-20 draws those days as a break.
         if let debug = debugDays { return debug }
         #endif
-        return source()
+        let now = source()
+        return cache.days(now.list, today: now.today)
     }
 
     #if DEBUG

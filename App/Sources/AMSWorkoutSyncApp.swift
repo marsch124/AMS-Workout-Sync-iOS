@@ -15,7 +15,7 @@ struct AMSWorkoutSyncApp: App {
         #endif
         ReminderCentre.shared.start()
         // 2.53, joined at the merge: the Week, Month and Year views draw his named breaks grey (lane back's list).
-        BreakDays253.source = { MainActor.assumeIsolated { BreaksNow.days } }
+        BreakDays253.source = { MainActor.assumeIsolated { (BreaksNow.list, SuggestionKeeper.shared.today) } }
         BreakDays253.word = { MainActor.assumeIsolated {
             let kinds = Set(BreaksNow.list.filter { !$0.removed }.map(\.kind))
             return kinds.count == 1 ? (kinds.first == .travel ? "Away" : kinds.first == .ill ? "Ill" : "Break") : (kinds.isEmpty ? "Ill" : "Break")
@@ -169,7 +169,7 @@ struct RootView: View {
         .tint(tint)
         .overlay { debugScreens }
         // Another tab closes Settings: it belongs to Today.
-        .onChange(of: tab) { _, _ in if settingsDoor.open { settingsDoor.close() } }
+        .onChange(of: tab) { _, now in if settingsDoor.open, PhoneTabs253.closesSettings(turningTo: now) { settingsDoor.close() } }
         #if DEBUG
         .onAppear {
             if PhoneTabs253.landing(page: ProcessInfo.processInfo.environment["AMSWS_TAB"] ?? "today").settings { settingsDoor.open = true }

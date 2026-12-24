@@ -10,7 +10,7 @@ import Foundation
  *   PhoneTabs253      the iPhone's five tabs, and where every page link lands now that Settings is
  *                     the gear on Today.
  *   DayTurn253        a week or month on show follows the calendar unless he stepped away on purpose.
- *   DeviceVersions253 "Your iPad runs 2.34. Update it." and the 60 days after which a device drops off.
+ *   DeviceVersions253 "Your iPad ran 2.34 when last seen, 18 Dec. Update it." and the 60 days after which a device drops off.
  *   DeviceWords253    "Tap" is "Click" on the Mac, and nothing there is "on this phone".
  */
 
@@ -57,8 +57,26 @@ public enum SessionRules253 {
     public static func whyNot(day: String, today: String, logged: Bool, missed: Bool, isRest: Bool) -> String? {
         if isRest { return "A rest day has nothing to move." }
         if logged && !missed { return "This session is done. It stays on its day." }
-        if missed || day < today { return "This day has passed. The session stays where it was." }
+        if day < today { return "This day has passed. The session stays where it was." }
+        if missed { return "This session is marked missed. It stays on its day." }
         return nil
+    }
+
+    /*
+     * "Edit the session…" and its day: the reason the day cannot be changed there, or nil when it can. A session
+     * that is past and not done (or marked missed) keeps its day, as on the Change sheet; everything else on the
+     * page can still be mended. One that is done may have its day corrected: nothing is caught up by that.
+     */
+    public static func dayStays(day: String, today: String, logged: Bool, missed: Bool) -> String? {
+        if logged && !missed { return nil }
+        return whyNot(day: day, today: today, logged: logged, missed: missed, isRest: false)
+    }
+
+    /* Save on that page: why the new day is refused; nil when it may be saved (the same day always may). */
+    public static func refuseDay(from day: String, to new: String, today: String, logged: Bool, missed: Bool) -> String? {
+        if new == day || (logged && !missed) { return nil }
+        if let why = dayStays(day: day, today: today, logged: logged, missed: missed) { return why }
+        return canLand(on: new, today: today) ? nil : pastDayWords
     }
 
     /* Said when a drag ends on a day that has passed. */
@@ -116,6 +134,9 @@ public enum PhoneTabs253 {
         if name == "settings" { return Landing(tab: "today", settings: true) }
         return Landing(tab: tabs.contains(name) ? name : "today", settings: false)
     }
+
+    /* Settings lies over Today: turning to any other tab closes it, turning to Today leaves it as it is. */
+    public static func closesSettings(turningTo tab: String) -> Bool { tab != "today" }
 }
 
 /* A window left open over midnight, or for a week: what it shows follows the calendar. */
@@ -187,14 +208,21 @@ public enum DeviceVersions253 {
         return list.filter { compare($0.version, top) < 0 }
     }
 
-    /* "Your iPad runs 2.34. Update it." — for this device: "This Mac runs 2.51.1. Update it." */
-    public static func line(_ d: Seen) -> String {
-        (d.isThis ? "This \(d.kind)" : "Your \(d.kind)") + " runs \(d.version). Update it."
+    /*
+     * "Your iPad ran 2.34 when last seen, 18 Dec. Update it." — only what is known: another device may have been
+     * updated since. For this device: "This Mac runs 2.51.1. Update it."
+     */
+    public static func line(_ d: Seen, timeZone: TimeZone = .current) -> String {
+        if d.isThis { return "This \(d.kind) runs \(d.version). Update it." }
+        let day = DateFormatter()
+        day.locale = Locale(identifier: "en_GB"); day.timeZone = timeZone; day.dateFormat = "d MMM"
+        return "Your \(d.kind) ran \(d.version) when last seen, \(day.string(from: d.lastMet)). Update it."
     }
 
     /* One line per device that is behind, this device first; empty when all are level. */
-    public static func lines(_ all: [Seen], now: Date) -> [String] {
-        behind(all, now: now).sorted { ($0.isThis ? 0 : 1, $0.kind) < ($1.isThis ? 0 : 1, $1.kind) }.map(line)
+    public static func lines(_ all: [Seen], now: Date, timeZone: TimeZone = .current) -> [String] {
+        behind(all, now: now).sorted { ($0.isThis ? 0 : 1, $0.kind) < ($1.isThis ? 0 : 1, $1.kind) }
+            .map { line($0, timeZone: timeZone) }
     }
 }
 

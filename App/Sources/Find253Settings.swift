@@ -78,7 +78,7 @@ extension PlanCloud {
 }
 
 /*
- * "Your iPad runs 2.34. Update it." — one line per device that runs an older version than the newest
+ * "Your iPad ran 2.34 when last seen, 18 Dec. Update it." — one line per device last seen on an older version than the newest
  * one seen. Nothing at all when every device is level. The orange circle is its one meaning: have a look.
  */
 struct OldVersionLines253: View {

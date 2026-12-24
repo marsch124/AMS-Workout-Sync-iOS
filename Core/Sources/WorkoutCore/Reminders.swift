@@ -19,7 +19,9 @@ import Foundation
  * 2.53 (A8): a notice laid on one device cannot be taken back from another, so
  * only TWO days are laid ahead (today's and tomorrow's). "Not well" tapped on
  * the Mac can then leave at most two days of notices on an iPhone that is not
- * opened — before, a week of evenings and two Sundays.
+ * opened — before, a week of evenings and two Sundays. On the third evening ONE
+ * last notice, without a sound, says that they stop: they never fall silent
+ * without a word.
  */
 
 public struct ReminderSettings: Equatable, Codable, Sendable {
@@ -89,7 +91,11 @@ public enum ReminderAction: String, Equatable, Sendable {
     }
 }
 
-public enum ReminderKind: String, Equatable, Sendable { case evening, sunday, missed }
+public enum ReminderKind: String, Equatable, Sendable {
+    case evening, sunday, missed
+    /* The last notice before they stop: quiet, no buttons; a tap opens Today. */
+    case last
+}
 
 public struct PlannedReminder: Equatable, Sendable {
     public var id: String
@@ -131,8 +137,11 @@ public enum Reminders {
     public static let eveningDaysAhead = 2
     /* The Sunday notice keeps the same short reach: it is laid on Saturday or on Sunday itself. */
     public static let sundayDaysAhead = 2
+    /* The last notice comes on the evening after those days: the third, today counted as the first. */
+    public static let lastAfterDays = 2
+    public static let lastWords = "No more reminders until you open the app."
     /* The longest any notice lies ahead. */
-    public static var daysAhead: Int { max(eveningDaysAhead, sundayDaysAhead, 2) }
+    public static var daysAhead: Int { max(eveningDaysAhead, sundayDaysAhead, 2, lastAfterDays + 1) }
 
     /* Whether a notice for `fireDay` may be laid on `today` with a reach of `days` days (today counts as the first). */
     public static func withinReach(_ fireDay: String, today: String, days: Int) -> Bool {
@@ -256,6 +265,14 @@ public enum Reminders {
                                            minutes: settings.missedMinutes, title: "Training", body: missedLine(open),
                                            actions: one == nil ? [] : [.itIsDone, .skip], sessionKey: one?.key))
             }
+        }
+
+        // The app was not opened for two days: one last quiet notice, and only while the plan still has sessions
+        // to remind him of. An opening before then lays everything again, so it never comes to one who opens the app.
+        let lastDay = PlanView.addDays(today, lastAfterDays)
+        if !quietDays.contains(lastDay), sessions.contains(where: { !$0.isRest && !$0.done && !$0.missed && $0.dayKey >= lastDay }) {
+            out.append(PlannedReminder(id: idPrefix + "last-" + lastDay, kind: .last, day: lastDay, minutes: settings.eveningMinutes,
+                                       title: "Training", body: lastWords, actions: [], sessionKey: nil))
         }
         return out.sorted { ($0.day, $0.minutes, $0.id) < ($1.day, $1.minutes, $1.id) }
     }
