@@ -45,7 +45,7 @@ final class TodayRound28Tests: XCTestCase {
                 results: [:], loggedInSheet: logged, missed: false, logged: logged)
     }
 
-    /* Monday–Sunday, rest days out, a training extra counts as done only, an extra of an unplanned sport is left out. */
+    /* Monday–Sunday, rest days out. 2.53: the rows hold the plan's sessions only (extras stand in their own line), so they add up to the week line. */
     func testWeekSoFarPerSport() throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures/plan", withExtension: "xlsx"))
         let mapping = try XCTUnwrap(try Plan.mapping(for: Workbook(data: try Data(contentsOf: url))))
@@ -60,7 +60,7 @@ final class TodayRound28Tests: XCTestCase {
         XCTAssertEqual(sums.map(\.sport), ["bike", "run"])
         let run = try XCTUnwrap(sums.first { $0.sport == "run" })
         XCTAssertEqual(run.hours.planned, 90 * 60, accuracy: 1)
-        XCTAssertEqual(run.hours.done, 60 * 60 + 20 * 60, accuracy: 1)
+        XCTAssertEqual(run.hours.done, 60 * 60, accuracy: 1)
         XCTAssertEqual(try XCTUnwrap(sums.first { $0.sport == "bike" }).hours.done, 0, accuracy: 1)
     }
 

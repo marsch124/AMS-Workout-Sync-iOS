@@ -2,11 +2,14 @@ import Foundation
 
 /*
  * Round 28, the Progress lane: a month looked back on, the personal bests,
- * the history of the tests, the weeks in a row with the plan followed, and the
- * facts of the month report. All of it worked out from what the app already
+ * the history of the tests, and the facts of the month report. All of it worked out from what the app already
  * holds (the plan with what was logged, the tests, how he felt each morning);
- * nothing is stored and nothing is judged. "Plan followed" is always
- * PlanOverview.followed, the figure the Plan page shows, so the numbers agree.
+ * nothing is stored and nothing is judged.
+ *
+ * 2.53 (his pick "Totals that only grow"): no per cent and no row of weeks any
+ * more. "Plan followed" left the month, the rule "a week counts from 90 %"
+ * (SteadyWeeks) and the best "Longest row of weeks" are gone; the month's
+ * counts, the weeks trained and how the long ones grew are in LookBack253.
  */
 
 // MARK: - 32 Month in review
@@ -29,7 +32,6 @@ public enum MonthReview {
         public let sessionsDone: Int
         public let sports: [PlanOverview.SportHours]
         public let longest: Longest?
-        public let followed: PlanOverview.Followed
         /* All five words, in order, with how many mornings each was the answer. */
         public let feelings: [FeelCount]
         public var feelAnswered: Int { feelings.reduce(0) { $0 + $1.count } }
@@ -72,7 +74,6 @@ public enum MonthReview {
                      sessionsPlanned: inMonth.count, sessionsDone: inMonth.filter(isDone).count,
                      sports: PlanOverview.bySport(plan, mapping, from: from, to: to),
                      longest: longest,
-                     followed: PlanOverview.followed(plan, from: from, to: to, today: today),
                      feelings: feelings)
     }
 
@@ -84,76 +85,9 @@ public enum MonthReview {
         return "\(names[p[1] - 1]) \(p[0])"
     }
 
-    /* One closing line of facts: no praise, no exclamation mark. `day` writes a day key as the app writes days. */
-    public static func closing(_ f: Facts, day: (String) -> String) -> String {
-        var line = "\(f.sessionsDone) of \(f.sessionsPlanned) sessions done, \(formatDuration(f.hours.done)) of \(formatDuration(f.hours.planned)) planned."
-        if let l = f.longest { line += " Longest: \(l.sport), \(day(l.dayKey)), \(formatDuration(l.seconds))." }
-        return line
-    }
-}
-
-// MARK: - 36 Steady weeks
-
-public enum SteadyWeeks {
-    /* A week counts as followed from this whole per cent of "Plan followed" up. */
-    public static let threshold = 90
-
-    public struct Square: Equatable, Identifiable {
-        public var id: String { start }
-        public let start: String
-        public let followed: Bool
-        public let isNow: Bool
-    }
-
-    /* True or false once something was due in the week; nil while nothing was. */
-    public static func weekFollowed(_ plan: [Workout], start: String, today: String) -> Bool? {
-        PlanOverview.followed(plan, from: start, to: PlanView.addDays(start, 6), today: today).percent.map { $0 >= threshold }
-    }
-
-    /* The last `count` weeks, oldest first, this week last. */
-    public static func squares(_ plan: [Workout], today: String, count: Int = 12) -> [Square] {
-        let now = PlanView.weekStart(today)
-        return Stats.recentWeekStarts(count, today: today).map {
-            Square(start: $0, followed: weekFollowed(plan, start: $0, today: today) ?? false, isNow: $0 == now)
-        }
-    }
-
-    /*
-     * Weeks in a row, counted back from the last finished week. This week
-     * adds one once it is followed; while it is not (yet), it neither adds nor
-     * breaks the row.
-     */
-    public static func row(_ plan: [Workout], today: String) -> Int {
-        let now = PlanView.weekStart(today)
-        var count = weekFollowed(plan, start: now, today: today) == true ? 1 : 0
-        guard let first = firstWeek(plan) else { return count }
-        var week = PlanView.addDays(now, -7)
-        while week >= first, weekFollowed(plan, start: week, today: today) == true {
-            count += 1
-            week = PlanView.addDays(week, -7)
-        }
-        return count
-    }
-
-    /* The longest row there has been, and the Monday of its last week. The earliest wins a tie. */
-    public static func longest(_ plan: [Workout], today: String) -> (weeks: Int, lastWeek: String)? {
-        guard let first = firstWeek(plan) else { return nil }
-        let now = PlanView.weekStart(today)
-        var best: (weeks: Int, lastWeek: String)?
-        var run = 0
-        var week = first
-        while week <= now {
-            if weekFollowed(plan, start: week, today: today) == true {
-                run += 1
-                if run > (best?.weeks ?? 0) { best = (run, week) }
-            } else { run = 0 }
-            week = PlanView.addDays(week, 7)
-        }
-        return best
-    }
-
-    static func firstWeek(_ plan: [Workout]) -> String? {
-        plan.filter { $0.discipline.id != "rest" && !$0.dayKey.isEmpty }.map(\.dayKey).min().map(PlanView.weekStart)
+    /* The longest session as one sentence, after the month's line of facts; empty when nothing was done. */
+    public static func longestWords(_ f: Facts, day: (String) -> String) -> String {
+        f.longest.map { "Longest: \($0.sport), \(day($0.dayKey)), \(formatDuration($0.seconds))." } ?? ""
     }
 }
 
@@ -161,14 +95,13 @@ public enum SteadyWeeks {
 
 public enum PersonalBests {
     public enum Kind: String, CaseIterable {
-        case ride, run, swim, week, row
+        case ride, run, swim, week
         public var title: String {
             switch self {
             case .ride: return "Longest ride"
             case .run: return "Longest run"
             case .swim: return "Longest swim"
             case .week: return "Biggest week"
-            case .row: return "Longest row of weeks"
             }
         }
     }
@@ -181,8 +114,6 @@ public enum PersonalBests {
         /* The day of a session, or the Monday of a week. */
         public let dayKey: String
         public let seconds: Double
-        /* Weeks, for the row. */
-        public let weeks: Int
         /* What that session covered, in km, when it was logged. */
         public let km: Double?
         /* A session that covered more ground than the longest in time, when there is one. */
@@ -211,7 +142,7 @@ public enum PersonalBests {
             let km = Stats.actualsOf(l.w, mapping).km
             var farther: Farther?
             if let f = farthest, f.w.key != l.w.key, f.km > km + 0.0001 { farther = Farther(key: f.w.key, dayKey: f.w.dayKey, km: f.km) }
-            out.append(Best(kind: kind, key: l.w.key, dayKey: l.w.dayKey, seconds: l.s, weeks: 0,
+            out.append(Best(kind: kind, key: l.w.key, dayKey: l.w.dayKey, seconds: l.s,
                             km: km > 0 ? km : nil, farther: farther))
         }
         // The biggest week, by hours done.
@@ -220,10 +151,7 @@ public enum PersonalBests {
             byWeek[PlanView.weekStart(w.dayKey), default: 0] += MonthReview.seconds(w, mapping)
         }
         if let top = byWeek.filter({ $0.value > 0 }).min(by: { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }) {
-            out.append(Best(kind: .week, key: nil, dayKey: top.key, seconds: top.value, weeks: 0, km: nil, farther: nil))
-        }
-        if let row = SteadyWeeks.longest(plan, today: today) {
-            out.append(Best(kind: .row, key: nil, dayKey: row.lastWeek, seconds: 0, weeks: row.weeks, km: nil, farther: nil))
+            out.append(Best(kind: .week, key: nil, dayKey: top.key, seconds: top.value, km: nil, farther: nil))
         }
         return out
     }
@@ -366,7 +294,7 @@ public enum MonthReport {
 
     /* The words on the page that says what is in the report, before it is made. */
     public static let contents: [String] = [
-        "The month's facts: hours and sessions done of planned, hours per sport, the longest session, plan followed.",
+        "The month's facts: sessions and hours done, days trained, hours per sport, the longest session, and any break by its name.",
         "A table of the weeks: planned and done hours for each sport.",
         "Your test values and your zones.",
         "How you felt each morning, as the five words.",
