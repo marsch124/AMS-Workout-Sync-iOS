@@ -93,6 +93,15 @@ public struct BackRow253: Identifiable, Equatable, Sendable {
     }
 }
 
+/* A test the lighter days turned into rest. */
+public struct DroppedTest253: Equatable, Sendable {
+    public var key: String
+    public var title: String
+    public var sport: RBSport
+    public var day: String
+    public init(key: String, title: String, sport: RBSport, day: String) { self.key = key; self.title = title; self.sport = sport; self.day = day }
+}
+
 /* "Your tests were dropped by the break. Do them in the week of 11 Jan?" */
 public struct TestsAgain253: Equatable, Sendable {
     public var key: String
@@ -525,18 +534,28 @@ public enum BackPlan253 {
      * offered for a sport whose next test already stands in the plan.
      */
     public static func testsAgain(_ input: RuleBookInput, book: PlanBook, seen: Set<String> = []) -> TestsAgain253? {
-        let today = input.today
-        var tests: [(was: Workout, change: PlanChange)] = []
+        var tests: [DroppedTest253] = []
         var end = ""
         for c in book.changes where !c.undone {
             guard let set = setKey(of: c.id), !set.hasPrefix(testsAgainSet), let s = book.session(c.key) else { continue }
             end = max(end, s.dayKey)
-            if let was = c.undo, s.discipline.id == "rest", was.title.lowercased().hasPrefix("test") { tests.append((was, c)) }
+            if let was = c.undo, s.discipline.id == "rest", was.title.lowercased().hasPrefix("test") {
+                tests.append(DroppedTest253(key: was.key, title: was.title, sport: RBSport(disciplineID: was.discipline.id), day: was.dayKey))
+            }
         }
+        guard let offer = testsAgain(input, dropped: tests, lighterUntil: end, seen: seen) else { return nil }
+        return book.changes.contains(where: { setKey(of: $0.id) == offer.key }) ? nil : offer
+    }
+
+    /* The rule itself: `dropped` = the tests the lighter days turned into rest, `lighterUntil` = the last lighter day. */
+    public static func testsAgain(_ input: RuleBookInput, dropped tests: [DroppedTest253], lighterUntil: String,
+                                  seen: Set<String> = []) -> TestsAgain253? {
+        let today = input.today
+        var end = lighterUntil
         if let free = RuleBook.testFree(input.health, input.settings)?.to { end = max(end, free) }
         guard !tests.isEmpty, !end.isEmpty, RuleBook.daysBetween(end, today) < 60 else { return nil }
-        let key = testsAgainSet + (tests.map(\.was.dayKey).min() ?? "")
-        if seen.contains(key) || book.changes.contains(where: { setKey(of: $0.id) == key }) { return nil }
+        let key = testsAgainSet + (tests.map(\.day).min() ?? "")
+        if seen.contains(key) { return nil }
         // The first Monday two weeks or more after the lighter days, in a loading week that is not race week.
         var monday = PlanView.addDays(end, 15)
         while RuleBook.weekday(monday) != 0 { monday = PlanView.addDays(monday, 1) }
@@ -550,15 +569,14 @@ public enum BackPlan253 {
         let week = RuleBook.days(from: monday, count: 7)
         var used = Set<String>()
         var places: [TestsAgain253.Place] = []
-        for t in tests.sorted(by: { $0.was.dayKey < $1.was.dayKey }) {
-            let sport = RBSport(disciplineID: t.was.discipline.id)
+        for t in tests.sorted(by: { $0.day < $1.day }) {
             // The plan tests this sport again anyway: leave it.
-            if input.sessions.contains(where: { $0.day >= today && $0.sport == sport && $0.counts && RuleBook.labels($0).test }) { continue }
-            let open = input.sessions.filter { week.contains($0.day) && $0.sport == sport && RuleBook.touchable($0, input) && !used.contains($0.id) }
-            let wd = RuleBook.weekday(t.was.dayKey)
+            if input.sessions.contains(where: { $0.day >= today && $0.sport == t.sport && $0.counts && RuleBook.labels($0).test }) { continue }
+            let open = input.sessions.filter { week.contains($0.day) && $0.sport == t.sport && RuleBook.touchable($0, input) && !used.contains($0.id) }
+            let wd = RuleBook.weekday(t.day)
             guard let place = open.first(where: { RuleBook.weekday($0.day) == wd }) ?? open.first else { continue }
             used.insert(place.id)
-            places.append(.init(test: t.was.key, title: t.was.title, instead: place.id, insteadTitle: place.title, day: place.day))
+            places.append(.init(test: t.key, title: t.title, instead: place.id, insteadTitle: place.title, day: place.day))
         }
         return places.isEmpty ? nil : TestsAgain253(key: key, monday: monday, places: places)
     }

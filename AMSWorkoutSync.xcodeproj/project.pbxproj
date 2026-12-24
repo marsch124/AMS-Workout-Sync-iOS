@@ -207,6 +207,7 @@
 		AA30994BA586B2B1CE7CFE27 /* PlanPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B7D72488BA4C064C6365BB /* PlanPage.swift */; };
 		AE4B787B0C3121743BEC221B /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5419017E5E37523852FF0B4F /* TodayView.swift */; };
 		AEA23CF5A724F4129A09EAF0 /* guide-undoline-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ED4312DEBDCD7CA2FBDA6ADC /* guide-undoline-day.jpg */; };
+		AEF33D6E14014A20FFCFEB12 /* Back253UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C893FD86441349F324645B9 /* Back253UITests.swift */; };
 		AEFF0862782DA869C0A3032B /* ZonesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D4B7A403EF7D24F842CE496 /* ZonesView.swift */; };
 		AF56B73E5EE984647A8F32E3 /* Body29LoadUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6D04E4108EDA362A543F0D /* Body29LoadUITests.swift */; };
 		AF72E6B63B39A76B4CE3FD46 /* MoveInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31BD686DB20769B48D01346 /* MoveInView.swift */; };
@@ -470,6 +471,7 @@
 		8818CC51AEF0EDFF1D1E9A41 /* Dropbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dropbox.swift; sourceTree = "<group>"; };
 		88428C8A8004D38697F55697 /* guide-icloud-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-icloud-night.jpg"; sourceTree = "<group>"; };
 		8B3D2BEC866F5EF7B7EF4EB3 /* RaceWeekViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceWeekViews.swift; sourceTree = "<group>"; };
+		8C893FD86441349F324645B9 /* Back253UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Back253UITests.swift; sourceTree = "<group>"; };
 		8CDFC67F6D3D022CEEC7F7CC /* Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
 		8E63B9B271B07D3FEA0FDBE0 /* NeighbourUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeighbourUITests.swift; sourceTree = "<group>"; };
 		8F6976A1E0C9C11CAB4C4134 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
@@ -635,6 +637,7 @@
 			isa = PBXGroup;
 			children = (
 				9B86E55B10FCCF54499FBECC /* AwayUITests.swift */,
+				8C893FD86441349F324645B9 /* Back253UITests.swift */,
 				636C2EEA9C94AE6D5D8AAC84 /* Body29GymUITests.swift */,
 				45B07C8CAA3448D16A80CF30 /* Body29HealthUITests.swift */,
 				4D6D04E4108EDA362A543F0D /* Body29LoadUITests.swift */,
@@ -1337,6 +1340,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				11EB1E3C3078AD01F74A83AC /* AwayUITests.swift in Sources */,
+				AEF33D6E14014A20FFCFEB12 /* Back253UITests.swift in Sources */,
 				D6D0DE725107E5B86F10D0FB /* Body29GymUITests.swift in Sources */,
 				3702A4225E4FCC7EADCA4E99 /* Body29HealthUITests.swift in Sources */,
 				AF56B73E5EE984647A8F32E3 /* Body29LoadUITests.swift in Sources */,

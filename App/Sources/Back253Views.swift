@@ -28,6 +28,11 @@ private struct BreakDraft253: Identifiable {
     var id: String { kind.rawValue + from }
 }
 
+private struct EditedBreak253: Identifiable {
+    let b: TrainingBreak
+    var id: String { b.id }
+}
+
 /* Two or three buttons side by side, all the same width; the main one in full colour. */
 private struct BackButton253: View {
     let title: String
@@ -193,6 +198,7 @@ struct BackPage253: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var width
     @State private var asking = false
+    @State private var editing: EditedBreak253?
 
     var body: some View {
         let now = keeper.back
@@ -220,6 +226,7 @@ struct BackPage253: View {
                 }
             }
         }
+        .sheet(item: $editing) { e in BreakEntrySheet253(old: e.b, from: e.b.from, to: e.b.to) }
         .accessibilityIdentifier("back-page")
     }
 
@@ -244,6 +251,20 @@ struct BackPage253: View {
                 Text(BackPlan253.goneLine).font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-page-gone")
+                // His breaks of the last weeks; one he entered himself can be changed or removed here.
+                ForEach(BreaksNow.list.suffix(3), id: \.id) { b in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(b.label(today: keeper.today)).font(.subheadline).foregroundStyle(Theme.text)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if !b.id.hasPrefix("ill|") {
+                            Button("Change") { editing = EditedBreak253(b: b) }
+                                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("back-break-change")
+                        }
+                    }
+                    .accessibilityIdentifier("back-break-row")
+                }
                 if now.passed > 0 {
                     Button(BackPlan253.lookButton) { dismiss(); BackDoor253.shared.openMissed() }
                         .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)

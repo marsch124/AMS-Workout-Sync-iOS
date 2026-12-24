@@ -116,7 +116,8 @@ final class SuggestionKeeper: ObservableObject {
             .sink { [weak self] _ in self?.todayAppeared() }
             .store(in: &bag)
         // 2.53: the lighter days are made once iCloud has caught up.
-        store.cloud.$status.removeDuplicates()
+        store.cloud.$status.removeDuplicates().map { _ in () }
+            .merge(with: store.cloud.$planState.removeDuplicates().map { _ in () })
             .sink { [weak self] _ in DispatchQueue.main.async { self?.refreshBack() } }
             .store(in: &bag)
     }
@@ -611,8 +612,11 @@ final class SuggestionKeeper: ObservableObject {
 
     /* The plan here and in iCloud are the same (or iCloud is off): only then is the plan changed by the app itself. */
     private var cloudCaughtUp: Bool {
-        switch store?.cloud.status {
-        case .off?, .same?, .noted?: return true
+        guard let cloud = store?.cloud else { return false }
+        switch cloud.status {
+        case .same, .noted: return true
+        // "Off" is also what the state reads before iCloud has been looked for: only a real "off" counts.
+        case .off: return cloud.planState == .off
         default: return false
         }
     }

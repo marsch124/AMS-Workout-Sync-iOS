@@ -178,6 +178,36 @@ final class BackPlan253Tests: XCTestCase {
         XCTAssertNil(BackPlan253.due(ill.input(today), facts: BackFacts253()))
     }
 
+    // MARK: A5b — tests offered again, once, two weeks after the lighter days
+
+    func testTestsAreOfferedAgainAfterTwoNormalWeeks() throws {
+        // The three tests of week 5 were dropped; the lighter days ended on its Sunday.
+        var f = Fixture.standard()
+        f.allDone(before: d(5, 0))
+        let dropped = ["TEST — threshold run", "TEST — swim time trial", "TEST — bike threshold"].map { title -> DroppedTest253 in
+            let s = f.session(f.id(5, title))
+            return DroppedTest253(key: s.id, title: s.title, sport: s.sport, day: s.day)
+        }
+        for id in dropped.map(\.key) { let i = f.index(id); f.sessions[i].dropped = true; f.sessions[i].status = .changed }
+        f.allDone(before: d(8, 0))
+        // Week 8 is an easy week, so the tests are offered for week 9, and asked about in the week before it.
+        XCTAssertNil(BackPlan253.testsAgain(f.input(d(7, 3)), dropped: dropped, lighterUntil: d(5, 6)), "too early")
+        let offer = try XCTUnwrap(BackPlan253.testsAgain(f.input(d(8, 2)), dropped: dropped, lighterUntil: d(5, 6)))
+        XCTAssertEqual(offer.monday, d(9, 0))
+        XCTAssertEqual(offer.question, "Your tests were dropped by the break. Do them in the week of \(CoachChange.shortDay(d(9, 0)))?")
+        XCTAssertEqual(offer.places.count, 3)
+        // Each test takes the place of a session of its own sport in that week: nothing is added on top.
+        for p in offer.places {
+            let test = f.session(p.test), instead = f.session(p.instead)
+            XCTAssertEqual(test.sport, instead.sport)
+            XCTAssertEqual(f.input(d(8, 2)).week(of: instead.day), 9)
+        }
+        XCTAssertEqual(Set(offer.places.map(\.instead)).count, 3)
+        // "Not now" is remembered; and once the week has begun the question is gone.
+        XCTAssertNil(BackPlan253.testsAgain(f.input(d(8, 2)), dropped: dropped, lighterUntil: d(5, 6), seen: [offer.key]))
+        XCTAssertNil(BackPlan253.testsAgain(f.input(d(9, 0)), dropped: dropped, lighterUntil: d(5, 6)))
+    }
+
     // MARK: A4 — into the real plan: once, the same on two devices, one Undo
 
     private func book() throws -> PlanBook {

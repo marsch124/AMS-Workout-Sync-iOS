@@ -34,7 +34,7 @@ struct RemindersSettingsView: View {
                       on: $draft.eveningOn, minutes: $draft.eveningMinutes, id: "evening")
                 block("Sunday card", sends: "On Sunday evening: \u{201C}Next week: 7 sessions \u{00B7} 8h 40m\u{201D}. From then until Monday morning Today shows next week day by day, with a Close button.",
                       on: $draft.sundayOn, minutes: $draft.sundayMinutes, id: "sunday")
-                block("Missed session", sends: "The morning after a planned session that is neither logged nor marked missed: \u{201C}Yesterday\u{2019}s Run was not logged.\u{201D} with Skip it and It is done. A missed session is gone for ever, so there is no Move to today. Each one is your own tap.",
+                block("Missed session", sends: "The morning after a planned session that is neither logged nor marked missed: \u{201C}Yesterday: Run. Done or missed?\u{201D} with Done and Missed. One question a morning at most. A missed session is gone for ever, so there is no Move to today. Each one is your own tap.",
                       on: $draft.missedOn, minutes: $draft.missedMinutes, id: "missed")
 
                 Button { centre.sendTest() } label: {
@@ -46,7 +46,7 @@ struct RemindersSettingsView: View {
                 .accessibilityIdentifier("reminder-test")
                 .padding(.top, 4)
 
-                Text("Nothing is sent while the stop sign or an illness is on. These switches belong to this \(Device.word): your other devices have their own. Reminders are worked out on the device from your plan; nothing goes through a server.")
+                Text("Nothing is sent while the stop sign, an illness or a break is on. Reminders are laid for today and tomorrow each time you open the app. These switches belong to this \(Device.word): your other devices have their own. Reminders are worked out on the device from your plan; nothing goes through a server.")
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
             .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 24).readableWidth(680)

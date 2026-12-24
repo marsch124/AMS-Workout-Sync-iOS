@@ -357,6 +357,17 @@ struct IllnessStatusArea<Title: View>: View {
                     }
                     .padding(.horizontal, 2)
                 }
+                if keeper.back.due != nil, !keeper.back.lighter, keeper.back.stopped || keeper.back.waiting {
+                    /* 2.53: the lighter days wait (for iCloud, or because he took them back): his own tap makes them. */
+                    Button { keeper.lightenNow() } label: {
+                        Text("Make the days lighter now")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.today))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("ill-lighten-now")
+                }
                 if !s.resting {
                     /* 2.49: on every step of the way back — the rest card carries its own. */
                     // The button itself is at the right of the title row (2.50.1); its answer line stays here.

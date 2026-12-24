@@ -91,7 +91,7 @@ extension RuleBookInput {
      * written down) and a week touched by an illness or its way back. Fewer
      * than two weeks left: no verdict.
      */
-    public func weekJumpVerdict(breakWeeks: Set<Int> = []) -> WeekJump.Verdict? {
+    public func weekJumpVerdict() -> WeekJump.Verdict? {
         let w = todayWeek
         guard w > WeekJump.weeksBack else { return nil }
         // 2.53 (fault): a week of an illness or its way back counts with what he did in it, nothing included.
@@ -99,7 +99,7 @@ extension RuleBookInput {
         // BEFORE the illness and never looked like a jump.
         let done = ((w - WeekJump.weeksBack)..<w).compactMap { n -> Int? in
             let minutes = countedMinutes(week: n)
-            return minutes > 0 || illnessWeek(n) || breakWeeks.contains(n) ? minutes : nil
+            return minutes > 0 || illnessWeek(n) ? minutes : nil
         }
         guard done.count >= WeekJump.weeksNeeded else { return nil }
         return WeekJump.Verdict(planned: plannedMinutes(week: w, in: sessions),
