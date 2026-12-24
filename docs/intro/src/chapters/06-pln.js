@@ -174,7 +174,7 @@ CHAPTER({
       hint: 'In List the season bars still work: press a bar and the page goes to that week. The bars and the switch step aside while a session opened from the list is on show.',
       robot: [['act', 'pln.mode', 'list'], ['act', 'pln.mode', 'year'], ['act', 'pln.openmonth', '2026-09']] },
     { kind: 'look', head: 'The Year view', shot: 'pln-03-year',
-      text: 'The title now says <b>Season 2026</b>. Under it a block for each month, here <b>September 2026</b>, with a small calendar of squares. A square has the colour of the day\u2019s main sport, pale while to do. The green outline is today. The line under the blocks explains the squares. Press a block to open that month.' },
+      text: 'The title now says <b>Season 2026</b>. Under it a block for each month, here <b>September 2026</b>, with a small calendar of squares. A square has the colour of the day\u2019s main sport, pale while to do. The dark outline is today. The line under the blocks explains the squares. Press a block to open that month.' },
     { kind: 'look', head: 'A new year in the season', shot: 'pln-09-year-strip', set: { device: 'pad' }, only: 'iPad and Mac',
       text: 'When the season crosses a new year, a thin strip sits under the block names: 2026 at the left and, where 1 January falls, a short tick with 2027 in bold. On Year the months stand under a bold blue heading for each year, and January starts a new row. A season inside one year shows neither.',
       hint: 'The strip shows on Week, Month and Year. The picture is the Year view; its title reads Season 2026–27.', real: 'Plan › Year (2.23)' },
