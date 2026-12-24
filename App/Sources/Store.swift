@@ -1679,6 +1679,22 @@ final class Store: ObservableObject {
         }
     }
 
+    /*
+     * 2.53 (lane "back"): a change the app makes itself — the lighter days after a break, their Undo,
+     * the tests put back — written in one save. `body` says whether anything changed; false or an
+     * error: nothing is written. True only when the plan was saved.
+     */
+    func changeByTheApp(_ body: (inout PlanBook) throws -> Bool) -> Bool {
+        guard canChangePlan, var book else { return false }
+        do {
+            guard try body(&book) else { return false }
+            return save(book)
+        } catch {
+            lastProblem = error.localizedDescription
+            return false
+        }
+    }
+
     /* One Undo for the whole card. */
     func undoSuggestion(_ ids: [String]) -> Bool {
         guard var book else { return false }

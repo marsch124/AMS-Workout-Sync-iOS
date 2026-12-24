@@ -135,8 +135,13 @@ extension IllnessNow {
     /* 2.48: whether the plan was really made lighter for the step he is on. */
     static func cardWords(_ keeper: SuggestionKeeper, step: RBLadder) -> String? {
         guard keeper.readable, let ill = keeper.keep.health.illSince else { return nil }
-        return ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: keeper.cardsOn, today: keeper.today,
-                                      since: keeper.ladder.from, coldRound: keeper.keep.health.illBack.count)
+        // 2.53: the app makes the days lighter itself, on every device — the line no longer says "on your iPhone".
+        // A card he took on 2.52 still speaks for its days.
+        if keeper.cardsOn, let old = ReturnLadder.cardWords(step: step, illSince: ill, entries: keeper.keep.entries, cardsHere: true, today: keeper.today,
+                                                            since: keeper.ladder.from, coldRound: keeper.keep.health.illBack.count),
+           old == "Your plan is made lighter for these days." { return old }
+        let now = keeper.back
+        return ReturnLadder.lighterWords(step: step, made: now.lighter, stopped: now.stopped && !now.lighter, waiting: now.waiting)
     }
 
     /* 2.48: on an easy-only step, the newest session of this way back that went hard. */
@@ -280,6 +285,13 @@ struct IllnessStatusArea<Title: View>: View {
     @State private var askingSince = false
     /* 2.49: "Not well after all" asks "What is it?" first. */
     @State private var askingNotWell = false
+    /* 2.53: the one sheet behind the Not well button. AMSWS_NOTWELL=1 opens it for a picture. */
+    @State private var notWellPage: NotWellPill.Page? = {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_NOTWELL"] != nil { return .plate }
+        #endif
+        return nil
+    }()
     /* 2.49: "I said it too early" leaves no mark of its own: its one line stays until the card changes again. */
     @State private var tookBack = false
     @State private var showingSummary = Self.startOpen
@@ -295,12 +307,14 @@ struct IllnessStatusArea<Title: View>: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .bottom, spacing: 8) {
                 title()
-                if let (s, _) = IllnessNow.status(keeper), !s.resting, !notWellChoices.isEmpty {
+                // 2.53 (his pick "One button, one sheet"): ONE Not well button, always here, wherever the plan lives in the app.
+                if store.planLivesHere {
                     notWellButton(minHeight: 30, small: true).fixedSize().layoutPriority(1)
                 }
             }
             area
         }
+        .notWellSheet($notWellPage)
     }
 
     @ViewBuilder
@@ -325,6 +339,23 @@ struct IllnessStatusArea<Title: View>: View {
                         }
                         Button("Cancel", role: .cancel) {}
                     }
+                }
+                if let waits = keeper.back.waitingStep {
+                    /* 2.53: a step moves on only after a session on it, or by his own tap. */
+                    HStack(alignment: .center, spacing: 10) {
+                        Text(BackPlan253.waitingLine(waits))
+                            .font(.footnote).foregroundStyle(Theme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("ill-step-waits")
+                        Button(BackPlan253.moveOnButton) { keeper.moveOn() }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                            .padding(.horizontal, 14).frame(minHeight: 34)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.today))
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("ill-move-on")
+                    }
+                    .padding(.horizontal, 2)
                 }
                 if !s.resting {
                     /* 2.49: on every step of the way back — the rest card carries its own. */
@@ -365,9 +396,9 @@ struct IllnessStatusArea<Title: View>: View {
 
     /* 2.49: "Not well after all" — asks first, then the card says what changed. Pale coral: it is about being ill. */
     private func notWellButton(minHeight: CGFloat, small: Bool = false) -> some View {
-        Button { askingNotWell = true } label: {
-            /* 2.49.5: a thermometer says "feeling ill" at a glance. */
-            Label(ReturnLadder.notWellButton, systemImage: "thermometer.medium")
+        Button { notWellPage = .plate } label: {
+            /* 2.49.5: a thermometer says "feeling ill" at a glance. 2.53: the words are "Not well" on every day. */
+            Label(NotWellWords.door, systemImage: "thermometer.medium")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.illInk)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, small ? 14 : 0)
@@ -377,22 +408,13 @@ struct IllnessStatusArea<Title: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("ill-not-well")
-        .confirmationDialog(ReturnLadder.notWellQuestion, isPresented: $askingNotWell, titleVisibility: .visible) {
-            ForEach(notWellChoices, id: \.self) { what in
-                Button(ReturnLadder.notWellLabel(what, illness: IllnessNow.taps(keeper)?.illness)) {
-                    tookBack = what == .tooEarly
-                    keeper.notWell(what)
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
     }
 
     @ViewBuilder
     private var notWellLine: some View {
         // "Taken back" is said only while he is resting again and has not said he feels well.
         let resting = IllnessNow.status(keeper).map { $0.0.resting && $0.0.wellSince == nil } ?? false
-        if let words = IllnessNow.notWellWords(keeper) ?? (tookBack && resting ? ReturnLadder.tookBackWords : nil) {
+        if let words = IllnessNow.notWellWords(keeper) ?? ((tookBack || keeper.tookBackOn == keeper.today) && resting ? ReturnLadder.tookBackWords : nil) {
             Text(words).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 2)
@@ -493,10 +515,10 @@ struct IllnessStatusArea<Title: View>: View {
                     ForEach(sinceChoices(), id: \.day) { c in
                         Button(c.label) { tookBack = false; keeper.symptomFree(since: c.day) }
                     }
+                    if keeper.earliestWellDay == nil { Button(RuleBook.notWellTodayWords) {}.disabled(true) }
                     Button("Cancel", role: .cancel) {}
                 }
-                /* 2.49: once he has said he feels well, the same card takes it back — two equal buttons side by side. */
-                if s.wellSince != nil, !notWellChoices.isEmpty { notWellButton(minHeight: 44) }
+                // 2.53: taking it back is behind the ONE Not well button beside the title (no second door here).
             }
             Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
                 VStack(alignment: .leading, spacing: 4) {
@@ -564,7 +586,8 @@ struct IllnessStatusArea<Title: View>: View {
     private func sinceChoices() -> [(day: String, label: String)] {
         let today = keeper.today
         // After "The illness is back" no day before that tap may be chosen: the rest starts over from it.
-        let ill = max(keeper.keep.health.illSince ?? today, keeper.keep.health.illBack.max() ?? "")
+        // 2.53: nor a day he answered "Not well" in the morning, nor one before it (SuggestionKeeper.earliestWellDay).
+        let ill = keeper.earliestWellDay ?? PlanView.addDays(today, 1)
         return [(today, "Today"), (PlanView.addDays(today, -1), "Yesterday"), (PlanView.addDays(today, -2), "2 days ago")]
             .filter { $0.0 >= ill }
             .map { (day: $0.0, label: $0.1) }

@@ -94,6 +94,7 @@ struct IllnessView: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @Environment(\.dismiss) private var dismiss
     @State private var freeSince = Date()
+    @State private var illSince = Date()
 
     var body: some View {
         NavigationStack {
@@ -132,12 +133,22 @@ struct IllnessView: View {
 
             // A new illness, or a relapse, can be told whenever he is not already resting or paused.
             if state.step != .rest && state.step != .paused && !keeper.mayUndoIll {
+                // 2.53: the first ill day may be an earlier day (before: always today).
+                HStack(spacing: 8) {
+                    Text(NotWellWords.sinceWhen).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    DatePicker(NotWellWords.sinceWhen, selection: $illSince,
+                               in: (parseDayKey(RuleBook.illSinceChoices(today: keeper.today).lowerBound) ?? Date.distantPast)...(parseDayKey(keeper.today) ?? Date()),
+                               displayedComponents: .date)
+                        .labelsHidden()
+                        .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
+                        .accessibilityIdentifier("ill-since")
+                }
                 Text(RuleBookWords.illQuestion).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 FlowRow(spacing: 6) {
-                    Button(RuleBookWords.illYes) { keeper.ill(.belowNeck) }
+                    Button(RuleBookWords.illYes) { keeper.ill(.belowNeck, since: dayKey(illSince)) }
                         .settingsButton(tint: Theme.today)
                         .accessibilityIdentifier("stop-fever")
-                    Button(RuleBookWords.illNo) { keeper.ill(.aboveNeck) }
+                    Button(RuleBookWords.illNo) { keeper.ill(.aboveNeck, since: dayKey(illSince)) }
                         .settingsButton(tint: Theme.today)
                         .accessibilityIdentifier("stop-neck")
                 }
@@ -149,13 +160,20 @@ struct IllnessView: View {
                 HStack(spacing: 8) {
                     Text("I have felt well since").font(.subheadline).foregroundStyle(Theme.text)
                     DatePicker("I have felt well since", selection: $freeSince,
-                               in: (parseDayKey(since) ?? Date.distantPast)...(parseDayKey(keeper.today) ?? Date()),
+                               in: (parseDayKey(keeper.earliestWellDay ?? since) ?? Date.distantPast)...(parseDayKey(keeper.today) ?? Date()),
                                displayedComponents: .date)
                         .labelsHidden()
                         .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
                     Button("Save") { if let day = dayKey(freeSince) { keeper.symptomFree(since: day) } }
                         .settingsButton(tint: Theme.today, filled: true)
                         .accessibilityIdentifier("stop-free")
+                        .disabled(keeper.earliestWellDay == nil)
+                }
+                if keeper.earliestWellDay == nil {
+                    // 2.53: never a day he answered "Not well" in the morning.
+                    Text(RuleBook.notWellTodayWords).font(.footnote).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ill-well-refused")
                 }
             }
 
@@ -172,7 +190,7 @@ struct IllnessView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-        .onAppear { freeSince = parseDayKey(keeper.today) ?? Date() }
+        .onAppear { freeSince = parseDayKey(keeper.today) ?? Date(); illSince = freeSince }
     }
 }
 

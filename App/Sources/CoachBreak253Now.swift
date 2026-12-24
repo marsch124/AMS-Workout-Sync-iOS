@@ -16,9 +16,8 @@ enum CoachBreak253Now {
     static func breaks() -> [TrainingBreak] {
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return [] }
-        // REWIRE at the merge: the shared list (`BreaksNow.list`), which also holds the breaks he entered.
-        return Breaks253.list(health: keeper.keep.health, past: keeper.keep.pastIllness, settings: keeper.keep.settings,
-                              entered: [], today: keeper.today)
+        // The shared list, which also holds the breaks he entered (Travel, Other).
+        return keeper.breaks
     }
 
     /* What the Coach is told about illness, rest and breaks (a few plain lines; empty when there is nothing). */

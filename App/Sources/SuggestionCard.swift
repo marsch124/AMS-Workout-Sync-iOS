@@ -244,7 +244,7 @@ extension View {
     func notWellSheet(_ page: Binding<NotWellPill.Page?>) -> some View {
         sheet(item: page) { p in
             switch p {
-            case .plate: NotWellPlate(pick: { page.wrappedValue = $0 }).presentationDetents([.medium])
+            case .plate: NotWellPlate(pick: { page.wrappedValue = $0 }).presentationDetents([.medium, .large])
             case .stop: StopSignView()
             case .ill: IllnessView()
             }
@@ -252,24 +252,53 @@ extension View {
     }
 }
 
-/* The plate: two rows, each a button with one line under its words. */
+/*
+ * 2.53 (his pick "One button, one sheet"): the ONE sheet behind every Not well button.
+ * "Rest today" · "I am ill" · "When to see a doctor" (the Stop sign list, word for word as before).
+ * On a way back the answers to "What is it?" (was a separate dialog) stand here too.
+ */
 struct NotWellPlate: View {
     let pick: (NotWellPill.Page) -> Void
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var rested = false
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 12) {
-                // 2.50 (T10): Stop sign first, its word in red (red = danger, as everywhere).
-                row(NotWellWords.stopSignChoice,
-                    "Chest pain, unusual breathlessness, dizziness, a racing or uneven heartbeat. Opens the stop sign; nothing is paused until you tap its button.",
-                    id: "stop-sign", page: .stop, tint: Theme.danger)
-                row(NotWellWords.illnessChoice,
-                    "A cold, fever or stomach bug. Opens the illness questions and the steps back.",
-                    id: "ill-button", page: .ill)
-                Spacer(minLength: 0)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !keeper.notesReadable { UnreadableNotesLine() }
+                    let n = keeper.restTodayCount
+                    if rested {
+                        Text(NotWellWords.restDone)
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.16)))
+                            .accessibilityIdentifier("not-well-rested")
+                    } else {
+                        row(NotWellWords.sheetRest, n > 0 ? NotWellWords.sheetRestLine : "Nothing is planned for today that could become rest.",
+                            id: "not-well-rest") { rested = keeper.restToday() }
+                            .disabled(n == 0)
+                    }
+                    let choices = keeper.notWellChoices
+                    if choices.isEmpty {
+                        row(NotWellWords.sheetIll, NotWellWords.sheetIllLine, id: "ill-button") { pick(.ill) }
+                    } else {
+                        // On a way back: what is it? Each answer only ever makes the way back more careful.
+                        Text(ReturnLadder.notWellQuestion).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                        ForEach(choices, id: \.self) { what in
+                            row(ReturnLadder.notWellLabel(what, illness: keeper.keep.health.illness), nil, id: "not-well-\(what.rawValue)") {
+                                keeper.notWell(what)
+                                dismiss()
+                            }
+                        }
+                        row(NotWellWords.illnessChoice, "The illness questions and the steps back.", id: "ill-button") { pick(.ill) }
+                    }
+                    row(NotWellWords.sheetDoctor, NotWellWords.sheetDoctorLine, id: "stop-sign", tint: Theme.danger) { pick(.stop) }
+                }
+                .padding(16)
             }
-            .padding(16)
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(NotWellWords.pageTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -283,12 +312,14 @@ struct NotWellPlate: View {
         }
     }
 
-    private func row(_ title: String, _ line: String, id: String, page: NotWellPill.Page, tint: Color = Theme.text) -> some View {
-        Button { pick(page) } label: {
+    private func row(_ title: String, _ line: String?, id: String, tint: Color = Theme.text, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.headline).foregroundStyle(tint)
-                Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let line {
+                    Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)

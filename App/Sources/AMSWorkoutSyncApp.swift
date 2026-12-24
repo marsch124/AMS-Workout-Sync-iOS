@@ -131,6 +131,7 @@ struct RootView: View {
         .overlay { debugScreens }
         // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
         .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in tab = "coach" }
+        .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in tab = "plan" }   // 2.53 lane back: "Look at them" opens Sessions › Missed
         // amsworkoutsync://today, from Workouts or Magic Morning: the first screen.
         .onOpenURL { url in
             if let key = ReminderCentre.shared.sessionKey(from: url) {

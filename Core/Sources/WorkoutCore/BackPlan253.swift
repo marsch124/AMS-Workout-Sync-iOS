@@ -34,6 +34,10 @@ public struct Return253: Equatable, Sendable {
     public var gapTo: String
     public var gapFrom: String { PlanView.addDays(lastBefore, 1) }
 
+    public init(lastBefore: String, firstBack: String?, gapDays: Int, gapTo: String) {
+        self.lastBefore = lastBefore; self.firstBack = firstBack; self.gapDays = gapDays; self.gapTo = gapTo
+    }
+
     /* "Today is day 1": the days count from his first session back. */
     public func day(today: String) -> Int { firstBack.map { max(0, RuleBook.daysBetween($0, today)) + 1 } ?? 1 }
     /* "First session in 8 days". */
@@ -54,6 +58,11 @@ public struct BackSet253: Equatable, Sendable {
     public var to: String
     /* Sessions in these days he changed himself: left as they are. */
     public var kept: [String]
+
+    public init(kind: Kind, key: String, moves: [Move], title: String, why: String, from: String, to: String, kept: [String]) {
+        self.kind = kind; self.key = key; self.moves = moves; self.title = title; self.why = why
+        self.from = from; self.to = to; self.kept = kept
+    }
 }
 
 /* What the plan's change list says about the sets made so far. */
@@ -78,6 +87,10 @@ public struct BackRow253: Identifiable, Equatable, Sendable {
     public var before: String
     public var after: String
     public var undone: Bool
+
+    public init(id: String, set: String, day: String, title: String, before: String, after: String, undone: Bool) {
+        self.id = id; self.set = set; self.day = day; self.title = title; self.before = before; self.after = after; self.undone = undone
+    }
 }
 
 /* "Your tests were dropped by the break. Do them in the week of 11 Jan?" */
@@ -92,7 +105,13 @@ public struct TestsAgain253: Equatable, Sendable {
         public var instead: String   // the session it replaces
         public var insteadTitle: String
         public var day: String
+
+        public init(test: String, title: String, instead: String, insteadTitle: String, day: String) {
+            self.test = test; self.title = title; self.instead = instead; self.insteadTitle = insteadTitle; self.day = day
+        }
     }
+
+    public init(key: String, monday: String, places: [Place]) { self.key = key; self.monday = monday; self.places = places }
     public var question: String {
         "Your \(places.count == 1 ? "test was" : "tests were") dropped by the break. Do \(places.count == 1 ? "it" : "them") in the week of \(BackPlan253.shortDay(monday))?"
     }
@@ -125,6 +144,9 @@ public enum BackPlan253 {
     }
 
     static func shortDay(_ day: String) -> String { CoachChange.shortDay(day) }
+
+    /* The Sunday that ends the week of `day`. */
+    public static func sunday(of day: String) -> String { PlanView.addDays(day, 6 - RuleBook.weekday(day)) }
 
     /* "Welcome back. Last session: Wed 16 Dec. Today is day 1." */
     public static func welcome(_ r: Return253, today: String) -> String {

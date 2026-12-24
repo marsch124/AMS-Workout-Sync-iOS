@@ -25,6 +25,8 @@ public struct RBLadderState: Equatable, Sendable {
     public let to: String
     /* The fixed sentence the plan shows for this step. */
     public var text: String { RuleBookWords.ladderText(step) }
+
+    public init(step: RBLadder, from: String, to: String) { self.step = step; self.from = from; self.to = to }
 }
 
 /* 2.49 "Not well after all": the plain answers to "What is it?". */

@@ -107,6 +107,7 @@ struct WideRoot: View {
         }
         // 2.42: "Ask the Coach" on a session page, "Open in Coach" on Today's week card.
         .onReceive(CoachModel.shared.$openRequest.dropFirst()) { _ in selection = .coach }
+        .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in selection = .plan; planMode = .list }   // 2.53 lane back: "Look at them"
         .systemLinks { target in
             switch target {
             case .today:

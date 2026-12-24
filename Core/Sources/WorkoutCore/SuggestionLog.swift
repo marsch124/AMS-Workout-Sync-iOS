@@ -118,6 +118,9 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     public var hurtPlaces: [String: String] = [:]
     /* 2.49: his answer to "Is your … still sore?", by the morning it was asked. */
     public var hurtStill: [String: Bool] = [:]
+    /* 2.53: the breaks he entered and the illnesses that are over, and his answers every device must agree on (PauseShare). */
+    public var breaks: [TrainingBreak] = []
+    public var said: [String: Date] = [:]
 
     public init() {}
 
@@ -136,7 +139,7 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         return true
     }
 
-    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn, newer, hurtPlaces, hurtStill }
+    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn, newer, hurtPlaces, hurtStill, breaks, said }
 
     /*
      * Cards of a trigger that builds before round 28 do not know (the away card, "AW").
@@ -192,10 +195,12 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         try c.encodeIfPresent(illReplacedOn, forKey: .illReplacedOn)
         if !hurtPlaces.isEmpty { try c.encode(hurtPlaces, forKey: .hurtPlaces) }
         if !hurtStill.isEmpty { try c.encode(hurtStill, forKey: .hurtStill) }
+        if !breaks.isEmpty { try c.encode(breaks, forKey: .breaks) }
+        if !said.isEmpty { try c.encode(said, forKey: .said) }
     }
 
     /* The stop sign and illness taps as they are shared through iCloud. */
-    public var pause: PauseShare { PauseShare(health: health, stop: stopStamp, ill: illStamp) }
+    public var pause: PauseShare { PauseShare(health: health, stop: stopStamp, ill: illStamp, breaks: breaks, said: said) }
 
     /* A tap here moved the taps from `was`: stamp what changed, so the other devices can tell. */
     public mutating func stampPause(from was: PauseShare, now: Date = Date()) {
@@ -209,6 +214,8 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         health = p.health
         stopStamp = p.stop
         illStamp = p.ill
+        breaks = p.breaks
+        said = p.said
     }
 
     /*
@@ -240,6 +247,8 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         // 2.49: small notes, never worth losing the file over: one that cannot be read starts empty.
         hurtPlaces = (try? c.decodeIfPresent([String: String].self, forKey: .hurtPlaces)) ?? [:]
         hurtStill = (try? c.decodeIfPresent([String: Bool].self, forKey: .hurtStill)) ?? [:]
+        breaks = (try? c.decodeIfPresent([TrainingBreak].self, forKey: .breaks)) ?? []
+        said = (try? c.decodeIfPresent([String: Date].self, forKey: .said)) ?? [:]
     }
 
     /* The notes belong to the plan taken in at `stamp`; a different plan starts a fresh log (his answers and taps stay). */

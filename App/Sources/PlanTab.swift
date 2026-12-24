@@ -175,6 +175,7 @@ struct PlanTab: View {
             .background(Theme.bg.ignoresSafeArea())
             .refreshable { store.refresh() }
             .navigationDestination(for: String.self) { key in SessionView(key: key) }
+            .onReceive(BackDoor253.shared.$missedAsk.dropFirst()) { _ in path = NavigationPath(); range = .missed }   // 2.53 lane back: "Look at them"
             .sheet(isPresented: $addingSession) {
                 SessionEditView(key: nil, draft: SessionDraft(dayKey: PlanView.addDays(store.today, 1), sport: "run"))
                     .environmentObject(store)
