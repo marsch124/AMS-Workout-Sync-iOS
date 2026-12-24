@@ -5,7 +5,7 @@ On the iPhone
 1. Open the app. After some days away, Today shows Welcome back with your last session.
 2. Watch marks: a run, ride or swim in your plan shows "Marked from Garmin". Try Undo on one (it then stays not done).
 3. If Welcome back asks what the days away were, pick one and Save.
-4. Lighter days: tap See the lighter days. Read before and after. Try Undo only if you want your plan as it was.
+4. Lighter days: tap See the lighter days. Read before and after. Try Undo only if you want the days ahead as before.
 5. Not well, beside the title: look at the three rows. Tapping Rest today or I am ill really changes your plan.
 6. After a ride is marked, answer "How hard was it?" with one tap.
 7. Open that session and its log. Is everything on one page? Cancel, then try Save.
@@ -14,7 +14,7 @@ On the iPhone
 10. Sessions: List, Week, Month, Year. Then the four filters.
 11. On a coming session tap Change: Move, then Undo.
 12. Tap Key on Today, Sessions, Progress and Body.
-13. Progress: What you built, Weeks trained, How the long ones grew.
+13. Progress: What you built, Weeks trained, Breaks (Change, Remove).
 14. Tap the line under Today's title to see Phases.
 15. After a race day: Race result, enter a time, Save.
 
