@@ -132,6 +132,10 @@ struct Record253TodayArea: View {
     private func undo(_ m: Marked) {
         guard let w = m.workout.flatMap({ store.workout($0.key) }) else { return }
         store.notDone(w)
+        // 2.53 review (10b): a session the lighter days had turned into rest, brought back because the
+        // watch recorded it, goes back to rest when he says it was not done after all.
+        let back = GarminMark.backID(w.key)
+        if store.canUndo(back) { store.undoChange(back) }
     }
 
     private func skip(_ key: String) {

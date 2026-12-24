@@ -111,6 +111,13 @@ struct ProgressView: View {
                     let facts = progress == nil ? nil : store.mapping.map { ProgressFacts.make(store, mapping: $0, breaks: breaks) }
                     // 2.53: What you built is the first card: sessions, hours and kilometres since the plan began.
                     if let facts { BuiltCard(built: facts.built) }
+                    // 2.53 review (8, 12): the breaks he entered, to see and change, on a page that stays; and one
+                    // quiet line while the notes that hold the breaks have not arrived yet.
+                    if store.planLivesHere || !breaks.list.isEmpty { BreaksListLink253(tint: Theme.progress) }
+                    if let line = BreaksNow.pendingLine {
+                        Text(line).font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("progress-breaks-pending")
+                    }
                     // 2.50 (T3): then the season's hours, week by week (it was the At a glance page's chart).
                     let season = progress == nil ? nil : GlanceData.make(store, breaks: breaks)
                     if let season { GlanceChart(data: season, compact: !two) }
