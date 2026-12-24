@@ -123,7 +123,8 @@ public enum LogForm {
         switch fieldId {
         case "actualDuration":
             guard let n = cell.number, let seconds = durationFromCell(n, mapping.units.duration) else { return cell.text }
-            return jsNumberString((seconds / 60 * 100).rounded() / 100)
+            // 2.53: whole minutes, as the wheels pick them — and "9.25" (9 min 15 s) can never be read as 9 h 25.
+            return String(Int((seconds / 60).rounded()))
         case "actualDistance":
             guard let n = cell.number else { return cell.text }
             let shown = distanceToCell(n, mapping.units.distance, distanceUnit(for: workout.discipline.id))

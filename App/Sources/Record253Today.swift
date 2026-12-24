@@ -43,7 +43,7 @@ struct Record253TodayArea: View {
         #endif
     }
 
-    /* Read from the plan: marked from Garmin, and the log written today (by this device's clock). */
+    /* Read from the plan: marked from Garmin, and that mark made today (by this device's clock) — not what he added to it later. */
     private var marked: [Marked] {
         #if DEBUG
         if let sample {
@@ -60,7 +60,7 @@ struct Record253TodayArea: View {
         let now = GarminMorning.dayKey(Date())
         return store.displayed.compactMap { w -> Marked? in
             guard w.logged, !w.missed, !GarminMark.ids(inSource: NeighbourRules.tickedFrom(w)).isEmpty,
-                  let at = book.stamps["log:" + w.key], GarminMorning.dayKey(at) == now else { return nil }
+                  let at = book.tickedAt(w.key), GarminMorning.dayKey(at) == now else { return nil }
             let a = Stats.actualsOf(w, mapping)
             var parts: [String] = []
             if let s = Stats.actualSeconds(w, mapping), s > 0 { parts.append(WeekPace.duration(s)) }

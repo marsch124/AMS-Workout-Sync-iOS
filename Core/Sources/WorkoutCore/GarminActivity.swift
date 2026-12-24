@@ -114,6 +114,11 @@ public enum GarminActivity {
     static func number(_ any: Any?) -> Double? { GarminMorning.number(any) }
 
     /* The "activities" answer: a bare list, or one wrapped a level down. */
+    /* How many activities Garmin's answer lists, whatever can be read from each (99 = a full page: there may be more). */
+    public static func listed(_ json: Any?) -> Int {
+        GarminMorning.list(json, inside: ["activities", "activityList"]).count
+    }
+
     public static func summaries(_ json: Any?) -> [GarminActivitySummary] {
         GarminMorning.list(json, inside: ["activities", "activityList"]).compactMap { a in
             guard let idNumber = number(a["activityId"]) else { return nil }

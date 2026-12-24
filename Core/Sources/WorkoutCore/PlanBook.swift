@@ -363,6 +363,7 @@ public struct PlanBook: Codable, Equatable {
         guard let i = sessions.firstIndex(where: { $0.key == key }) else { return false }
         var w = sessions[i]
         guard Plan.isLogged(w.results), !w.missed else { return false }
+        let had = w.results
         w.results = Plan.takenBack(w.results)
         w.loggedInSheet = false
         w.logged = false
@@ -370,7 +371,7 @@ public struct PlanBook: Codable, Equatable {
         w.pending = nil
         w.pendingMove = nil
         sessions[i] = w
-        stampLog(key, was: nil, now: now)   // 2.53: the log's mark; his note keeps its own time
+        stampLog(key, was: had, now: now)   // 2.53: the log's mark; his note keeps its own time, each box that went is known as emptied now
         return true
     }
 

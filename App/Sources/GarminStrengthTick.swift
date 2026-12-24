@@ -34,7 +34,6 @@ enum GarminStrengthTick {
            Date().timeIntervalSince(last) < readEvery, Date() >= last { return }
         running = true
         defer { running = false }
-        UserDefaults.standard.set(Date(), forKey: lastKey)
         let day = store.today
         let list: [GarminActivitySummary]
         if GarminKey.isFake {
@@ -46,16 +45,33 @@ enum GarminStrengthTick {
                 return
             }
         }
+        // Only an answer counts as "asked": with no internet the next look at Today tries again.
+        UserDefaults.standard.set(Date(), forKey: lastKey)
         GarminRecent.shared.keep(list, from: first, to: day)
+        // This device first hears what the others did (he may have taken a mark back on another one): a short
+        // wait for iCloud, beside the screen. If iCloud does not answer, the marks are made all the same — when
+        // the copies meet, his own "Not done after all" or Missed stands over a watch's mark (LogMerge).
+        if !GarminKey.isFake {
+            for _ in 0..<30 where !hasMet(store) { try? await Task.sleep(nanoseconds: 500_000_000) }
+        }
         // Read again after the wait: something may have been logged meanwhile.
         guard store.canLog else { return }
-        let sessions = store.displayed
-        let marks = GarminMark.marks(open: open(store), activities: list, used: NeighbourRules.garminIdsUsed(sessions), today: store.today)
+        let marks = GarminMark.marks(open: open(store), activities: list, used: NeighbourRules.garminIdsUsed(store.displayed), today: store.today)
         for mark in marks {
-            guard let w = sessions.first(where: { $0.key == mark.key }),
+            // One at a time, with a breath between them, so many marks after a break never hold Today up.
+            await Task.yield()
+            guard store.canLog, let w = store.workout(mark.key), !w.logged, !store.isWaiting(w.key),
+                  !GarminMark.ids(inSource: mark.source).contains(where: NeighbourRules.garminIdsUsed(store.displayed).contains),
                   let entry = GarminMark.entry(for: mark, sport: w.discipline.id) else { continue }
             store.log(w, entry)
         }
+    }
+
+    /* iCloud is not in use here, or this device met it in the last ten minutes. */
+    private static func hasMet(_ store: Store) -> Bool {
+        guard store.cloud.root != nil else { return true }
+        guard let met = store.cloud.lastMet else { return false }
+        return Date().timeIntervalSince(met) < 600
     }
 
     /* The sessions an activity may still mark: today and the five weeks before. */
@@ -113,33 +129,31 @@ final class GarminRecent: ObservableObject {
     static let shared = GarminRecent()
 
     @Published private(set) var activities: [GarminActivitySummary] = []
-    private(set) var from = "", to = ""
     /* The last read for marking did not get an answer (Settings › Connections says why). */
     @Published private(set) var lastReadFailed = false
 
     func keep(_ list: [GarminActivitySummary], from: String, to: String) {
-        activities = list; self.from = from; self.to = to; lastReadFailed = false
+        activities = list; lastReadFailed = false
     }
     func failed() { lastReadFailed = true }
-    func forget() { activities = []; from = ""; to = ""; lastReadFailed = false }
+    func forget() { activities = []; lastReadFailed = false }
 
     /*
      * The watch's activity for one session that is still open: the same day and sport, not used by another
-     * session, the closest in length. Read from what is kept; one small read of that day when it is not covered.
+     * session, the closest in length. Read from what is kept; one small read of that day when nothing kept fits.
      */
     func activity(for w: Workout, plannedSeconds: Double?, used: Set<Int>, today: String) async -> GarminActivitySummary? {
         guard GarminKey.isSaved, w.dayKey <= today, ["run", "bike", "swim", "strength"].contains(w.discipline.id) else { return nil }
-        var list = activities
-        if !(from <= w.dayKey && w.dayKey <= to) || from.isEmpty {
-            #if DEBUG
-            if GarminKey.isFake { return nil }
-            #endif
-            guard let read = try? await GarminClient.shared.activities(from: w.dayKey, to: w.dayKey) else { return nil }
-            list = read
+        func fits(_ list: [GarminActivitySummary]) -> [GarminActivitySummary] {
+            list.filter { $0.day == w.dayKey && !used.contains($0.id) && $0.seconds >= 60
+                && GarminActivity.family(ofGarmin: $0.typeKey) == w.discipline.id }
         }
-        let fits = list.filter { $0.day == w.dayKey && !used.contains($0.id) && $0.seconds >= 60
-            && GarminActivity.family(ofGarmin: $0.typeKey) == w.discipline.id }
+        var found = fits(activities)
+        // Nothing kept for it (the watch may have sent the activity only a minute ago): one small read of that day.
+        if found.isEmpty, !GarminKey.isFake, let read = try? await GarminClient.shared.activities(from: w.dayKey, to: w.dayKey) {
+            found = fits(read)
+        }
         let target = plannedSeconds ?? 0
-        return fits.min { abs($0.seconds - target) < abs($1.seconds - target) }
+        return found.min { abs($0.seconds - target) < abs($1.seconds - target) }
     }
 }

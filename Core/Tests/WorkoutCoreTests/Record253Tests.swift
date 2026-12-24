@@ -312,6 +312,91 @@ final class Record253Tests: XCTestCase {
 
     // MARK: - the log's own rules
 
+    /* As the app saves: the change, then the marks by difference with the book before (Store.save). */
+    private func appLog(_ book: inout PlanBook, _ key: String, _ s: Double, _ fill: (inout LogEntry) -> Void) throws {
+        let old = book
+        try log(&book, key, s, fill)
+        book = book.stamped(after: old, now: at(s + 0.003))
+    }
+    private func watch(_ id: Int) -> (inout LogEntry) -> Void {
+        { e in
+            let mark = GarminMark.Mark(key: "x", activities: [GarminActivitySummary(id: id, typeKey: "running", day: "2026-09-13", seconds: 41 * 60, metres: 7900, avgHr: 139)])
+            e = GarminMark.entry(for: mark, sport: "run")!
+        }
+    }
+
+    func testAWatchMarkFromADeviceThatHadNotMetNeverBeatsHisUndoOrHisMissed() throws {
+        let start = try base()
+        // The phone: marked from Garmin, then Undo. The iPad never saw either and marks it from Garmin later.
+        var phone = start, pad = start
+        try appLog(&phone, run13, 10, watch(812))
+        try appLog(&phone, run13, 20) { $0.notDone = true }
+        try appLog(&pad, run13, 30, watch(812))
+        for joined in [try m(phone, pad), try m(pad, phone)] {
+            XCTAssertEqual(joined.session(run13)?.logged, false, "his Undo stands, however late the other device's mark")
+            XCTAssertNil(joined.session(run13)?.results[PlanBook.tickedFromField])
+        }
+        // The same against Missed.
+        var phone2 = start, pad2 = start
+        try appLog(&phone2, run13, 20) { $0.missed = true; $0.notes = "Ill" }
+        try appLog(&pad2, run13, 30, watch(812))
+        XCTAssertEqual(try m(phone2, pad2).session(run13)?.missed, true)
+        XCTAssertEqual(try m(pad2, phone2).session(run13)?.results["notes"]?.text, "Ill")
+        // His own later log (by hand) still wins over an older Undo, as before.
+        var mac = start
+        try appLog(&mac, run13, 40) { $0.actualDuration = "38" }
+        XCTAssertEqual(try m(phone, mac).session(run13)?.logged, true)
+    }
+
+    func testAfterUndoAndHisOwnLogAnOlderCopyBringsNothingBack() throws {
+        var start = try base()
+        try appLog(&start, run13, 5, watch(812))
+        var phone = start
+        let mac = start
+        try appLog(&phone, run13, 10) { $0.notDone = true }
+        try appLog(&phone, run13, 15) { $0.actualDuration = "30" }
+        for joined in [try m(phone, mac), try m(mac, phone)] {
+            let r = joined.session(run13)?.results ?? [:]
+            XCTAssertEqual(r["actualDuration"]?.text, "30")
+            XCTAssertNil(r["actualDistance"], "the watch's distance he took back stays away")
+            XCTAssertNil(r["avgHr"])
+            XCTAssertNil(r[PlanBook.tickedFromField])
+        }
+        // The time of the watch's mark does not move when he adds his effort later.
+        var later = start
+        let marked = try XCTUnwrap(later.tickedAt(run13))
+        try appLog(&later, run13, 500) { $0.rpe = "6" }
+        XCTAssertEqual(later.tickedAt(run13), marked)
+        XCTAssertNil(phone.tickedAt(run13))
+    }
+
+    func testHisNoteAndEffortSavedWithTheWatchsNumbersAreHisOwnHand() throws {
+        let start = try base()
+        var phone = start, pad = start
+        try appLog(&pad, run13, 10) { $0.actualDuration = "45"; $0.rpe = "4"; $0.notes = "Older note" }
+        try appLog(&phone, run13, 20) { e in self.watch(5)(&e); e.rpe = "8"; e.notes = "New" }
+        let r = try m(phone, pad).session(run13)?.results ?? [:]
+        XCTAssertEqual(r["rpe"]?.text, "8", "the newer effort wins: an effort is never the watch's")
+        XCTAssertEqual(r["notes"]?.text, "New")
+        XCTAssertEqual(r["actualDuration"]?.text, "45", "a time he typed beats the watch's")
+    }
+
+    func testBoxTimesAnOlderAppMixedUpAreNotBelieved() throws {
+        var start = try base()
+        try appLog(&start, run13, 5) { $0.actualDuration = "45"; $0.notes = "The first long note"; $0.avgHr = "150" }
+        var phone = start, mac = start
+        try appLog(&mac, run13, 8) { $0.notes = "Newer" }
+        try appLog(&phone, run13, 9) { $0.rpe = "6" }
+        XCTAssertEqual(try m(phone, mac).session(run13)?.results["notes"]?.text, "Newer", "two 2.53 devices: box by box")
+        // What 2.52 does when the two meet: the later log whole, and of every mark it does not know the later of two.
+        var old = phone
+        for (k, t) in mac.stamps { old.stamps[k] = max(old.stamps[k] ?? t, t) }
+        let side = LogMerge.side(old.stamps, key: run13, results: old.session(run13)?.results ?? [:])
+        XCTAssertTrue(side.own.isEmpty, "the phone's boxes with the Mac's times: the check sum does not fit, so no box time is believed")
+        XCTAssertEqual(side.base, side.log)
+        XCTAssertEqual(try m(old, mac), try m(mac, old))
+    }
+
     func testOnePointThirtyIsAClockTime() {
         XCTAssertEqual(parseDuration("1.30"), 90 * 60)
         XCTAssertEqual(parseDuration("1,30"), 90 * 60)

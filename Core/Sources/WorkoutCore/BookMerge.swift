@@ -456,7 +456,8 @@ extension PlanBook {
             if w.planBytes != was.planBytes { mark(w.key) }
             if w.logBytes != was.logBytes {
                 // 2.53: the boxes that changed take the new mark's time; the others keep theirs.
-                let before = LogMerge.side(book.stamps, key: w.key, results: was.results)
+                // Read from the book BEFORE (its marks belong to its boxes; the new marks would not fit the old boxes).
+                let before = LogMerge.side(old.stamps, key: w.key, results: was.results)
                 mark("log:" + w.key)
                 if let t = book.stamps["log:" + w.key] {
                     PlanBook.stampBoxes(&book.stamps, key: w.key, before: before, was: was.results, now: w.results, at: t)
