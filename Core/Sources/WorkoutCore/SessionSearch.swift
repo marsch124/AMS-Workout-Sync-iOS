@@ -8,11 +8,15 @@ import Foundation
  * matter ("Cafe" finds "café"), and EVERY word of the query has to match
  * somewhere in the entry — its title, its description, its notes, what he
  * logged, its sport, or a word of its date ("november", "wed", "2026-11-25").
+ *
+ * 2.53: a word of the query is found only at the START of a word ("ride" finds
+ * "ride" and "rides", never "strides"), and the first group is named "Upcoming",
+ * the word the Sessions page uses for it.
  */
 
 public struct SearchEntry: Equatable, Identifiable, Sendable {
     public enum Kind: String, Sendable { case session, extra }
-    public enum Group: String, Sendable { case toCome = "To come", done = "Done", missed = "Missed" }
+    public enum Group: String, Sendable { case toCome = "Upcoming", done = "Done", missed = "Missed" }
 
     public var id: String
     public var kind: Kind
@@ -80,11 +84,28 @@ public enum SessionSearch {
          ("Sport", e.sportLabel + " " + e.sportId), ("Date", dateWords(e.dayKey))]
     }
 
-    /* Does every word of the query match somewhere in the entry? */
+    /*
+     * 2.53: where `word` stands at the START of a word of `folded` (both folded): at the very start, or
+     * after anything that is not a letter or a digit. "ride" is found in "long ride" and "rides",
+     * not in "strides"; "25" in "2026-11-25", not in "2025".
+     */
+    public static func wordStart(of word: String, in folded: String) -> Range<String.Index>? {
+        guard !word.isEmpty else { return nil }
+        var from = folded.startIndex
+        while let r = folded.range(of: word, range: from..<folded.endIndex) {
+            if r.lowerBound == folded.startIndex { return r }
+            let before = folded[folded.index(before: r.lowerBound)]
+            if !(before.isLetter || before.isNumber) { return r }
+            from = folded.index(after: r.lowerBound)
+        }
+        return nil
+    }
+
+    /* Does every word of the query start a word somewhere in the entry? */
     public static func matches(_ words: [String], _ e: SearchEntry) -> Bool {
         guard !words.isEmpty else { return false }
         let haystacks = fields(e).map { fold($0.1) }
-        return words.allSatisfy { w in haystacks.contains { $0.contains(w) } }
+        return words.allSatisfy { w in haystacks.contains { wordStart(of: w, in: $0) != nil } }
     }
 
     /* The grey line: the first free-text field holding one of the words, cut round it; else where else it matched. */
@@ -97,7 +118,7 @@ public enum SessionSearch {
         var where_: [String] = []
         for (label, text) in order where ["Title", "Sport", "Date"].contains(label) {
             let f = fold(text)
-            if words.contains(where: { f.contains($0) }) { where_.append(label.lowercased()) }
+            if words.contains(where: { wordStart(of: $0, in: f) != nil }) { where_.append(label.lowercased()) }
         }
         return where_.isEmpty ? "" : "Found in the " + where_.joined(separator: " and ")
     }
@@ -106,7 +127,7 @@ public enum SessionSearch {
     static func snippet(_ text: String, _ words: [String]) -> String? {
         let folded = fold(text)
         // The folded text can differ in length from the original only for "ß"; compare by characters of the folded copy.
-        guard let hit = words.compactMap({ folded.range(of: $0) }).min(by: { $0.lowerBound < $1.lowerBound }) else { return nil }
+        guard let hit = words.compactMap({ wordStart(of: $0, in: folded) }).min(by: { $0.lowerBound < $1.lowerBound }) else { return nil }
         let chars = Array(text)
         guard chars.count == folded.count else { return String(text.prefix(70)) }
         let at = folded.distance(from: folded.startIndex, to: hit.lowerBound)
@@ -116,7 +137,7 @@ public enum SessionSearch {
     }
 
     /*
-     * The answer: only the groups that hold something, in the order To come,
+     * The answer: only the groups that hold something, in the order Upcoming,
      * Done, Missed; inside each group the newest day first.
      */
     public static func results(_ query: String, in entries: [SearchEntry]) -> [SearchGroupResult] {

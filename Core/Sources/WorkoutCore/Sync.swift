@@ -278,11 +278,18 @@ public enum Sync {
      * done (in the sheet or waiting), nearest first and the one still ahead
      * first on a tie — web app v1.71.2, the lesson of 14 September.
      */
-    public static func swapCandidates(for w: Workout, in shown: [Workout]) -> [(workout: Workout, gap: Int)] {
+    /*
+     * 2.53: with `today` given, the one changing rule holds here too (SessionRules253.canChange): a session
+     * whose day has passed, or that is marked missed, is gone and is never offered — and a past session
+     * is offered nothing at all. No catching up through a swap.
+     */
+    public static func swapCandidates(for w: Workout, in shown: [Workout], today: String? = nil) -> [(workout: Workout, gap: Int)] {
         guard let here = parseDayKey(w.dayKey) else { return [] }
+        if let today, !w.canChange(today: today) { return [] }
         // Stable, as the web app's sort is: equal gaps keep plan order.
         return shown.enumerated()
             .filter { $0.element.key != w.key && $0.element.discipline.id != "rest" && !$0.element.logged }
+            .filter { today == nil || $0.element.canChange(today: today!) }
             .compactMap { pair -> (Workout, Int, Int)? in
                 guard let d = parseDayKey(pair.element.dayKey) else { return nil }
                 return (pair.element, Int((d.timeIntervalSince(here) / 86400).rounded()), pair.offset)
