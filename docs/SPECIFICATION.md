@@ -2,7 +2,7 @@
 
 > **Name note.** This app was called **Workout Sync** up to version 1.1 (72). From 1.2 (73) the shown name is **AMS Triathlon Training**. It is the same app: same bundle id `com.schabbauer.AMSWorkoutSync`, same URL scheme `amsworkoutsync://`, same repository. Source file names, the Xcode target and the Swift package still say "WorkoutSync" or "WorkoutCore". Where this document quotes a text the app shows, the quote is what the code says today (version 1.2 (73)); section 12.6 records the texts that were renamed in 1.2 and the places that keep the old word on purpose.
 
-This document describes the app **as the code is today** (2.17 build 93, 26 November 2026; the last sections, "New in 2.6" to "New in 2.17", are the newest and win where they differ). Sections 1 to 15 were written for 1.2, where the plan lives in Excel; **from 2.0 the plan may instead live in the app — read the last section, "New in 2.0 (74)", beside every section that speaks of the workbook, Dropbox or waiting to sync.** **From 2.2 the app also runs on iPad and Mac and shares the plan through iCloud; sections 1.2 (iPhone only, portrait only) and 2 (the bottom bar) describe the iPhone, and the last section, "New in 2.2 (76)", describes the rest.** **From 2.3 the app can suggest changes by a fixed rule book, can ask Claude to pick among them (optional, off until a key is typed), and talks to two neighbour apps; the last section, "New in 2.3 (77)", describes them.** Where a code comment and the code disagree, the code wins. Every rule names the file that holds it. All examples are invented.
+This document describes the app **as the code is today** (2.53 build 143, 24 December 2026; the "New in …" sections are later than sections 1 to 15 and win where they differ, the newest, "New in 2.53 (143)", at the end). Sections 1 to 15 were written for 1.2, where the plan lives in Excel; **from 2.0 the plan may instead live in the app — read the last section, "New in 2.0 (74)", beside every section that speaks of the workbook, Dropbox or waiting to sync.** **From 2.2 the app also runs on iPad and Mac and shares the plan through iCloud; sections 1.2 (iPhone only, portrait only) and 2 (the bottom bar) describe the iPhone, and the last section, "New in 2.2 (76)", describes the rest.** **From 2.3 the app can suggest changes by a fixed rule book, can ask Claude to pick among them (optional, off until a key is typed), and talks to two neighbour apps; the last section, "New in 2.3 (77)", describes them.** Where a code comment and the code disagree, the code wins. Every rule names the file that holds it. All examples are invented.
 
 Source layout:
 
@@ -1941,7 +1941,7 @@ Three additions and one rule that holds them together: **nothing in the plan cha
 
 **"Something hurts?"** (`HurtsAsk`, `hurts-ask`): on a session's page, under "How hard was it?", for a logged session of today or yesterday, once per session (`hurtAsked`), when the switch (Q2, `somethingHurtsTap`) is on: buttons "Calf" (`hurts-calf`), "Achilles" (`hurts-achilles`), "Knee" (`hurts-knee`), "Other" (`hurts-other`), "Nothing hurts" (`hurts-none`), green outlined. Calf, Achilles and Knee mark the day; "Other" and "Nothing hurts" are only remembered. A marked day (today or yesterday) makes trigger Q2 build, for the first easy run within six days that may be touched: "row, same minutes, easy", "easy spin, same minutes", or rest (drop); the reason "Why: you said something hurts; your guide makes the Thursday run a row or an easy spin." The app says nothing about what is wrong.
 
-**His own edit** (`OwnEditNote`, `own-edit-note`, one grey footnote, never red, never a question, never a block): on the Move page (`MoveView`, when the chosen day differs) and the Change page (`SessionEditView`), the first of the rule book's warnings for L1, L2, L3, L6, L8, said as a statement: "Friday is your rest day." / "That makes two hard days in a row." / "That week goes over its planned time." / "It is in your easy week; it is meant to stay." / "This one is protected in your plan." / "Missed sessions are gone — no catching up needed." **The drag on iPad and Mac** (`MovedLine.move` in `WeekBoard.swift`, used by the week board and the month grid): the same statement, from `SuggestionKeeper.note(forMoving:to:)` worked out on the plan before the move, is shown as a grey footnote (`week-moved-note`) under "<title> moved to <day>" (`week-moved`) in the eight-second notice with "Undo". The move is always made; the line never blocks it.
+**His own edit** (`OwnEditNote`, `own-edit-note`, one grey footnote, never red, never a question, never a block): on the Move page (`MoveView`, when the chosen day differs) and the Change page (`SessionEditView`), the first of the rule book's warnings for L1, L2, L3, L6, L8, said as a statement: "Friday is your rest day." / "That makes two hard days in a row." / "That week goes over its planned time." / "It is in your easy week; it is meant to stay." / "This one is protected in your plan." / "A missed session is gone for good." **The drag on iPad and Mac** (`MovedLine.move` in `WeekBoard.swift`, used by the week board and the month grid): the same statement, from `SuggestionKeeper.note(forMoving:to:)` worked out on the plan before the move, is shown as a grey footnote (`week-moved-note`) under "<title> moved to <day>" (`week-moved`) in the eight-second notice with "Undo". The move is always made; the line never blocks it.
 
 ### V.4 Settings → Suggestions
 
@@ -2378,7 +2378,7 @@ Four extras (`LogSave.step`: the notes are kept first; if they cannot be kept no
 
 * **Brick log (23).** Brick sessions only. Boxes `Bike time` (`brick-bike`, hint 1:10), `Change-over` (`brick-change`, 1:30), `Run time` (`brick-run`, 40). Bike and run as `parseDuration` reads them; the change-over as minutes:seconds (`parseMinutesSeconds`: `1:30`, `2`, `45s`). When all three are there and the sum differs from the length box, an outlined button (`brick-use-sum`) offers to use the sum as the length.
 * **Stomach OK? (29).** Sessions of 90 minutes or longer (planned, or the logged length). Words `Fine`, `So-so`, `Upset` (`stomach-fine|soso|upset`; one more tap takes the answer away), a line `What did you eat and drink?` (`stomach-line`), and `Fuel notes` (`fuel-notes-open`): every answer, newest first, under a head card `12 long sessions · 9 fine · 2 so-so · 1 upset`.
-* **Niggle (30).** Places Neck, Shoulder, Back, Hip, Thigh, Knee, Shin, Calf, Achilles, Foot, Other; a side (left, right, both) for the places where one makes sense (not Neck, Back, Other); a line. `Niggle?` page: Cancel, Save, Remove; the line "A note for yourself. Nothing here is advice or a diagnosis."; an error `Pick where it is first.`. Done line `Niggle: left calf — tight after the hills`. **Progress** gets a card `NIGGLES` (`NigglesCard`, at the end of the counts, purple head): `N noted on M places`, each place with how often and since when (`Left calf · 3 times since Mon 2 Nov`, left and right apart, most often first), every note by date, `… earlier ones are kept.`, and the grey line `If something hurts, the Stop sign page is under Not well?` (since 2.35 (115): `… under Unwell on Today.`). The suggestion called it "shows on the timeline"; the card on Progress is what was built.
+* **Niggle (30).** Places Neck, Shoulder, Back, Hip, Thigh, Knee, Shin, Calf, Achilles, Foot, Other; a side (left, right, both) for the places where one makes sense (not Neck, Back, Other); a line. `Niggle?` page: Cancel, Save, Remove; the line "A note for yourself. Nothing here is advice or a diagnosis."; an error `Pick where it is first.`. Done line `Niggle: left calf — tight after the hills`. **Progress** gets a card `NIGGLES` (`NigglesCard`, at the end of the counts, purple head): `N noted on M places`, each place with how often and since when (`Left calf · 3 times since Mon 2 Nov`, left and right apart, most often first), every note by date, `… earlier ones are kept.`, and the grey line `If something hurts, the Stop sign page is under Not well?` (since 2.53: `If something hurts, the Stop sign page is under Not well on Today.`). The suggestion called it "shows on the timeline"; the card on Progress is what was built.
 * **Open-water notes (31).** Swim sessions only: switch `Open water`, `Wetsuit` Yes/No (`openwater-wetsuit`, `openwater-wetsuit-no`), `Water temperature` (°C), a line `Sighting and conditions`.
 * **Chosen word.** A chosen word is a filled blue button (`ChoiceWord`, `Theme.plan`), with no tick; answers are uncoloured.
 * **Tests.** `LogExtrasTests` (4): the brick sum only when all three are there; the stomach tally and tolerant decoding; niggle counting and words; open water and keys. Screen: `LogExtrasUITests` (compiled). Switch `AMSWS_DONE_EXTRAS`.
@@ -2420,7 +2420,7 @@ Shared plumbing: `ClaudeClient.run(...)` was added beside `pick()`: the same key
   * **Sent, exactly:** the question (at most 300 characters); today's date; the phase and the week number and tag; the rule book's limits in words (12 lines, the numbers from `RuleBookSettings`); the zone names only (no figures); this week and the next two, day by day: sport, minutes, effort text, `(done)` or `(missed)`. **Not sent:** titles, notes, tests, weight, Health or Garmin numbers.
   * **System prompt in short** (`ClaudeAsk.system`, 127 words): explain the plan and the rule book in plain British English in at most 120 words, only from what is given; never change the plan; point to Move, Change or the suggestion card; no medical advice (the doctor line); no race-time promises; say Zone 2, never heart rate, pulse or HRV; never sleep; JSON `{"answer"}`.
   * **Check:** at most 900 characters; the same word check (an answer holding doctor, sleep, heart, healthy … is not shown); no links or marks.
-  * **Illness and pain words** in the question (ill, sick, fever, pain, hurt, injur, ache, chest, …): the app answers itself, `That is a question for a doctor. The app's Stop sign page is under Not well? at the foot of Today.` (since 2.35 (115): under Unwell on Today) Nothing is sent, no cost, nothing in the log.
+  * **Illness and pain words** in the question (ill, sick, fever, pain, hurt, injur, ache, chest, …): the app answers itself, `That is a question for a doctor. The app's Stop sign page is under Not well? at the foot of Today.` (since 2.53: `That is a question for a doctor. In the app, the doctor list is under Not well, the button beside the title on Today.`; in the Coach a plain illness word is now sent, see "New in 2.53") Nothing is sent, no cost, nothing in the log.
 * **Switches.** `AMSWS_FAKE_CLAUDE` with `AMSWS_CLAUDE_REVIEW=1` (the answered card) or `=write` (the button; a fake answer on tap); `AMSWS_CLAUDE_ASK=1` (one question and answer) or `=empty`. The window uses the device clock, so a picture needs the switch.
 * **Tests.** `ClaudeReviewTests` (12 new; with the old ones 39 pass in `--filter Claude`): the window is Sunday evening until Monday night; the facts hold numbers and words but no titles; five clean lines and a question pass; anything off is not shown; the answer is read only after an ordinary end; the request uses the pick's model and a small limit; one review for each week and twelve kept; illness and pain questions are never sent; the question request holds plan, rules and zone names only; question text is tidied; the answer passes the same word check; only the last five questions are kept. Screen: `ClaudeReviewUITests` (4, compiled).
 * **Not proven.** The real service was never called (no key): the live JSON shape and how often Claude's lines pass the number check; if too many are refused the number check is the first rule to relax. Claude's menu prompt for the AW trigger (D.6).
@@ -3062,7 +3062,7 @@ Brick log. On a brick session the log form has three boxes under Notes beside th
 
 Stomach OK? On a session of 90 minutes or longer (planned, or as logged) three words, Fine, So-so and Upset, tap one again to take it away, and a line, What did you eat and drink?. The small button Fuel notes opens every answer, newest first, under a head card such as 12 long sessions · 9 fine · 2 so-so · 1 upset (invented). It only lists; nothing is advised.
 
-Niggle?. On the log form and on a done session's page: where (Neck, Shoulder, Back, Hip, Thigh, Knee, Shin, Calf, Achilles, Foot, Other), which side (left, right, both, where a side makes sense) and one line in your own words, with Cancel and Save, and Remove when one exists. The page says: a note for yourself, not advice or a diagnosis. Progress counts them (see Progress). If something hurts, the Stop sign page is under Unwell on Today (until 2.34: under Not well?).
+Niggle?. On the log form and on a done session's page: where (Neck, Shoulder, Back, Hip, Thigh, Knee, Shin, Calf, Achilles, Foot, Other), which side (left, right, both, where a side makes sense) and one line in your own words, with Cancel and Save, and Remove when one exists. The page says: a note for yourself, not advice or a diagnosis. Progress counts them (see Progress). If something hurts, the Stop sign page is under Not well, the button beside the title on Today (2.53).
 
 Open water. On a swim the switch Open water, then Wetsuit Yes or No, Water temperature in degrees and one line, Sighting and conditions.
 
@@ -3286,7 +3286,7 @@ When it has passed, choose the day in Symptom-free since and tap Save. In the we
 
 Something hurts? is asked once under How hard was it?, for a session logged today or yesterday: Calf, Achilles, Knee, Other, Nothing hurts. Calf, Achilles or Knee may bring a card for the next easy run within a week: make it a row, an easy spin, or rest. Other and Nothing hurts are only remembered. The app does not say what is wrong and does not guess. You can switch the question off in Settings → Suggestions.
 
-A grey line under your own change. When you move a session (Move) or change it (Change), and the change breaks one of the rule book's limits, one calm grey line says so under it: Friday is your rest day. / That makes two hard days in a row. / That week goes over its planned time. / It is in your easy week; it is meant to stay. / This one is protected in your plan. / Missed sessions are gone — no catching up needed. It never blocks you, is never red and never asks a question. On an iPad or Mac it also appears when you drag a session to another day on the week board or in the month, under the words that say it moved, and the move is made all the same.
+A grey line under your own change. When you move a session (Move) or change it (Change), and the change breaks one of the rule book's limits, one calm grey line says so under it: Friday is your rest day. / That makes two hard days in a row. / That week goes over its planned time. / It is in your easy week; it is meant to stay. / This one is protected in your plan. / A missed session is gone for good. It never blocks you, is never red and never asks a question. On an iPad or Mac it also appears when you drag a session to another day on the week board or in the month, under the words that say it moved, and the move is made all the same.
 
 ### Extra workouts
 
@@ -3482,7 +3482,7 @@ Ask about your plan. A small button, Ask about your plan, in the row of small wo
 
 What is sent for a question: your question (at most 300 letters); today's date; the phase and the week's number and tag; the rule book's limits in words (twelve lines, with the numbers of your own settings); the names of the zones, without figures; and this week and the next two, day by day: sport, minutes, effort text, and (done) or (missed). What is not sent: titles, notes, tests, weight, and any Health or Garmin number.
 
-What Claude is told to do: explain the plan and the rule book in plain British English in at most 120 words, only from what it was given; never change the plan, but point to Move, Change or the suggestion card; give no medical advice; promise no race time; say Zone 2, never heart rate, pulse or HRV; never mention sleep. The answer is checked (at most 900 letters, the same word check, no links or marks). If your question is about being ill or in pain (words like ill, sick, fever, pain, hurt, injury, ache, chest), the app answers itself, That is a question for a doctor. The app's Stop sign page is under Not well? at the foot of Today. (since 2.35 (115): under Unwell on Today), sends nothing, costs nothing and is not in the log.
+What Claude is told to do: explain the plan and the rule book in plain British English in at most 120 words, only from what it was given; never change the plan, but point to Move, Change or the suggestion card; give no medical advice; promise no race time; say Zone 2, never heart rate, pulse or HRV; never mention sleep. The answer is checked (at most 900 letters, the same word check, no links or marks). If your question is about being ill or in pain (words like ill, sick, fever, pain, hurt, injury, ache, chest), the app answers itself, That is a question for a doctor. The app's Stop sign page is under Not well? at the foot of Today. (since 2.53 the words are That is a question for a doctor. In the app, the doctor list is under Not well, the button beside the title on Today.), sends nothing, costs nothing and is not in the log.
 
 The log under Settings › Connections › Claude now says what each answer was for: Wrote the week review, Answered a question (with the question). The key, the cost count and the log stay on this device as before. The real service was not called before this release, so how often Claude's lines pass the number check is not known; if too many are refused, that check is the first rule to relax.
 
@@ -3550,7 +3550,7 @@ Steady weeks. The tile WEEKS IN A ROW WITH THE PLAN FOLLOWED: the number large w
 
 Time in zones. Under Fitness, Time in zones · this week: Z1 to Z5, the minutes beside each name, a slim purple bar each, and a line in words for last week (· last week …). A grey line of what the plan asked for appears only when this week's sessions name zones. The minutes are the pulse zones as Garmin counted them over this week's recorded sessions (read from Garmin's list of activities), shown only. The shape of Garmin's answer is guessed and was not tried before this release.
 
-Niggles. A card with a purple head, NIGGLES, 4 noted on 2 places, each place (left and right counted apart) with how often and since when (Left calf · 3 times since Mon 2 Nov), then every note by date, the most recent first, and the grey line If something hurts, the Stop sign page is under Unwell on Today. A notebook, not a diagnosis.
+Niggles. A card with a purple head, NIGGLES, 4 noted on 2 places, each place (left and right counted apart) with how often and since when (Left calf · 3 times since Mon 2 Nov), then every note by date, the most recent first, and the grey line If something hurts, the Stop sign page is under Not well on Today. A notebook, not a diagnosis.
 
 Report as PDF. A full-colour purple button, Report as PDF, with a share mark, on the month card. It opens a page that lists exactly what the PDF holds, with Make the PDF (purple) and Cancel (Escape). The PDF is A4: page 1 has the month's facts, hours per sport, a table week by week (done of planned for each sport), tests and zones; page 2 (and more only beyond 40 sessions) has your morning words for each day and the list of sessions (day, sport, title, planned, done or Missed, how hard). It goes to the share sheet to send to a coach or a doctor; on a Mac it is saved through it. The paper is always light. The PDF was never opened on a real device before this release.
 
@@ -4152,6 +4152,7 @@ Version shown: 2.19 (95), 27 November 2026. The base is the released 2.18 (94). 
 - **The chat.** The person types, or dictates with the keyboard microphone, and Claude answers. The conversation goes back and forth and is remembered, so a short follow-up such as "and Saturday?" is understood.
 - **What is sent with each question.** (1) The conversation so far, the last 30 messages. (2) The plan for this week and the next two: day, sport, minutes, effort, done or missed. (3) The last 6 weeks of done sessions: sport, minutes, how hard it felt, and the notes on them. (4) The last 14 days of "How do you feel?" answers and niggles. (5) The Garmin morning numbers of the last 14 days: sleep hours, overnight HRV, resting pulse, Body Battery, stress. (6) The phase, the zone names and the rule book in words.
 - **What is never sent.** Name, photographs, session titles, test results, weight.
+- **From 2.53** also the illness, way-back step and breaks, and plain illness questions: see "What is sent to Claude, from 2.53" at the end.
 - **Tips and analysis only.** In 2.38 the Coach never changes the plan. For a change it says what it would do and points to Move or Change on a session, or to the suggestion card. Changes with an Apply button come in 2.39.
 - **Illness and pain.** A question about illness or pain is still answered by the app itself with the fixed line about seeing a doctor. Nothing is sent to Claude and the answer costs nothing.
 - **Where the chat lives.** On this device only. "New chat", top right, clears it. On an empty chat three starter questions are shown; a tap asks one.
@@ -4532,7 +4533,7 @@ Release 2.49 (131), 14 December 2026. Before: a way back always had two steps of
 
   "The illness is back": `symptomFreeSince` is cleared and today goes into `illBack`; he is ill again from today, the same illness (its first day stays), rest after a fever, easy and shorter with a cold, until he feels well again. The card says "You said today the illness is back. You are resting again. When it has gone, tap I feel well again. The 2 full days of rest start then." (cold: "You said today the cold is back. Easy and shorter sessions again. When it has gone, tap The cold is gone."). "I said it too early": `symptomFreeSince` is cleared; the card says "Taken back. You are resting. Tap I feel well again when you do." once. "Just not right yet": today goes into `stillNotRight` (once a day) and the step is 3 days (`stillNotRightDays`) more careful: two easy days: "Easy days go on until Mon 18 Mar. Then: Half and all easy."; Half and all easy: "Half and all easy lasts 3 days longer, until Mon 18 Mar. Then: Three quarters."; Three quarters: "3 days of half the minutes and all easy again, until Mon 18 Mar. Then Three quarters goes on until Mon 25 Mar."; Back on your plan: "3 days at three quarters of the minutes again, until Mon 18 Mar. Then back on your plan." Every tap is only ever more careful. The old "Still not right" button on the "I'm ill" page is removed. "The illness is back" on one device beats an older "I feel well again" from another (the later `illBack` mark wins). After "The illness is back", "I feel well again" cannot pick a day before it. Reminders come back when the way back ends (before: once ill, they stayed off for ever).
 * **Ill close to the race (`ReturnLadder.raceNote`).** Card under the illness status when race day is today or within 10 days (`raceNoteDays`) and the step is paused, rest, cold, two easy days, Half and all easy, Three quarters or Back on your plan. Title: "Race day is today" / "Race day is tomorrow" / "Race day is in 8 days". Cases for the first line: Stop sign on: "The Stop sign is on. All training is paused until a doctor has seen you."; still ill (no symptom-free day): "You are still ill, so the last day of your way back is not known yet."; otherwise "Your way back ends on race day, Fri 22 Mar." / "Your way back ends on Fri 22 Mar, 3 days before race day." / "..., 3 days after race day." Then, from the step on race day: "On race day the steps still say: rest." / "...: easy only." / "...: about three quarters." Always the last line: "Whether you start is a decision for a doctor, never for this app." and the footer "Training app, not medical advice." It never says race and never says don't.
-* **Easy lines (`EasyMeans.lines`).** On a session still to do, from today to the last day of an easy-only step (two easy days, cold, Half and all easy), never rest, done, missed or later than the step's end: "Easy = you can speak in full sentences the whole time." (swim: "Easy = calm breathing, and you could chat at every wall."; strength: "Easy = light weights. Stop each set while you could do several more.") and "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Unwell on Today." Identifier `session-easy-means`.
+* **Easy lines (`EasyMeans.lines`).** On a session still to do, from today to the last day of an easy-only step (two easy days, cold, Half and all easy), never rest, done, missed or later than the step's end: "Easy = you can speak in full sentences the whole time." (swim: "Easy = calm breathing, and you could chat at every wall."; strength: "Easy = light weights. Stop each set while you could do several more.") and "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well beside the title on Today." Identifier `session-easy-means`.
 * **Week-jump card (`RuleBook.weekJump`, `WeekJump`).** Once per plan week (key `week|<n>`), at the first morning check. Compares this week's planned minutes (as the plan stands now) with the mean of the minutes DONE (logged sessions and counting extras) in the last three finished weeks; a week with nothing logged, and a week touched by an illness, a way back or a pause (`illnessWeek`), is left out; fewer than two usable weeks: no card. It fires when planned is more than 1.30 times the mean AND at least 45 minutes above. Offers this week's long bike and long run from today on, only where 80 % is shorter, at 80 %: "Long sessions at 80 %: Sat run 60 → 50 min, Sun bike 100 → 80 min" (one session: the ordinary shorten line). Why: "Why: this week is 6h 30m. Your last three weeks averaged 4h 10m." ("Your last two logged weeks averaged ..." with two). Other choices when there are two or more long sessions: only the long run, only the long ride. Silences: plan weeks 1 to 3; easy, race and wrap-up weeks and the taper; the easy stretch; any illness, resting, Stop sign or way back step; a card for this week already in the log; 14 days after "Keep my plan" (`coolDownDays`).
 * **Something hurts, followed up (`HurtFollowUp`, `RuleBook.hurtsOn`).** Places that count: calf, Achilles, knee. On the tap the reply on the spot: "Noted: your knee." and "If an easy run is coming up, the app may offer rowing instead of that run. It asks about your knee again tomorrow morning." (other places: "Noted. Your plan stays as it is."; no place: "Good. Nothing is noted."). On each of the two mornings after, Today asks "Is your knee still sore?" ("Is it still sore?" when the place was not kept) with Yes and No; the second morning is asked only when yesterday's answer was not No. Answers on Today for the rest of the day: No: "Good. No more questions about it; your plan stays as it is."; Yes on the first morning: "Noted. The app asks once more tomorrow morning."; Yes on the second morning: "Noted. That was the last question. If it stays sore, that is one for a physio."; two Yes in a row: "Two days in a row: one for a physio." and "If a run is coming up this week, the app may offer a bike or row session instead." Two Yes in a row (the second today) bring one card, once in 7 days, offered on that day or on one of the two days after (`cardDays`): the next run of any kind in the coming 7 days (interval and long runs too; never a test, a race simulation or the race) becomes an easy spin of the same length; the other choice is a row. Why: "Why: your knee was still sore two mornings running. Two days in a row: one for a physio."
 * **Old zones (`ZonesAge`).** On the Zones page and the zone sheet, one grey line when the test behind the zones is older than 12 weeks (84 days) or came before an illness of 14 days or more: "Your run zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it." / "Your run zones are from a test before your illness. Go by feel on easy days; a new test is worth it once you are back on your plan." (the sports named are run, bike or swim as they apply; the zone sheet of a session names only that session's sport).
@@ -4574,7 +4575,7 @@ Release 2.49 (131), 14 December 2026. Before: a way back always had two steps of
 * **List of ways back.** `ReturnLadder.history`: every finished way back, newest first. With more than one, the Progress row reads "Your ways back · N" with "See all ›"; it opens the list "Your ways back" (Done, Escape), each line "Back on ..." / "Ill since ... · way back took N days", opening the figures (`WayBackFigures`). A way back cut short by the next illness is not listed. An illness tapped by mistake brings the earlier one back (the day it replaced it is kept). Identifiers `wayback-history`, `wayback-history-done`, `wayback-history-<illSince>`.
 * **Not done after all.** On a done session, a red-outline button (`session-not-done`); alert "Take this session back to not done?": logged time, distance, effort and heart rate removed, note stays ("and note are removed" where the plan is an Excel file). Also for ticks made by Garmin, Workout Companion or Magic Morning; a taken-back mark keeps them from ticking it again, until the session is logged or marked missed again. A session not done or missed is left as it is.
 * **Cold.** Today title "You have a cold · step 1 of N"; button "The cold is gone" (`ill-cold-gone`) asks "Since when have you felt well?".
-* **Rest days skipped.** `ReturnLadder.restDays`: sessions on the rest days of the illness are not under "Behind you, not recorded" and not "behind" in This week; line `ill-rested-line`: "N sessions fell in your rest days. They are skipped — no catching up." Rest card and folded row: "skipped while you rest".
+* **Rest days skipped.** `ReturnLadder.restDays`: sessions on the rest days of the illness are not under "Behind you, not recorded" and not "behind" in This week; line `ill-rested-line`: "N sessions fell in your rest days. They are skipped, and gone for good." Rest card and folded row: "skipped while you rest".
 * **Lighter or not.** `ReturnLadder.cardWords` replaces "A lighter time while you come back from the illness.": "The card that makes your plan lighter is on your iPhone. The plan here shows what you chose there." / "Your plan is not changed yet. A card to make these days lighter comes here on Today." / "Your plan is not changed yet. The card below makes these days lighter when you tap Take it." / "Your plan is made lighter for these days." / "You kept your plan as it was. Train easy anyway: easy pace and shorter."
 * **Week cards** run to the end of the step: "Next N day(s) at half, all easy" (week 1), "... at three quarters, one quality session" (week 2).
 * **Coach** (`CoachChange`): while ill or on any step of the way back, lengthen, set intensity and add session are refused: "nothing gets longer, harder or added while you are ill, paused or on the way back."
@@ -4747,3 +4748,476 @@ His asks: "how could I see in the main app that I'm getting back from an illness
 ### Settings and guide
 * Settings › Your two neighbour apps › Today's session is shared: the line adds "AMS Walk Through's Board gets today's session, your minutes of the last seven days and whether How do you feel? waits."
 * How this works › Your two neighbour apps: one new line about Walk Through's Board. No new marks or colours (Signs unchanged).
+
+
+## New in 2.53 (143) — the watch marks by itself, coming back after a break, five tabs with Week, Month and Year, honest figures, Phases and Race result (24 Dec 2026)
+
+Where this section and an older one differ, this one wins. All examples are invented. Data tests are in `Core/Tests/WorkoutCoreTests` (files and classes ending in 253). The guide inside the app (How this works, Signs in this app) is not updated in this version; it follows after 31 December 2026.
+
+### Coming back after a break, illness
+
+#### A1 — a named break
+- Rule: `Core/…/Breaks253.swift` (first commit `ac74b24`). Kept in the device notes (`SuggestionKeep.breaks`) and shared in `pause.json` (`PauseShare.breaks`, joined item by item; format number stays 1; a 2.52 device that writes the file without them cannot take them away — the next 2.53 device writes them back).
+- "Not well › I am ill" starts one by itself (the illness taps are read as a break "Ill · 2–23 Dec"; still running: "Ill · since 2 Dec").
+- For the PAST, on the Welcome back card: "You did not train from 17 to 23 Dec. What was it?" with four equal buttons "Ill" · "Travel" · "Other" · "Not now". A kind opens the sheet "A break": the same question as heading, a three-way picker (Ill · Travel · Other), "From" (date), "Still running" (switch), "To" (date), footer "The days of a break are named, not counted. Nothing in them is owed.", Cancel and Save (Escape = Cancel).
+- Change or remove one he entered: page "While you were away" › "Change" beside the break › sheet "Change the break" with "Remove this break".
+- The pages read the list through `BreaksNow.list`, `BreaksNow.days` and `BreaksNow.label(on:)` (`App/Sources/Breaks253Store.swift`). It is joined to Progress and the wide Plan page (`ProgressBreaks.list`), the Week, Month and Year views (`BreakDays253`, set at start-up; the word is "Ill", "Away" or "Break" when every break is of that kind, "Break" when kinds are mixed, "Ill" when there is none), the phase line and the Sunday recap (`SeasonNow253`: a running Travel break reads "away", Other "on a break").
+- Before: no break existed anywhere; an illness was only a state on one device's list of ways back.
+
+#### A1b — ill since / well since (fault)
+- Illness page: new row "Since when?" with a date picker (today back to 60 days), above "Fever, or chest / body aches?". Before: an illness always began on the day of the tap.
+- "I tapped this by mistake" still works on the day of the tap when the first ill day is earlier.
+- "Well since" can no longer be a day he answered "Not well" in the morning, nor a day before the last such day (date picker and the three choices Today / Yesterday / 2 days ago). When he answered Not well today: "You answered Not well this morning. Say you feel well tomorrow, or change this morning's answer first." and Save is off.
+
+#### A2 — Welcome back card (iPhone, iPad, Mac — wherever the plan lives in the app)
+- Shows after 4 or more days with nothing recorded (a session logged or an extra that counts), and for 7 days from the first session back. Never when nothing was ever recorded, and never when the plan had no session in those days.
+- Words: "Welcome back. Last session: Wed 16 Dec. Today is day 1." · on the day of the first session back: "Day 1 done. First session in 8 days." · later: "Day 3 back. Your first session in 8 days was on Thu 24 Dec."
+- Under it, as they apply: "The app has made the coming days lighter. One Undo takes it back." · "The lighter days follow when iCloud and your watch have caught up." with the full-colour button "Make the days lighter now" · the question about the days away (A1) · the full-colour button "See the lighter days" (or "While you were away" when nothing was made lighter).
+- Week line while the card shows, and on the way-back steps: "From today: 6 sessions · 4h 03m" (open sessions from today to Sunday and their planned time; "From today: nothing more planned this week" when there are none). The line "… less than planned" and the "what next" line under it are then not shown. Before: "1h 10m of 6h 30m · 3h 30m less than planned".
+
+#### A2b — "While you were away" (sheet; two columns side by side on a wide window, one column on the iPhone)
+- Left, "WHAT PASSED": "7 days with nothing recorded, 17–23 Dec." · the break's label if named · "14 sessions passed while you were away. Nothing to do." · "They are gone, not owed. Nothing to make up." · "Look at them" · his last three breaks, each with "Change" if he entered it.
+- Right, "THE LIGHTER DAYS": by day ("Thu 24 Dec"), one line per session: "Steady run   50 min → 25 min, easy", "Strength A   35 min → rest"; "1 session you changed yourself stays as it is."; button "Undo" (asks "Take the lighter days back? Your plan reads as before." › "Take them back" / "Cancel"); after it "You took the lighter days back. Your plan is as it was." or "The lighter days are taken back. 1 session you changed since stays as it is."
+- Done closes (Escape on the Mac).
+
+#### A3 — one line with a button
+- The cards "Earlier days, not marked" on Today are gone (were up to 14 cards, each asking for a mark; with the line "earlier-next").
+- Now one quiet line: "14 sessions passed while you were away. Nothing to do." (when he was away) or "3 sessions passed without a mark. Nothing to do." (last 7 days otherwise), with the button "Look at them", which opens Sessions on its Missed list (on the wide layout: Plan on List, Missed). Sessions › Missed already lists past sessions without a mark by itself.
+
+#### A4 — the lighter days, by itself, with Undo
+- Engine `Core/…/BackPlan253.swift`, written through the plan's own change list (`SuggestionApply.take`), saved by `Store.changeByTheApp`, on whichever device sees it first (iPhone, iPad or Mac).
+- After days away (no illness tapped), scaled: 4–6 days away → 7 days: two easy days at half length, then easy; 7 or more → as many days as he was away, 14 at most: the first half at half length, all easy, main sessions and bricks rest; the second half at three quarters with one hard session. One session a day for the first 2 to 4 days (the shortest stays, strength last). Every test in those days rests.
+- On the way back after an illness: what was a card at each step (two easy days, a cold, week 1, week 2) is now made by itself, plus every test up to 7 days after the last lighter step.
+- One set: each change is named "back253#<set>#<session>", so two devices making it the same morning write the same lines and the plan's merge joins them; a set named in the change list (taken back or not) or in the shared answers is never made again; a session he changed himself is left alone and counted on the page; done and missed sessions are never touched; sims, the race and race week never.
+- Made only when iCloud has caught up (or is really off) AND the watch is settled: no Garmin key on this device, or a look at Garmin ended (with or without an answer) in the last 15 minutes (`GarminStrengthTick.settledForBack`). What he trained while away is so marked before the app decides he was away. While it waits: "The lighter days follow when iCloud and your watch have caught up." with the button "Make the days lighter now" (his own tap makes the set at once), and a look at Garmin is started. The question "What was it?" also waits for the watch.
+- Why-line in the change list: "Welcome back: Lighter days after 8 days away" (or the step's line, e.g. "Welcome back: Next 7 days: half the minutes, all easy"). A session turned to rest is titled "Rest (lighter days)" (a card he takes himself still says "Rest (your choice)").
+- After Undo on a way back, later steps of that illness are not made lighter by themselves; the band then shows "You took the lighter days back. Train easy anyway: easy pace and shorter." and the button "Make the days lighter now".
+- The band's line is the same on every device: "Your plan is made lighter for these days." Before on iPad and Mac: "The card that makes your plan lighter is on your iPhone. The plan here shows what you chose there." The step's "Today" line: "Today: the app makes the coming days lighter by itself. One Undo takes it back." (was: "Today: the app offers a card … Your plan changes only when you tap Make it easier on that card.")
+- The two way-back suggestion cards (after illness, after a break) are no longer offered; every other card (tired, long too far, big week, week jump, hurts, away, back to back) works as before, iPhone only as before.
+- Respects the Suggestions switch: off → no lighter days are made (the Welcome back card still shows).
+
+#### A5 — the way back (fault)
+- A step you train on (two easy days, week 1, week 2) whose days passed with no session done on it WAITS: it lasts its own number of days from the first session done on it; everything after moves back. Before: steps moved on by the calendar alone.
+- While a step waits, under the band: "This step waits for your first session on it. Nothing is lost by waiting." with the full-colour button "Move on" (his own tap ends the wait that day; shared with his other devices).
+- No test — swim, bike or run — on a way back or in the 7 days after its last lighter step: they are turned into rest by the set "No test in your first week back" ("A test is an all-out effort. It waits until you are back on your plan for a week."). Before: tests were protected and a run test could stand on the first day "Back on your plan".
+- The Monday-swim limit (L9) no longer blocks a way-back set.
+- Week jump: a week of an illness or its way back now counts with what he did in it (nothing included); the check also runs in the week "Back on your plan". Before: such weeks were left out, so the first full week was measured against the weeks before the illness.
+
+#### A5b — tests offered again
+- Card on Today in the week before: "Your tests were dropped by the break. Do them in the week of 11 Jan?" then one line per test ("Wed 13 Jan: TEST — threshold run, in place of Run with short Z3 reps"), buttons "Yes" (full colour, plan blue) and "Not now" (equal width).
+- The week: the first loading week (not easy, taper or race week) that starts two weeks or more after the last lighter day. Each test takes the place of a session of the same sport in that week; nothing is added on top. A sport the plan tests again anyway is left out. Asked once; "Not now" is shared.
+
+#### A6 — one button, one sheet
+- ONE button "Not well" (thermometer, pale coral, as the old "Not well after all") at the right of Today's title, on every day, wherever the plan lives in the app. Before: the button was there only on a way back; otherwise the red face was the only door.
+- Its sheet "Not well": "Rest today — Today's sessions become rest. Nothing is owed." (after the tap: "Today is a rest day now."; off, with "Nothing is planned for today that could become rest.", when nothing is open) · "I am ill — Training stops, and the way back starts when you feel well." · "When to see a doctor — The signs that need a doctor before you train again." (red; opens the existing Stop sign page, its words unchanged). On a way back the answers to "What is it?" stand in the sheet (was a separate dialog), then "Illness".
+- The red face only records. Under the morning question, when he answered Not well and no illness runs: "Recorded. If you want to rest or are ill, tap Not well beside the title."
+- Pointer texts: `NotWellWords.whereStopSign` = "the doctor list is under Not well, the button beside the title on Today" (was "the Stop sign page is under Not well, the first face at the top of Today"); `EasyMeans.stopLine` = "… stop, and tap Not well beside the title on Today."; `ClaudeAsk` and `ClaudeCoach` use the constant.
+
+#### A7 — Coach
+- Claude is told the break and the step (`CoachBreak253.lines`), that missed sessions are gone and never "behind".
+- While he rests, a card of only rest moves passes; anything else: "Not allowed: while you rest, a card can only turn sessions into rest."
+- Card buttons: full-colour "Change my plan" first, outlined "Train as planned" second, equal width (kept his 2.49.6 words, not "Take it"). A refused card: the reason, "Nothing changes. Your plan stays as it is.", "Close".
+- "I've been ill": Claude is asked (training only) and the app adds "For the illness itself, ask a doctor. In the app, the doctor list is under Not well, the button beside the title on Today." Red-flag words get the fixed doctor line only, nothing sent. NEW: plain illness questions and the step and break lines now go to Claude.
+
+#### A8 — reminders
+- Laid 2 evenings ahead (was 7); none while the stop sign, an illness or ANY break runs (also Travel, Other).
+- One morning question at most: "Yesterday: Run. Done or missed?" / "Yesterday: Run and Swim. Done or missed?" / "Yesterday: 3 sessions. Done or missed?", buttons "Done" and "Missed" (were "It is done", "Skip it"; "Yesterday's Run was not logged."). Several sessions: no buttons, a tap opens Today. Never for a day in a break or an illness rest day.
+- Settings › Reminders words follow ("Yesterday: Run. Done or missed?" with Done and Missed. One question a morning at most."; "Nothing is sent while the stop sign, an illness or a break is on. Reminders are laid for today and tomorrow each time you open the app.").
+
+#### Identifiers
+- New: `back-welcome`, `back-welcome-line`, `back-lighter-line`, `back-waiting-line`, `back-lighten-now`, `back-note`, `back-gap-question`, `back-gap-ill`, `back-gap-travel`, `back-gap-other`, `back-gap-skip`, `back-open-page`, `back-tests`, `back-tests-question`, `back-tests-yes`, `back-tests-no`, `passed-line`, `passed-look`, `back-page`, `back-page-gap`, `back-page-gone`, `back-page-look`, `back-break-row`, `back-break-change`, `back-row-<day>`, `back-page-kept`, `back-page-note`, `back-page-empty`, `back-undo`, `back-lighten-again`, `back-page-done`, `break-entry`, `break-kind`, `break-question`, `break-from`, `break-running`, `break-to`, `break-remove`, `break-cancel`, `break-save`, `not-well-rest`, `not-well-rested`, `not-well-<answer>`, `ill-since`, `ill-well-refused`, `ill-step-waits`, `ill-move-on`, `ill-lighten-now`, `feel-unwell-line`, `coach-card-refused`.
+- Kept: `ill-not-well` (now the one Not well button, always shown), `ill-button`, `stop-sign`, `not-well-close`, `week-line`, `ill-lighter-line`.
+- Gone: `earlier-next` and the earlier days' `today-session-<day>-<sport>` cards on Today; `week-next` on Today is hidden while the week counts from today.
+
+#### Picture switches (DEBUG only, invented values)
+- `AMSWS_BACK=welcome` (card + question + quiet line + week line) · `=done` ("Day 1 done…") · `=waiting` (waits for iCloud) · `=tests` (tests offered again) · `=step` (a waiting step; needs the existing `AMSWS_LADDER` for the band).
+- `AMSWS_BACK_PAGE=1` opens "While you were away" (with `AMSWS_BACK=done` or `welcome`). `AMSWS_BACK_ENTRY=1` opens the break sheet (with `AMSWS_BACK=welcome`). `AMSWS_NOTWELL=1` opens the Not well sheet.
+- Coach: `AMSWS_FAKE_CLAUDE=1 AMSWS_TAB=coach` with `AMSWS_COACH=card | refused | ill`.
+
+### What is sent to Claude, from 2.53
+
+- **Coach (and whatever uses its background).** As before, plus, only when there is something to tell, a block headed "ILLNESS AND BREAKS (the app's own record, from his own taps):" (`CoachBreak253.lines`): the Stop sign and its day; the step he is on ("step 2 of 5", its name, its last day, the app's own words and the next step), or that he is resting and since when he feels well; his breaks of the last 30 days by label and length (kind and dates); the rule that passed sessions are gone and nobody is behind; while resting, that the only card accepted turns sessions into rest; on a way back, that a lighter step takes only lighter cards, and no test until a week of normal training.
+- **The gate on a Coach question (`ClaudeAsk.gate`).** A plain illness word (ill, illness, sick, sickness, fever, feverish, flu, cold, covid, cough, sore throat, unwell, not well): the question IS sent, with a note to answer about training only, and the app adds "For the illness itself, ask a doctor. In the app, the doctor list is under Not well, the button beside the title on Today." under the answer. A warning sign, pain, an injury, a niggle, medicine or an illness getting worse or coming back: nothing is sent; the app answers "That is a question for a doctor. In the app, the doctor list is under Not well, the button beside the title on Today." A doctor word always wins over a plain one.
+- **Ask about your plan** is unchanged in this: any illness or pain word is answered by the app and nothing is sent.
+- The words shown in the app (`ClaudeCoach.sentWords`) add: "When you are ill, resting or coming back, also the step you are on and your breaks of the last 30 days (kind and dates)."
+
+
+### Recording: the watch, effort, the log, two devices, photos
+
+#### B1 — Mark it done by itself (Garmin)
+
+**Before (2.52):** only a strength session was ticked from Garmin (today and 13 days back); the line on Today said "Ticked from Garmin". Run, ride, swim: he logged by hand.
+
+**Now:**
+- A Garmin run, ride or swim on a day with that session in the plan marks it done, with the watch's time (whole minutes), distance (km with 2 decimals; a swim in metres) and average pulse. Strength as before (time only). A brick takes one multisport activity, or a ride plus a run that did not start before the ride (time and distance added, pulse weighted by time).
+- Rule (Core `GarminMark`): same day, same sport family, at least 10 minutes and at least a third of the planned time (no upper limit); one activity for one session, the closest in length first; bricks are served before single sessions; a walk, a hike or a motorcycle ride marks nothing.
+- Only an open session: never one he logged himself, never one that ever had a log (so not after Undo / "Not done after all"), never one marked Missed, never a day still to come, never one still waiting to be written.
+- Looks back 35 days (today and the 34 before), so the days he trained while away are marked when he comes back. Garmin's list is now read page by page (99 at a time, at most 5 pages = 495 activities); before, one page of 99.
+- Runs when the app comes to the front and when Today appears, beside the screen (never holds Today up); asks Garmin at most once in 10 minutes, counted from an answer (no internet: the next look tries again). After the read it waits up to 15 seconds for this device to hear from iCloud, then marks one session at a time.
+- No key, refused key, no answer: nothing is marked, nothing breaks; Settings › Connections says why, as before.
+- The mark is recorded in the plan itself (source `garmin:<id>`, a brick of two `garmin:<id1>+<id2>`), so every device knows the activity is used and "Since yesterday" lists it.
+
+**Words on Today** (new area right under "what he did today"):
+- one or two marks: `Marked from Garmin: Thu run, 44m · 8.1 km · pulse 141.` + button `Undo` (one line each)
+- three or more: `Marked from Garmin: 9 sessions.` + button `Look at them` → sheet titled `Marked from Garmin`, first line `Your watch recorded these, so they are marked done. Undo puts one back to not done.`, each row = name, numbers, `Undo`; when all are undone `Nothing is marked from Garmin today any more.`; button `Done` (Escape closes).
+- Undo = "Not done after all": the session is open again and Garmin never marks it a second time.
+- A line is shown on the day the mark was made (by the mark's own time, so adding an effort later does not bring an old line back).
+- All three tick lines now read "Marked from …" (before "Ticked from Magic Morning / Workout Companion / Garmin") — one word for one thing.
+
+**Identifiers (new):** `garmin-marked-0…`, `garmin-marked-undo-0…`, `garmin-marked-all`, `garmin-marked-look`, `garmin-marked-list`, `garmin-marked-list-says`, `garmin-marked-list-empty`, `garmin-marked-row-0…`, `garmin-marked-row-undo-0…`, `garmin-marked-list-done`.
+**Picture switches:** `AMSWS_GARMIN_MARKS=1` (one line), `=2`, `=9` (the summary line), `=list` (the sheet open). `AMSWS_FAKE_GARMIN=1` stays as in 2.17 (one invented strength activity); with `AMSWS_FAKE_GARMIN_MARK=1` as well, an invented activity for each of today's open sessions.
+
+#### B2 — How hard was it? in one tap
+
+**Before:** only on the session's own page: ten numbered buttons (kept as they are, identifiers `effort-<n>`).
+**Now, on Today** (same new area, under the Garmin lines): card `How hard was it?` · `Thu run · 44m` · button `Skip`, and five equal buttons, word above figure: `Easy 2` · `Steady 4` · `Firm 6` · `Hard 8` · `All out 10`. One tap saves the figure as the plan's own effort (1–10) and the card goes.
+- Asked for one session at a time: done (by him or the watch), of today or yesterday, no effort yet, not skipped; the newest first. Never a rest day, never mobility, never an older day (what the watch marks after a break is not turned into a list of questions). Rule in Core: `LogPick.effortAsk`.
+- Skip is remembered on this device only (the other devices may ask once more).
+**Identifiers:** `effort-ask`, `effort-ask-question`, `effort-ask-session`, `effort-ask-skip`, `effort-ask-step-2|4|6|8|10`. **Switch:** `AMSWS_EFFORT_ASK=1`.
+
+#### B3 — Log form on one screen (pick, don't type)
+
+**Before:** title "How did it go?" / "Adjust logged data"; typed boxes for time, distance, pulse, RPE; button "Save 1 change" / "Done"; "Show 3 more fields"; heading "Notes beside the log".
+**Now:** title `Log this session` / `Edit this session`; `Cancel` top left (Escape on the Mac); one card with four rows:
+- `Time` — value e.g. `45 min`, `1 h 05 min`; opens two wheels (0–12 h | 0–59 min)
+- `Distance` — `8.2 km` or `1500 m`; wheels km (0–300) + tenths, or metres in steps of 25 (0–10 000); `km | m` switch (the number follows the unit)
+- `Average pulse` — wheel 40–220, starts at 130
+- `Effort` — the same five steps as on Today; the row shows e.g. `Hard · 7 of 10`
+- an empty row shows `Pick`; an open row has `Clear` and `Done`; one row open at a time.
+- A session not yet done opens with the plan's time in. When Garmin has the activity of that day and sport (not used by another session), time, distance and pulse are filled in and a line says `Filled in from your watch: 44m · 8.1 km · pulse 141.`
+- The other boxes (pace, power, highest pulse … and the note) are still typed; `Show 3 more boxes`. Heading of the extra notes: `More about this session`.
+- Above the button, what Save will change: `Saves: time 1 h 05 min · distance 8.2 km · average pulse removed · effort Firm 6`. The button always reads `Save`, full colour, sits on top of the keyboard.
+- Nothing changed: `Nothing has changed, so there is nothing to save. Cancel closes this page.` (page stays).
+- This device may not log just now: `The plan cannot take a log on this iPhone just now, so nothing was saved. Try again in a moment.` (page stays; before, it closed as if saved).
+- "Apple Health is not connected" is shown the first time only.
+- Saved with the watch's numbers still in → Today shows the "Marked from Garmin" line (with Undo) instead of "Marked done".
+**Identifiers new:** `log-picks`, `pick-actualDuration`, `pick-actualDistance`, `pick-avgHr` (each also `-clear`, `-done`), `pick-actualDuration-hours|-minutes`, `pick-actualDistance-unit|-km|-tenths|-metres`, `pick-avgHr-wheel`, `pick-rpe-value`, `pick-rpe-clear`, `log-effort-step-2…10`, `log-from-garmin`, `log-saves`, `log-nothing`, `log-cancel`, `log-show-more`, `field-<id>-problem`.
+**Kept:** `log-save`, `log-problem`, `health-use-<sport>`, `health-turn-on`, `health-empty`, `field-<id>` for the typed boxes, the brick / stomach / gear identifiers.
+**Gone as text fields:** `field-actualDuration`, `field-actualDistance`, `field-avgHr`, `field-rpe` (now rows). `UITests/WorkoutSyncUITests.swift` changed to read the row (`pick-actualDuration`, label "Time, 47 min").
+**Switches:** `AMSWS_PLANNED=<sport>` + `AMSWS_LOGFORM=1` (existing) open it; `AMSWS_LOG_OPEN=actualDuration|actualDistance|avgHr` opens a row's wheels; `AMSWS_LOG_GARMIN=1` fills invented watch numbers.
+
+#### B3b — the Save that saved nothing
+
+**Before:** emptying a box, or letters in Time, said "Save 1 change" and saved nothing; "1.30" meant 1.3 minutes.
+**Now:**
+- An emptied box is really emptied in the plan (the log entry names the boxes to empty; older devices ignore that field safely).
+- Time, distance, pulse and effort cannot be entered wrongly any more (wheels and steps).
+- A typed box he changed that is not a number stops Save: red under the box (`Not a number.` / `Not a pace. Write it as 4:52.`) and above Save e.g. `Average pace: Not a pace. Write it as 4:52. Nothing was saved.` Only boxes he changed are checked.
+- "1.30" and "1,30" where a time is still typed (brick parts, extra workout) mean 1 h 30 min; "45,5" is still 45.5 minutes. A stored time is shown as whole minutes.
+- The line above Save says exactly what will change, also "… removed".
+
+#### B4 — two devices log the same session
+
+**Before:** the later device's log replaced the whole log: a note typed on the Mac and a number on the iPhone → one of them gone on every device.
+**Now (Core `LogMerge253.swift`, used by `BookMerge.combine`):**
+- Each box keeps its own time; the newer one wins box by box. A note on one device and an effort on the other both stay; a box one side never had is kept; an emptied box stays empty only against an older value.
+- What he typed beats what a watch or neighbour app filled in at the same box; a note and an effort always count as his own.
+- One side Missed, taken back, or without a log: the later log wins as a whole, as before — but his newer note is kept (unless a side is Missed), and what was emptied stays known.
+- A watch's mark made by itself never beats his own "Not done after all" or his Missed, however late it comes.
+- No change to the plan's stored shape: the times live in the marks list the plan already has (`log:<session>#`, `#*`, `#<box>`, `#=` a check sum). They are believed only while they fit the log's own mark and the check sum; otherwise every box counts as written at the log's mark — exactly the 2.52 meaning. Plans from before 2.53 read as before.
+- Tests (Record253Tests): note kept, effort kept, newer number wins; one box edited on each device; emptied box; Undo on one device against a later edit on the other, both ways; Missed as a whole; hand beats watch; an older app's log joins safely; a late watch mark never beats Undo or Missed; Undo + own log against an old copy brings nothing back; note and effort saved with watch numbers are his own; box times mixed up by an older app are not believed.
+
+#### B5 — photos: take, add several, order, adjust
+
+**Before:** one button "Add photo" (one at a time from the library), viewer with Remove; no camera, no order, no crop.
+**Now:**
+- `Add photo` is a menu: `Take a photo` (camera) · `Choose from my photos` (up to 12 at once, kept in the order picked).
+- From 2 photos a button `Change order` → page `Photo order`: `Drag a photo by its handle to change the order.` `The first photo is the one the cards show.`; `Cancel` / `Save`; the order is saved.
+- Viewer: `Close` (Escape on the Mac), `Adjust`, `Remove` (asks first). `Adjust photo`: `Drag a corner to crop. Drag inside the frame to move it.`; `Turn left`, `Turn right` (a quarter each), `Reset`, `Back to the original` (asks: `Go back to the original photo? Your crop and turn are undone.` → `Keep it`), `Cancel` / `Save`. The original is kept beside the adjusted picture.
+- Caption under the strip: `Kept as soon as you add one, on this iPhone only. Save them all in Settings › Photos.`
+- The owner API (`PhotoOwner`, `PhotoStrip(owner:canAdd:onAdded:)`) is unchanged; new store functions `ordered`, `setOrder`, `replace`, `restoreOriginal`, `hasOriginal`.
+**Identifiers new:** `photo-change-order`, `photo-adjust`, `photo-viewer-close`, `photo-thumb-<n>`, `photo-add-problem`, `photo-order-page`, `photo-order-row-<n>`, `photo-order-handle-<n>`, `photo-order-cancel`, `photo-order-save`, `photo-order-problem`, `photo-adjust-page`, `photo-crop-frame`, `photo-crop-<corner>`, `photo-turn-left`, `photo-turn-right`, `photo-adjust-cancel`, `photo-adjust-save`, `photo-adjust-problem`. Kept: `photo-add`, `photo-remove`.
+**Switches:** `AMSWS_FAKE_PHOTOS` (existing), `AMSWS_PHOTO_ORDER=1`, `AMSWS_PHOTO_ADJUST=1`.
+
+### Finding and changing things, marks, Mac
+
+#### C1 · Five tabs, gear for Settings (iPhone)
+
+- **Before:** six tabs — Today, Sessions, Body, Coach, Progress, Settings. A second tap went back to the first page on Today and Sessions only.
+- **Now:** five tabs in this order — **Today · Sessions · Progress · Body · Coach**. Settings is a **gear at the top right of Today** (beside the new "Key"). A second tap on any of the five tabs goes back to that tab's first page.
+- Settings opens as a page over Today; the bottom bar stays. Its title row has **"Done"** at the right. Tapping any tab also closes it.
+- A new phone without a plan (Today draws no title row): the gear stands alone at the top right, so Settings is always in reach.
+- Everything that pointed at Settings still lands there: the link `amsworkoutsync://settings`, Spotlight and reminder links, Today's own `goToSettings`, and the picture switch `AMSWS_TAB=settings`. The rule is one Core function, `PhoneTabs253.landing(page:)`, with a data test.
+- Wide layout (iPad, Mac): side bar unchanged, Settings stays a side row.
+- Identifiers — new: `today-settings` (gear), `settings-done`. Removed: `tab-settings`. Kept: `tab-today`, `tab-plan`, `tab-progress`, `tab-body`, `tab-coach`, `settings-title`.
+
+#### C2 · Week, Month and Year on the iPhone
+
+- **Before:** the iPhone's Sessions tab was a list only.
+- **Now:** under the heading "Sessions" a switch, four words equally wide: **List · Week · Month · Year**. The choice is remembered on that device (`amsws.phonePlanView`).
+- **Week:** heading "The next seven days" (or "16 Sep – 22 Sep" after stepping) with "5h 30m planned · 1h 10m done". Three equal buttons **Earlier · Today · Later**. Then seven day rows, today first: the date ("· Today" in green on today), each session as a row (bar in the sport's colour, SPORT, title, length, "Done" / grey "Missed" / "Ill"), "Rest day" or "Nothing planned", extras dotted. A **+** on each day from today on adds a session there. Each session of today or later has **Change**.
+- **Month:** heading "December 2026" with the hours, **Earlier · This month · Later**, a calendar Mon–Sun; each day shows its number and one small bar per session (three at most, then "+2"); today has a green outline, the picked day a blue one. Under it the picked day's sessions as rows, and the line "Tap a day to see its sessions here."
+- **Year:** the season, two months abreast. Key under it: "Done", "To do, today or later", "Missed", "Ill, not counted" (only when a break is known), "Rest day", "Race day", "Today"; "Colour = the day's main sport · Tap a month to open it". A tap on a month opens Month on it.
+- No drag on the iPhone anywhere: everything goes through Change.
+- `WeekBoard`, `MonthGrid`, `YearView` take `breakDays: Set<String>` and `breakWord`; those days are drawn plain grey with the word. Fixed 9-point text is gone (Apple text styles).
+- Break days come from `BreakDays253.source` and `BreakDays253.word` (`App/Sources/Look253.swift`), set once at start-up from the shared list of breaks.
+- Identifiers — new: `phone-week`, `phone-week-title`, `week-day-<day>`, `week-row-<day>-<sport>`, `week-add-<day>`, `phone-month`, `phone-month-title`, `phone-month-grid`, `month-day-<day>`, `phone-month-picked`, `month-row-<day>-<sport>`, `month-add`, `phone-extra-<day>-<activity>`, `week-break-<day>` (wide). On the iPhone `week-prev/this/next` and `month-prev/this/next` are the same names the wide layout uses. Existing `plan-view-switch`, `plan-view-list|week|month|year`, `year-view`, `year-month-<month>` now also exist on the iPhone.
+
+#### C3 · Four filters in a row, one More menu
+
+- **Before:** Upcoming · Done, with Missed and All behind a "More" chip; a row of buttons Print · Table · + Session.
+- **Now:** **Upcoming · Done · Missed · All** side by side, equally wide, each with its count under the word. At the top right of the heading: **Key** and **More**. More holds "New session", "Table of done sessions", "Print" and, when Claude is connected, "Ask about your plan".
+- Wide layout: the side row says **Sessions** (it said "Plan"); the List page's heading says "Sessions".
+- Search: the group "To come" is now called **Upcoming**.
+- Identifiers — new: `sessions-filter-missed`, `sessions-filter-all`, `sessions-menu`. Removed: `sessions-more`, `sessions-more-missed`, `sessions-more-all`. Moved into the More menu (same names): `sessions-add`, `sessions-table`, `plan-print`, `claude-ask-open`. Kept: `sessions-filter-upcoming`, `sessions-filter-done`, `sessions-title`, `side-plan`.
+
+#### C4 · One Change button
+
+- **Before:** Move sat in the session's More menu, Swap in another place, the length only on the edit page; a past session without a mark could still be moved, swapped and dragged.
+- **Now:** every session of **today or later** that is neither done nor missed carries **Change** — on its page (beside More), on its card in the Sessions list, in the iPhone Week and Month rows and under each card of the wide Week. One sheet, the same on iPhone and Mac, title "Change", four equal choices: **Move · Swap · Shorten · Rest day**.
+  - **Move:** "New day" date picker (from today on), a quick button **Tomorrow**, main button "Move to Thu 17 Sep". Line: "Only the day changes; the session stays as it is."
+  - **Swap:** the sessions of today and later near it; main button "Swap these two". None: "No other session of today or later is near enough to swap with."
+  - **Shorten:** picks of ¾, ½ and ⅓ of the planned length rounded to 5 minutes (60 min → 45 · 30 · 20); main button "Shorten to 45m". Nothing to type.
+  - **Rest day:** "This session leaves the plan and <day> becomes a rest day. Nothing is owed for it." Main button "Make it a rest day".
+  - After each: one line saying what happened ("Moved to Thursday 17 September."), a full-width **Undo** and **Done**. Cancel and Escape close it before.
+  - Shorten and Rest day show only on a device that may change the plan.
+- **The fault, closed:** one Core rule, `SessionRules253.canChange` (today or later, not done, not missed, not a rest day), with a data test. Used by the Change button, the sheet, the swap list (`Sync.swapCandidates(…today:)`), and the Mac Week and Month drag. Dragging a past session, or dropping on a past day, does nothing and a line says why for 6 seconds: "This day has passed. The session stays where it was." / "That day has passed. Pick today or a later day."
+- The session's More menu: "Move to another day" is gone (it is in Change); "Change" there is renamed **"Edit the session…"** (same page as before).
+- Identifiers — new: `change-open-<day>-<sport>`, `change-sheet`, `change-picker`, `change-pick-move|swap|shorten|rest`, `change-move-day`, `change-move-go`, `change-swap-<day>-<sport>`, `change-swap-go`, `change-swap-none`, `change-shorten-<minutes>`, `change-shorten-go`, `change-shorten-none`, `change-rest-go`, `change-result`, `change-undo`, `change-done-main`, `change-cancel`, `change-done`, `change-problem`, `change-not-possible`, `week-refused`. Kept: `move-tomorrow` (now the "Tomorrow" button in the sheet), `session-change` (the More entry). Removed: `session-move`.
+- **Left out on purpose:** no Change on Today's cards (the session page one tap away has it), none on the wide Month's small chips (a click opens the session, which has it), and no "Change" for a whole week at once — "on the week" is done per session in the Week views. A whole-week change was the risky part; say if it is wanted.
+
+#### C5 · A Key button on each page
+
+- **Now:** a small **Key** button at the top of Today, Sessions (its own for List, Week, Month, Year), a session's page, Progress and Body. It opens "Key · <page>": only the marks that page draws, each drawn with the page's own drawing, each with ONE meaning. "Done" closes it (Escape too).
+- The Key is data: `Core/Sources/WorkoutCore/KeyTable253.swift` — 8 pages, 22 marks, each meaning written once, so one mark can never get two meanings. A data test checks: every page has rows, no meaning twice, none longer than 12 words. The app's drawing switch covers every mark, so a mark without a drawing does not compile.
+- The meanings (exact words): Full colour, green tick = "Done." · Pale = "To do, today or later." · Hatched, grey frame = "Missed. It is gone; nothing to make up." · Plain grey = "A break: ill or away. Not counted." · Thin grey line or empty square = "Rest day." · Dotted outline, paler tick = "Extra workout, outside the plan." · Green outline or green day = "Today." · Race colour = "Race day." · The colours = "Each sport has its own colour." · Green pill with an arrow = "Marked done by itself, from the app it names." · Round grey pen = "Correct what you logged." · Coloured pill with › = "The zone. Tap it for what it means for you." (Mac: Click) · Small heart on a button = "Your watch has numbers for this session." · ★ = "A main session of the week." · Blue to warm red = "The phase: cool at the start, warm near the race." · Amber line = "Time of this week's extra workouts." · Six faces = "How you feel: red is not well, green is great." · Coral = "Resting while ill." · Orange circle with ! = "Have a look: something wants your attention." · Thin dark line = "Yesterday's curve." · Shaded band = "Your normal range." · Dot on the load bar = "Your load now; the darker part is steady."
+- **Faults fixed in the code:**
+  - A past session without a mark now looks **Missed** everywhere (hatched, grey frame, grey word "Missed") — never pale "to do". One Core rule, `SessionRules253.look`, with a data test; used by the session cards, Today's week strip, the wide Week and Month, the Year, the iPhone Week and Month, and the search groups. The Year key no longer says "To do" for it.
+  - **Red is no longer used for Missed:** the "Missed" pill, frame and word are grey (`Theme.missed`). The "Mark missed" button in the question is no longer red.
+  - **Orange exclamation circle = one meaning** ("Have a look"). The one place that used it for "not read lately" (Connections) now shows a grey clock.
+  - **"✓ Done · 35m" read as a status:** on the session page and on Today's card it now says **"Mark done · 35m"**, without the tick, as a full-colour button.
+  - **No teal:** the app's grounds were teal-tinted (night ground "dark teal"); they are a neutral slate now, day and night. Rowing was teal `0x0d9488`; it is a warm brown `0xa0714f`.
+- "Signs in this app" in the guide is untouched (paused).
+- Identifiers — new: `key-open-<page>` (today, sessionsList, sessionsWeek, sessionsMonth, sessionsYear, session, progress, body), `key-sheet-<page>`, `key-row-<mark>`, `key-done`, `session-passed`, `session-marked-missed`, `zone-sheet-done`.
+- **New signs (two):** grey for Missed and for a break (was red / none); a grey clock for "not read lately" on Connections.
+
+#### C6 · Search
+
+- **Before:** "ride" also found "strides"; a past session without a mark stood under "To come".
+- **Now:** a word is found only at the start of a word ("ride" finds "Ride" and "rides", not "strides"). Groups follow the look: Done, Upcoming (today and later only), Missed. Data test in Find253Tests.
+
+#### C7 · Old version warning
+
+- **Now:** Settings, right under its title, and iCloud › Your devices show one line per device that runs an older version than the newest one seen: **"Your iPad runs 2.34. Update it."** (for the device in hand: "This Mac runs 2.51.1. Update it."), with "An older version can show the plan differently. Update it in TestFlight on that device." An orange exclamation circle stands before it (its one meaning: have a look).
+- A device not seen for **60 days** leaves the list of devices; the empty text adds "One not seen for 60 days leaves the list."
+- Rule: Core `DeviceVersions253` (compare by number parts, so 2.9 < 2.34 < 2.51.1), with a data test.
+- Identifier — new: `settings-old-version`.
+
+#### C8 · Mac and wide layout
+
+- **Reminder click / "It is done":** the wide layout now reads the reminder's own link (`…session?key=…&log=1`) and opens the session, with the log form when asked. One place: the shared link reader in `SpotlightIndex.swift`. Before, the click only brought the window forward.
+- **A Mac left open turns to the new day by itself:** one watcher (`DayWatch253`, in `App/Sources/DayWatch253.swift`) notices midnight, a clock change and the app coming forward; the roots observe it (`.followsTheDay()`), the plan is read again and the reminders re-planned. A Week or Month that showed "this week / this month" moves on with the day; one the user stepped to stays (Core `DayTurn253`, data test).
+- **On a session:** "Mark done · 35m" is the biggest button (full colour, takes the width), "Log details" beside it, "Missed" the smallest, grey. Under them, equal halves: **Change** and **More**.
+- **Escape** closes the pool card, the zone sheet, the Key, the Change sheet, and goes back from an opened session on the wide layout (not while typing).
+- **Words:** "Click" instead of "Tap" and no "this phone" on the Mac in the pages changed here (one Core function `DeviceWords253.words`, app side `Words253.here(…)`; data test). Settings › Suggestions on Mac/iPad now says: "On — the cards show on your iPhone; what you take there changes the plan here too".
+- No `#if os(macOS)` was added; `Device.isMac` throughout.
+
+---
+
+#### Picture switches (DEBUG only)
+
+`AMSWS_TAB=settings` (Settings open over Today) · `AMSWS_PLANVIEW=list|week|month|year` (iPhone Sessions) · `AMSWS_KEY=today|sessionsList|sessionsWeek|sessionsMonth|sessionsYear|session|progress|body` (that page's Key opens when the page shows) · `AMSWS_BREAK=2026-12-01..2026-12-20` (grey "Ill" days) · `AMSWS_OLD_DEVICE=iPad:2.34` (old version line) · `AMSWS_MOVE` (Change sheet on an opened session; `=swap|shorten|rest` opens on that choice) · `AMSWS_PRINT` (Print sheet from Sessions) · existing `AMSWS_LIST`, `AMSWS_TABLE`, `AMSWS_EDIT=new`, `AMSWS_PLANNED=<sport>` still work.
+
+### Looking back: honest figures
+
+#### The one definition of each figure
+
+- **Done** = every session of your plan you recorded as done, whatever its day. Extras are named beside it, never inside it.
+- **Missed** = a planned session before today that is not recorded as done (marked missed, or never marked) and did not fall in a named break.
+- **A break** = a session that passed on a break day is in no count at all; a session you did on a break day still counts (nothing logged is lost).
+- **Training done** (hours) = your plan's sessions done plus the extras that count as training, and the line says both parts.
+- **A week trained** = a week with at least one session or training extra done. A week with four or more break days is a break week: grey, it neither adds nor takes away.
+- **Load** = minutes × how hard (1–10), this week. One figure, the same on the Progress tile, the Load card and the wide Plan page. Garmin's own figure on Body is called **Garmin load**.
+- **Is it working?** = only easy sessions with a distance, a time and a pulse, six or more on each side, no rides on a trainer or slower than 12 km/h, no break days; it names the dates it compares.
+- **This week by sport** (Today, "Show sports") = the plan's sessions only, so the sport rows add up to the week line above them; extras stay in their own amber line.
+
+All of these are functions in `Core/Sources/WorkoutCore/LookBack253.swift` (`LookBack.done`, `.missed`, `.chip`, `.soFar`, `.keys`, `.season`, `.built`, `.grew`, `.weekMarks`, `.weekTally`, `.month`, `.monthPlan`, `.stretch`, `.twelve`, `.loadThisWeek`, `.trends`), every count taking `breakDays: Set<String>`.
+
+#### Progress page, top to bottom — before → now
+
+| Where | Before (2.52) | Now (2.53) |
+|---|---|---|
+| First card | The chart "Hours, week by week" | **What you built** (purple head): "WHAT YOU BUILT · SINCE 7 SEP", "96 sessions · 89h 47m", one chip per sport "Run 137 km", "Bike 211 km", "Swim 16 km" (a sport with no distance logged shows its time, e.g. "Strength 6h 20m"), then in grey "Done 96 · +22 extras that count as training, 12h 48m, included." |
+| Chart "Hours, week by week" | Bars only, no numbers; letters in a fixed tiny size | New line in words under the heading: "This week 1h 15m of 3h 40m · December 4h 42m" ("of …" left out when the week holds break days). Break weeks are one grey block without the planned outline; under the chart "▪ Ill · 2–23 Dec: grey weeks, not counted". Letters are Apple's caption size. |
+| Tile "Done" | "96 of 130" | "96" — the same Done as on So far and on the Sessions list |
+| Tile "Load" | this week's hours, e.g. "1h 20m" | the Load figure, e.g. "288" — the same number as on the Load card |
+| Tile "Is it working?" (before 14 days of fitness) | "+4%" | one word: "Better", "Steady" or "A little lower" |
+| Tile "Month" | only a finished month | the running month too ("December") |
+| Race card, under the bar | "96 done so far, of 130 in the plan", hours "done of … planned so far"; red line "32 earlier sessions have no mark, and count as missed." | "96 sessions done, of 130 in the plan"; hours "done of 81h 10m planned so far" (break days left out of planned); new line "Training done 89h 47m · plan 76h 59m + extras 12h 48m"; grey "▪ Ill · 2–23 Dec: left out of planned so far". The red line is gone. |
+| Is it working? | "↑ +4%" green / "↓ −3%" red; "Aerobic efficiency is up/down" | No per cent, no red. Arrow purple (better) or grey. "Better. You cover more ground for the same heartbeats." / "Steady. Speed and pulse are holding." / "A little lower. Heat, tiredness and hills all do this. One stretch says little." Under it "7 easy runs from 9–30 Sep against 6 from 2–28 Nov." Foot note says what is compared and what is left out. |
+| Fitness and freshness | fatigue line red | fatigue line grey (dashed) — red is for alarm only |
+| Twelve weeks | "… of the … the plan asked for — 71%" | "31h 05m done over the last twelve finished weeks. 3 of them were break weeks." Break weeks are grey columns with no plan line; "▪ Ill · 2–23 Dec: grey weeks, not counted". |
+| So far | figures done / missed / still to mark, a per cent "followed" | Two figures: "96 done", "2 missed"; with a break a third in grey words "32 passed in a break, not counted" and the line "▪ Ill · 2–23 Dec: not counted. Outside it, 92 of 94 planned sessions were done; in it, 4 were done all the same and count." Foot: "A past session with no mark counts as missed. If you did it, open it and mark it done. If you did not, there is nothing to do: it is gone." |
+| Consistency | "0 in a row", "The run ended …", "… of those answered" | **Card removed.** Its growing figure is "Weeks trained" below. |
+| Which sport you do least | "Mobility is done least: 25 %" with bars in per cent | **Card removed.** Sessions, hours and km per sport stand under "Where the hours went". |
+| Missed, or moved | a second "missed" number (only the marked ones) beside "moved" | **Moved**: "3 sessions were moved to another day rather than lost." Hidden when nothing was moved. "on this device only" (was "this phone"). |
+| Month in review | Only a finished month. Tiles Hours, Sessions, "Plan followed 11 %", Longest. Closing line with a per cent. | Head "THIS MONTH SO FAR" / "MONTH IN REVIEW" / "AN EARLIER MONTH". Tiles: Sessions "6 · done of 9 planned so far", Hours "3h 47m · done of 5h 30m planned so far · + 1h 02m in 1 extra that counts", **Days trained** "5 days · 22 days ill, not counted", Longest. Closing: "December so far · 6 sessions · 3h 47m · +1 extra 1h 02m · 22 days ill. Longest: Bike, 1 Dec, 1h 10m." and "▪ Ill · 2–23 Dec: not counted". |
+| Month report (PDF) | Fact "Plan followed 74 %", head line with a per cent | Facts Sessions done, Hours done (+ extras), Days trained ("22 days ill, not counted"), Longest session. Head: the month line + "Not counted: Ill · 2–23 Dec." A session that passed in a break shows "Ill" in the Done column, not a dash. |
+| Steady weeks | "Steady weeks 0" — weeks in a row with 90 % of the plan done; full / faint / outlined squares | **Weeks trained**: "Since 7 Sep" · "12 weeks trained · 3 weeks ill". Twelve squares: full purple = trained, grey = break week, outlined = no training; "now" under this week. Key under them: "trained · break, not counted · no training". No 90 % rule. |
+| Your bests | Longest ride, run, swim, Biggest week, **Longest row of weeks** | Longest ride, run, swim, Biggest week (the row is gone). New inside the card: **How the long ones grew** — "Longest run: Sep 55m · Oct 1h 03m · Nov 3h 11m", same for ride and swim (months with break days grey; shown from two months on; "The longest one of each month, by time."). |
+| Where the hours went (foot of the page) | "Run 39 % · plan 41 %" per sport | "Run 34h 10m · 41 sessions · 137 km" per sport — no per cent; says that extras that count are in the hours and kilometres. |
+| Season tile "done" | hours done of planned so far + "92 % done" | the same two figures as the race card, no per cent; "+ 12h 48m extras that count" |
+| Season tile "★ main sessions" | missed counted break days | counted by `LookBack.keys`: break days left out |
+| Hint above the tiles | "Tap a tile to jump to that part" | on the Mac "Click a tile …" (also the two "Tap …" lines on the fitness score card) |
+
+Kept as they were: Your bests' four tiles, every Why line, the Table, the Load card's weeks, Zones, Routes, Tests.
+
+#### Other pages
+
+- **Wide Plan page, numbers beside the plan** (`PlanNumbers.swift`): card "Plan followed · 6 of 28 · 21 %" → **Done so far** "6 of 15 sessions planned so far · 3h 47m done", in grey "22 days ill, not counted", and "2 more done ahead of its day". "By sport" leaves the break out the same way. "Load" now shows the one Load figure.
+- **Sessions list chips** (`PlanTab.swift`): "Done" and "Missed" now come from `LookBack.chip` — the same two numbers as So far on Progress (before: Done 118 on the list against 96 on Progress; Missed 2, 10, 32, 34 in four places).
+- **Today, "Show sports"** (`WeekSoFar.sums`): the sport rows no longer add the extras, so they add up to the week line; the extras stay in the amber line.
+- **Body page**: the card "TRAINING LOAD" and its sheet title are now "GARMIN LOAD" / "Garmin load" (words only; identifier `body-training-load` unchanged). The Load card on Progress says "Body › Garmin load is Garmin's own figure, counted differently."
+
+#### Identifiers
+
+- New: `built-card`, `built-total`, `built-sport-<id>`, `built-extras`, `grew-card`, `grew-<ride|run|swim>`, `grew-break`, `glance-week-line`, `glance-break`, `glance-sport-<id>`, `road-training`, `road-break`, `trend-word-<sport>`, `trend-dates-<sport>`, `twelve-chart`, `twelve-break`, `sofar-done`, `sofar-missed`, `sofar-break`, `sofar-break-line`, `moves-card`, `weeks-trained`, `steady-break`, `month-days`, `month-break`, `month-review-kind`, `plan-done`.
+- Removed: `month-followed` (now `month-days`), `plan-followed` (now `plan-done`). `steady-square-12` only exists once the plan is twelve weeks old (squares start with the plan).
+- Kept: `steady-weeks`, `steady-square-N`, `steady-key`, `month-review`, `month-hours`, `month-sessions`, `month-closing`, `bests-card`, `glance-sports`, `glance-chart`, every `progress-tile-*`, `body-training-load`.
+
+#### Picture switches (DEBUG only)
+
+- `AMSWS_BUILT253=1` — What you built alone.
+- `AMSWS_SOFAR253=1` — the So far card alone.
+- `AMSWS_STEADY=1` — Weeks trained; `AMSWS_MONTH_REVIEW=1` — the month (now the running month); `AMSWS_BESTS=1` — Your bests with How the long ones grew.
+- `AMSWS_BREAK253="ill:2026-09-21:2026-09-27"` (kind:first day:last day; several with a comma; no last day = still running) — gives every card above, and the whole Progress page, an invented break.
+
+### The season and races
+
+#### E1 · The phase line on Today and the Phases page
+
+**Before:** Today's title was the phase name when the plan had one ("Base 2 — Aerobic Development"), else "Today". No page for the phases on the iPhone.
+
+**Now:**
+- Today's title is always **"Today"**.
+- Under it ONE row (id `today-phase-line`), grey words left, amber **"Phases ›"** right. Words, joined with " · ":
+  - `Base 2 · Aerobic development · easy week · race in 29 weeks`
+  - kind of week: `normal week` / `easy week` / `test week` / `race week`
+  - while he rests ill: `resting while ill` instead of the kind of week; on a way back: `on your way back` (never "easy week" over a rest)
+  - race: `race in N weeks` (more than 14 days), `race in N days`, `race tomorrow`, `race today`
+  - before the plan starts: `Your plan starts Mon 7 Sep · race in 13 weeks`
+  - a plan with no phase names: `normal week · race in 29 weeks`; no phases and no race: the row is not shown.
+- A tap opens the **Phases** page (sheet, title "Phases", button **Done**; Escape closes it on the Mac):
+  1. Amber head card: `YOUR SEASON` · the phase (`Base 2 · Aerobic development`) · `You are here · week 16 of 48` · the kind of week (`Easy week`, or `Resting while ill`) · `Race in 29 weeks · Sun 18 Jul`.
+  2. One bar: every phase as wide as its weeks, each in its own colour; caption **"The dark line is this week."**
+  3. Card `WHAT THIS PHASE BUILDS`: 2–3 one-sentence lines. For a phase the app knows (Base, Build, Peak, Taper, Recovery/Post-season …) the two lines the Coach page already uses for that block, then the plan's own facts: `5 weeks in your plan, with 1 easy week and 1 test week.` For a phase name the app does not know, only facts: `2 weeks in your plan.` `A usual week holds about 6h 05m.` No coaching claim is made up. In an easy / test / race week one more line: `This is an easy week: …`, `This is a test week: the tests give your zones fresh numbers to work from.`, `This is race week: …` (not shown during a break).
+  4. Card `WHAT COMES NEXT`: `Next: Build 1 · VO2 work starts Mon 9 Nov, in 4 days.` and `What changes: a few sessions are firmer and the long ones get longer.` (the second line only for a known kind). In the last phase: `This is the last phase before the race.`
+  5. `ALL PHASES` — "Tap a phase to read what it builds." (Mac: "Click a phase …"). One row a phase: colour band, name, `Mon 5 Oct – Sun 8 Nov · 5 weeks`; the running one has an amber frame and `You are here · week 4 of 6 in this phase`; another one unfolds its lines on a tap (chevron down/up). Last row: **Race** · `Sun 18 Jul · in 29 weeks` with the race's red band.
+  6. A plan without phase names: `Your plan names no phases. When it does, they are listed here.`
+
+Rule: Core `Phases253` (`Core/Sources/WorkoutCore/Phases253.swift`); screens `App/Sources/PhasesPage253.swift`.
+
+#### E2 · "Last time"
+
+**Before:** the card and the session page had the "Why:" line only.
+
+**Now:** under the Why line, on today's session card and on the session page (id `session-last-time`):
+`Last time: Wed 16 Dec · 30 min · effort 2`
+- "Last time" = the last DONE session on an earlier day with the same sport AND the same sort (long with long, test with test, hard with hard, easy with easy, brick, technique, strength, mobility …).
+- Shows the day, the time done, then the effort if logged, else the pulse (`· pulse 131`), else neither (`Last time: Mon 2 Nov · 45 min`).
+- No last time → no line. A missed session is never a "last time".
+
+Rule: Core `LastTimeRule253`; drawn in `SessionPurposeLine.swift` (mine). No hook needed.
+
+#### E3 · "Your week", every Sunday
+
+**Before:** nothing looked back at the week on the device (only Claude's Sunday review, when asked).
+
+**Now:** a card on Today (id `recap-card`), under the action lines, from **Sunday 17:00 until Monday midnight**. Made on the device from the plan; no Claude, no network, nothing stored.
+- Title: `Your week · 9–15 Nov`
+- A full week: `4 sessions · 5h 30m · your biggest week so far · longest: run 3h 11m · plus 1 extra workout · 30 min · felt Good 4 mornings.`
+  ("your biggest week so far" only when at least 3 earlier weeks exist to measure against.)
+- An empty week: `No sessions recorded this week.` + `Nothing to do.`
+- A week inside a break (4 or more break days): `You were ill this week.` (7 days) or `You were ill for 5 days this week.` + `Nothing to do.` — or, if he did train, the figures: `1 session · 45 min.`
+- 1–3 break days: `1 session · 45 min · 2 days away.`
+- Then green: `Next week: 9 sessions; the main one is Saturday’s long run.` — not shown while he rests ill.
+- Two equal buttons: **Earlier weeks** · **Put away**. Under them: "Put away hides this card on this iPhone. It stays under Progress › Your weeks." (hidden per device, for that week only).
+- No missed counts, no per cents, no red.
+
+**Progress** gets one card (id `progress-season-rows`): row **Your weeks** · "A recap of every week, newest first" → page **Your weeks** (id `recaps-page`, Done): "One recap a week, made from your plan each Sunday at 17:00. Newest first." and one card a week. Empty: "Your first week is still running. Its recap comes on Sunday at 17:00."
+
+Rule: Core `WeekRecapRule253`; screens `App/Sources/WeekRecap253.swift`.
+
+#### E4 · "Plan tomorrow tonight"
+
+**Before:** the Tomorrow line showed tomorrow's sessions; nothing could be said about when.
+
+**Now, in the pale Tomorrow card** (always visible, also folded; id `tomorrow-when`):
+- `When?` and three equal buttons **Morning · Midday · Evening** (outlined green; the chosen one full green with white words). A second tap on the chosen one takes it back.
+- Unanswered, small: "A note for yourself, on all your devices. It changes nothing in the plan."
+- Answered: `Tomorrow morning: run 48 min.` (also `Tomorrow at midday: …`, `Tomorrow evening: …`) and small: "Tomorrow Today starts with this line. Tap your choice again to take it back." (Mac: "Click …").
+- Not shown when tomorrow is a rest day, and not while he rests ill.
+
+**On the day**, above today's sessions (id `today-when-line`), green: `This morning: run 48 min` / `At midday: strength 30 min, run 45 min` / `This evening: swim` with a small chevron: a menu with Morning, Midday, Evening and **Remove this note**. Shown only while a session of today is still to do; never while he rests.
+
+- One answer a day, the same on all devices; yesterday's and older answers are dropped the next time an answer is given. It changes no plan.
+- **Reminders: left alone.** The answer times no reminder; the reminders keep the times from Settings › Reminders.
+- If a newer version of the app keeps this answer: "A newer version of the app keeps this answer. Update the app on this iPhone to answer here." — nothing is written over it.
+
+Rule: Core `DayPartPlan253` + `TomorrowWhen253` (shared entry `today/when253`, format 1); screens `App/Sources/TomorrowWhen253.swift`.
+
+#### E5 · The Race result page
+
+**Before:** after a race there was only the Garmin race report (when Garmin had held the race as one multisport activity). No place to enter a result, T1/T2, place, conditions, comments or photos.
+
+**Now:** one **Race result** page per race (the plan's race and every tune-up race, from race day on).
+- Ways in: a red card **Race result** · race name · `Sat 18 Jul · 5h 41m 45s` (or `· enter your result`) on the Race page and, for 7 days after a race, on Today's race cards (id `race-result-card-<day>`); on Progress a row `Race result · <race name>` (id `progress-race-result-<day>`).
+- The page (id `race-result-page`, Done):
+  1. Red head: `RACE RESULT` · race name · `Sat 18 Jul 2026` · the total, big: **`5h 41m 45s`** · "Your total time".
+  2. If the splits add to something else, quietly under it: `Splits add to 5h 41m 05s.` (with T1/T2 missing: `Splits add to 5h 33m 50s without T1 and T2.`). If he entered no total, the big figure is the sum, labelled "Total time", with `Added up from your splits.` (or `… without T1 and T2.`). Never two totals without the reason.
+  3. Card `THE FIVE PARTS`: one bar (swim, bike, run in their sport colours; T1, T2 grey) and five rows `Swim 38m 05s` · `T1 4m 30s` · `Bike 3h 02m 10s` · `T2 2m 45s` · `Run 1h 53m 35s`; a part without a time says "not entered".
+  4. Two tiles: `PLACE OVERALL` **412 of 1,280** · `PLACE IN M55–59` **18 of 64**.
+  5. `CONDITIONS`: `Sunny · breezy · air 24 °C · water 19 °C`.
+  6. `COMMENTS`: his words.
+  7. His photos (the same photo strip as on a session).
+  8. Full blue button **Enter your result** (empty) / **Change the result**; under it: "Times, place, conditions, comments and photos. The same on all your devices; photos stay on the device they were added on."
+  - Empty: "No result yet. Enter your times, your place and how the day was."
+- **Your result** (the entry page, id `race-result-edit-page`): **Cancel** (Escape) and **Save**.
+  - `TIMES` — "Tap a time and turn the wheels." Six rows: Total time, Swim, T1 (if you have it), Bike, T2 (if you have it), Run. A tap opens three wheels (hours · minutes · seconds; T1/T2: minutes · seconds) and **Clear this time**. The note about the sum shows under Total time as he turns.
+  - `YOUR PLACE` — Overall: Place `of` Finishers; Age group: Place `of` Finishers; Your age group (e.g. M55–59). Number pad.
+  - `CONDITIONS` — Weather: Sunny · Cloudy · Rain; Wind: Calm · Breezy · Windy (three equal buttons each, a second tap takes it back); Air and Water: pick the degrees.
+  - `COMMENTS` — a note box (Return = new line): "How it went, what to keep, what to change next time."
+  - Photos: add, as on a session.
+  - If Garmin held the race and nothing is entered yet, the times start from the watch: "Filled in from your watch. Change what is not right." (saved only with Save).
+- Saved in iCloud's shared entries (`race/<day>/result253`, format 1). Save writes only what he changed on this page over what is there now.
+- A result from a newer version of the app: shown, with "This result was saved by a newer version of the app. Update the app on this iPhone to change it." — no button to change it, never written over. One that cannot be read at all: "… and cannot be shown here. Update the app on this iPhone. Nothing was changed."
+
+Rule: Core `RaceResult253`; screens `App/Sources/RaceResult253.swift`; cards hooked in `RaceWeekViews.swift` (mine).
+
+#### Identifiers
+
+New: `today-phase-line`, `phases-page`, `phases-head`, `phases-now-name`, `phases-here`, `phases-week-kind`, `phases-race-line`, `phases-strip`, `phases-this`, `phases-build-N`, `phases-week-line`, `phases-next`, `phases-next-N`, `phases-row-N`, `phases-race`, `phases-none`, `phases-done`; `session-last-time`; `recap-card`, `recap-title`, `recap-line-N`, `recap-next`, `recap-earlier`, `recap-put-away`, `recaps-page`, `recaps-week-<monday>`, `recaps-none`, `recaps-done`, `progress-season-rows`, `progress-your-weeks`, `progress-race-result-<day>`; `tomorrow-when`, `tomorrow-when-morning|midday|evening`, `tomorrow-when-line`, `tomorrow-when-newer`, `today-when-line`; `race-result-card-<day>`, `race-result-page`, `race-result-head`, `race-result-total`, `race-result-total-note`, `race-result-splits`, `race-result-leg-swim|t1|bike|t2|run`, `race-result-place-overall`, `race-result-place-group`, `race-result-conditions`, `race-result-comments`, `race-result-empty`, `race-result-newer`, `race-result-unreadable`, `race-result-edit`, `race-result-done`, `race-result-edit-page`, `race-result-cancel`, `race-result-save`, `race-result-times`, `race-result-time-<total|swim|t1|bike|t2|run>`, `race-result-wheels-<…>`, `race-result-clear-<…>`, `race-result-edit-total-note`, `race-result-places`, `race-result-place-overall-box`, `race-result-field-overall-box`, `race-result-place-group-box`, `race-result-field-group-box`, `race-result-age-group-box`, `race-result-conditions-edit`, `race-result-sky-sun|cloud|rain`, `race-result-wind-calm|breezy|windy`, `race-result-air`, `race-result-water`, `race-result-comments-edit`, `race-result-comments-box`, `race-result-from-watch`, `race-result-not-saved`.
+Moved or removed: none. (Today's title keeps its place; it now always reads "Today".)
+
+#### Picture switches (DEBUG only)
+
+- `AMSWS_PHASES=1` — an invented season of 24 weeks in six phases, today in an easy week of Base 2; `=ill` → "resting while ill"; `=back` → "on your way back". With `AMSWS_PHASES_OPEN=1` the Phases page opens by itself.
+- `AMSWS_RECAP=1` — the recap card at any hour. `AMSWS_RECAPS=1` — opens "Your weeks" from Progress.
+- `AMSWS_WHEN=morning|midday|evening` — the Tomorrow row answered and Today's "This morning: …" line.
+- `AMSWS_RACE_RESULT=1` — the Race result page with an invented result (shown only, never saved); `=empty`; `=edit` (entry page, filled); `=edit-empty`; `=newer`. With `AMSWS_RACE_RESULT_WHEEL=1` the bike's wheels are open.
+
+### New signs and changed signs
+- Grey block, column, square, month or day = a break (ill or away), not counted. Grey frame and hatching, or a grey "Missed" = Missed. Red is no longer used for Missed or anywhere on Progress; red and coral stay for alarm and resting.
+- A grey clock = "not read lately" on Connections (was the orange exclamation circle, which now only means "Have a look").
+- The arrow "→" between before and after on "While you were away" = "becomes".
+- The five effort steps, word above figure: Easy 2 · Steady 4 · Firm 6 · Hard 8 · All out 10 (the effort figure out of 10); the chosen step is filled green.
+- Weeks trained: full purple = trained, grey = break week, outline = no training.
+- Phases bar: the dark line = this week. Race result bar: grey = T1 and T2, the sport colours = swim, bike, run.
+- One "Not well" button, a thermometer in pale coral.
+- "Marked from Garmin" replaces "Ticked from Garmin" (same meaning).
+
+### Known limits in 2.53
+- Built and data-tested; the new screens had not been looked at, and no screen test had been run, when these words were written. No real Garmin answer, real iCloud between two devices, notification or real Claude answer was tried.
+- **Older versions.** A device still on 2.52 does not know the lighter-day sets (its own way-back card can cut the same days again) and joins two logs the old way (the later log whole, so a note or an emptied box can be lost). All devices should be on 2.53.
+- **Lighter days.** If one device makes the set while another holds a session of those days already logged but not yet in iCloud, the plan side of that session may be shortened although it was done (its log is kept). A session already made lighter is not cut further by a later set. A second return inside the same days away makes no new set.
+- **Breaks.** Breaks he enters (Travel, Other) do not change the week-jump check. Breaks cannot be checked against each other on screen (touching breaks of one kind show as one). A future day inside a break with a session still to do is drawn grey but can still be changed.
+- **Sessions › Missed** still lists sessions that passed in a break, while the number on the filter leaves them out, so the list can be longer than the number. The All number counts rows, so it need not equal the other three added up as figures on Progress do.
+- **Watch.** Whether Garmin lists the legs of a multisport activity separately as well is not known; if it does, a leg could mark a separate session of that day. Each mark is saved one at a time. An empty row of the log form, when opened, sets a start value (pulse 130, 5 km and so on) which Done and Save write.
+- **Two devices.** Three devices that all change one session without meeting, with an Undo or Missed in between, can end on a result that depends on which two met first; all agree once they have met. Two devices changing one race result offline: the later Save wins as a whole. Skip of "How hard was it?" is per device.
+- **Photos** stay on the device they were added on, with their order and adjustments (race photos too). For a tune-up race, Settings › Photos counts them among photos of a changed session; they still show and are exported.
+- **Change** is not on Today's cards or the wide Month's small chips, and there is no Change for a whole week.
+- **Two Key buttons on Today:** the week card keeps its own "Key" (`week-key`) beside the page's Key.
+- **Words.** Some lines on the Mac still say "Tap" or "this phone". The HRV colour on Body (`BodyHues.swift`) is still teal. The new week line writes "4h 03m" where the usual week line writes "4h 3m".
+- **Session page** keeps its own small "Not well" pill, which opens the same sheet.
+- **Reminders** are not timed by the Tomorrow answer.
+- **Is it working?** tells an indoor ride by words in its title or description; one without such a word is caught only by the 12 km/h rule.

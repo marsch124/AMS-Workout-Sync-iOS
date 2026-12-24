@@ -1,0 +1,32 @@
+2.53: your watch marks sessions by itself, a kinder return after a break, Week, Month and Year on the iPhone.
+Update every device first.
+
+On the iPhone
+1. Open the app. After some days away, Today shows Welcome back with your last session.
+2. Watch marks: a run, ride or swim in your plan shows "Marked from Garmin". Try Undo on one (it then stays not done).
+3. If Welcome back asks what the days away were, pick one and Save.
+4. Lighter days: tap See the lighter days. Read before and after. Try Undo only if you want your plan as it was.
+5. Not well, beside the title: look at the three rows. Tapping Rest today or I am ill really changes your plan.
+6. After a ride is marked, answer "How hard was it?" with one tap.
+7. Open that session and its log. Is everything on one page? Cancel, then try Save.
+8. On a session, Add photo: take one, add several, Change order, Adjust, Remove.
+9. Five tabs, and the gear at the top of Today for Settings.
+10. Sessions: List, Week, Month, Year. Then the four filters.
+11. On a coming session tap Change: Move, then Undo.
+12. Tap Key on Today, Sessions, Progress and Body.
+13. Progress: What you built, Weeks trained, How the long ones grew.
+14. Tap the line under Today's title to see Phases.
+15. After a race day: Race result, enter a time, Save.
+
+On the iPad
+1. Open the app. Do the marks and lighter days match the iPhone?
+2. Sessions: Week, Month and Year. Are the break days grey?
+3. Change on a session in Week. Try dragging a past session: it should stay.
+4. Log a session, adding a note here and an effort on the iPhone. Both should stay.
+
+On the Mac
+1. Open the app. Welcome back, then While you were away: what passed on the left, lighter days on the right.
+2. Click a reminder. The session should open.
+3. Press Escape on an opened session, the Key and the Change page.
+4. Leave the app open past midnight. Does Today move on?
+5. Settings: does it name a device that needs updating?
