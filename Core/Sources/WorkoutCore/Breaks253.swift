@@ -101,18 +101,30 @@ public enum Breaks253 {
      * Every break, oldest first: the illness in `health`, the illnesses before
      * it, and the breaks he entered. Removed ones are left out. Two breaks of
      * the same kind that touch or overlap are shown as one.
+     *
+     * Fix round (findings 4 and 12). Who wins a name ("ill|<first ill day>"):
+     *   1. the illness that runs now — an illness that came on top of an earlier one carries the earlier
+     *      one's first day, and was skipped before because the earlier one was seen first;
+     *   2. the shared note (`entered` also holds the illnesses that are over, the same on every device);
+     *   3. the illnesses before it that only this device still knows.
+     * An earlier illness that never got a well day ended when the next one began: it is never a break
+     * without an end.
      */
     public static func list(health: RBHealthTaps, past: [RBHealthTaps] = [], settings: RuleBookSettings = RuleBookSettings(),
                             entered: [TrainingBreak] = [], today: String) -> [TrainingBreak] {
         var all: [TrainingBreak] = []
         var seen = Set<String>()
-        for h in past + [health] {
-            guard let b = illness(h, settings: settings), b.from <= today, seen.insert(b.id).inserted else { continue }
-            all.append(b)
-        }
+        if let b = illness(health, settings: settings), b.from <= today { all.append(b); seen.insert(b.id) }
         let gone = Set(entered.filter(\.removed).map(\.id))
         all.removeAll { gone.contains($0.id) }
-        all += entered.filter { !$0.removed && $0.from <= today && parseDayKey($0.from) != nil }
+        for b in entered where !b.removed && b.from <= today && parseDayKey(b.from) != nil {
+            // A name is listed once. A break he entered himself has a name of its own and is never left out here.
+            if b.id.hasPrefix(illPrefix), !seen.insert(b.id).inserted { continue }
+            all.append(b)
+        }
+        for b in records(past: past, health: health, settings: settings) where b.from <= today && !gone.contains(b.id) {
+            if seen.insert(b.id).inserted { all.append(b) }
+        }
         all.sort { ($0.from, $0.id) < ($1.from, $1.id) }
         var out: [TrainingBreak] = []
         for b in all {
@@ -138,6 +150,64 @@ public enum Breaks253 {
             last = max(last ?? ill, first)
         }
         return TrainingBreak(id: "ill|" + first, kind: .ill, from: first, to: last)
+    }
+
+    /* The name of a break made by an illness: "ill|<first ill day>". */
+    public static let illPrefix = "ill|"
+
+    /* A break he entered himself (Ill, Travel, Other) — not one the app keeps for an illness from his Not well taps. */
+    public static func isHisOwn(_ b: TrainingBreak) -> Bool { !b.id.hasPrefix(illPrefix) }
+
+    /*
+     * Fix round (findings 4 and 12): the illnesses before the one in `health`, each as a break with an END,
+     * ready to be kept in the shared note so every device lists the same breaks. One that never got a well
+     * day ended the day before the next illness began. One whose name the illness in `health` carries (it
+     * came on top) is left out: that illness covers its days. Two with the same name: the longer one.
+     */
+    public static func records(past: [RBHealthTaps], health: RBHealthTaps, settings: RuleBookSettings = RuleBookSettings(),
+                               at: Date = Date(timeIntervalSince1970: 0)) -> [TrainingBreak] {
+        let running = illness(health, settings: settings)?.id
+        let starts = (past + [health]).compactMap(\.illSince)
+        var by: [String: TrainingBreak] = [:]
+        for h in past {
+            guard var b = illness(h, settings: settings), let ill = h.illSince, b.id != running else { continue }
+            if b.to == nil {
+                let next = starts.filter { $0 > ill }.min()
+                b.to = max(b.from, next.map { PlanView.addDays($0, -1) } ?? ill)
+            }
+            b.at = at
+            if let have = by[b.id], (have.to ?? "") >= (b.to ?? "") { continue }
+            by[b.id] = b
+        }
+        return by.values.sorted { ($0.from, $0.id) < ($1.from, $1.id) }
+    }
+
+    /*
+     * Of `records`, the ones the shared note does not hold yet, or holds shorter (a record only ever grows,
+     * so two devices that know different things can never write it back and forth). Empty: nothing to add.
+     */
+    public static func missing(_ records: [TrainingBreak], in entered: [TrainingBreak]) -> [TrainingBreak] {
+        records.filter { r in
+            guard let have = entered.first(where: { $0.id == r.id }) else { return true }
+            return !have.removed && (have.to ?? "9999-12-31") < (r.to ?? "9999-12-31")
+        }
+    }
+
+    /*
+     * Fix round (finding 8): a break he entered as "Still running" ends by itself on the day before the
+     * first session done after its first day (`done`: BackPlan253.doneDays — a run, ride, swim, strength
+     * or brick, or an extra entered as training). Returned: the breaks that changed, stamped later than
+     * they were, ready to join into the shared note. Before, such a break never ended: every later day
+     * stayed grey and reminders stayed off for good.
+     */
+    public static func endedBySession(_ entered: [TrainingBreak], done: Set<String>, today: String, now: Date) -> [TrainingBreak] {
+        entered.compactMap { b in
+            guard !b.removed, b.to == nil, isHisOwn(b), let first = done.filter({ $0 > b.from && $0 <= today }).min() else { return nil }
+            var out = b
+            out.to = PlanView.addDays(first, -1)
+            out.at = max(now, b.at.addingTimeInterval(0.001))
+            return out
+        }
     }
 
     private static func touches(_ a: TrainingBreak, _ b: TrainingBreak, today: String) -> Bool {
