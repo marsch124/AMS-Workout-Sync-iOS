@@ -18,7 +18,7 @@ struct BodyHue: Equatable {
     static let body = BodyHue(accent: Theme.body, tile: Theme.bodyTile)
 
     static let sleep = BodyHue(accent: .dynamic(light: 0x4F46E5, dark: 0xA5B4FC), tile: .dynamic(light: 0xE8E7FC, dark: 0x282557))
-    static let hrv = BodyHue(accent: .dynamic(light: 0x0D9488, dark: 0x5EEAD4), tile: .dynamic(light: 0xE0F1F0, dark: 0x143C3B))
+    static let hrv = BodyHue(accent: .dynamic(light: 0x0284C7, dark: 0x7DD3FC), tile: .dynamic(light: 0xE0F0FA, dark: 0x123A52))   // 2.53: sky blue, no teal
     static let resting = BodyHue(accent: .dynamic(light: 0xC026D3, dark: 0xF0ABFC), tile: .dynamic(light: 0xF7E3F9, dark: 0x4A1C52))
     static let stress = BodyHue(accent: .dynamic(light: 0xD97706, dark: 0xFCD34D), tile: .dynamic(light: 0xFAEDDF, dark: 0x513414))
     static let steps = BodyHue(accent: .dynamic(light: 0x65A30D, dark: 0xBEF264), tile: .dynamic(light: 0xEBF3E0, dark: 0x2E4116))
