@@ -20,6 +20,10 @@ import WorkoutCore
  * had a log (also one he took back with Undo or "Not done after all"), one marked missed, and one
  * whose day is still to come are never marked. No key, a refused key or no answer: nothing is
  * marked and nothing breaks; Settings › Connections says why. Nothing is written to Garmin.
+ *
+ * Fix round after the second reviewer: a look that got no answer is settled too, and the coming-back
+ * card says so (14b); a session the lighter days turned into rest that he did all the same is brought
+ * back at the watch's length and marked (10b, GarminMark.rested / bringBack).
  */
 @MainActor
 enum GarminStrengthTick {
@@ -34,9 +38,19 @@ enum GarminStrengthTick {
      * look at Garmin ended (with or without an answer) in the last 15 minutes.
      */
     private static var lastSettled: Date?
+    /*
+     * Fix round (14b): the last look ended WITHOUT an answer (no internet, Garmin down, its key refused).
+     * It is settled all the same — before, it never was, so the card said "…when iCloud and your watch have
+     * caught up" for good and the question about the days away was never asked. The coming-back card reads
+     * this and says "Garmin did not answer." with its button "Make the days lighter now".
+     */
+    private(set) static var lastLookFailed = false
     static var settledForBack: Bool {
         guard GarminKey.isSaved else { return true }
         guard let at = lastSettled else { return false }
+        // A look without an answer stays settled until one is answered (the card then says "Garmin did not answer."
+        // and keeps asking, once a minute at most) — so the card and the question do not come and go.
+        if lastLookFailed { return true }
         let age = Date().timeIntervalSince(at)
         return age >= 0 && age < 15 * 60
     }
@@ -45,9 +59,13 @@ enum GarminStrengthTick {
         guard !running, GarminKey.isSaved, store.book != nil else { return }
         // Whatever the outcome, the coming-back card looks again: settled or still waiting for the watch.
         defer { SuggestionKeeper.shared.refreshBack() }
-        guard store.canLog else { lastSettled = Date(); return }
-        // Nothing open in the last five weeks: nothing the watch could mark.
-        guard let first = GarminMark.firstDay(open: open(store).map(\.day), today: store.today) else { lastSettled = Date(); return }
+        guard store.canLog else { lastSettled = Date(); lastLookFailed = false; return }
+        // Nothing open in the last five weeks, and nothing the lighter days rested: nothing the watch could mark.
+        let restedDays = store.book.map { GarminMark.rested(in: $0, today: store.today, oldest: PlanView.addDays(store.today, -(GarminMark.daysBack - 1))).map(\.day) } ?? []
+        guard let first = GarminMark.firstDay(open: open(store).map(\.day) + restedDays, today: store.today) else {
+            lastSettled = Date(); lastLookFailed = false
+            return
+        }
         if !GarminKey.isFake, let last = UserDefaults.standard.object(forKey: lastKey) as? Date,
            Date().timeIntervalSince(last) < readEvery, Date() >= last { lastSettled = last; return }
         running = true
@@ -60,9 +78,12 @@ enum GarminStrengthTick {
         } else {
             do { list = try await GarminClient.shared.activities(from: first, to: day) } catch {
                 GarminRecent.shared.failed()
+                lastSettled = Date()
+                lastLookFailed = true
                 return
             }
         }
+        lastLookFailed = false
         // Only an answer counts as "asked": with no internet the next look at Today tries again.
         UserDefaults.standard.set(Date(), forKey: lastKey)
         GarminRecent.shared.keep(list, from: first, to: day)
@@ -73,7 +94,7 @@ enum GarminStrengthTick {
             for _ in 0..<30 where !hasMet(store) { try? await Task.sleep(nanoseconds: 500_000_000) }
         }
         // Read again after the wait: something may have been logged meanwhile.
-        guard store.canLog else { return }
+        guard store.canLog else { lastSettled = Date(); return }
         let marks = GarminMark.marks(open: open(store), activities: list, used: NeighbourRules.garminIdsUsed(store.displayed), today: store.today)
         for mark in marks {
             // One at a time, with a breath between them, so many marks after a break never hold Today up.
@@ -82,6 +103,23 @@ enum GarminStrengthTick {
                   !GarminMark.ids(inSource: mark.source).contains(where: NeighbourRules.garminIdsUsed(store.displayed).contains),
                   let entry = GarminMark.entry(for: mark, sport: w.discipline.id) else { continue }
             store.log(w, entry)
+        }
+        // Fix round (10b): a session the lighter days turned into rest that he did all the same. After the open
+        // sessions have taken their activities, an activity of its day and sport brings it back into the plan at
+        // the watch's length, and it is marked like any other ("Marked from Garmin … Undo" on Today).
+        if store.canChangePlan, let book = store.book {
+            let oldest = PlanView.addDays(store.today, -(GarminMark.daysBack - 1))
+            let taken = NeighbourRules.garminIdsUsed(store.displayed).union(marks.flatMap { GarminMark.ids(inSource: $0.source) })
+            let rested = GarminMark.rested(in: book, today: store.today, oldest: oldest).filter { !store.isWaiting($0.key) }
+            for mark in GarminMark.marks(open: rested, activities: list, used: taken, today: store.today) {
+                await Task.yield()
+                guard store.canLog, store.canChangePlan,
+                      !GarminMark.ids(inSource: mark.source).contains(where: NeighbourRules.garminIdsUsed(store.displayed).contains),
+                      store.changeByTheApp({ book in try GarminMark.bringBack(mark, in: &book) != nil }),
+                      let w = store.workout(mark.key), GarminMark.sports.contains(w.discipline.id), !w.logged, !store.isWaiting(w.key),
+                      let entry = GarminMark.entry(for: mark, sport: w.discipline.id) else { continue }
+                store.log(w, entry)
+            }
         }
         // Garmin answered and its sessions are marked: the lighter days after a break may be worked out now.
         lastSettled = Date()

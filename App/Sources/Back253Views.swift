@@ -11,6 +11,11 @@ import WorkoutCore
  *   PassedLine253        "14 sessions passed while you were away. Nothing to do." (A3)
  *   BackPage253          "While you were away": what passed, and the lighter days before → after
  *                        with ONE Undo. Side by side on a wide window (A2b), one column on the iPhone.
+ *
+ * Fix round (finding 8):
+ *   BreakRows253         his own breaks, each as he entered it, with Change and Remove.
+ *   BreaksPage253        "Breaks": all of them, in a place that stays.
+ *   BreaksListLink253    the one row that opens that page — for Progress or Settings.
  */
 
 /* "Look at them": the Sessions page is asked to show its Missed list (PlanTab and the two roots listen). */
@@ -104,7 +109,8 @@ struct WelcomeBackCard253: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-lighter-line")
             } else if now.waiting {
-                Text(BackPlan253.waitingForICloud)
+                // Fix round (14b): when the look at Garmin ended without an answer, the card says so.
+                Text(now.garminSilent ? BackPlan253.garminSilent : BackPlan253.waitingForICloud)
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-waiting-line")
@@ -198,7 +204,6 @@ struct BackPage253: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var width
     @State private var asking = false
-    @State private var editing: EditedBreak253?
 
     var body: some View {
         let now = keeper.back
@@ -226,7 +231,6 @@ struct BackPage253: View {
                 }
             }
         }
-        .sheet(item: $editing) { e in BreakEntrySheet253(old: e.b, from: e.b.from, to: e.b.to) }
         .accessibilityIdentifier("back-page")
     }
 
@@ -251,20 +255,9 @@ struct BackPage253: View {
                 Text(BackPlan253.goneLine).font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-page-gone")
-                // His breaks of the last weeks; one he entered himself can be changed or removed here.
-                ForEach(BreaksNow.list.suffix(3), id: \.id) { b in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(b.label(today: keeper.today)).font(.subheadline).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if !b.id.hasPrefix("ill|") {
-                            Button("Change") { editing = EditedBreak253(b: b) }
-                                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("back-break-change")
-                        }
-                    }
-                    .accessibilityIdentifier("back-break-row")
-                }
+                // Fix round (finding 8): the last three breaks he entered himself, each with its OWN dates, Change and Remove.
+                // (Before: the joined breaks, so Change opened and saved another break's days.)
+                BreakRows253(limit: 3)
                 if now.passed > 0 {
                     Button(BackPlan253.lookButton) { dismiss(); BackDoor253.shared.openMissed() }
                         .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
@@ -285,7 +278,7 @@ struct BackPage253: View {
             SectionHeading(text: BackPlan253.lighterHeading)
             VStack(alignment: .leading, spacing: 10) {
                 if now.rows.isEmpty {
-                    Text(now.waiting ? BackPlan253.waitingForICloud : BackPlan253.nothingToLighten)
+                    Text(now.waiting ? (now.garminSilent ? BackPlan253.garminSilent : BackPlan253.waitingForICloud) : BackPlan253.nothingToLighten)
                         .font(.subheadline).foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("back-page-empty")
@@ -330,5 +323,163 @@ struct BackPage253: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         }
+    }
+}
+
+// MARK: - Fix round (finding 8): his breaks, in a place that stays
+
+/*
+ * The breaks he entered himself, newest first, each as HE entered it: its label, "Change" (opens the
+ * sheet with that break's own dates) and "Remove" (asks once). Illnesses from his Not well taps are
+ * not listed here — they are not his to change on this page.
+ */
+struct BreakRows253: View {
+    /* How many rows at most; nil: all of them. */
+    var limit: Int? = nil
+    var tint = Theme.today
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var editing: EditedBreak253?
+    @State private var removing: EditedBreak253?
+
+    var body: some View {
+        let all = keeper.enteredBreaks
+        let rows = limit.map { Array(all.prefix($0)) } ?? all
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(rows, id: \.id) { b in
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text(b.label(today: keeper.today)).font(.subheadline).foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button("Change") { editing = EditedBreak253(b: b) }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("back-break-change")
+                    Button("Remove") { removing = EditedBreak253(b: b) }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.danger)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("back-break-remove")
+                }
+                .disabled(!keeper.notesReadable)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("back-break-row")
+            }
+        }
+        .sheet(item: $editing) { e in BreakEntrySheet253(old: e.b, from: e.b.from, to: e.b.to) }
+        .confirmationDialog("Remove this break? Its days are counted again.",
+                            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+            Button("Remove", role: .destructive) {
+                if let b = removing?.b { keeper.removeBreak(b) }
+                removing = nil
+            }
+            Button("Cancel", role: .cancel) { removing = nil }
+        }
+    }
+}
+
+/* "Breaks": every break he entered, with Change and Remove, and below them the ones that come from Not well. */
+struct BreaksPage253: View {
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @Environment(\.dismiss) private var dismiss
+    var tint = Theme.progress
+
+    static let title = "Breaks"
+    static let ownHeading = "Breaks you entered"
+    static let noneWords = "You have entered no break."
+    static let footer = "The days of a break are named, not counted. Nothing in them is owed."
+    static let illHeading = "From Not well"
+    static let illWords = "These follow what you answered under Not well, the button beside the title on Today."
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let line = BreaksNow.pendingLine {
+                        Text(line).font(.footnote).foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("breaks-pending")
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        SectionHeading(text: Self.ownHeading)
+                        VStack(alignment: .leading, spacing: 8) {
+                            if keeper.enteredBreaks.isEmpty {
+                                Text(Self.noneWords).font(.subheadline).foregroundStyle(Theme.text)
+                                    .accessibilityIdentifier("breaks-page-empty")
+                            }
+                            BreakRows253(tint: tint)
+                            Text(Self.footer).font(.footnote).foregroundStyle(Theme.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+                    }
+                    let ill = keeper.illnessBreaks
+                    if !ill.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            SectionHeading(text: Self.illHeading)
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(ill, id: \.id) { b in
+                                    Text(b.label(today: keeper.today)).font(.subheadline).foregroundStyle(Theme.text)
+                                        .accessibilityIdentifier("breaks-ill-row")
+                                }
+                                Text(Self.illWords).font(.footnote).foregroundStyle(Theme.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+                        }
+                    }
+                }
+                .padding(16)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle(Self.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("breaks-page-done")
+                }
+            }
+        }
+        .accessibilityIdentifier("breaks-page")
+    }
+}
+
+/*
+ * The one row that opens "Breaks" — for a page that stays (Progress beside its break line, or Settings).
+ * "Breaks · 2 entered · See and change". Place it as it is: BreaksListLink253() (its colour can be given).
+ * DEBUG: AMSWS_BREAKS_PAGE=1 opens the page at once, with two invented breaks.
+ */
+struct BreaksListLink253: View {
+    var tint = Theme.progress
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var showing = BreaksListLink253.startOpen
+
+    private static var startOpen: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMSWS_BREAKS_PAGE"] != nil
+        #else
+        return false
+        #endif
+    }
+
+    /* "None entered" · "1 entered" · "3 entered" */
+    static func countWords(_ n: Int) -> String { n == 0 ? "None entered" : "\(n) entered" }
+
+    var body: some View {
+        Button { showing = true } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(BreaksPage253.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(Self.countWords(keeper.enteredBreaks.count)).font(.subheadline).foregroundStyle(Theme.secondary)
+                Spacer(minLength: 8)
+                Text("See and change").font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("breaks-link")
+        .sheet(isPresented: $showing) { BreaksPage253(tint: tint) }
     }
 }

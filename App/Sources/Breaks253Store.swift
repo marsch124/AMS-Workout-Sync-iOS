@@ -17,6 +17,18 @@ enum BreaksNow {
     /* Every day inside a break. */
     static var days: Set<String> { Breaks253.breakDays(list, today: SuggestionKeeper.shared.today) }
 
+    /*
+     * Fix round (finding 12): the list may not be whole yet (SuggestionKeeper.breaksPending). A page that
+     * counts with the breaks shows `pendingLine` as one quiet line while it is not nil.
+     */
+    static var pending: Bool { SuggestionKeeper.shared.breaksPending }
+    static let pendingWords = "Breaks from your other devices may still be on their way. These figures can change."
+    static let unreadableWords = "The app\u{2019}s notes cannot be read here, so breaks are not counted on this page."
+    static var pendingLine: String? {
+        guard pending else { return nil }
+        return SuggestionKeeper.shared.readable ? pendingWords : unreadableWords
+    }
+
     /* "Ill · 2–23 Dec" for a day inside a break; nil otherwise. */
     static func label(on day: String) -> String? {
         let today = SuggestionKeeper.shared.today
@@ -33,6 +45,8 @@ struct BackNow: Equatable {
     /* A set that is due but not made: iCloud has not caught up (`waiting`), or he took the lighter days back (`stopped`). */
     var due: BackSet253?
     var waiting = false
+    /* Fix round (14b): it waits because the look at Garmin ended without an answer. */
+    var garminSilent = false
     var stopped = false
     /* The before → after lines of the lighter days still ahead, and the sets they belong to. */
     var rows: [BackRow253] = []
