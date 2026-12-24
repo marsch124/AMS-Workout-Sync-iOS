@@ -89,7 +89,9 @@ final class WideLayoutUITests: XCTestCase {
     }
 
     /* On the iPhone nothing of the wide look appears: the tabs, no side list. */
-    func testThePhoneLookIsUnchanged() {
+    func testThePhoneLookIsUnchanged() throws {
+        // An iPad shows the wide look, so this one is for the iPhone only (it failed on the iPad simulator, 24 Dec 2026).
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "The phone look is tested on an iPhone simulator")
         let app = launch()
         // 2.53 (C1): five tabs; Settings is the gear at the top right of Today, not a tab.
         for tab in ["today", "plan", "progress", "body", "coach"] {
