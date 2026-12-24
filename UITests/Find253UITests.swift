@@ -135,6 +135,6 @@ final class Find253UITests: XCTestCase {
         let app = launch(["AMSWS_TAB": "settings", "AMSWS_OLD_DEVICE": "iPad:2.34"])
         let line = any(app, "settings-old-version")
         XCTAssertTrue(line.waitForExistence(timeout: 20), "no old version line")
-        XCTAssertTrue(line.label.contains("Your iPad runs 2.34. Update it."), line.label)
+        XCTAssertTrue(line.label.contains("Your iPad ran 2.34 when last seen, "), line.label)
     }
 }
