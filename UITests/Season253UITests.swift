@@ -1,0 +1,110 @@
+import UIKit
+import XCTest
+
+/*
+ * 2.53, lane season: Today's phase line and the Phases page (E1), the Sunday recap and "Your weeks" (E3),
+ * tomorrow's When (E4) and the Race result page (E5). Found by identifier only, with the invented plan and the
+ * DEBUG picture switches. Written and compiled; not run here.
+ */
+final class Season253UITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    private func launch(_ extra: [String: String] = [:], plan name: String = "plan") -> XCUIApplication {
+        let app = XCUIApplication()
+        let plan = Bundle(for: Self.self).url(forResource: name, withExtension: "xlsx")!
+        app.launchEnvironment["AMSWS_FILE"] = plan.path
+        app.launchEnvironment["AMSWS_HOME"] = "app"
+        app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
+        app.launchEnvironment["AMSWS_RESET"] = "1"
+        for (k, v) in extra { app.launchEnvironment[k] = v }
+        app.launch()
+        return app
+    }
+
+    /* E1: the row under Today's title opens the Phases page; Done closes it. */
+    func testPhaseLineOpensThePhasesPage() {
+        let app = launch(["AMSWS_PHASES": "1"])
+        let any = app.descendants(matching: .any)
+        let line = app.buttons["today-phase-line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 20), "no phase line under Today's title")
+        XCTAssertTrue(line.label.contains("Base 2"), "the line does not name the phase: \(line.label)")
+        XCTAssertTrue(line.label.contains("easy week"), "the line does not say the kind of week: \(line.label)")
+        XCTAssertTrue(line.label.contains("Phases"), "the row does not say where the tap leads")
+        line.tap()
+        XCTAssertTrue(any["phases-page"].waitForExistence(timeout: 10), "the Phases page did not open")
+        XCTAssertTrue(any["phases-here"].exists, "no You are here line")
+        XCTAssertTrue(any["phases-this"].exists, "no What this phase builds card")
+        XCTAssertTrue(any["phases-next"].exists, "no What comes next card")
+        XCTAssertTrue(app.buttons["phases-row-0"].exists && app.buttons["phases-row-1"].exists, "the phases are not listed")
+        XCTAssertTrue(any["phases-race"].exists, "no race row")
+        app.buttons["phases-done"].tap()
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+    }
+
+    /* E1: while he rests, the line does not say "easy week". */
+    func testPhaseLineDoesNotContradictARest() {
+        let app = launch(["AMSWS_PHASES": "ill"])
+        let line = app.buttons["today-phase-line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 20))
+        XCTAssertFalse(line.label.contains("easy week"), "the line says easy week over a rest: \(line.label)")
+        XCTAssertTrue(line.label.contains("resting while ill"))
+    }
+
+    /* E3: the recap card on Today, and every week under "Your weeks". */
+    func testTheWeekRecapCardAndYourWeeks() {
+        let app = launch(["AMSWS_RECAP": "1", "AMSWS_TODAY": "2026-09-21"], plan: "plan-done")
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["recap-card"].waitForExistence(timeout: 20), "no recap card on Today")
+        XCTAssertTrue(any["recap-title"].exists && any["recap-line-0"].exists, "the recap has no words")
+        app.buttons["recap-earlier"].tap()
+        XCTAssertTrue(any["recaps-page"].waitForExistence(timeout: 10), "Your weeks did not open")
+        app.buttons["recaps-done"].tap()
+        app.buttons["recap-put-away"].tap()
+        XCTAssertFalse(any["recap-card"].waitForExistence(timeout: 3), "Put away did not hide the card")
+    }
+
+    /* E4: the Tomorrow line asks When; the answer shows, and a second tap takes it back. */
+    func testTomorrowAsksWhen() {
+        let app = launch(["AMSWS_TODAY": "2026-09-15"])
+        let any = app.descendants(matching: .any)
+        let morning = app.buttons["tomorrow-when-morning"]
+        XCTAssertTrue(morning.waitForExistence(timeout: 20), "the Tomorrow line does not ask When")
+        XCTAssertTrue(app.buttons["tomorrow-when-midday"].exists && app.buttons["tomorrow-when-evening"].exists)
+        morning.tap()
+        XCTAssertTrue(any["tomorrow-when-line"].waitForExistence(timeout: 5), "no line after the answer")
+        morning.tap()
+        XCTAssertFalse(any["tomorrow-when-line"].waitForExistence(timeout: 3), "a second tap did not take the answer back")
+    }
+
+    /* E4: the next morning Today starts with the line. */
+    func testTodaySaysWhen() {
+        let app = launch(["AMSWS_WHEN": "morning"])
+        XCTAssertTrue(app.descendants(matching: .any)["today-when-line"].waitForExistence(timeout: 20), "no This morning line on Today")
+    }
+
+    /* E5: the Race result page with a result, and the page for entering one with Cancel and Save. */
+    func testTheRaceResultPage() {
+        let app = launch(["AMSWS_RACE_RESULT": "1"])
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["race-result-page"].waitForExistence(timeout: 20), "the Race result page did not open")
+        XCTAssertTrue(any["race-result-total"].waitForExistence(timeout: 10), "no total time")
+        XCTAssertTrue(any["race-result-total-note"].exists, "the splits differ from the total and nothing says so")
+        for leg in ["swim", "t1", "bike", "t2", "run"] { XCTAssertTrue(any["race-result-leg-\(leg)"].exists, "no row for \(leg)") }
+        XCTAssertTrue(any["race-result-place-overall"].exists && any["race-result-place-group"].exists, "no place")
+        app.buttons["race-result-edit"].tap()
+        XCTAssertTrue(any["race-result-edit-page"].waitForExistence(timeout: 10), "the page for entering the result did not open")
+        XCTAssertTrue(app.buttons["race-result-cancel"].exists && app.buttons["race-result-save"].exists, "no Cancel and Save")
+        app.buttons["race-result-time-bike"].tap()
+        XCTAssertTrue(any["race-result-wheels-bike"].waitForExistence(timeout: 5), "no wheels for the bike time")
+        app.buttons["race-result-cancel"].tap()
+        XCTAssertTrue(any["race-result-total"].waitForExistence(timeout: 10))
+    }
+
+    func testAnEmptyRaceResultSaysWhatToDo() {
+        let app = launch(["AMSWS_RACE_RESULT": "empty"])
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["race-result-empty"].waitForExistence(timeout: 20), "an empty result says nothing")
+        XCTAssertTrue(app.buttons["race-result-edit"].exists, "no button to enter the result")
+        XCTAssertFalse(any["race-result-total"].exists)
+    }
+}

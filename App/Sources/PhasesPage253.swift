@@ -1,0 +1,365 @@
+import SwiftUI
+import WorkoutCore
+
+/*
+ * 2.53 (E1): "an understanding of what training phase we are in".
+ *
+ * Today's title is "Today". Under it one row, "Base 2 \u{00B7} Aerobic development \u{00B7} easy week \u{00B7}
+ * race in 29 weeks", with the word Phases and a chevron: a tap opens the Phases
+ * page \u{2014} the phases of the season in order, where he is, what this phase builds,
+ * what comes next and when, and how long until the race. The rules and the words
+ * are in Core (`Phases253`); this file reads the plan and draws.
+ */
+
+/* What the season lane reads from the plan and from the break state. */
+enum SeasonNow253 {
+    /* The plan's weeks with their planned time: the book's own, else made from the sessions (as the season bars do). */
+    @MainActor static func weeks(_ store: Store) -> [PhaseWeek253] {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_PHASES"] != nil { return inventedWeeks(today: store.today) }
+        #endif
+        guard let view = store.view else { return [] }
+        var seconds: [String: Double] = [:]
+        for w in view.plan where w.discipline.id != "rest" {
+            seconds[PlanView.weekStart(w.dayKey), default: 0] += Plan.plannedSeconds(w, view.mapping) ?? 0
+        }
+        var planWeeks = store.book?.weeks ?? []
+        if planWeeks.isEmpty {
+            let mondays = Set(view.plan.map { PlanView.weekStart($0.dayKey) }).sorted()
+            planWeeks = mondays.enumerated().map { i, monday in
+                let phase = view.plan.first { PlanView.weekStart($0.dayKey) == monday && !$0.phase.isEmpty }?.phase ?? ""
+                return PlanWeek(number: i + 1, monday: monday, phase: phase, tag: "")
+            }
+        }
+        return planWeeks.map {
+            PhaseWeek253(number: $0.number, monday: $0.monday, phase: $0.phase, isEasy: $0.isEasy, isTest: $0.isTest,
+                         plannedSeconds: seconds[$0.monday] ?? 0)
+        }
+    }
+
+    @MainActor static func raceDay(_ store: Store) -> String? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_PHASES"] != nil { return PlanView.addDays(PlanView.weekStart(store.today), 20 * 7 + 6) }
+        #endif
+        return CoachBlocks.raceDay(store)
+    }
+
+    @MainActor static func now(_ store: Store) -> PhaseNow253 {
+        Phases253.now(weeks: weeks(store), raceDay: raceDay(store), today: store.today)
+    }
+
+    /*
+     * THE SEAM to lane `back` (read only, nothing is changed here): is a break or
+     * a way back running? Today this reads the illness state the app already has
+     * (`IllnessNow`). When lane `back`'s named breaks (`Breaks253`) are merged, a
+     * running Travel or Other break belongs here too: return `.other("away")` or
+     * `.other("on a break")` for it.
+     */
+    @MainActor static func pause(_ keeper: SuggestionKeeper) -> PhasePause253? {
+        #if DEBUG
+        switch ProcessInfo.processInfo.environment["AMSWS_PHASES"] {
+        case "ill": return .ill
+        case "back": return .wayBack
+        default: break
+        }
+        #endif
+        guard let (status, _) = IllnessNow.status(keeper) else { return nil }
+        return status.resting ? .ill : .wayBack
+    }
+
+    /*
+     * THE SEAM to lane `back`, for the Sunday recap: the days of his breaks and
+     * what a break was. Today: the rest days of an illness (`IllnessNow.restDays`).
+     * When `Breaks253.breakDays` is merged, return its days here (and the break's
+     * own word: "ill", "away", or nil for "on a break").
+     */
+    @MainActor static func breakDays(_ keeper: SuggestionKeeper) -> Set<String> { IllnessNow.restDays(keeper) }
+    @MainActor static func breakWord(_ keeper: SuggestionKeeper, monday: String) -> String? { "ill" }
+
+    #if DEBUG
+    /* For a picture (AMSWS_PHASES=1 | ill | back): an invented season of 24 weeks, today in week 4 (an easy week) of the second phase. */
+    static func inventedWeeks(today: String) -> [PhaseWeek253] {
+        let start = PlanView.addDays(PlanView.weekStart(today), -7 * 7)
+        let names = [(4, "Base 1 \u{2014} Foundation"), (6, "Base 2 \u{2014} Aerobic Development"), (5, "Build 1 \u{2014} Race Strength"),
+                     (4, "Peak \u{2014} Race Pace"), (2, "Taper"), (3, "Post-season")]
+        var out: [PhaseWeek253] = []
+        for (count, name) in names {
+            for i in 0..<count {
+                let n = out.count
+                let easy = name.hasPrefix("Base") || name.hasPrefix("Build") ? i == 3 : false
+                out.append(PhaseWeek253(number: n + 1, monday: PlanView.addDays(start, n * 7), phase: name, isEasy: easy,
+                                        isTest: i == 1 && name.hasPrefix("B"),
+                                        plannedSeconds: easy ? 4.5 * 3600 : Double(6 + min(n, 12) / 3) * 3600))
+            }
+        }
+        return out
+    }
+    #endif
+}
+
+/* The one row under Today's title. One hook line in TodayView draws it. */
+struct PhaseLine253: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @State private var open = false
+
+    var body: some View {
+        if let line = Phases253.todayLine(SeasonNow253.now(store), pause: SeasonNow253.pause(keeper)) {
+            Button { open = true } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(line)
+                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    HStack(spacing: 3) {
+                        Text("Phases").font(.subheadline.weight(.semibold))
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Theme.season)
+                    .fixedSize()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 2).padding(.top, -8)
+            .accessibilityIdentifier("today-phase-line")
+            .accessibilityHint("Opens the phases of your season")
+            .sheet(isPresented: $open) { PhasesPage253().environmentObject(store) }
+            #if DEBUG
+            .task { if ProcessInfo.processInfo.environment["AMSWS_PHASES_OPEN"] != nil { open = true } }
+            #endif
+        }
+    }
+}
+
+/* The Phases page, over what he was looking at: Done closes it (Escape on the Mac). */
+struct PhasesPage253: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @Environment(\.dismiss) private var dismiss
+    /* A phase that is not the running one, unfolded to read what it builds. */
+    @State private var unfolded: Int?
+
+    var body: some View {
+        let now = SeasonNow253.now(store)
+        let pause = SeasonNow253.pause(keeper)
+        let raceDay = SeasonNow253.raceDay(store)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    head(now, pause, raceDay)
+                    if now.phases.isEmpty {
+                        Text("Your plan names no phases. When it does, they are listed here.")
+                            .font(.body).foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("phases-none")
+                    } else {
+                        strip(now, raceDay)
+                        if let phase = now.phase { thisPhase(phase, now, pause) }
+                        next(now)
+                        all(now, raceDay)
+                    }
+                }
+                .padding(16).readableWidth(680)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle("Phases")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("phases-done")
+                }
+            }
+        }
+        .tint(Theme.season)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("phases-page")
+    }
+
+    private func colour(_ p: PhaseSpan253, _ now: PhaseNow253) -> Color { Theme.phase(p.index, of: max(now.phases.count, 2)) }
+
+    private func fullName(_ p: PhaseSpan253) -> String {
+        p.about.isEmpty || p.about.lowercased() == p.short.lowercased() ? p.short : p.short + " \u{00B7} " + p.about
+    }
+
+    // MARK: where he is
+
+    private func head(_ now: PhaseNow253, _ pause: PhasePause253?, _ raceDay: String?) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("YOUR SEASON").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
+            if let p = now.phase {
+                Text(fullName(p)).font(.title2.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("phases-now-name")
+            } else if let start = now.startsOn {
+                Text("Your plan starts " + SystemWords.dayWords(start)).font(.title3.weight(.bold))
+            } else {
+                Text(now.weekCount > 0 && now.weekNumber == nil ? "Your plan is over" : "Your plan").font(.title3.weight(.bold))
+            }
+            if let here = Phases253.hereLine(now) {
+                Text(here).font(.headline).accessibilityIdentifier("phases-here")
+            }
+            if now.weekNumber != nil || pause != nil {
+                let words = Phases253.weekWords(now.weekKind, pause: pause)
+                Text(words.prefix(1).uppercased() + words.dropFirst()).font(.subheadline)
+                    .accessibilityIdentifier("phases-week-kind")
+            }
+            if let race = Phases253.raceWords(daysToRace: now.daysToRace), let raceDay {
+                Text(race.prefix(1).uppercased() + race.dropFirst() + " \u{00B7} " + SystemWords.dayWords(raceDay)).font(.subheadline)
+                    .accessibilityIdentifier("phases-race-line")
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.season.deepHead))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("phases-head")
+    }
+
+    /* The season as one bar: each phase as wide as its weeks, in its colour; a mark stands where today is. */
+    private func strip(_ now: PhaseNow253, _ raceDay: String?) -> some View {
+        let total = max(1, now.phases.reduce(0) { $0 + $1.weeks })
+        var before = 0.0
+        if let p = now.phase, let inPhase = now.weekInPhase {
+            before = Double(now.phases.prefix(p.index).reduce(0) { $0 + $1.weeks }) + Double(inPhase) - 0.5
+        }
+        let place = before / Double(total)
+        return VStack(alignment: .leading, spacing: 4) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    HStack(spacing: 2) {
+                        ForEach(now.phases) { p in
+                            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(colour(p, now))
+                                .frame(width: max(2, (geo.size.width - CGFloat(now.phases.count - 1) * 2) * CGFloat(p.weeks) / CGFloat(total)))
+                        }
+                    }
+                    if now.phase != nil {
+                        Capsule().fill(Theme.text).frame(width: 3, height: 26)
+                            .offset(x: min(max(0, geo.size.width * place - 1.5), geo.size.width - 3))
+                    }
+                }
+                .frame(height: 26)
+            }
+            .frame(height: 26)
+            if now.phase != nil {
+                Text("The dark line is this week.").font(.caption).foregroundStyle(Theme.secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(now.phases.map { "\($0.short), \(Words253.count($0.weeks, "week"))" }.joined(separator: "; "))
+        .accessibilityIdentifier("phases-strip")
+    }
+
+    // MARK: this phase, and what comes next
+
+    private func card<C: View>(_ heading: String, id: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(heading.uppercased()).font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.season)
+                .accessibilityAddTraits(.isHeader)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func sentence(_ text: String, id: String) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(Theme.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier(id)
+    }
+
+    private func thisPhase(_ phase: PhaseSpan253, _ now: PhaseNow253, _ pause: PhasePause253?) -> some View {
+        card("What this phase builds", id: "phases-this") {
+            ForEach(Array(Phases253.builds(phase).enumerated()), id: \.offset) { i, line in sentence(line, id: "phases-build-\(i)") }
+            if pause == nil, let week = Phases253.weekLine(now.weekKind) { sentence(week, id: "phases-week-line") }
+        }
+    }
+
+    @ViewBuilder private func next(_ now: PhaseNow253) -> some View {
+        let lines = Phases253.nextLines(now, today: store.today)
+        if !lines.isEmpty {
+            card("What comes next", id: "phases-next") {
+                ForEach(Array(lines.enumerated()), id: \.offset) { i, line in sentence(line, id: "phases-next-\(i)") }
+            }
+        }
+    }
+
+    // MARK: all phases
+
+    private func all(_ now: PhaseNow253, _ raceDay: String?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("ALL PHASES").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.season)
+                .padding(.top, 4).accessibilityAddTraits(.isHeader)
+            Text(Device.isMac ? "Click a phase to read what it builds." : "Tap a phase to read what it builds.")
+                .font(.caption).foregroundStyle(Theme.secondary)
+            ForEach(now.phases) { p in row(p, now) }
+            if let raceDay, let race = Phases253.raceWords(daysToRace: now.daysToRace) {
+                HStack(spacing: 10) {
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(RaceLook.fill).frame(width: 8)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Race").font(.headline).foregroundStyle(Theme.text)
+                        Text(SystemWords.dayWords(raceDay) + " \u{00B7} " + race.replacingOccurrences(of: "race ", with: ""))
+                            .font(.footnote).foregroundStyle(Theme.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("phases-race")
+            }
+        }
+    }
+
+    private func row(_ p: PhaseSpan253, _ now: PhaseNow253) -> some View {
+        let here = now.phase?.index == p.index
+        let open = !here && unfolded == p.index
+        return Button {
+            guard !here else { return }
+            withAnimation(.easeInOut(duration: 0.15)) { unfolded = open ? nil : p.index }
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(colour(p, now)).frame(width: 8)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fullName(p)).font(.headline).foregroundStyle(Theme.text)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text(Phases253.datesLine(p)).font(.footnote).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if here, let n = now.weekInPhase {
+                        Text("You are here \u{00B7} week \(n) of \(p.weeks) in this phase")
+                            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.season)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if open {
+                        ForEach(Array(Phases253.builds(p).enumerated()), id: \.offset) { _, line in
+                            Text(line).font(.subheadline).foregroundStyle(Theme.text)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, 2)
+                    }
+                }
+                Spacer(minLength: 0)
+                if !here {
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.season)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+            .overlay {
+                if here { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.season, lineWidth: 2) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("phases-row-\(p.index)")
+        .accessibilityValue(here ? "You are here" : "")
+    }
+}

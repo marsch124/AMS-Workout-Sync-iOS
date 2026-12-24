@@ -94,6 +94,7 @@ struct TodayView: View {
             // Health first, by its own rules (2.44): the illness card or the way-back band, never folded.
             // 2.50.1: the area draws the title row too, so "Not well after all" sits beside the title, not on a row of its own.
             IllnessStatusArea(open: $wayBackOpen) { header(view, today) }
+            PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 
@@ -117,6 +118,7 @@ struct TodayView: View {
                 .accessibilityIdentifier("ill-on-hold")
             }
 
+            TodayWhenLine253(sessions: sessions, mapping: view.mapping)   // 2.53 (E4, lane season): "This morning: run 48 min"
             if view.plan.isEmpty {
                 // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
                 Text("No plan yet — Settings › Your plan brings it in.")
@@ -180,6 +182,7 @@ struct TodayView: View {
             }
             // 2.49: what he did today, one line each, with Undo where one exists ("Marked done … · Undo").
             TodayActionsArea()
+            WeekRecapCard253()   // 2.53 (E3, lane season): "Your week", Sunday 17:00 to Monday night
 
             // 2.50 (T1): then the night's figures, the morning question, and the week.
             // The night's numbers on one line. His own answer is not said there any more (2.36):
@@ -466,8 +469,7 @@ struct TodayView: View {
     /* No date here: it is always today, and he would rather have the room (v1.0 (18)). */
     private func header(_ view: PlanView, _ today: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            let phase = view.phase(on: today)
-            Text(phase.isEmpty ? "Today" : phase).font(.title3.weight(.bold)).foregroundStyle(Theme.today)
+            Text("Today").font(.title3.weight(.bold)).foregroundStyle(Theme.today)   // 2.53 (E1, lane season): always "Today"; the phase is the line under it
             Spacer()
             if store.canLog && !store.planLivesHere { PlanChip(name: store.fileName, syncing: store.syncing, waiting: store.queue.count) }
             else if !store.planLivesHere && !Device.isPhone {
@@ -880,6 +882,7 @@ struct TomorrowLine251: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("tomorrow-line")
             .accessibilityHint(shown ? "Hides tomorrow's sessions" : "Shows tomorrow's sessions")
+            TomorrowWhenRow253(tomorrow: tomorrow, mapping: mapping)   // 2.53 (E4, lane season): "When? Morning · Midday · Evening"
             if shown {
                 if training.isEmpty {
                     RestCard(text: tomorrow[0].title)

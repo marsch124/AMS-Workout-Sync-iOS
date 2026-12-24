@@ -18,12 +18,31 @@ extension Store {
             sport: sport, title: w.title, intensity: w.planned.intensity, plannedMin: minutes(w),
             phase: w.phase, isKey: w.isKey, typicalMin: typical, weekTag: tag))
     }
+
+    /*
+     * 2.53 (E2): the last done session of the same kind before this one (`LastTimeRule253`): the same sport
+     * and the same sort of session. Nil when there is none, and for a rest day.
+     */
+    func lastTime(for w: Workout) -> LastTime253? {
+        guard w.discipline.id != "rest", let view else { return nil }
+        let sport = w.discipline.id
+        func session(_ x: Workout) -> LastTimeSession253 {
+            let done = x.logged && !x.missed
+            let a = done ? Stats.actualsOf(x, view.mapping) : nil
+            return LastTimeSession253(key: x.key, day: x.dayKey, sport: sport, title: x.title, intensity: x.planned.intensity,
+                                      plannedMin: Int(((Plan.plannedSeconds(x, view.mapping) ?? 0) / 60).rounded()),
+                                      isKey: x.isKey, done: done, minutes: a?.minutes ?? 0, effort: a?.rpe ?? 0, pulse: a?.hr ?? 0)
+        }
+        // The sort is read within one sport, so only that sport's sessions are looked at.
+        return LastTimeRule253.find(for: session(w), among: view.plan.filter { $0.discipline.id == sport }.map(session))
+    }
 }
 
 /*
  * The line itself: grey, footnote size, under the title. Nothing when the rules cannot name the session
  * and the plan gives no purpose. 2.50 (T15): on a session's page the plan's own "Purpose" joins it, so the
  * page shows ONE "Why:" line instead of a Why line and a Purpose block (`SessionWhy.line`).
+ * 2.53 (E2): under it, "Last time: \u{2026}" \u{2014} the last done session of the same kind (see `Store.lastTime`).
  */
 struct SessionWhyLine: View {
     @EnvironmentObject var store: Store
@@ -38,6 +57,14 @@ struct SessionWhyLine: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("session-why")
+        }
+        // 2.53 (E2): "Last time: Wed 16 Dec \u{00B7} 30 min \u{00B7} effort 2", under the Why line; nothing when there is no last time.
+        if let last = store.lastTime(for: workout) {
+            Text(LastTimeRule253.line(last))
+                .font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("session-last-time")
         }
     }
 }
