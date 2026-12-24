@@ -133,6 +133,8 @@ struct ChangeSheet253: View {
     @State private var shorterTo: Int?
     @State private var outcome: Outcome?
     @State private var ownNote: String?
+    /* What is still missing, said under the main button after a press that came too early. */
+    @State private var missingHint: String?
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @ObservedObject private var log = TodayActionLog.shared
 
@@ -233,13 +235,25 @@ struct ChangeSheet253: View {
         .accessibilityIdentifier("change-picker")
     }
 
-    private func mainButton(_ words: String, id: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(words).font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+    /*
+     * The main button is full colour and can always be pressed, never grey. Pressed before it can act
+     * (`missing` says what is not chosen yet) it changes nothing and says that under itself.
+     */
+    private func mainButton(_ words: String, id: String, missing: String? = nil, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                if let missing { missingHint = missing } else { missingHint = nil; action() }
+            } label: {
+                Text(words).font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent).tint(Theme.plan)
+            .accessibilityIdentifier(id)
+            if let hint = missingHint, missing != nil {
+                Text(hint).font(.footnote.weight(.semibold)).foregroundStyle(Theme.plan)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("change-missing")
+            }
         }
-        .buttonStyle(.borderedProminent).tint(Theme.plan)   // the main button is full colour, never grey
-        .disabled(disabled)
-        .accessibilityIdentifier(id)
     }
 
     private func line(_ words: String) -> some View {
@@ -276,7 +290,8 @@ struct ChangeSheet253: View {
             // His own move against the rule book: one grey line, never a block.
             OwnEditNote(text: chosenKey == workout.dayKey ? nil : ownNote)
             mainButton(chosenKey == workout.dayKey ? "Move the session" : "Move to " + Dates.short(chosenKey), id: "change-move-go",
-                       disabled: chosenKey == workout.dayKey || !SessionRules253.canLand(on: chosenKey, today: today)) {
+                       missing: chosenKey == workout.dayKey ? "Pick another day first."
+                              : !SessionRules253.canLand(on: chosenKey, today: today) ? "That day has passed. Pick today or a later day." : nil) {
                 apply(move: chosenKey)
             }
         }
@@ -320,7 +335,7 @@ struct ChangeSheet253: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                     .accessibilityIdentifier("change-swap-\(c.workout.dayKey)-\(c.workout.discipline.id)")
                 }
-                mainButton("Swap these two", id: "change-swap-go", disabled: swapWith == nil) {
+                mainButton("Swap these two", id: "change-swap-go", missing: swapWith == nil ? HereWords253.here("Tap the session to swap with first.") : nil) {
                     guard let key = swapWith, let other = store.workout(key), store.offersChange(workout), other.canChange(today: today) else { return }
                     store.swap(workout, other)
                     outcome = Outcome(words: "Swapped: \(workout.discipline.label) is on \(Dates.short(other.dayKey)), \(other.discipline.label) on \(Dates.short(workout.dayKey)).")
@@ -361,7 +376,7 @@ struct ChangeSheet253: View {
                     }
                 }
                 mainButton(shorterTo.map { "Shorten to " + formatDuration(Double($0) * 60) } ?? "Shorten", id: "change-shorten-go",
-                           disabled: shorterTo == nil) {
+                           missing: shorterTo == nil ? "Pick the new length first." : nil) {
                     guard let m = shorterTo, m < plannedMinutes, store.offersChange(workout), var draft = store.draft(of: workout.key) else { return }
                     draft.minutes = Double(m)
                     if let change = store.changeSession(workout.key, to: draft) {

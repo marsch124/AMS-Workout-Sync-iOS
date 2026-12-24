@@ -117,7 +117,7 @@ struct WeekRecapList253: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
                     if let src = WeekRecaps253.source(store, diary: diary, keeper: keeper), let first = src.firstDay {
                         let sundayEvening = Calendar.current.component(.hour, from: Date()) >= 17
                         let weeks = WeekRecapRule253.pastWeeks(firstDay: first, today: store.today, sundayEvening: sundayEvening)

@@ -144,7 +144,8 @@ struct TodayView: View {
                     ZStack(alignment: .bottomTrailing) {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
-                                        cornerRoom: doneInCard ? 140 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                                        cornerRoom: doneInCard ? 150 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
+                                        cornerHeight: doneInCard ? 34 : 0)
                                 .overlay(alignment: .topTrailing) {
                                     if ill?.easyOnly == true { EasyOnlyTag().padding(10) }
                                 }

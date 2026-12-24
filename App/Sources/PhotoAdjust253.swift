@@ -102,7 +102,7 @@ struct PhotoAdjustPage: View {
                 if let shown {
                     GeometryReader { geo in picture(shown, in: geo.size) }
                     Text("Drag a corner to crop. Drag inside the frame to move it.")
-                        .font(.footnote).foregroundStyle(Theme.text)
+                        .font(.footnote).foregroundStyle(Color.white.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         wideButton("Turn left", id: "photo-turn-left") { turn(-1) }
@@ -120,12 +120,12 @@ struct PhotoAdjustPage: View {
                     }
                 } else if loaded {
                     Spacer(minLength: 0)
-                    Text("This picture could not be read.").font(.body).foregroundStyle(Theme.text)
+                    Text("This picture could not be read.").font(.body).foregroundStyle(Color.white)
                     Spacer(minLength: 0)
                 }
                 if let trouble {
                     Text(trouble)
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.white)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("photo-adjust-problem")
                 }
@@ -150,7 +150,7 @@ struct PhotoAdjustPage: View {
                 }
             }
         }
-        .tint(Theme.today)
+        .tint(.white)   // the page is black by day and by night: white reads in both
         .preferredColorScheme(.dark)
         .onAppear { load() }
     }
@@ -162,7 +162,7 @@ struct PhotoAdjustPage: View {
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered).tint(Theme.today)
+        .buttonStyle(.bordered).tint(.white)
         .accessibilityIdentifier(id)
     }
 

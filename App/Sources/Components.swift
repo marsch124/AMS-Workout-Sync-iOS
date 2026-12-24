@@ -77,6 +77,8 @@ struct SessionCard: View {
     var showsWhy = false
     /* A list draws the pen over the card's bottom corner; the pills keep clear of it. */
     var cornerRoom: CGFloat = 0
+    /* How tall the thing in the corner is (Today's "Mark done" button), so the row of pills keeps that room and no line of words runs under it. */
+    var cornerHeight: CGFloat = 0
 
     /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
     private var shown: SessionLook { workout.look(store) }
@@ -115,6 +117,7 @@ struct SessionCard: View {
                     }
                 }
                 .padding(.trailing, cornerRoom)
+                .frame(minHeight: cornerHeight > 0 ? cornerHeight : nil, alignment: .leading)
             }
             Spacer(minLength: 0)
             if shown == .done { DoneTick() }
