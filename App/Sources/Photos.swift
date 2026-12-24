@@ -19,6 +19,11 @@ import WorkoutCore
  *     writer recognises one (Extras.keyFor), so no sport guard there.
  *   - 1600 on the long edge, JPEG at 0.72: a phone photograph at roughly
  *     250 KB, still sharper than the screen it is looked at on.
+ *
+ * 2.53: he can put a session's photos in order (a number on each, kept in the
+ * list) and crop or turn one (the untouched picture is kept beside it until he
+ * removes the photo or goes back to the original). The photos are still on one
+ * device only, so the order is kept where the photos are.
  */
 struct PhotoMeta: Codable, Identifiable, Equatable {
     let id: String
@@ -29,10 +34,18 @@ struct PhotoMeta: Codable, Identifiable, Equatable {
     let sheet: String
     let kind: String            // session | extra
     let addedAt: Date
-    let bytes: Int
+    var bytes: Int
     let type: String
-    let width: Int
-    let height: Int
+    var width: Int
+    var height: Int
+    /*
+     * 2.53. Both may be missing: a list written before 2.53 has neither, and
+     * 2.52 reading a newer list simply does not see them.
+     *   order     the place he gave it by dragging (0 = first); none = not placed, shown after the placed ones, oldest first
+     *   adjusted  true once he has cropped or turned it; the untouched picture is then kept beside it (<id>.orig.jpg)
+     */
+    var order: Int? = nil
+    var adjusted: Bool? = nil
 }
 
 /* What a photograph can hang on: a session or an extra. */
@@ -80,26 +93,53 @@ final class PhotoStore: ObservableObject {
         if let key = ProcessInfo.processInfo.environment["AMSWS_FAKE_PHOTOS"], index.isEmpty {
             let owner = PhotoOwner(key: key, disciplineId: ProcessInfo.processInfo.environment["AMSWS_FAKE_SPORT"] ?? "run",
                                    dayKey: "2026-09-12", title: "Long run", sheet: "Weekly Schedules")
-            for hue in [0.55, 0.1] {
-                let img = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 900)).image { ctx in
-                    UIColor(hue: hue, saturation: 0.5, brightness: 0.8, alpha: 1).setFill()
-                    ctx.fill(CGRect(x: 0, y: 0, width: 1200, height: 900))
-                    UIColor.white.setFill()
-                    ctx.cgContext.fillEllipse(in: CGRect(x: 400, y: 250, width: 400, height: 400))
-                }
-                if let data = img.jpegData(compressionQuality: 0.9) { add(data, to: owner) }
-            }
+            // 2.53: four, each told apart by its dots, when the order or the adjust page is to be shown.
+            debugSeed(owner, count: Self.debugWantsFour ? 4 : 2)
         }
         #endif
     }
 
-    private func saveIndex() {
+    #if DEBUG
+    /* AMSWS_PHOTO_ORDER / AMSWS_PHOTO_ADJUST: the Photo order page, or the Adjust page, opened straight away (PhotoStrip). */
+    static var debugWantsOrder: Bool { ProcessInfo.processInfo.environment["AMSWS_PHOTO_ORDER"] != nil }
+    static var debugWantsAdjust: Bool { ProcessInfo.processInfo.environment["AMSWS_PHOTO_ADJUST"] != nil }
+    static var debugWantsFour: Bool { debugWantsOrder || debugWantsAdjust }
+    /* The Adjust page is opened once in a run, by the first strip that shows; "pending" hands it on to the viewer. */
+    static var debugAdjustOpened = false
+    static var debugAdjustPending = false
+
+    /* Invented pictures: a plain ground and a white disc; with four, one to four dots in a corner tell them apart and show a turn. */
+    func debugSeed(_ owner: PhotoOwner, count: Int) {
+        let hues: [CGFloat] = [0.55, 0.1, 0.75, 0.33]
+        for n in 0..<min(count, hues.count) {
+            let img = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 900)).image { ctx in
+                UIColor(hue: hues[n], saturation: 0.5, brightness: 0.8, alpha: 1).setFill()
+                ctx.fill(CGRect(x: 0, y: 0, width: 1200, height: 900))
+                UIColor.white.setFill()
+                ctx.cgContext.fillEllipse(in: CGRect(x: 400, y: 250, width: 400, height: 400))
+                if count > 2 {
+                    for dot in 0...n { ctx.cgContext.fillEllipse(in: CGRect(x: 70 + dot * 130, y: 70, width: 90, height: 90)) }
+                }
+            }
+            if let data = img.jpegData(compressionQuality: 0.9) { add(data, to: owner) }
+        }
+    }
+    #endif
+
+    /* False when the list could not be written; what is in memory is then ahead of what is kept. */
+    @discardableResult
+    private func saveIndex() -> Bool {
         // 2.48: never an empty list over one that could not be read — that one is kept under a dated name first.
         if unread {
-            guard KeptFile.putAside(indexURL, readsNow: { (try? JSONDecoder().decode([PhotoMeta].self, from: $0)) != nil }) else { return }
+            guard KeptFile.putAside(indexURL, readsNow: { (try? JSONDecoder().decode([PhotoMeta].self, from: $0)) != nil }) else { return false }
             unread = false
         }
-        try? JSONEncoder().encode(index).write(to: indexURL, options: .atomic)
+        do {
+            try JSONEncoder().encode(index).write(to: indexURL, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
     }
 
     /*
@@ -120,15 +160,97 @@ final class PhotoStore: ObservableObject {
                            ownerKey: owner.key, ownerDay: owner.dayKey, ownerSport: owner.disciplineId)
     }
 
-    func photos(for owner: PhotoOwner) -> [PhotoMeta] { index.filter { belongsTo($0, owner) } }
-    func count(for owner: PhotoOwner) -> Int { photos(for: owner).count }
-    var totalBytes: Int { index.reduce(0) { $0 + $1.bytes } }
+    /* 2.53: in his order — the ones he placed first, then the rest as added (PhotoRules253.inOrder). The first is the one the cards show. */
+    func ordered(_ list: [PhotoMeta]) -> [PhotoMeta] {
+        PhotoRules253.inOrder(list, number: { $0.order }, added: { $0.addedAt })
+    }
+    func photos(for owner: PhotoOwner) -> [PhotoMeta] { ordered(index.filter { belongsTo($0, owner) }) }
+    func count(for owner: PhotoOwner) -> Int { index.reduce(0) { $0 + (belongsTo($1, owner) ? 1 : 0) } }
+    /* 2.53: what is really kept — an adjusted photo's untouched original counts too. */
+    var totalBytes: Int { index.reduce(0) { $0 + $1.bytes + ($1.adjusted == true ? originalBytes($1.id) : 0) } }
+
+    /*
+     * 2.53: the order he dragged them into, written once. Every photo named
+     * gets its place as a number; the others are left as they are. False when
+     * the list could not be written — nothing is changed then.
+     */
+    @discardableResult
+    func setOrder(_ ids: [String]) -> Bool {
+        let place = Dictionary(ids.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { first, _ in first })
+        let before = index
+        let after = before.map { photo -> PhotoMeta in
+            guard let n = place[photo.id], photo.order != n else { return photo }
+            var placed = photo
+            placed.order = n
+            return placed
+        }
+        guard after != before else { return true }
+        index = after
+        if saveIndex() { return true }
+        index = before
+        return false
+    }
 
     func orphans(owners: [PhotoOwner]) -> [PhotoMeta] {
         index.filter { photo in !owners.contains { belongsTo(photo, $0) } }
     }
 
     func url(_ id: String) -> URL { folder.appendingPathComponent(id + ".jpg") }
+
+    /* 2.53: the untouched picture of a photo he has cropped or turned, kept beside it so nothing is ever lost. */
+    func originalURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".orig.jpg") }
+    func hasOriginal(_ id: String) -> Bool { FileManager.default.fileExists(atPath: originalURL(id).path) }
+    private func originalBytes(_ id: String) -> Int {
+        ((try? FileManager.default.attributesOfItem(atPath: originalURL(id).path))?[.size] as? NSNumber)?.intValue ?? 0
+    }
+
+    /*
+     * 2.53: an adjusted picture in place of the one kept. In this order, so a
+     * stop at any point loses nothing: the untouched picture is copied aside
+     * first (once — a second adjust keeps the first original), then the new
+     * one is written in one piece, and only then the list. False = nothing
+     * was changed.
+     */
+    @discardableResult
+    func replace(id: String, with data: Data, width: Int, height: Int) -> Bool {
+        guard let at = index.firstIndex(where: { $0.id == id }), !data.isEmpty else { return false }
+        let fm = FileManager.default
+        var keptNow = false
+        if !fm.fileExists(atPath: originalURL(id).path) {
+            do { try fm.copyItem(at: url(id), to: originalURL(id)); keptNow = true } catch { return false }
+        }
+        do { try data.write(to: url(id), options: .atomic) } catch {
+            if keptNow { try? fm.removeItem(at: originalURL(id)) }
+            return false
+        }
+        var changed = index[at]
+        changed.bytes = data.count
+        changed.width = width
+        changed.height = height
+        changed.adjusted = true
+        index[at] = changed
+        saveIndex()
+        return true
+    }
+
+    /* 2.53: the untouched picture put back; its copy aside is then no longer needed. False = nothing was changed. */
+    @discardableResult
+    func restoreOriginal(_ id: String) -> Bool {
+        guard let at = index.firstIndex(where: { $0.id == id }),
+              let data = try? Data(contentsOf: originalURL(id)), !data.isEmpty else { return false }
+        do { try data.write(to: url(id), options: .atomic) } catch { return false }
+        try? FileManager.default.removeItem(at: originalURL(id))
+        var changed = index[at]
+        changed.bytes = data.count
+        if let size = UIImage(data: data)?.size {
+            changed.width = Int(size.width)
+            changed.height = Int(size.height)
+        }
+        changed.adjusted = nil
+        index[at] = changed
+        saveIndex()
+        return true
+    }
     func data(_ id: String) -> Data? { try? Data(contentsOf: url(id)) }
     func image(_ id: String) -> UIImage? { data(id).flatMap(UIImage.init(data:)) }
 
@@ -179,19 +301,24 @@ final class PhotoStore: ObservableObject {
             moved = true
             return PhotoMeta(id: photo.id, workoutKey: to.key, disciplineId: to.disciplineId, dayKey: to.dayKey,
                              title: to.title, sheet: to.sheet, kind: photo.kind, addedAt: photo.addedAt,
-                             bytes: photo.bytes, type: photo.type, width: photo.width, height: photo.height)
+                             bytes: photo.bytes, type: photo.type, width: photo.width, height: photo.height,
+                             order: photo.order, adjusted: photo.adjusted)
         }
         if moved { saveIndex() }
     }
 
     func remove(_ id: String) {
         try? FileManager.default.removeItem(at: url(id))
+        try? FileManager.default.removeItem(at: originalURL(id))   // 2.53: its kept original goes with it
         index.removeAll { $0.id == id }
         saveIndex()
     }
 
     func removeAll() {
-        for photo in index { try? FileManager.default.removeItem(at: url(photo.id)) }
+        for photo in index {
+            try? FileManager.default.removeItem(at: url(photo.id))
+            try? FileManager.default.removeItem(at: originalURL(photo.id))
+        }
         index = []
         saveIndex()
     }
@@ -213,7 +340,7 @@ final class PhotoStore: ObservableObject {
         return name
     }
 
-    /* Every photo, orphans included, as a stored zip for the share sheet. */
+    /* Every photo, orphans included, as a stored zip for the share sheet. 2.53: an adjusted photo goes out as it is now. */
     func exportZip() -> Data {
         var seen = Set<String>()
         var files: [(name: String, data: Data)] = []
