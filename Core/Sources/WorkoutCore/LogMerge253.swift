@@ -13,23 +13,39 @@ import Foundation
  * the plan already has, under names an older app carries along untouched
  * (it keeps every mark it does not know, the later of two):
  *
- *   log:<session>            the log's own mark, as before
- *   log:<session>#           "the box times below are true for the log mark …" (a copy of the log mark)
- *   log:<session>#*          the time of every box that has no time of its own
- *   log:<session>#<box>      one box's own time; for a box that is empty: when it was emptied
- *   log:<session>#=          a check sum of the boxes and their times (not a time: a small number kept as one)
+ *   log:<session>                the log's own mark, as before
+ *   log:<session>#<mark>:*       the time of every box that has no time of its own
+ *   log:<session>#<mark>:<box>   one box's own time; for a box that is empty: when it was emptied
+ *   log:<session>#<mark>:=       a check sum of the boxes and their times (not a time: a small number kept as one)
  *
- * The box times are believed only while `log:<session>#` equals the log mark AND
- * the check sum fits. An older app that logs changes the log mark and not the rest;
- * an older app that joins two copies keeps the later of each mark, which can pair
- * one copy's boxes with the other copy's times — the check sum then no longer fits.
- * In both cases every box simply counts as written at the log mark — exactly what
- * the older app meant. A log with no box times at all (every log before 2.53)
- * reads the same way.
+ * <mark> is the log's own mark in whole milliseconds: the box times are named after
+ * the log they belong to, and they are believed only while the log's mark is still
+ * that one AND the check sum fits. An older app that logs moves the log mark and
+ * writes no box times under the new one: every box then counts as written at the
+ * log mark — exactly what the older app meant. A log with no box times at all
+ * (every log before 2.53) reads the same way.
+ *
+ * Older apps in the round (2.52 and 2.34 know a log only as a whole: the later mark
+ * wins; the same mark is settled by length, then A–Z; of every mark they do not
+ * know they keep the later of two, and they never drop one):
+ *   - One mark never stands for two different logs. A joined log keeps the later
+ *     side's mark only when it IS that side's log, box for box and time for time.
+ *     Otherwise its mark is 1 ms later: every older app then takes the joined log
+ *     as the newer one, and every 2.53 device gives it that same mark. Without this
+ *     an older app could keep its own copy at the same mark, and the two would write
+ *     the plan over each other at every meeting.
+ *   - Because the names hold the mark, "the later of two" can never pair one log's
+ *     boxes with another log's times. Box times of a mark that is no longer the
+ *     log's are never read — and never taken out, here or in the join: an older app
+ *     would bring them back and the plan would be written again at every meeting.
+ *     (A few short marks per changed log; a later version may clear them once no
+ *     device older than 2.53 is in the round.)
  *
  * Rules (the same answer whichever copy is named first; joining twice is joining once):
  *   - both sides hold a done log: box by box, the later time wins; a box one side never
- *     had is kept; an emptied box stays empty only against an OLDER value;
+ *     had is kept; an emptied box stays empty against an OLDER value — and against a
+ *     value a watch or a neighbour app filled in, however late: what he took out by
+ *     hand, a tick does not put back (his own later typing does);
  *   - what he typed beats what a watch or a neighbour app filled in at the same box
  *     (a note and an effort are always his own: no watch knows them);
  *   - anything else (one side missed, taken back with "Not done after all", or without a
@@ -59,10 +75,15 @@ struct LogSide: Equatable {
         guard field != "notes", field != "rpe" else { return false }   // always his own hand
         return results[PlanBook.tickedFromField] != nil && results[field] != nil && time(field) == time(PlanBook.tickedFromField)
     }
-    /* The log as a whole is a tick and nothing after it: the last thing written was the tick's source. */
+    /*
+     * The log as a whole is a tick and nothing after it: nothing in it was written or emptied later than
+     * the tick's source. (Not "the source is as late as the log's mark": a joined log's mark can be 1 ms
+     * later than everything in it.)
+     */
     var tickOnly: Bool {
-        guard results[PlanBook.tickedFromField] != nil, let log else { return false }
-        return time(PlanBook.tickedFromField) == log
+        guard results[PlanBook.tickedFromField] != nil, log != nil else { return false }
+        let tick = time(PlanBook.tickedFromField)
+        return results.keys.allSatisfy { time($0) <= tick } && own.allSatisfy { results[$0.key] != nil || $0.value <= tick }
     }
 }
 
@@ -74,9 +95,12 @@ struct LogJoined: Equatable {
 }
 
 enum LogMerge {
-    static let trustSuffix = "#"
-    static let baseSuffix = "#*"
-    static let sumSuffix = "#="
+    /* Two names in a log's box times that are no box: the shared time, and the check sum. */
+    static let baseBox = "*"
+    static let sumBox = "="
+
+    /* How the names of one log's box times begin: the session, and the log mark (whole ms) they belong to. */
+    static func family(_ key: String, _ log: Date) -> String { "log:" + key + "#" + String(PlanBook.ms(log)) + ":" }
 
     /*
      * The check sum of a log's boxes and their times, kept as a mark (whole seconds, always far in the past,
@@ -107,32 +131,25 @@ enum LogMerge {
         let lk = "log:" + key
         let log = stamps[lk] ?? (results.isEmpty ? nil : stamps[key])
         let plain = LogSide(results: results, log: log, base: log, own: [:])
-        guard let trust = stamps[lk + trustSuffix], let mark = stamps[lk], trust == mark, let base = stamps[lk + baseSuffix] else { return plain }
+        // Only the box times named after the log's mark as it is now.
+        guard let log else { return plain }
+        let named = family(key, log)
+        guard let base = stamps[named + baseBox] else { return plain }
         var own: [String: Date] = [:]
-        for f in boxes(results) { if let t = stamps[lk + "#" + f] { own[f] = t } }
-        guard stamps[lk + sumSuffix] == sum(results, base: base, own: own) else { return plain }
+        for f in boxes(results) { if let t = stamps[named + f] { own[f] = t } }
+        guard stamps[named + sumBox] == sum(results, base: base, own: own) else { return plain }
         return LogSide(results: results, log: log, base: base, own: own)
     }
 
     // MARK: writing the times back
 
-    /* Takes every box time of this session out of the list. */
-    static func clear(_ stamps: inout [String: Date], key: String, boxes: Set<String>) {
-        let lk = "log:" + key
-        stamps[lk + trustSuffix] = nil
-        stamps[lk + baseSuffix] = nil
-        stamps[lk + sumSuffix] = nil
-        for f in boxes { stamps[lk + "#" + f] = nil }
-    }
-
     /*
      * One way to write a log's box times, so equal logs give equal marks on every device: nothing at
      * all when every filled box is as old as the log mark and no box was emptied; else the oldest time
-     * as the shared one and a time of its own for every box that differs.
+     * as the shared one and a time of its own for every box that differs. The names hold the log's mark.
+     * Box times named after an earlier mark of this log are left where they are (see the top of the file).
      */
     static func write(_ joined: LogJoined, into stamps: inout [String: Date], key: String) {
-        let lk = "log:" + key
-        clear(&stamps, key: key, boxes: boxes(joined.results).union(joined.times.keys))
         guard let log = joined.log else { return }
         // A time is never later than the log's own mark, and a filled box without one is as old as the log.
         func time(_ f: String) -> Date { min(joined.times[f] ?? log, log) }
@@ -145,10 +162,10 @@ enum LogMerge {
         var own: [String: Date] = [:]
         for f in joined.results.keys where time(f) != base { own[f] = time(f) }
         for f in emptied { own[f] = time(f) }
-        stamps[lk + trustSuffix] = log
-        stamps[lk + baseSuffix] = base
-        for (f, t) in own { stamps[lk + "#" + f] = t }
-        stamps[lk + sumSuffix] = sum(joined.results, base: base, own: own)
+        let named = family(key, log)
+        stamps[named + baseBox] = base
+        for (f, t) in own { stamps[named + f] = t }
+        stamps[named + sumBox] = sum(joined.results, base: base, own: own)
     }
 
     // MARK: joining two sides
@@ -177,7 +194,34 @@ enum LogMerge {
         return max(x.time(f), y.time(f))
     }
 
+    /* The joined log is exactly this side's log: the same boxes, written and emptied at the same times. */
+    private static func same(_ out: LogJoined, _ s: LogSide) -> Bool {
+        guard out.results == s.results, out.results.keys.allSatisfy({ out.times[$0] == s.time($0) }) else { return false }
+        let known = boxes(out.results)
+        return out.times.filter { out.results[$0.key] == nil && known.contains($0.key) } == s.own.filter { s.results[$0.key] == nil }
+    }
+
+    /*
+     * The joined log's mark: the later side's — but only when the joined log IS that side's log (and, when
+     * both sides carry that same mark, is both). Otherwise 1 ms later, so that an older app, which takes
+     * the later mark as a whole and settles the same mark by length, picks the joined log on every device,
+     * and so that one mark never names two different logs. Joining the result with either side again
+     * gives the result again: it is then the later side itself.
+     */
+    private static func mark(_ out: LogJoined, _ x: LogSide, _ y: LogSide) -> Date? {
+        guard let t = later(x.log, y.log) else { return nil }
+        let latest = [x, y].filter { $0.log.map { PlanBook.ms($0) == PlanBook.ms(t) } ?? false }
+        if latest.allSatisfy({ same(out, $0) }) { return t }
+        return PlanBook.date(ms: PlanBook.ms(t) + 1)
+    }
+
     static func joined(_ x: LogSide, _ y: LogSide, _ mapping: Mapping) -> LogJoined {
+        var out = boxesJoined(x, y, mapping)
+        out.log = mark(out, x, y)
+        return out
+    }
+
+    private static func boxesJoined(_ x: LogSide, _ y: LogSide, _ mapping: Mapping) -> LogJoined {
         let log = later(x.log, y.log)
         var out = LogJoined(results: [:], log: log, times: [:])
 
@@ -228,10 +272,13 @@ enum LogMerge {
                 else { xWins = BookMerge.aWins(x.time(f), y.time(f), bytes(p), bytes(q)) }
                 out.results[f] = xWins ? p : q
                 out.times[f] = xWins ? x.time(f) : y.time(f)
+            // One side emptied it by hand: it stays empty against an older value, and against a value a tick
+            // filled in, however late (a device that had not met iCloud may mark what he already put right).
+            // His own later typing still comes in.
             case let (p?, nil):
-                if let gone = y.emptied(f), gone > x.time(f) { out.times[f] = gone } else { out.results[f] = p; out.times[f] = x.time(f) }
+                if let gone = y.emptied(f), gone > x.time(f) || x.byTick(f) { out.times[f] = gone } else { out.results[f] = p; out.times[f] = x.time(f) }
             case let (nil, q?):
-                if let gone = x.emptied(f), gone > y.time(f) { out.times[f] = gone } else { out.results[f] = q; out.times[f] = y.time(f) }
+                if let gone = x.emptied(f), gone > y.time(f) || y.byTick(f) { out.times[f] = gone } else { out.results[f] = q; out.times[f] = y.time(f) }
             default:
                 if let gone = later(x.emptied(f), y.emptied(f)) { out.times[f] = gone }
             }

@@ -15,6 +15,12 @@ import WorkoutCore
  * one number never puts an older value back over a newer one. A box he emptied
  * is really emptied (LogEntry.cleared). The button always says "Save"; the line
  * above it says what Save will change. The page closes only when it was saved.
+ *
+ * Fix round: an empty pick row that is opened is NOT filled in. Its wheels only
+ * stand at a sensible figure (pulse 130, 5 km); the box is written when he turns
+ * a wheel or taps "Use 130". Closed any other way it stays empty, and the line
+ * above Save says so while the row is open. A stored effort that is not 1 to 10
+ * is shown as it stands, with Clear.
  */
 struct LogFormView: View {
     /* Set when a workout from Health filled the boxes, so the session can stop offering it. */
@@ -150,7 +156,7 @@ struct LogFormView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("log-problem")
-                    } else if let line = LogPick.summary(changes: changes, fields: fields.all, distanceUnit: distanceUnit) {
+                    } else if let line = LogPick.savesLine(changes: changes, fields: fields.all, distanceUnit: distanceUnit, unsetOpen: unsetOpen) {
                         Text(line).font(.footnote).foregroundStyle(Theme.secondary)
                             .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -216,23 +222,37 @@ struct LogFormView: View {
         }
     }
 
-    private func toggle(_ id: String, start: String) {
-        if open == id { open = nil; return }
-        // An empty row that is opened takes a sensible start, so the wheels and the row say the same.
-        if (values[id] ?? "").trimmingCharacters(in: .whitespaces).isEmpty { values[id] = start }
-        open = id
+    /* Opens or closes a row's wheels. It never writes: an empty box stays empty until he turns a wheel or taps "Use …". */
+    private func toggle(_ id: String) { open = open == id ? nil : id }
+
+    private func isUnset(_ id: String) -> Bool { (values[id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    /* Where the wheels of an empty row stand — as the box would hold it. */
+    private func start(_ id: String) -> String {
+        LogPick.start(id, sport: workout.discipline.id, unit: distanceUnit, plannedMinutes: plannedMinutes) ?? ""
+    }
+    /* What a row's wheels stand at: his value, or the start figure while the box is empty. */
+    private func wheelText(_ id: String) -> String { isUnset(id) ? start(id) : (values[id] ?? "") }
+    /* The start figure in words ("130", "5 km") while the box is empty; nil once it holds something. */
+    private func startWords(_ id: String) -> String? {
+        isUnset(id) ? LogPick.rowWords(id, start(id), unit: distanceUnit) : nil
+    }
+    private func use(_ id: String) { values[id] = start(id); open = nil }
+    /* The row that stands open with its box still empty: Save will not write the figure on its wheels. */
+    private var unsetOpen: FormField? {
+        guard let open, open != "rpe", Self.picked.contains(open), isUnset(open) else { return nil }
+        return field(open)
     }
 
     private var timeRow: some View {
         let id = "actualDuration"
         let minutes = LogPick.minutes(values[id] ?? "")
         return LogPickRow(id: id, label: field(id)?.label ?? "Time", value: minutes.map(LogPick.timeWords), changed: changes[id] != nil,
-                          isOpen: open == id, toggle: { toggle(id, start: String(plannedMinutes ?? 30)) },
-                          clear: { values[id] = ""; open = nil }) {
-            let hours = Binding<Int>(get: { (LogPick.minutes(values[id] ?? "") ?? 0) / 60 },
-                                     set: { values[id] = LogPick.timeText(hours: $0, minutes: (LogPick.minutes(values[id] ?? "") ?? 0) % 60) })
-            let mins = Binding<Int>(get: { (LogPick.minutes(values[id] ?? "") ?? 0) % 60 },
-                                    set: { values[id] = LogPick.timeText(hours: (LogPick.minutes(values[id] ?? "") ?? 0) / 60, minutes: $0) })
+                          isOpen: open == id, start: startWords(id), toggle: { toggle(id) },
+                          clear: { values[id] = ""; open = nil }, use: { use(id) }) {
+            let hours = Binding<Int>(get: { (LogPick.minutes(wheelText(id)) ?? 0) / 60 },
+                                     set: { values[id] = LogPick.timeText(hours: $0, minutes: (LogPick.minutes(wheelText(id)) ?? 0) % 60) })
+            let mins = Binding<Int>(get: { (LogPick.minutes(wheelText(id)) ?? 0) % 60 },
+                                    set: { values[id] = LogPick.timeText(hours: (LogPick.minutes(wheelText(id)) ?? 0) / 60, minutes: $0) })
             HStack(spacing: 0) {
                 Picker("Hours", selection: hours) {
                     ForEach(0...max(LogPick.hourChoices.last ?? 12, hours.wrappedValue), id: \.self) { Text("\($0) h").tag($0) }
@@ -248,10 +268,9 @@ struct LogFormView: View {
 
     private var distanceRow: some View {
         let id = "actualDistance"
-        let start = distanceUnit == "m" ? "1000" : (workout.discipline.id == "bike" ? "20" : "5")
         return LogPickRow(id: id, label: field(id)?.label ?? "Distance", value: LogPick.distanceWords(values[id] ?? "", unit: distanceUnit),
-                          changed: changes[id] != nil, isOpen: open == id, toggle: { toggle(id, start: start) },
-                          clear: { values[id] = ""; open = nil }) {
+                          changed: changes[id] != nil, isOpen: open == id, start: startWords(id), toggle: { toggle(id) },
+                          clear: { values[id] = ""; open = nil }, use: { use(id) }) {
             VStack(spacing: 4) {
                 Picker("Unit", selection: unitBinding) {
                     Text("km").tag("km")
@@ -260,17 +279,17 @@ struct LogFormView: View {
                 .pickerStyle(.segmented).frame(width: 140)
                 .accessibilityIdentifier("pick-actualDistance-unit")
                 if distanceUnit == "m" {
-                    let metres = Binding<Int>(get: { LogPick.metreChoice(LogPick.number(values[id] ?? "") ?? 0) },
+                    let metres = Binding<Int>(get: { LogPick.metreChoice(LogPick.number(wheelText(id)) ?? 0) },
                                               set: { values[id] = String($0) })
                     Picker("Metres", selection: metres) {
                         ForEach(LogPick.metreChoices, id: \.self) { Text("\($0) m").tag($0) }
                     }
                     .pickerStyle(.wheel).frame(maxWidth: .infinity).clipped().contentShape(Rectangle()).accessibilityIdentifier("pick-actualDistance-metres")
                 } else {
-                    let km = Binding<Int>(get: { LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).km },
-                                          set: { values[id] = LogPick.kmText(km: $0, tenths: LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).tenths) })
-                    let tenths = Binding<Int>(get: { LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).tenths },
-                                              set: { values[id] = LogPick.kmText(km: LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).km, tenths: $0) })
+                    let km = Binding<Int>(get: { LogPick.kmParts(LogPick.number(wheelText(id)) ?? 0).km },
+                                          set: { values[id] = LogPick.kmText(km: $0, tenths: LogPick.kmParts(LogPick.number(wheelText(id)) ?? 0).tenths) })
+                    let tenths = Binding<Int>(get: { LogPick.kmParts(LogPick.number(wheelText(id)) ?? 0).tenths },
+                                              set: { values[id] = LogPick.kmText(km: LogPick.kmParts(LogPick.number(wheelText(id)) ?? 0).km, tenths: $0) })
                     HStack(spacing: 0) {
                         Picker("Kilometres", selection: km) {
                             ForEach(LogPick.kmChoices, id: \.self) { Text("\($0)").tag($0) }
@@ -302,9 +321,9 @@ struct LogFormView: View {
         let id = "avgHr"
         let n = LogPick.number(values[id] ?? "")
         return LogPickRow(id: id, label: field(id)?.label ?? "Average pulse", value: n.map { "\(Int($0.rounded()))" }, changed: changes[id] != nil,
-                          isOpen: open == id, toggle: { toggle(id, start: String(LogPick.pulseStart)) },
-                          clear: { values[id] = ""; open = nil }) {
-            let pulse = Binding<Int>(get: { min(220, max(40, Int((LogPick.number(values[id] ?? "") ?? Double(LogPick.pulseStart)).rounded()))) },
+                          isOpen: open == id, start: startWords(id), toggle: { toggle(id) },
+                          clear: { values[id] = ""; open = nil }, use: { use(id) }) {
+            let pulse = Binding<Int>(get: { min(220, max(40, Int((LogPick.number(wheelText(id)) ?? Double(LogPick.pulseStart)).rounded()))) },
                                      set: { values[id] = String($0) })
             Picker("Average pulse", selection: pulse) {
                 ForEach(LogPick.pulseChoices, id: \.self) { Text("\($0)").tag($0) }
@@ -320,7 +339,8 @@ struct LogFormView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(field(id)?.label ?? "Effort").font(.body).foregroundStyle(Theme.text)
                 Spacer(minLength: 0)
-                if let words = LogPick.effortWords(text) {
+                // Also an effort that is stored but is not 1 to 10 ("12 · not 1 to 10"): seen, and Clear takes it out.
+                if let words = LogPick.effortShown(text) {
                     Text(words).font(.body.weight(.semibold)).foregroundStyle(Theme.today)
                         .accessibilityIdentifier("pick-rpe-value")
                     Button("Clear") { values[id] = "" }
@@ -473,9 +493,16 @@ struct LogPickRow<Wheels: View>: View {
     let value: String?
     let changed: Bool
     let isOpen: Bool
+    /* While the box is empty: the figure its wheels stand at, in words ("130", "5 km"). Nil once the box holds something. */
+    let start: String?
     let toggle: () -> Void
     let clear: () -> Void
+    /* Takes the start figure as his own and closes the row. */
+    let use: () -> Void
     @ViewBuilder var wheels: () -> Wheels
+
+    /* Open, and nothing set yet: the wheels show a start figure that Save will not write. */
+    private var unset: String? { value == nil ? start : nil }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -501,17 +528,37 @@ struct LogPickRow<Wheels: View>: View {
                 wheels()
                     .frame(maxWidth: .infinity).frame(maxHeight: 150)
                     .clipped()
-                HStack(spacing: 8) {
-                    Spacer(minLength: 0)
-                    // Side by side, equally wide; only Save is full colour on this page.
-                    Button(action: clear) { Text("Clear").frame(minWidth: 52) }
-                        .settingsButton(tint: Theme.today)
-                        .accessibilityIdentifier("pick-" + id + "-clear")
-                    Button(action: toggle) { Text("Done").frame(minWidth: 52) }
-                        .settingsButton(tint: Theme.today)
-                        .accessibilityIdentifier("pick-" + id + "-done")
+                if let unset {
+                    // The box is still empty: the screen itself says that the figure on the wheels is not his yet.
+                    Text(LogPick.unsetWords(start: unset))
+                        .font(.footnote).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12).padding(.bottom, 6)
+                        .accessibilityIdentifier("pick-" + id + "-unset")
+                    HStack(spacing: 8) {
+                        // Side by side, equally wide (half each); only Save is full colour on this page.
+                        Button(action: clear) { Text("Leave empty").frame(maxWidth: .infinity) }
+                            .settingsButton(tint: Theme.today)
+                            .accessibilityIdentifier("pick-" + id + "-clear")
+                        Button(action: use) { Text("Use \(unset)").frame(maxWidth: .infinity) }
+                            .settingsButton(tint: Theme.today)
+                            .accessibilityIdentifier("pick-" + id + "-done")
+                    }
+                    .padding(.horizontal, 12).padding(.bottom, 8)
+                } else {
+                    HStack(spacing: 8) {
+                        Spacer(minLength: 0)
+                        // Side by side, equally wide; only Save is full colour on this page.
+                        Button(action: clear) { Text("Clear").frame(minWidth: 52) }
+                            .settingsButton(tint: Theme.today)
+                            .accessibilityIdentifier("pick-" + id + "-clear")
+                        Button(action: toggle) { Text("Done").frame(minWidth: 52) }
+                            .settingsButton(tint: Theme.today)
+                            .accessibilityIdentifier("pick-" + id + "-done")
+                    }
+                    .padding(.horizontal, 12).padding(.bottom, 8)
                 }
-                .padding(.horizontal, 12).padding(.bottom, 8)
             }
         }
     }

@@ -186,7 +186,9 @@ final class Record253Tests: XCTestCase {
             XCTAssertEqual(joined.session(run13)?.results["actualDuration"]?.number, mac.session(run13)?.results["actualDuration"]?.number,
                            "the newer number wins")
             XCTAssertEqual(joined.session(run13)?.logged, true)
-            XCTAssertEqual(joined.stamps["log:" + run13], mac.stamps["log:" + run13])
+            // Joined from both, it is neither side's own log: its mark is 1 ms after the later one, so an app that
+            // knows a log only as a whole (2.52, 2.34) takes it as the newer log (OldRound253Tests).
+            XCTAssertEqual(joined.stamps["log:" + run13].map(PlanBook.ms), mac.stamps["log:" + run13].map { PlanBook.ms($0) + 1 })
         }
         // The same whichever is named first, and joining twice is joining once.
         let one = try m(phone, mac), other = try m(mac, phone)
@@ -293,7 +295,9 @@ final class Record253Tests: XCTestCase {
         try log(&start, run13, 5) { $0.actualDuration = "45"; $0.rpe = "4" }
         var phone = start, old = start
         try log(&phone, run13, 10) { $0.notes = "From the phone" }
-        XCTAssertNotNil(phone.stamps["log:" + run13 + "#"], "box times are kept once one box is newer than the rest")
+        let named = LogMerge.family(run13, try XCTUnwrap(phone.stamps["log:" + run13]))
+        XCTAssertNotNil(phone.stamps[named + LogMerge.baseBox], "box times are kept once one box is newer than the rest, named after the log's mark")
+        XCTAssertEqual(phone.stamps[named + "notes"], at(10))
         // A device on 2.52 logs later: it moves the log mark and knows nothing of box times.
         let w = try XCTUnwrap(old.session(run13))
         var changed = w
@@ -381,7 +385,7 @@ final class Record253Tests: XCTestCase {
         XCTAssertEqual(r["actualDuration"]?.text, "45", "a time he typed beats the watch's")
     }
 
-    func testBoxTimesAnOlderAppMixedUpAreNotBelieved() throws {
+    func testAnOlderAppCannotPairOneLogsBoxesWithAnotherLogsTimes() throws {
         var start = try base()
         try appLog(&start, run13, 5) { $0.actualDuration = "45"; $0.notes = "The first long note"; $0.avgHr = "150" }
         var phone = start, mac = start
@@ -391,10 +395,19 @@ final class Record253Tests: XCTestCase {
         // What 2.52 does when the two meet: the later log whole, and of every mark it does not know the later of two.
         var old = phone
         for (k, t) in mac.stamps { old.stamps[k] = max(old.stamps[k] ?? t, t) }
+        // The box times are named after their log's mark, so the phone's boxes keep the phone's times;
+        // the Mac's lie beside them under the Mac's mark and are not read.
         let side = LogMerge.side(old.stamps, key: run13, results: old.session(run13)?.results ?? [:])
-        XCTAssertTrue(side.own.isEmpty, "the phone's boxes with the Mac's times: the check sum does not fit, so no box time is believed")
-        XCTAssertEqual(side.base, side.log)
+        XCTAssertEqual(side, LogMerge.side(phone.stamps, key: run13, results: phone.session(run13)?.results ?? [:]))
+        XCTAssertEqual(side.time("rpe"), phone.stamps["log:" + run13])
+        XCTAssertEqual(side.time("notes"), start.stamps["log:" + run13])
         XCTAssertEqual(try m(old, mac), try m(mac, old))
+        // Box times whose check sum does not fit (a file touched by hand, a mark of the same millisecond): not believed.
+        var bent = phone
+        bent.stamps[LogMerge.family(run13, try XCTUnwrap(phone.stamps["log:" + run13])) + "notes"] = at(7)
+        let plain = LogMerge.side(bent.stamps, key: run13, results: bent.session(run13)?.results ?? [:])
+        XCTAssertTrue(plain.own.isEmpty)
+        XCTAssertEqual(plain.base, plain.log)
     }
 
     func testOnePointThirtyIsAClockTime() {

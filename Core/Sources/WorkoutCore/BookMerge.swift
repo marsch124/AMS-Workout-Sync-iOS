@@ -155,6 +155,7 @@ public enum BookMerge {
                 logStampOut = later(logStamp(a, x), logStamp(b, y))
                 boxes = LogMerge.joined(LogMerge.side(a.stamps, key: key, results: x.results),
                                         LogMerge.side(b.stamps, key: key, results: y.results), a.mapping)
+                logStampOut = boxes.log ?? logStampOut   // 2.53: 1 ms later when the joined log is not the later side's own (older apps then pick it)
             case let (x?, y?):
                 planStamp = later(a.stamps[key], b.stamps[key])
                 logStampOut = later(logStamp(a, x), logStamp(b, y))
@@ -162,6 +163,7 @@ public enum BookMerge {
                 let plan = planA ? x : y
                 boxes = LogMerge.joined(LogMerge.side(a.stamps, key: key, results: x.results),
                                         LogMerge.side(b.stamps, key: key, results: y.results), a.mapping)
+                logStampOut = boxes.log ?? logStampOut   // 2.53: as above
                 chosen = boxes.results == plan.results ? plan : plan.withResults(boxes.results, a.mapping)
             case let (x?, nil):
                 chosen = x; planStamp = a.stamps[key]; logStampOut = logStamp(a, x)
@@ -267,8 +269,10 @@ public enum BookMerge {
         for source in [a.stamps, b.stamps] {
             for (k, t) in source {
                 if k.hasPrefix("extra:") || (k.hasPrefix("log:") && sessionKeys.contains(String(k.dropFirst(4)))) || sessionKeys.contains(k) { continue }
-                // 2.53: a log's box times ("log:<session>#…") were written with their session above, or went with it.
-                if k.hasPrefix("log:"), let cut = k.lastIndex(of: "#"), sessionKeys.contains(String(k[k.index(k.startIndex, offsetBy: 4)..<cut])) { continue }
+                // 2.53: a log's box times ("log:<session>#<mark>:<box>") are carried like every mark an app does not know —
+                // the later of two, never dropped — exactly as 2.52 and 2.34 carry them. Were they dropped here, an older
+                // app would bring them back and the two would write the plan in turn. Those of the log as it is now were
+                // written with their session above (the same times); those of an earlier log mark are never read.
                 stampsOut[k] = max(stampsOut[k] ?? t, t)
             }
         }
