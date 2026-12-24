@@ -54,6 +54,7 @@ final class GarminActivityReader: ObservableObject {
     func forget() {
         details = [:]
         RoutesReader.shared.forget()
+        GarminRecent.shared.forget()
         zones = nil
         zoneFile = nil
         zonesFailed = false

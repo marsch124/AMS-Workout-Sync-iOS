@@ -102,6 +102,33 @@ public enum LogPick {
         return "\(step.word) \u{00B7} \(jsNumberString(n)) of 10"
     }
 
+    // MARK: "How hard was it?" on Today, once
+
+    /* A done session Today may ask about. */
+    public struct Asked: Equatable {
+        public var key: String
+        public var day: String
+        public var sport: String
+        /* When it was marked done; nil when not known. */
+        public var at: Date?
+        public var hasEffort: Bool
+        public init(key: String, day: String, sport: String, at: Date?, hasEffort: Bool) {
+            self.key = key; self.day = day; self.sport = sport; self.at = at; self.hasEffort = hasEffort
+        }
+    }
+
+    /*
+     * The one session Today asks "How hard was it?" about: done, of today or yesterday, no effort yet,
+     * not skipped — the newest first. Never a rest day or a mobility session, and never an older day:
+     * what the watch marks when he comes back from a break is not turned into a list of questions.
+     */
+    public static func effortAsk(_ done: [Asked], skipped: Set<String>, today: String) -> String? {
+        let yesterday = PlanView.addDays(today, -1)
+        return done.filter { !$0.hasEffort && !skipped.contains($0.key) && $0.day <= today && $0.day >= yesterday
+                && $0.sport != "rest" && $0.sport != "mobility" }
+            .max { ($0.day, $0.at ?? .distantPast, $0.key) < ($1.day, $1.at ?? .distantPast, $1.key) }?.key
+    }
+
     // MARK: the boxes that are still typed
 
     private static let clock = Pattern("^\\d{1,2}:[0-5]\\d$")

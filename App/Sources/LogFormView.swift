@@ -2,13 +2,19 @@ import SwiftUI
 import WorkoutCore
 
 /*
- * "How did it go?" — and, on a session already recorded, "Adjust logged data".
+ * "Log this session" — and, on a session already done, "Edit this session".
  *
- * The form opens filled in with what the sheet holds. Saving writes only the
- * boxes that were altered (changedOnly), so correcting one number never puts
- * a value the phone read before the last Excel edit back over a newer one.
- * The Save button says how many changes it is about to write, and is disabled
- * while that number is nought.
+ * 2.53: one page, and he picks instead of types. Time (hours and minutes),
+ * distance, average pulse and effort are rows with wheels or steps; nothing
+ * there can be "not a number". A session not yet done opens with the plan's
+ * time already in, and with the watch's time, distance and pulse when Garmin
+ * has the activity. The boxes that are still typed (pace, power …) are checked
+ * before anything is saved.
+ *
+ * Saving writes only the boxes that were altered (changedOnly), so correcting
+ * one number never puts an older value back over a newer one. A box he emptied
+ * is really emptied (LogEntry.cleared). The button always says "Save"; the line
+ * above it says what Save will change. The page closes only when it was saved.
  */
 struct LogFormView: View {
     /* Set when a workout from Health filled the boxes, so the session can stop offering it. */
@@ -27,7 +33,9 @@ struct LogFormView: View {
     @State private var loaded = false
     @State private var healthWorkouts: [HealthWorkout] = []
     @State private var healthChecked = false
+    /* Why Save did not save (red), and a calm word when there was nothing to save (grey). */
     @State private var problem: String?
+    @State private var nothing: String?
     /* A photograph added here is already kept; Save has nothing to write. */
     @State private var addedPhoto = false
     @ObservedObject private var health = HealthImport.shared
@@ -35,6 +43,17 @@ struct LogFormView: View {
     @State private var extras = LogExtrasDraft()
     /* A second tap on Save while the page closes logs nothing again. */
     @State private var saved = false
+    /* 2.53: the row whose wheels are open (one at a time). */
+    @State private var open: String?
+    /* 2.53: the boxes as the app filled them for a session not yet done (the plan's time, the watch's numbers) — to know he has not changed them. */
+    @State private var prefilled: [String: String] = [:]
+    /* 2.53: the watch's activity that filled the boxes. */
+    @State private var fromGarmin: GarminActivitySummary?
+    /* 2.53: "Apple Health is not connected" is said once; after that it lives in Settings › Connections. */
+    @AppStorage("log.healthOffSaid") private var healthOffSaid = false
+    @State private var showHealthOff = false
+    /* After a Save that found a wrong box: each wrong box says so. */
+    @State private var checked = false
 
     init(workout: Workout, mapping: Mapping) {
         self.workout = workout
@@ -42,38 +61,55 @@ struct LogFormView: View {
         _distanceUnit = State(initialValue: LogForm.distanceUnit(for: workout.discipline.id))
     }
 
+    private static let picked = ["actualDuration", "actualDistance", "avgHr", "rpe"]
+
     private var fields: (primary: [FormField], all: [FormField]) { LogForm.fields(for: workout, mapping) }
     private var shown: [FormField] { showAll ? fields.all : fields.primary }
     private var hiddenCount: Int { fields.all.count - fields.primary.count }
     private var changes: [String: String] { LogForm.changedOnly(values, openedWith: openedWith) }
     private var adjusting: Bool { workout.loggedInSheet || store.isWaiting(workout.key) }
+    private func field(_ id: String) -> FormField? { shown.first { $0.id == id } }
+    private var plannedMinutes: Int? {
+        Plan.plannedSeconds(workout, mapping).flatMap { $0 > 0 ? Int(($0 / 60 + 0.5).rounded(.down)) : nil }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
                     Text(workout.discipline.label.uppercased() + " · " + Dates.short(workout.dayKey))
                         .font(.caption.weight(.bold)).tracking(0.6)
                         .foregroundStyle(Theme.sportInk(workout.discipline.id))
                     Text(workout.title).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
 
+                    if let fromGarmin {
+                        Text(Self.garminLine(fromGarmin, sport: workout.discipline.id))
+                            .font(.footnote).foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("log-from-garmin")
+                    }
+
                     if !healthWorkouts.isEmpty {
-                        HealthSuggestions(workouts: healthWorkouts, disciplineId: workout.discipline.id) { picked in
+                        HealthSuggestions(workouts: healthWorkouts, disciplineId: workout.discipline.id,
+                                          note: "Use fills time, distance and pulse. Nothing is saved until you press Save.") { picked in
                             usedHealth = true
                             for (id, value) in picked.formValues(for: workout.discipline.id) { values[id] = value }
                             if workout.discipline.id == "swim" { distanceUnit = "m" }
                         }
                     } else if health.inUse {
                         if healthChecked { HealthEmptyNote(what: "this day and sport") }
-                    } else {
+                    } else if showHealthOff {
                         HealthOffNote()
                     }
 
-                    ForEach(shown) { field in
+                    picks
+
+                    ForEach(shown.filter { !Self.picked.contains($0.id) }) { field in
                         FieldBox(field: field,
                                  text: binding(field.id),
                                  changed: changes[field.id] != nil,
-                                 unitPicker: field.id == "actualDistance" ? $distanceUnit : nil)
+                                 unitPicker: nil,
+                                 problem: checked ? LogPick.problem(field, values[field.id] ?? "") : nil)
                     }
 
                     // The same for a session: its pictures are added here, behind
@@ -85,36 +121,52 @@ struct LogFormView: View {
                                      duration: fields.all.contains { $0.id == "actualDuration" } ? binding("actualDuration") : nil)
 
                     if !showAll && hiddenCount > 0 {
-                        Button("Show \(hiddenCount) more field\(hiddenCount == 1 ? "" : "s")") { showAll = true }
+                        Button("Show \(hiddenCount) more box\(hiddenCount == 1 ? "" : "es")") { showAll = true }
                             .font(.subheadline.weight(.semibold)).tint(Theme.today)
+                            .accessibilityIdentifier("log-show-more")
                     }
                 }
                 .padding(16)
                 .padding(.bottom, 90)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle(adjusting ? "Adjust logged data" : "How did it go?")
+            .navigationTitle(adjusting ? "Edit this session" : "Log this session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction) }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("log-cancel")
+                }
             }
+            // The bar with Save sits on the keyboard's top edge when the keyboard is up: Save is never covered.
             .safeAreaInset(edge: .bottom) {
                 // Never grey: the button that does the thing is always the
                 // green one, and pressing it early says what is missing
                 // rather than going dead ("attempt after attempt", 2026-09-26).
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     if let problem {
                         Text(problem).font(.footnote).foregroundStyle(Theme.danger)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("log-problem")
+                    } else if let line = LogPick.summary(changes: changes, fields: fields.all, distanceUnit: distanceUnit) {
+                        Text(line).font(.footnote).foregroundStyle(Theme.secondary)
+                            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("log-saves")
+                    } else if let nothing {
+                        Text(nothing).font(.footnote).foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("log-nothing")
                     }
                     Button(action: save) {
-                        Text(saveLabel).font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                        Text("Save").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(.borderedProminent).tint(Theme.mainButton)
                     .accessibilityIdentifier("log-save")
                 }
-                .padding(16)
+                .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(Theme.bg)
                 // A soft fade above Save: a box running under it reads as "more below", not as cut off.
                 .background(alignment: .top) {
@@ -123,6 +175,8 @@ struct LogFormView: View {
                 }
             }
             .onAppear(perform: load)
+            .onDisappear { if showHealthOff { healthOffSaid = true } }
+            .onChange(of: values) { _, _ in problem = nil; nothing = nil }
             .task(id: health.inUse) {
                 guard health.inUse || ProcessInfo.processInfo.environment["AMSWS_FAKE_HEALTH"] != nil else { return }
                 let all = await HealthImport.shared.workouts(on: workout.dayKey)
@@ -135,24 +189,165 @@ struct LogFormView: View {
                 healthWorkouts = all.filter(mine) + all.filter { !mine($0) }
                 healthChecked = true
             }
+            .task { await fillFromGarmin() }
         }
     }
 
-    private var saveLabel: String {
-        let n = changes.count
-        if n == 0 { return addedPhoto ? "Done" : "Save" }
-        return "Save \(n) change\(n == 1 ? "" : "s")"
+    // MARK: the four picks
+
+    @ViewBuilder private var picks: some View {
+        let rows = Self.picked.filter { field($0) != nil }
+        if !rows.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element) { i, id in
+                    if i > 0 { Rectangle().fill(Theme.border).frame(height: 1).padding(.leading, 12) }
+                    switch id {
+                    case "actualDuration": timeRow
+                    case "actualDistance": distanceRow
+                    case "avgHr": pulseRow
+                    default: effortRow
+                    }
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("log-picks")
+        }
+    }
+
+    private func toggle(_ id: String, start: String) {
+        if open == id { open = nil; return }
+        // An empty row that is opened takes a sensible start, so the wheels and the row say the same.
+        if (values[id] ?? "").trimmingCharacters(in: .whitespaces).isEmpty { values[id] = start }
+        open = id
+    }
+
+    private var timeRow: some View {
+        let id = "actualDuration"
+        let minutes = LogPick.minutes(values[id] ?? "")
+        return LogPickRow(id: id, label: field(id)?.label ?? "Time", value: minutes.map(LogPick.timeWords), changed: changes[id] != nil,
+                          isOpen: open == id, toggle: { toggle(id, start: String(plannedMinutes ?? 30)) },
+                          clear: { values[id] = ""; open = nil }) {
+            let hours = Binding<Int>(get: { (LogPick.minutes(values[id] ?? "") ?? 0) / 60 },
+                                     set: { values[id] = LogPick.timeText(hours: $0, minutes: (LogPick.minutes(values[id] ?? "") ?? 0) % 60) })
+            let mins = Binding<Int>(get: { (LogPick.minutes(values[id] ?? "") ?? 0) % 60 },
+                                    set: { values[id] = LogPick.timeText(hours: (LogPick.minutes(values[id] ?? "") ?? 0) / 60, minutes: $0) })
+            HStack(spacing: 0) {
+                Picker("Hours", selection: hours) {
+                    ForEach(0...max(LogPick.hourChoices.last ?? 12, hours.wrappedValue), id: \.self) { Text("\($0) h").tag($0) }
+                }
+                .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDuration-hours")
+                Picker("Minutes", selection: mins) {
+                    ForEach(LogPick.minuteChoices, id: \.self) { Text("\($0) min").tag($0) }
+                }
+                .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDuration-minutes")
+            }
+        }
+    }
+
+    private var distanceRow: some View {
+        let id = "actualDistance"
+        let start = distanceUnit == "m" ? "1000" : (workout.discipline.id == "bike" ? "20" : "5")
+        return LogPickRow(id: id, label: field(id)?.label ?? "Distance", value: LogPick.distanceWords(values[id] ?? "", unit: distanceUnit),
+                          changed: changes[id] != nil, isOpen: open == id, toggle: { toggle(id, start: start) },
+                          clear: { values[id] = ""; open = nil }) {
+            VStack(spacing: 4) {
+                Picker("Unit", selection: unitBinding) {
+                    Text("km").tag("km")
+                    Text("m").tag("m")
+                }
+                .pickerStyle(.segmented).frame(width: 140)
+                .accessibilityIdentifier("pick-actualDistance-unit")
+                if distanceUnit == "m" {
+                    let metres = Binding<Int>(get: { LogPick.metreChoice(LogPick.number(values[id] ?? "") ?? 0) },
+                                              set: { values[id] = String($0) })
+                    Picker("Metres", selection: metres) {
+                        ForEach(LogPick.metreChoices, id: \.self) { Text("\($0) m").tag($0) }
+                    }
+                    .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDistance-metres")
+                } else {
+                    let km = Binding<Int>(get: { LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).km },
+                                          set: { values[id] = LogPick.kmText(km: $0, tenths: LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).tenths) })
+                    let tenths = Binding<Int>(get: { LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).tenths },
+                                              set: { values[id] = LogPick.kmText(km: LogPick.kmParts(LogPick.number(values[id] ?? "") ?? 0).km, tenths: $0) })
+                    HStack(spacing: 0) {
+                        Picker("Kilometres", selection: km) {
+                            ForEach(LogPick.kmChoices, id: \.self) { Text("\($0)").tag($0) }
+                        }
+                        .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDistance-km")
+                        Picker("Tenths", selection: tenths) {
+                            ForEach(LogPick.tenthChoices, id: \.self) { Text(".\($0) km").tag($0) }
+                        }
+                        .pickerStyle(.wheel).accessibilityIdentifier("pick-actualDistance-tenths")
+                    }
+                }
+            }
+        }
+    }
+
+    /* km or m: the number follows the unit (1500 m is 1.5 km), so the distance itself never changes by switching. */
+    private var unitBinding: Binding<String> {
+        Binding(get: { distanceUnit }, set: { new in
+            guard new != distanceUnit else { return }
+            if let n = LogPick.number(values["actualDistance"] ?? "") {
+                let turned = new == "m" ? n * 1000 : n / 1000
+                values["actualDistance"] = jsNumberString((turned * 1000).rounded() / 1000)
+            }
+            distanceUnit = new
+        })
+    }
+
+    private var pulseRow: some View {
+        let id = "avgHr"
+        let n = LogPick.number(values[id] ?? "")
+        return LogPickRow(id: id, label: field(id)?.label ?? "Average pulse", value: n.map { "\(Int($0.rounded()))" }, changed: changes[id] != nil,
+                          isOpen: open == id, toggle: { toggle(id, start: String(LogPick.pulseStart)) },
+                          clear: { values[id] = ""; open = nil }) {
+            let pulse = Binding<Int>(get: { min(220, max(40, Int((LogPick.number(values[id] ?? "") ?? Double(LogPick.pulseStart)).rounded()))) },
+                                     set: { values[id] = String($0) })
+            Picker("Average pulse", selection: pulse) {
+                ForEach(LogPick.pulseChoices, id: \.self) { Text("\($0)").tag($0) }
+            }
+            .pickerStyle(.wheel).accessibilityIdentifier("pick-avgHr-wheel")
+        }
+    }
+
+    private var effortRow: some View {
+        let id = "rpe"
+        let text = values[id] ?? ""
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(field(id)?.label ?? "Effort").font(.body).foregroundStyle(Theme.text)
+                Spacer(minLength: 0)
+                if let words = LogPick.effortWords(text) {
+                    Text(words).font(.body.weight(.semibold)).foregroundStyle(Theme.today)
+                        .accessibilityIdentifier("pick-rpe-value")
+                    Button("Clear") { values[id] = "" }
+                        .settingsButton(tint: Theme.today)
+                        .accessibilityIdentifier("pick-rpe-clear")
+                }
+            }
+            EffortSteps(selected: LogPick.effortStep(text)?.figure, idPrefix: "log-effort-step") { values[id] = String($0) }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
     }
 
     private func binding(_ id: String) -> Binding<String> {
         Binding(get: { values[id] ?? "" }, set: { values[id] = $0 })
     }
 
+    // MARK: opening
+
     private func load() {
         guard !loaded else { return }
         loaded = true
         #if DEBUG
         GearSeed.forPicture(today: store.today)
+        if let row = ProcessInfo.processInfo.environment["AMSWS_LOG_OPEN"] { open = row }
+        #endif
+        showHealthOff = !healthOffSaid
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_RESET"] != nil { showHealthOff = true }
         #endif
         extras = LogExtrasDraft.load(workout.key)
         let waiting = store.queue.last { $0.workoutKey == workout.key }?.entry
@@ -163,9 +358,46 @@ struct LogFormView: View {
         if let unit = waiting?.distanceUnit, !unit.isEmpty { distanceUnit = unit }
         values = filled
         openedWith = filled
+        // 2.53: a session not yet done opens with the plan's time in — Save alone logs it as planned.
+        if !adjusting, (filled["actualDuration"] ?? "").isEmpty, fields.all.contains(where: { $0.id == "actualDuration" }),
+           let plannedMinutes {
+            values["actualDuration"] = String(plannedMinutes)
+        }
+        prefilled = values
         // A session with values in the extra fields opens showing them.
         let primaryIds = Set(fields.primary.map(\.id))
         if fields.all.contains(where: { !primaryIds.contains($0.id) && !(filled[$0.id] ?? "").isEmpty }) { showAll = true }
+    }
+
+    /* 2.53: the watch's numbers, already filled in — only for a session not yet done, and only while he has changed nothing. */
+    private func fillFromGarmin() async {
+        guard !adjusting, !workout.missed else { return }
+        var found: GarminActivitySummary?
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_LOG_GARMIN"] != nil {
+            found = GarminActivitySummary(id: 917_100, typeKey: "running", day: workout.dayKey, startGMT: Date(), seconds: 44 * 60, metres: 8100, avgHr: 141)
+        }
+        #endif
+        if found == nil {
+            found = await GarminRecent.shared.activity(for: workout, plannedSeconds: Plan.plannedSeconds(workout, mapping),
+                                                       used: NeighbourRules.garminIdsUsed(store.displayed))
+        }
+        guard let found, loaded, values == prefilled, !saved else { return }
+        let mark = GarminMark.Mark(key: workout.key, activities: [found])
+        guard let entry = GarminMark.entry(for: mark, sport: workout.discipline.id) else { return }
+        let has = Set(fields.all.map(\.id))
+        if has.contains("actualDuration"), let t = entry.actualDuration { values["actualDuration"] = t }
+        if has.contains("actualDistance"), let d = entry.actualDistance { values["actualDistance"] = d; distanceUnit = entry.distanceUnit ?? distanceUnit }
+        if has.contains("avgHr"), let hr = entry.avgHr { values["avgHr"] = hr }
+        prefilled = values
+        fromGarmin = found
+    }
+
+    static func garminLine(_ a: GarminActivitySummary, sport: String) -> String {
+        var parts = [WeekPace.duration(a.seconds)]
+        if let m = a.metres, m > 0 { parts.append(sport == "swim" ? "\(Int(m.rounded())) m" : jsNumberString((m / 100).rounded() / 10) + " km") }
+        if let hr = a.avgHr, hr > 0 { parts.append("pulse \(Int(hr.rounded()))") }
+        return "Filled in from your watch: " + parts.joined(separator: " \u{00B7} ") + "."
     }
 
     /* The workouts that are this session's own sport. */
@@ -173,15 +405,24 @@ struct LogFormView: View {
         { h in sport == "other" || sport == "brick" || h.sport == sport || (sport == "run" && h.sport == "walk") }
     }
 
+    // MARK: Save
+
     private func save() {
         guard !saved else { return }
+        problem = nil; nothing = nil
+        // A typed box that is not a number is never saved, and never silently dropped: the box says so and the page stays.
+        if let bad = shown.first(where: { LogPick.problem($0, values[$0.id] ?? "") != nil }) {
+            checked = true
+            problem = "\(bad.label): " + (LogPick.problem(bad, values[bad.id] ?? "") ?? "") + " Nothing was saved."
+            return
+        }
         let extrasApply = LogExtrasDraft.applies(workout, seconds: parseDuration(values["actualDuration"]) ?? Plan.plannedSeconds(workout, mapping))
         // Round 28 safety: the notes beside the log are kept FIRST. If they cannot be kept, nothing is logged and he
         // is told, so a second Save never queues the log twice; notes alone never touch the log (LogSave.step).
-        let notKept = "The notes beside the log could not be saved on this device, so nothing was saved. Try again, or clear the notes."
+        let notKept = "The notes could not be saved on this \(Device.word), so nothing was saved. Try again, or clear the notes."
         switch LogSave.step(logChanges: !changes.isEmpty, notesDiffer: extras.differs(for: workout.key, extrasApply), photoAdded: addedPhoto) {
         case .nothingChanged:
-            problem = "Nothing has changed yet — fill in the time you did, or a number you want to correct."
+            nothing = "Nothing has changed, so there is nothing to save. Cancel closes this page."
         case .closeOnly:
             dismiss()
         case .notesOnly:
@@ -189,12 +430,22 @@ struct LogFormView: View {
             saved = true
             dismiss()
         case .logAndNotes:
+            // 2.53: the page never closes as if saved when this device may not log just now.
+            guard store.canLog else {
+                problem = "The plan cannot take a log on this \(Device.word) just now, so nothing was saved. Try again in a moment."
+                return
+            }
             guard extras.apply(to: workout.key, extrasApply) else { problem = notKept; return }
             if usedHealth { HealthMark.remember(workout) }
-            let entry = LogForm.entry(from: changes, distanceUnit: distanceUnit)
+            var entry = LogForm.entry(from: changes, distanceUnit: distanceUnit)
+            // The watch's numbers, saved as they came: the activity is used, so it marks no other session.
+            if let fromGarmin, !adjusting, let minutes = LogPick.minutes(values["actualDuration"] ?? ""),
+               minutes == Int((fromGarmin.seconds / 60).rounded()) {
+                entry.tickedFrom = NeighbourRules.garminSource(fromGarmin)
+            }
             // 2.49: a session logged with details for the first time is "Marked done" on Today, with Undo;
             // a correction of one already done is not a new action.
-            if store.canLog, !workout.logged || workout.missed {
+            if !workout.logged || workout.missed {
                 TodayActionLog.shared.done(workout, seconds: parseDuration(values["actualDuration"]) ?? Plan.plannedSeconds(workout, mapping),
                                            today: store.today)
             }
@@ -205,11 +456,65 @@ struct LogFormView: View {
     }
 }
 
+/* 2.53: one pick row — the name, the value as a small button, and under it (when open) its wheels and "Clear". */
+struct LogPickRow<Wheels: View>: View {
+    let id: String
+    let label: String
+    /* The value in words ("45 min"); nil when the box is empty. */
+    let value: String?
+    let changed: Bool
+    let isOpen: Bool
+    let toggle: () -> Void
+    let clear: () -> Void
+    @ViewBuilder var wheels: () -> Wheels
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button(action: toggle) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(label).font(.body).foregroundStyle(Theme.text)
+                    Spacer(minLength: 0)
+                    Text(value ?? "Pick")
+                        .font(.body.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(isOpen ? Color.white : Theme.today)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isOpen ? Theme.mainButton : Theme.surface2))
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(changed && !isOpen ? Theme.today : Color.clear, lineWidth: 1.5))
+                }
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("pick-" + id)
+            .accessibilityLabel("\(label), \(value ?? "not set")")
+            if isOpen {
+                wheels()
+                    .frame(maxWidth: .infinity).frame(maxHeight: 150)
+                    .clipped()
+                HStack(spacing: 8) {
+                    Spacer(minLength: 0)
+                    // Side by side, equally wide; only Save is full colour on this page.
+                    Button(action: clear) { Text("Clear").frame(minWidth: 52) }
+                        .settingsButton(tint: Theme.today)
+                        .accessibilityIdentifier("pick-" + id + "-clear")
+                    Button(action: toggle) { Text("Done").frame(minWidth: 52) }
+                        .settingsButton(tint: Theme.today)
+                        .accessibilityIdentifier("pick-" + id + "-done")
+                }
+                .padding(.horizontal, 12).padding(.bottom, 8)
+            }
+        }
+    }
+}
+
 struct FieldBox: View {
     let field: FormField
     @Binding var text: String
     let changed: Bool
     var unitPicker: Binding<String>?
+    /* 2.53: why this box cannot be saved as it stands; nil when it can. */
+    var problem: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -228,29 +533,25 @@ struct FieldBox: View {
                 }
             }
             if field.keys == .multiline {
+                // Return makes a new line here; only Save saves.
                 TextField(field.placeholder, text: $text, axis: .vertical)
                     .lineLimit(3...6)
                     .textFieldStyle(.plain)
                     .padding(12)
                     .background(box)
-            } else if field.id == "rpe" {
-                HStack(alignment: .center, spacing: 12) {
-                    TextField("1–10", text: $text)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.center)
-                        .padding(12).frame(width: 82).background(box)
-                    Text(LogForm.rpeNote(text).isEmpty ? field.placeholder : LogForm.rpeNote(text))
-                        .font(.footnote).foregroundStyle(Theme.secondary)
-                }
+                    .accessibilityIdentifier("field-" + field.id)
             } else {
                 TextField(field.placeholder, text: $text)
-                    .keyboardType(field.keys == .decimal ? .decimalPad : (field.keys == .digits ? .numberPad : .default))
+                    .keyboardType(field.keys == .decimal ? .decimalPad : (field.keys == .digits ? .numberPad : .numbersAndPunctuation))
                     .autocorrectionDisabled()
                     .padding(12)
                     .background(box)
                     .accessibilityIdentifier("field-" + field.id)
             }
-            if !field.hint.isEmpty {
+            if let problem {
+                Text(problem).font(.footnote).foregroundStyle(Theme.danger)
+                    .accessibilityIdentifier("field-" + field.id + "-problem")
+            } else if !field.hint.isEmpty {
                 Text(field.hint).font(.caption).foregroundStyle(Theme.secondary)
             }
         }
@@ -260,7 +561,7 @@ struct FieldBox: View {
         RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(Theme.surface)
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(changed ? Theme.today : Theme.border, lineWidth: changed ? 2 : 1))
+                .strokeBorder(problem != nil ? Theme.danger : (changed ? Theme.today : Theme.border), lineWidth: changed || problem != nil ? 2 : 1))
     }
 }
 

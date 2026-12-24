@@ -336,6 +336,19 @@ final class Record253Tests: XCTestCase {
         XCTAssertEqual(back?.cleared, ["avgHr"])
     }
 
+    func testTodayAsksHowHardOnceForTheNewestDoneSessionOfTodayOrYesterday() {
+        let t = Date(timeIntervalSince1970: 1_900_000_000)
+        func a(_ key: String, _ day: String, _ sport: String = "run", _ plus: Double = 0, effort: Bool = false) -> LogPick.Asked {
+            LogPick.Asked(key: key, day: day, sport: sport, at: t.addingTimeInterval(plus), hasEffort: effort)
+        }
+        let done = [a("old", "2030-01-07"), a("yesterday", "2030-01-09"), a("morning", today, "swim", 10), a("evening", today, "run", 500),
+                    a("stretch", today, "mobility", 900), a("answered", today, "bike", 800, effort: true)]
+        XCTAssertEqual(LogPick.effortAsk(done, skipped: [], today: today), "evening")
+        XCTAssertEqual(LogPick.effortAsk(done, skipped: ["evening"], today: today), "morning", "skipped: asked once, never again")
+        XCTAssertEqual(LogPick.effortAsk(done, skipped: ["evening", "morning"], today: today), "yesterday")
+        XCTAssertNil(LogPick.effortAsk(done, skipped: ["evening", "morning", "yesterday"], today: today), "an older day is never asked about")
+    }
+
     func testThePicksAndTheLineAboveSave() {
         XCTAssertEqual(LogPick.minutes("1:15"), 75)
         XCTAssertEqual(LogPick.minutes("45"), 45)
