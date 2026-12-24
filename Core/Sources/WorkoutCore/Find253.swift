@@ -6,6 +6,7 @@ import Foundation
  *
  *   SessionRules253   how a session is DRAWN (done, to do, missed, on a break) and whether it may be
  *                     CHANGED (moved, swapped, shortened, dragged) — one rule each, used everywhere.
+ *   Shorten253        the shorter lengths the Change page offers.
  *   PhoneTabs253      the iPhone's five tabs, and where every page link lands now that Settings is
  *                     the gear on Today.
  *   DayTurn253        a week or month on show follows the calendar unless he stepped away on purpose.
@@ -62,6 +63,24 @@ public enum SessionRules253 {
 
     /* Said when a drag ends on a day that has passed. */
     public static let pastDayWords = "That day has passed. Pick today or a later day."
+}
+
+/* "Shorten" on the Change page: he picks a length, he does not type one. */
+public enum Shorten253 {
+    /*
+     * The shorter lengths offered for a session of `planned` minutes: three quarters, a half and a third
+     * of it, to the nearest five, never under ten and always under the plan. Nothing for a session of
+     * ten minutes or less.
+     */
+    public static func choices(planned: Int) -> [Int] {
+        guard planned > 10 else { return [] }
+        var out: [Int] = []
+        for part in [0.75, 0.5, 1.0 / 3.0] {
+            let minutes = max(10, Int((Double(planned) * part / 5).rounded()) * 5)
+            if minutes < planned, !out.contains(minutes) { out.append(minutes) }
+        }
+        return out
+    }
 }
 
 public extension Workout {

@@ -64,7 +64,7 @@ struct PlanPage: View {
                 }
                 .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
             }
-            PlanTab(path: $listPath)
+            PlanTab(path: $listPath, embedded: true)
                 .environment(\.wideReadableLimit, 760)
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -113,7 +113,7 @@ struct PlanPage: View {
                     // 2.21, his ask: Make a new plan lives in Settings › Your plan only.
                     // The board says it itself, with "swipe sideways" beside it when not all days fit.
                     if store.canChangePlan && mode == .month {
-                        Text("Drag a session to another day")
+                        Text("Drag a session of today or later to another day")
                             .font(.footnote).foregroundStyle(Theme.secondary)
                             .accessibilityIdentifier("plan-hint")
                     }
@@ -211,7 +211,18 @@ struct PlanPage: View {
         }
     }
 
+    /* 2.53: the key of the view on show. */
+    private var keyPage: KeyPage {
+        switch mode {
+        case .list: return .sessionsList
+        case .week: return .sessionsWeek
+        case .month: return .sessionsMonth
+        case .year: return .sessionsYear
+        }
+    }
+
     @ViewBuilder private var steps: some View {
+        KeyButton253(page: keyPage, tint: Theme.plan)   // 2.53: what the marks on this view mean
         PlanPrintButton(stepLook: true)
         switch mode {
         case .week:
@@ -233,16 +244,17 @@ struct PlanPage: View {
     private func content(columnHeight: CGFloat, fitHeight: CGFloat?) -> some View {
         switch mode {
         case .week:
-            WeekBoard(weekStart: $weekStart, columnHeight: columnHeight, showsHead: false)
+            WeekBoard(weekStart: $weekStart, columnHeight: columnHeight, showsHead: false,
+                      breakDays: BreakDays253.days, breakWord: BreakDays253.word())
         case .month:
             MonthGrid(month: shownMonth, fitHeight: fitHeight, openWeek: { day in
                 weekStart = PlanView.weekStart(day)
                 mode = .week
-            })
+            }, breakDays: BreakDays253.days, breakWord: BreakDays253.word())
         case .list:
             EmptyView()   // the List has its own page (listPage)
         case .year:
-            YearView(openMonth: { m in
+            YearView(breakDays: BreakDays253.days, breakWord: BreakDays253.word(), openMonth: { m in
                 month = m
                 mode = .month
             })
@@ -270,6 +282,8 @@ struct PlanPage: View {
 /* List · Week · Month · Year: four words in one switch, the chosen one filled in the plan's blue (List since 2.50, T15). */
 struct PlanSwitch: View {
     @Binding var mode: PlanMode
+    /* 2.53, the iPhone: the four words share the whole width, equally. */
+    var stretch = false
 
     var body: some View {
         HStack(spacing: 2) {
@@ -281,6 +295,7 @@ struct PlanSwitch: View {
                         .foregroundStyle(on ? Color.white : Theme.plan)
                         .lineLimit(1).fixedSize()
                         .padding(.horizontal, 12).padding(.vertical, 5)
+                        .frame(maxWidth: stretch ? .infinity : nil)
                         .background(Capsule().fill(on ? Theme.plan : Color.clear))
                         .contentShape(Capsule())
                 }

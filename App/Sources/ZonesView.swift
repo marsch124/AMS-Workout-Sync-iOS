@@ -212,7 +212,12 @@ struct ZoneSheet: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .background(Theme.bg.ignoresSafeArea())
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            // 2.53: Escape closes the sheet on the Mac and on an iPad with a keyboard.
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("zone-sheet-done")
+                }
+            }
         }
         .presentationDetents(contentHeight > 0 ? [.height(contentHeight + 64), .large] : [.medium, .large])
     }

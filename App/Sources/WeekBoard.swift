@@ -6,6 +6,11 @@ import WorkoutCore
  * Sunday. A session still to do can be dragged to another day (a drag, never
  * arrow buttons); the move is the same change the Change page makes, with only
  * the day new, and the board says so for eight seconds with a way to undo it.
+ *
+ * 2.53: only a session of today or later lifts (Core SessionRules253.canChange); a past session without
+ * a mark is drawn Missed and stays where it was; a drop on a day that has passed is refused, and the
+ * board says why. Each card of today or later carries the word "Change" (the one Change sheet). The
+ * days of a named break (`breakDays`) are grey with the break's word.
  */
 struct WeekBoard: View {
     @EnvironmentObject var store: Store
@@ -15,8 +20,13 @@ struct WeekBoard: View {
     var columnHeight: CGFloat = 430
     /* The Plan page draws its own heading row and hint above the board. */
     var showsHead = true
+    /* The days of his named breaks (ill, away) and the break's word; the lead wires the real list (BreakDays253). */
+    var breakDays: Set<String> = []
+    var breakWord = "Ill"
 
     @State private var moved: MovedLine.Moved?
+    /* 2.53: why a drag was refused, for a few seconds. */
+    @State private var refused: String?
     @State private var addingOn: DayKey?
     @State private var openExtra: ExtraSummary?
     /* How many day columns stand side by side at once: seven when the window is wide enough. */
@@ -40,6 +50,7 @@ struct WeekBoard: View {
                 }
                 board(days, view)
                 MovedLine(moved: $moved)
+                RefusedLine253(words: $refused)
             } else {
                 EmptyWorkbook()
             }
@@ -77,7 +88,7 @@ struct WeekBoard: View {
 
     private var hint: String? {
         var parts: [String] = []
-        if store.canChangePlan { parts.append("Drag a session to another day") }
+        if store.canChangePlan { parts.append("Drag a session of today or later to another day, or use Change") }
         if visibleColumns < 7 && !Self.twoRows(in: boardWidth) { parts.append("swipe sideways for the other days") }
         guard !parts.isEmpty else { return nil }
         let line = parts.joined(separator: " \u{00B7} ")
@@ -203,6 +214,7 @@ struct WeekBoard: View {
         let sessions = shown(day)
         return DayColumn(day: day, sessions: sessions, mapping: view.mapping,
                          canChange: store.canChangePlan, height: height ?? columnHeight,
+                         breakDays: breakDays, breakWord: breakWord,
                          add: { addingOn = DayKey(id: day.dayKey) },
                          openExtra: { openExtra = $0 },
                          drop: { key in drop(key, on: day.dayKey) })
@@ -216,6 +228,7 @@ struct WeekBoard: View {
     // MARK: moving
 
     private func drop(_ key: String, on dayKey: String) -> Bool {
+        if let why = MovedLine.refusal(store, key, to: dayKey) { refused = why; return false }
         guard let m = MovedLine.move(store, key, to: dayKey) else { return false }
         moved = m
         return true
@@ -259,14 +272,23 @@ struct MovedLine: View {
      * The grey line is worked out from the plan before the move and never stops it.
      */
     @MainActor static func move(_ store: Store, _ key: String, to dayKey: String) -> Moved? {
-        guard store.canChangePlan, let w = store.workout(key), w.state == .todo,
-              w.discipline.id != "rest", w.dayKey != dayKey else { return nil }
+        // 2.53: the one rule — only a session of today or later moves, and only onto today or a later day.
+        guard store.canChangePlan, let w = store.workout(key), w.canChange(today: store.today),
+              SessionRules253.canLand(on: dayKey, today: store.today), w.dayKey != dayKey else { return nil }
         let note = SuggestionKeeper.shared.note(forMoving: key, to: dayKey)
         guard let change = store.moveSession(key, to: dayKey) else { return nil }
         // 2.49: the same "Moved … · Undo" line on Today and on the session's page.
         TodayActionLog.shared.moved(w, to: dayKey, today: store.today, changeID: change.id)
         let title = change.title.isEmpty ? w.title : change.title
         return Moved(changeID: change.id, text: "\(title) moved to \(Dates.short(dayKey))", note: note)
+    }
+
+    /* 2.53: why a drag onto `dayKey` is not done, in words for the board; nil when it may go ahead (or is no move at all). */
+    @MainActor static func refusal(_ store: Store, _ key: String, to dayKey: String) -> String? {
+        guard store.canChangePlan, let w = store.workout(key), w.dayKey != dayKey else { return nil }
+        if let why = SessionRules253.whyNot(day: w.dayKey, today: store.today, logged: w.logged, missed: w.missed,
+                                            isRest: w.discipline.id == "rest") { return why }
+        return SessionRules253.canLand(on: dayKey, today: store.today) ? nil : SessionRules253.pastDayWords
     }
 
     var body: some View {
@@ -310,6 +332,8 @@ struct DayColumn: View {
     let mapping: Mapping
     let canChange: Bool
     let height: CGFloat
+    var breakDays: Set<String> = []
+    var breakWord = "Ill"
     let add: () -> Void
     let openExtra: (ExtraSummary) -> Void
     let drop: (String) -> Bool
@@ -327,12 +351,19 @@ struct DayColumn: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(heading)
-                .font(.footnote.weight(day.isToday ? .heavy : .semibold))
-                .foregroundStyle(day.isToday ? Theme.today : Theme.secondary)
+            HStack(spacing: 5) {
+                Text(heading)
+                    .font(.footnote.weight(day.isToday ? .heavy : .semibold))
+                    .foregroundStyle(day.isToday ? Theme.today : Theme.secondary)
+                // 2.53: a day of a named break says so.
+                if breakDays.contains(day.dayKey) {
+                    Text(breakWord).font(.caption2.weight(.bold)).foregroundStyle(Theme.missed)
+                        .accessibilityIdentifier("week-break-\(day.dayKey)")
+                }
+            }
             TuneUpDayMark(day: day.dayKey)
             ForEach(sessions) { w in
-                BoardCard(workout: w, mapping: mapping, movable: canChange)
+                BoardCard(workout: w, mapping: mapping, movable: canChange, breakDays: breakDays, breakWord: breakWord)
             }
             if !day.extras.isEmpty {
                 Rectangle().fill(Theme.border).frame(height: 0.5).padding(.vertical, 2)
@@ -369,21 +400,30 @@ struct DayColumn: View {
 
 /* A session on the board: its sport's colour as the left edge, the title (two lines), its length, and the done tick or missed mark the app uses everywhere. */
 struct BoardCard: View {
+    @EnvironmentObject var store: Store
     let workout: Workout
     let mapping: Mapping
     let movable: Bool
+    var breakDays: Set<String> = []
+    var breakWord = "Ill"
 
-    private var state: SessionState { workout.state }
-    private var lifts: Bool { movable && state == .todo && workout.discipline.id != "rest" }
+    /* 2.53: by its look — a past day without a mark is Missed, a day of a break is grey. */
+    private var look: SessionLook { workout.look(today: store.today, breakDays: breakDays) }
+    /* 2.53: only a session of today or later lifts (the one rule). */
+    private var lifts: Bool { movable && workout.canChange(today: store.today) }
 
     var body: some View {
         let card = NavigationLink(value: workout.key) { face }
             .buttonStyle(.plain)
             .accessibilityIdentifier("week-card-\(workout.key)")
-        if lifts {
-            card.draggable(workout.key)
-        } else {
-            card
+        VStack(alignment: .trailing, spacing: 1) {
+            if lifts {
+                card.draggable(workout.key)
+            } else {
+                card
+            }
+            // The word under the card, not inside it: a button inside a link never gets its own clicks.
+            ChangeButton253(workout: workout, style: .word)
         }
     }
 
@@ -448,11 +488,12 @@ struct BoardCard: View {
                 if let minutes {
                     Text(minutes).font(.caption2).foregroundStyle(Theme.secondary).lineLimit(1)
                 }
-                if state == .missed {
-                    Text("Missed").font(.caption2.weight(.semibold)).foregroundStyle(Theme.danger).lineLimit(1)
+                if look == .missed { MissedWord(font: .caption2.weight(.semibold)).lineLimit(1) }
+                if look == .onBreak {
+                    Text(breakWord).font(.caption2.weight(.semibold)).foregroundStyle(Theme.missed).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                if state == .done {
+                if look == .done {
                     ZStack {
                         Circle().fill(Theme.today)
                         Glyph(name: "icon-check", size: 9).foregroundStyle(Color.white)
@@ -468,21 +509,33 @@ struct BoardCard: View {
         // The sport's colour as the left edge; hatched, as everywhere, once the session is marked missed.
         .overlay(alignment: .leading) {
             Group {
-                if state == .missed {
-                    Rectangle().fill(Color.clear).overlay(Hatch().stroke(sport, lineWidth: 1.4))
-                } else {
-                    Rectangle().fill(sport)
+                switch look {
+                case .missed: Rectangle().fill(Color.clear).overlay(Hatch().stroke(sport, lineWidth: 1.4))
+                case .onBreak: Rectangle().fill(Theme.onBreak)
+                case .toDo, .done: Rectangle().fill(sport)   // the edge names the sport; the tick says done
                 }
             }
             .frame(width: 4)
             .clipped()
         }
         .clipShape(shape)
-        .overlay(shape.strokeBorder(state == .missed ? Theme.danger.opacity(0.7) : Theme.border, lineWidth: state == .missed ? 1.5 : 0.5))
+        // Missed: a grey frame, never red.
+        .overlay(shape.strokeBorder(look == .missed ? Theme.missed.opacity(0.7) : Theme.border, lineWidth: look == .missed ? 1.5 : 0.5))
         .contentShape(shape)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([workout.title, minutes ?? "", state == .done ? "Done" : (state == .missed ? "Missed" : "")]
-            .filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([workout.title, minutes ?? "", lookWord].filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+}
+
+extension BoardCard {
+    /* The look in a word, for VoiceOver. */
+    fileprivate var lookWord: String {
+        switch look {
+        case .done: return "Done"
+        case .missed: return "Missed"
+        case .onBreak: return breakWord
+        case .toDo: return ""
+        }
     }
 }
 

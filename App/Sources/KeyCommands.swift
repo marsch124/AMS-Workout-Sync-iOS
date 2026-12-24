@@ -63,9 +63,12 @@ struct WideKeys: View {
     let today: () -> Void
     let focusSearch: () -> Void
     let showKeys: () -> Void
+    /* 2.53: Escape goes back from an opened session (or any page pushed on the open row). */
+    var back: () -> Void = {}
 
     var body: some View {
         ZStack {
+            Button("Back", action: back).keyboardShortcut(.cancelAction)
             Button("New session", action: newSession).keyboardShortcut("n", modifiers: .command)
             Button("Jump to today", action: today).keyboardShortcut("t", modifiers: .command)
             Button("Search sessions", action: focusSearch).keyboardShortcut("f", modifiers: .command)

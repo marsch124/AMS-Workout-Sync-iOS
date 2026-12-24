@@ -15,7 +15,6 @@ public enum KeyGuide {
         Row(keys: "Space", action: "On an open session: Done as planned, where that button is"),
         Row(keys: "\u{2318}F", action: "Go to the search box, on a page that has one"),
         Row(keys: "Esc", action: "Close the open page without saving, or go back from an open session"),
-        Row(keys: "\u{2318}R", action: "Read everything again now"),
         Row(keys: "? or \u{2318}/", action: "Show this list")
     ]
 

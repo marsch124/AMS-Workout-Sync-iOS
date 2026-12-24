@@ -487,8 +487,7 @@ struct ConnectionMark: View {
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
                 .accessibilityHidden(true)
         case .note:
-            Image(systemName: "exclamationmark.circle").font(.footnote.weight(.semibold)).foregroundStyle(Theme.coachWarning)
-                .accessibilityHidden(true)
+            NotReadLatelyMark253()   // 2.53 lane find: the orange circle keeps one meaning; "not read lately" is a grey clock (KeySheet253.swift)
         case .off:
             Color.clear.frame(width: 10, height: 10).accessibilityHidden(true)
         }

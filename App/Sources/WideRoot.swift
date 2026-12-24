@@ -11,7 +11,7 @@ enum SideRow: String, CaseIterable {
     var title: String {
         switch self {
         case .today: return "Today"
-        case .plan: return "Plan"
+        case .plan: return "Sessions"   // 2.53: one name. The side row and the page heading both say "Sessions".
         case .body: return "Body"
         case .coach: return "Coach"
         case .progress: return "Progress"
@@ -78,6 +78,10 @@ struct WideRoot: View {
     @State private var sessionsPath = NavigationPath()
     @State private var settingsPath = NavigationPath()
     @State private var planPath = NavigationPath()
+    /* 2.53: a second click on Body, Coach or Progress draws the page afresh, on its first screen. */
+    @State private var bodyRound = 0
+    @State private var coachRound = 0
+    @State private var progressRound = 0
     /* Round 28: the Keys plate (AMSWS_KEYS=1 opens it for a picture) and ⌘N's new-session page. */
     @State private var showKeys: Bool = {
         #if DEBUG
@@ -87,6 +91,8 @@ struct WideRoot: View {
         #endif
     }()
     @State private var newSessionOn: WeekBoard.DayKey?
+    /* 2.53: the day turned (midnight, or the window came back to the front): the week and the month follow. */
+    @ObservedObject private var dayWatch = DayWatch253.shared
 
     var body: some View {
         HStack(spacing: 0) {
@@ -100,6 +106,11 @@ struct WideRoot: View {
             if month.isEmpty { month = PlanOverview.month(of: store.today) }
         }
         .onChange(of: planMode) { _, mode in rememberedPlanView = mode.rawValue }
+        // 2.53: a Mac left open turns to the new week and month by itself — unless he had stepped to another one on purpose.
+        .onChange(of: dayWatch.day) { was, now in
+            weekStart = DayTurn253.week(shown: weekStart, was: was, now: now)
+            month = DayTurn253.month(shown: month, was: was, now: now)
+        }
         .background { wideKeys }
         .sheet(isPresented: $showKeys) { KeysPlate() }
         .sheet(item: $newSessionOn) { day in
@@ -153,7 +164,8 @@ struct WideRoot: View {
                 }
             },
             focusSearch: { SearchFocus.focus() },
-            showKeys: { showKeys = true })
+            showKeys: { showKeys = true },
+            back: { goBack() })
     }
 
     @ViewBuilder private var detail: some View {
@@ -165,19 +177,19 @@ struct WideRoot: View {
             // 2.50 (T15): the list of sessions is this page's List view.
             PlanPage(mode: $planMode, weekStart: $weekStart, month: $month, path: $planPath, listPath: $sessionsPath)
         case .body:
-            BodyView()
+            BodyView().id(bodyRound)
         case .coach:
-            CoachView()
+            CoachView().id(coachRound)
                 .readableWidth(760)
         case .progress:
-            ProgressView()
+            ProgressView().id(progressRound)
         case .settings:
             SettingsView(path: $settingsPath)
                 .readableWidth(680)
         }
     }
 
-    /* Pressing the row already open comes back to its own first screen, as the phone's bar does. */
+    /* Pressing the row already open comes back to its own first screen, as the phone's bar does. 2.53: every row does. */
     private func backToFirstScreen(_ row: SideRow) {
         switch row {
         case .today: todayPath = NavigationPath()
@@ -185,6 +197,21 @@ struct WideRoot: View {
             planPath = NavigationPath()
             sessionsPath = NavigationPath()
         case .settings: settingsPath = NavigationPath()
+        case .body: bodyRound += 1
+        case .coach: coachRound += 1
+        case .progress: progressRound += 1
+        }
+    }
+
+    /* 2.53: Escape closes an opened session — one page back on the open row. With nothing open it does nothing. */
+    private func goBack() {
+        guard !TypingNow.active else { return }
+        switch selection {
+        case .today: if !todayPath.isEmpty { todayPath.removeLast() }
+        case .plan:
+            if !planPath.isEmpty { planPath.removeLast() }
+            else if !sessionsPath.isEmpty { sessionsPath.removeLast() }
+        case .settings: if !settingsPath.isEmpty { settingsPath.removeLast() }
         case .body, .coach, .progress: break
         }
     }

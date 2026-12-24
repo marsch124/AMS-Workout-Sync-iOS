@@ -9,9 +9,20 @@ import WorkoutCore
  * fills its bars: solid once recorded, pale while still to do, hatched when
  * missed; an empty square is a rest day. Race day is in the race's colour,
  * today is outlined. A tap on a month opens it in the Month view.
+ *
+ * 2.53: a day that passed without a mark is drawn Missed (never pale "to do"); the days of a named
+ * break (`breakDays`, ill or away) are plain grey with the break's word in the key; the weekday
+ * letters are an Apple text size (they were a fixed 9 points); on the iPhone the months stand two
+ * abreast (`narrow`).
  */
 struct YearView: View {
     @EnvironmentObject var store: Store
+    /* The days of his named breaks; the lead wires the real list (BreakDays253). */
+    var breakDays: Set<String> = []
+    /* The break's word in the key. */
+    var breakWord = "Ill"
+    /* The iPhone: two months abreast. */
+    var narrow = false
     let openMonth: (String) -> Void
 
     var body: some View {
@@ -30,7 +41,8 @@ struct YearView: View {
                             .padding(.top, year == years.first ? 0 : 6)
                             .accessibilityIdentifier("year-heading-\(year)")
                     }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 250), spacing: 10, alignment: .top)],
+                    LazyVGrid(columns: narrow ? [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)]
+                                        : [GridItem(.adaptive(minimum: 150, maximum: 250), spacing: 10, alignment: .top)],
                               alignment: .leading, spacing: 10) {
                         ForEach(months.filter { $0.hasPrefix(year) }, id: \.self) { m in
                             Button { openMonth(m) } label: {
@@ -41,8 +53,8 @@ struct YearView: View {
                         }
                     }
                 }
-                key(hasRace: raceDay != nil)
-                SeasonPhases(columns: 2)
+                key(hasRace: raceDay != nil, hasBreak: keys.contains { breakDays.contains($0) })
+                SeasonPhases(columns: narrow ? 1 : 2)
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("year-view")
@@ -65,7 +77,8 @@ struct YearView: View {
             VStack(spacing: 3) {
                 HStack(spacing: 3) {
                     ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, d in
-                        Text(d).font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.secondary)
+                        Text(d).font(.caption2.weight(.semibold)).foregroundStyle(Theme.secondary)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -107,7 +120,8 @@ struct YearView: View {
             } else if day == raceDay {
                 shape.fill(Theme.sport("race"))
             } else if let main = PlanOverview.main(sessions, mapping) {
-                yearFill(main.discipline.id, main.state)
+                // 2.53: by its look — a past day without a mark is Missed, a day of a break is grey.
+                LookFill(sport: main.discipline.id, look: main.look(today: store.today, breakDays: breakDays), corner: 2.5)
             } else {
                 shape.strokeBorder(Theme.border, lineWidth: 1)
             }
@@ -123,26 +137,17 @@ struct YearView: View {
         }
     }
 
-    /* As the week strip fills its bars; "still to do" in the night-raised tint (Theme.stillToDo), so sports read apart at night. */
-    @ViewBuilder
-    private func yearFill(_ sport: String, _ state: SessionState) -> some View {
-        if state == .todo {
-            RoundedRectangle(cornerRadius: 2.5, style: .continuous).fill(Theme.stillToDo(sport))
-        } else {
-            StateFill(sport: sport, state: state, corner: 2.5)
-        }
-    }
-
-    /* The meanings in words, small and grey, with the same squares. */
-    private func key(hasRace: Bool) -> some View {
+    /* The meanings in words, small and grey, with the same squares. One square, one meaning (Core KeyTable253 says the same). */
+    private func key(hasRace: Bool, hasBreak: Bool) -> some View {
         FlowRow(spacing: 12) {
-            keyItem(StateFill(sport: "run", state: .done, corner: 2.5), "Done")
-            keyItem(yearFill("run", .todo), "To do")
-            keyItem(StateFill(sport: "run", state: .missed, corner: 2.5), "Missed")
+            keyItem(LookFill(sport: "run", look: .done, corner: 2.5), "Done")
+            keyItem(LookFill(sport: "run", look: .toDo, corner: 2.5), "To do, today or later")
+            keyItem(LookFill(sport: "run", look: .missed, corner: 2.5), "Missed")
+            if hasBreak { keyItem(LookFill(sport: "run", look: .onBreak, corner: 2.5), breakWord + ", not counted") }
             keyItem(RoundedRectangle(cornerRadius: 2.5).strokeBorder(Theme.border, lineWidth: 1), "Rest day")
             if hasRace { keyItem(RoundedRectangle(cornerRadius: 2.5).fill(Theme.sport("race")), "Race day") }
             keyItem(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.today, lineWidth: 1.5), "Today")
-            Text("Colour = the day's main sport \u{00B7} Tap a month to open it")
+            Text(Words253.here("Colour = the day's main sport \u{00B7} Tap a month to open it"))
                 .font(.caption2).foregroundStyle(Theme.secondary)
         }
         .accessibilityElement(children: .combine)

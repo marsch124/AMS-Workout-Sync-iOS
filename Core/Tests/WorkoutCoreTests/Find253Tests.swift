@@ -68,6 +68,20 @@ final class Find253Tests: XCTestCase {
                       "without a day the old answer stands (the plan check tool)")
     }
 
+    func testChange253ShortenOffersOnlyShorterLengthsToPick() {
+        XCTAssertEqual(Shorten253.choices(planned: 60), [45, 30, 20])
+        XCTAssertEqual(Shorten253.choices(planned: 90), [70, 45, 30])
+        XCTAssertEqual(Shorten253.choices(planned: 15), [10])
+        XCTAssertEqual(Shorten253.choices(planned: 10), [], "nothing shorter than ten minutes")
+        XCTAssertEqual(Shorten253.choices(planned: 0), [])
+        for planned in 0...300 {
+            let c = Shorten253.choices(planned: planned)
+            XCTAssertTrue(c.allSatisfy { $0 < planned && $0 >= 10 && $0 % 5 == 0 }, "\(planned): \(c)")
+            XCTAssertEqual(c, c.sorted(by: >), "longest first")
+            XCTAssertEqual(Set(c).count, c.count)
+        }
+    }
+
     // MARK: search
 
     func testSearch253FindsWholeWordsFromTheirStart() {
