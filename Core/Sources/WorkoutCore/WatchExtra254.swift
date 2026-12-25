@@ -101,7 +101,17 @@ public enum WatchExtra {
                                        end: start.addingTimeInterval(a.seconds), drain: nil)
             }
             let targets = BodyTap.targets(for: asBody, day: day, sessions: sessions, extras: extras)
-            for (a, target) in zip(acts, targets) where target == .facts {
+            var taken = Set<String>()
+            for (a, target) in zip(acts, targets) {
+                var outside = target == .facts
+                // One planned session takes ONE workout of its own sport, the first of the day. BodyTap hands a second
+                // run of that day the same session (on Body a tap must open something), but it is outside the plan:
+                // a planned run in the morning and another run in the evening. A Brick or Race keeps all its legs.
+                if case .session(let key) = target, let s = sessions.first(where: { $0.key == key }),
+                   BodyTap.sport(ofGarmin: a.typeKey) == s.discipline.id, !taken.insert(key).inserted {
+                    outside = true
+                }
+                guard outside else { continue }
                 guard let kind = kind(ofGarmin: a.typeKey), a.seconds >= minimumSeconds,
                       !counted.contains(a.id), !putAway.contains(a.id), !used.contains(a.id) else { continue }
                 out.append(Offer(activity: a, kind: kind))
@@ -202,6 +212,22 @@ public enum WatchExtra {
         let when = offer.activity.day == today ? "" : " yesterday"
         return "Your watch recorded \(noun(offer.kind))\(when), \(WeekPace.duration(offer.activity.seconds)). It is not in your plan."
     }
+
+    /*
+     * He did the next day's session a day early: the plan holds a session of that sport, still open, on the day
+     * after the workout. The offer then says so, so that he does not find it open (and later gone) by surprise.
+     * "Tomorrow\u{2019}s ride is still open in your plan." — for yesterday's workout: "Today\u{2019}s ride …".
+     */
+    public static func nextDayWords(_ offer: Offer, sessions: [Workout], today: String) -> String? {
+        let next = PlanView.addDays(offer.activity.day, 1)
+        let sport = offer.kind == "yoga" ? "mobility" : offer.kind
+        guard sessions.contains(where: { $0.dayKey == next && $0.discipline.id == sport && !$0.logged && !$0.missed }) else { return nil }
+        let thing = String(noun(offer.kind).split(separator: " ", maxSplits: 1).last ?? "session")
+        return "\(next == today ? "Today" : "Tomorrow")\u{2019}s \(thing) is still open in your plan."
+    }
+
+    /* After Not this one: it is for good, so the card says so once and names the way to count it after all. */
+    public static let putAwayWords = "Put away for good. If that was a slip, add it yourself with Extra workout in the week card."
 
     /* Two or more at once: one line, the list behind it. */
     public static func offerWords(count: Int) -> String {

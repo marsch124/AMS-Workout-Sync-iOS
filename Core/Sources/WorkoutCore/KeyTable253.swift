@@ -121,7 +121,7 @@ public enum KeyTable253 {
         switch page {
         case .today:
             return [.done, .toDo, .missed, .onBreak, .extra, .restDay, .today, .sportColours,
-                    .fromApp, .extraTime, .wayBack, .resting, .attention]
+                    .fromApp, .extraTime, .phaseColours, .wayBack, .resting, .attention]
         case .sessionsList:
             return [.done, .missed, .onBreak, .extra, .sportColours, .fromApp, .pen]
         case .sessionsWeek:

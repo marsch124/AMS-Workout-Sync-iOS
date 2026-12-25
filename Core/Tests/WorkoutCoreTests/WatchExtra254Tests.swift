@@ -36,6 +36,31 @@ final class WatchExtra254Tests: XCTestCase {
         WatchExtra.offers(activities: acts, sessions: sessions, extras: extras, putAway: putAway, used: used, today: today).map(\.id)
     }
 
+    /* Review of 25 Dec: one planned session takes one workout of its sport; the second of the day is outside the plan. */
+    func testASecondRunOfTheDayIsOfferedAndABrickKeepsItsLegs() {
+        let runs = [watch(1, "running", minutes: 30, hour: 7), watch(2, "running", minutes: 40, hour: 18)]
+        XCTAssertEqual(offered(runs, sessions: [session("s-run", "run")]), [2])
+        XCTAssertEqual(offered(runs, sessions: [session("s-run", "run")], used: [2]), [], "the one about to mark a session is never offered")
+        XCTAssertEqual(offered(runs, sessions: [session("a", "run"), session("b", "run")]), [], "two planned runs take two")
+        let legs = [watch(3, "cycling", hour: 8), watch(4, "running", minutes: 20, hour: 9), watch(5, "running", minutes: 15, hour: 19)]
+        XCTAssertEqual(offered(legs, sessions: [session("s-brick", "brick")]), [], "a Brick keeps every leg")
+    }
+
+    /* He did tomorrow's ride today: the offer says the planned one is still open. */
+    func testTheOfferSaysWhenTheNextDaysSessionIsStillOpen() {
+        let tomorrow = "2026-09-17"
+        let ride = WatchExtra.Offer(activity: watch(7, "indoor_cycling"), kind: "bike")
+        XCTAssertEqual(WatchExtra.nextDayWords(ride, sessions: [session("t", "bike", on: tomorrow)], today: today),
+                       "Tomorrow\u{2019}s ride is still open in your plan.")
+        XCTAssertNil(WatchExtra.nextDayWords(ride, sessions: [session("t", "run", on: tomorrow)], today: today))
+        XCTAssertNil(WatchExtra.nextDayWords(ride, sessions: [session("t", "bike", on: "2026-09-18")], today: today))
+        var done = session("t", "bike", on: tomorrow); done.logged = true
+        XCTAssertNil(WatchExtra.nextDayWords(ride, sessions: [done], today: today))
+        let old = WatchExtra.Offer(activity: watch(8, "running", on: yesterday), kind: "run")
+        XCTAssertEqual(WatchExtra.nextDayWords(old, sessions: [session("n", "run")], today: today),
+                       "Today\u{2019}s run is still open in your plan.")
+    }
+
     private func base() throws -> PlanBook {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures/plan", withExtension: "xlsx"))
         return try PlanImport.read(try Data(contentsOf: url), fileName: "plan.xlsx", today: today, now: at(0)).book

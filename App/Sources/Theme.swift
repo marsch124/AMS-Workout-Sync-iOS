@@ -45,7 +45,7 @@ enum Theme {
     static let plan = Color.dynamic(light: 0x1266C8, dark: 0x3B9EFF)
     static let progress = Color.dynamic(light: 0x7C3AED, dark: 0xC084FC)
     static let settings = Color.dynamic(light: 0x5A6B7B, dark: 0x94A3B8)
-    /* Body's own colour, raspberry: its heading, its head card and its tab. No sport and no other page uses it. */
+    /* Body's own colour, raspberry: its heading, its head card and its tab; the Garmin row in Connections; and, since 2.54, the way back from illness (`wayBack`). No sport uses it. */
     static let body = Color.dynamic(light: 0xC21E6E, dark: 0xF472B6)
     /* 2.38: the Coach's own colour, indigo. */
     static let coach = Color.dynamic(light: 0x4338CA, dark: 0x8B93F8)

@@ -360,10 +360,9 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Move to another day"].exists, "Move makes no sense on a logged session")
     }
 
-    /* 19. The two questions take one tap each, and the load on Progress
-           counts a workout from Health that the plan never held.
-           Today shows a word afterwards and nothing more. */
-    func testTheTwoQuestionsTakeOneTapEachAndLoadCounts() {
+    /* 19. Today does not ask how he feels (2.54); "How hard was it?" takes one tap,
+           and the load on Progress counts a workout from Health that the plan never held. */
+    func testTodayDoesNotAskHowHeFeelsHowHardTakesOneTapAndLoadCounts() {
         let app = launch(canLog: true, garmin: true)
 
         // 2.54 (his pick "Remove the question"): Today does not ask how he feels and shows no answer.

@@ -87,8 +87,10 @@ final class WatchExtraReader: ObservableObject {
             if activities != mine { activities = mine }
             failed = false
         } catch {
-            // No internet, Garmin slow, its key refused: no line and no error here. Settings › Connections says why.
+            // No internet, Garmin slow, its key refused: no line and no error here. Settings › Connections says why
+            // (GarminRecent keeps that a read failed, as the watch marks do).
             failed = true
+            GarminRecent.shared.failed()
         }
         readFor = today
         lastTried = Date()
@@ -144,9 +146,12 @@ struct WatchExtraNow {
         // Counted: read from the plan itself, so the iPad says it too.
         if let book {
             let now = GarminMorning.dayKey(Date())
+            let recent = [store.today, PlanView.addDays(store.today, -1)]
             for x in extras {
-                guard let id = WatchExtra.activityId(ofRef: x.ref), let at = WatchExtra.countedAt(id, in: book),
-                      GarminMorning.dayKey(at) == now else { continue }
+                // The day it was counted, and only for a workout of today or yesterday: an extra he opens and
+                // changes a week later is written again, and must not bring this line and its Undo back.
+                guard let id = WatchExtra.activityId(ofRef: x.ref), recent.contains(x.dayKey),
+                      let at = WatchExtra.countedAt(id, in: book), GarminMorning.dayKey(at) == now else { continue }
                 out.counted.append(Counted(id: id, name: TodayActions.name(day: x.dayKey, sport: x.label),
                                            detail: WatchExtra.detail(seconds: x.seconds, km: Double(x.distance), swim: x.activity == "swim",
                                                                      hr: Double(x.avgHr))))
@@ -206,17 +211,23 @@ struct WatchExtra254TodayArea: View {
     @ObservedObject private var reader = WatchExtraReader.shared
     @State private var listing = false
     @State private var problem: String?
+    /* Not this one was just tapped here: one quiet line until Today is drawn anew. */
+    @State private var putAwayNote = false
     @State private var sampleGone = false
 
     var body: some View {
         let now = WatchExtraNow.read(store: store, activities: reader.activities, sampleGone: sampleGone)
         // `listing`: the list stays open while its last line is answered.
-        if !now.isEmpty || problem != nil || listing {
+        if !now.isEmpty || problem != nil || listing || putAwayNote {
             VStack(alignment: .leading, spacing: 6) {
                 if now.offers.count == 1, let offer = now.offers.first {
                     WatchExtraOfferLine(text: WatchExtra.offerWords(offer, today: store.today),
-                                        count: { act(WatchExtraNow.count(offer, store: store)) },
-                                        away: { act(WatchExtraNow.putAway(offer.id, store: store)) })
+                                        hint: WatchExtra.nextDayWords(offer, sessions: store.view?.plan ?? [], today: store.today),
+                                        count: { putAwayNote = false; act(WatchExtraNow.count(offer, store: store)) },
+                                        away: {
+                                            let saved = WatchExtraNow.putAway(offer.id, store: store)
+                                            act(saved); putAwayNote = saved
+                                        })
                 } else if now.offers.count > 1 {
                     WatchExtraLine(text: WatchExtra.offerWords(count: now.offers.count), id: "watch-extra-offers") {
                         Button("Show them") { listing = true }
@@ -239,6 +250,12 @@ struct WatchExtra254TodayArea: View {
                             .accessibilityIdentifier("watch-extra-counted-look")
                     }
                 }
+                if putAwayNote {
+                    Text(WatchExtra.putAwayWords).font(.footnote).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12)
+                        .accessibilityIdentifier("watch-extra-put-away")
+                }
                 if let problem {
                     Text(problem).font(.footnote).foregroundStyle(Theme.danger)
                         .fixedSize(horizontal: false, vertical: true)
@@ -246,6 +263,10 @@ struct WatchExtra254TodayArea: View {
                         .accessibilityIdentifier("watch-extra-problem")
                 }
             }
+            // What could not be saved belongs to the lines it was said under: when they change (the other device
+            // answered, the day turned), the words go.
+            .onChange(of: now.offers.map(\.id)) { _, _ in problem = nil }
+            .onChange(of: now.counted.map(\.id)) { _, _ in problem = nil }
             .sheet(isPresented: $listing) { WatchExtraList().environmentObject(store) }
             #if DEBUG
             .onAppear { if WatchExtraReader.sample == "list" { listing = true } }
@@ -264,6 +285,7 @@ struct WatchExtra254TodayArea: View {
 /* The offer: the words, then its two buttons side by side, equally wide. */
 private struct WatchExtraOfferLine: View {
     let text: String
+    var hint: String? = nil
     let count: () -> Void
     let away: () -> Void
 
@@ -273,6 +295,11 @@ private struct WatchExtraOfferLine: View {
                 .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("watch-extra-offer")
+            if let hint {
+                Text(hint).font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("watch-extra-next-day")
+            }
             WatchExtraButtons(count: count, away: away)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -287,9 +314,12 @@ private struct WatchExtraButtons: View {
     var n: Int?
     let count: () -> Void
     let away: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 8) {
+        // At the largest text sizes the two stand one above the other, each as wide as the card.
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        row {
             // The main button in full colour, the other outlined, equally wide (the Welcome back card's buttons).
             BackButton253(title: WatchExtra.countButton, id: "watch-extra-count" + (n.map { "-\($0)" } ?? ""),
                           filled: true, tint: Theme.mainButton, action: count)

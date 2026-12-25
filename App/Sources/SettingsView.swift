@@ -187,7 +187,7 @@ struct SettingsView: View {
                     SectionHeading(text: "Colours and shapes")
                     VStack(alignment: .leading, spacing: 10) {
                         WeekKey(days: [])
-                        Text("The Key button at the top of a page shows what the marks on that page mean.").font(.caption).foregroundStyle(Theme.secondary)
+                        Text("The (i) at the top of a page shows what the marks on that page mean.").font(.caption).foregroundStyle(Theme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(14)
