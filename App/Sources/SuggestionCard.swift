@@ -1,3 +1,4 @@
+import AMSIcons
 import SwiftUI
 import WorkoutCore
 
@@ -244,7 +245,8 @@ extension View {
     func notWellSheet(_ page: Binding<NotWellPill.Page?>) -> some View {
         sheet(item: page) { p in
             switch p {
-            case .plate: NotWellPlate(pick: { page.wrappedValue = $0 }).presentationDetents([.medium, .large])
+            // 2.55 (his ask): full height at once; at half height "When to see a doctor" was cut through.
+            case .plate: NotWellPlate(pick: { page.wrappedValue = $0 }).presentationDetents([.large])
             case .stop: StopSignView()
             case .ill: IllnessView()
             }
@@ -278,24 +280,24 @@ struct NotWellPlate: View {
                             .accessibilityIdentifier("not-well-rested")
                     } else {
                         row(NotWellWords.sheetRest, n > 0 ? NotWellWords.sheetRestLine : "Nothing is planned for today that could become rest.",
-                            id: "not-well-rest") { rested = keeper.restToday() }
+                            id: "not-well-rest", sign: .rest) { rested = keeper.restToday() }
                             .disabled(n == 0)
                     }
-                    let choices = keeper.notWellChoices
+                    let choices = shownChoices
                     if choices.isEmpty {
-                        row(NotWellWords.sheetIll, NotWellWords.sheetIllLine, id: "ill-button") { pick(.ill) }
+                        row(NotWellWords.sheetIll, NotWellWords.sheetIllLine, id: "ill-button", sign: .ill) { pick(.ill) }
                     } else {
                         // On a way back: what is it? Each answer only ever makes the way back more careful.
                         Text(ReturnLadder.notWellQuestion).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                         ForEach(choices, id: \.self) { what in
-                            row(ReturnLadder.notWellLabel(what, illness: keeper.keep.health.illness), nil, id: "not-well-\(what.rawValue)") {
+                            row(ReturnLadder.notWellLabel(what, illness: keeper.keep.health.illness), nil, id: "not-well-\(what.rawValue)", sign: Sign(what)) {
                                 keeper.notWell(what)
                                 dismiss()
                             }
                         }
-                        row(NotWellWords.illnessChoice, "The illness questions and the steps back.", id: "ill-button") { pick(.ill) }
+                        row(NotWellWords.illnessChoice, "The illness questions and the steps back.", id: "ill-button", sign: .ill) { pick(.ill) }
                     }
-                    row(NotWellWords.sheetDoctor, NotWellWords.sheetDoctorLine, id: "stop-sign", tint: Theme.danger) { pick(.stop) }
+                    row(NotWellWords.sheetDoctor, NotWellWords.sheetDoctorLine, id: "stop-sign", sign: .doctor) { pick(.stop) }
                 }
                 .padding(16)
             }
@@ -312,20 +314,86 @@ struct NotWellPlate: View {
         }
     }
 
-    private func row(_ title: String, _ line: String?, id: String, tint: Color = Theme.text, action: @escaping () -> Void) -> some View {
+    /*
+     * 2.55 (his ask, 25 Dec 2026: the choices "look more like a panel … put some icons on them so that I understand
+     * that they are buttons"): each has its own sign on a filled round, its own colour and a frame.
+     * An arrow at the right = it opens a page; without one the tap does it at once.
+     */
+    private enum Sign {
+        case rest, ill, back, notYet, early, doctor
+        init(_ what: RBNotWell) {
+            switch what {
+            case .illnessBack: self = .back
+            case .tooEarly: self = .early
+            case .notRightYet: self = .notYet
+            }
+        }
+        var tint: Color {
+            switch self {
+            case .rest: return Theme.plan
+            case .ill, .back: return Theme.illInk
+            case .notYet, .early: return Theme.wayBack
+            case .doctor: return Theme.danger
+            }
+        }
+        /* The round behind the white sign: deep enough by night too. */
+        var fill: Color {
+            switch self {
+            case .rest: return Color(hex: 0x1266C8)
+            case .ill, .back: return Color(hex: 0xC4502A)
+            case .notYet, .early: return Theme.wayBackFill
+            case .doctor: return Color(hex: 0xC81E1E)
+            }
+        }
+        var opensPage: Bool { self == .ill || self == .doctor }
+
+        @ViewBuilder var picture: some View {
+            switch self {
+            case .rest: Glyph(name: "icon-rest", size: 24)
+            case .ill: Image(systemName: "thermometer.medium").font(.title3.weight(.semibold))
+            case .back: AppMarkView(.restart, size: 24, lineWidth: 1.9)
+            case .notYet: AppMarkView(.hourglass, size: 24, lineWidth: 1.9)
+            case .early: AppMarkView(.undo, size: 24, lineWidth: 1.9)
+            case .doctor: Image(systemName: "stethoscope").font(.title3.weight(.semibold))
+            }
+        }
+    }
+
+    /* The answers to "What is it?" on the step he is on (invented for a picture, AMSWS_LADDER). */
+    private var shownChoices: [RBNotWell] {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_LADDER"] != nil, let h = IllnessNow.taps(keeper) {
+            return RuleBook.notWellChoices(h, keeper.keep.settings, today: keeper.today)
+        }
+        #endif
+        return keeper.notWellChoices
+    }
+
+    private func row(_ title: String, _ line: String?, id: String, sign: Sign, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline).foregroundStyle(tint)
-                if let line {
-                    Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                sign.picture.foregroundStyle(.white)
+                    .frame(width: 42, height: 42).background(Circle().fill(sign.fill))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).foregroundStyle(sign == .doctor ? Theme.danger : Theme.text)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    if let line {
+                        Text(line).font(.subheadline).foregroundStyle(Theme.secondary)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+                if sign.opensPage {
+                    Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(sign.tint)
+                        .accessibilityHidden(true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(tint == Theme.danger ? Theme.danger : .clear, lineWidth: 1.5))
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface)
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(sign.tint.opacity(0.1))))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(sign.tint, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

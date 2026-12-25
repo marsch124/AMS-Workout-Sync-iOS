@@ -587,6 +587,7 @@ enum GuideContent {
             .plain("Pink is the Body tab\u{2019}s colour and, since 2.54, the way back\u{2019}s: both are about your body."),
             .plain("Grey Not well with a thermometer beside the title: the one health button; grey because it is seldom needed."),
             .plain("A session card on Today in its sport\u{2019}s pale colour with a frame and the word TODAY: today\u{2019}s workout, to do. Once done it is white with a green frame and a tick."),
+            .plain("Under Not well: a moon, rest today; a thermometer, ill; a circling arrow, the illness is back; an hourglass, not right yet; an arrow bent back, said too early; a stethoscope, when to see a doctor. An arrow at the right opens a page; without one the tap does it at once."),
             .plain("The small pink pill with an arrow on Back from illness: down shows the steps, up hides them."),
             .plain("Green tick: done — on a session card, on a block of the week card, and on the Done button that marks it done."),
             .plain("Full green Done · 45m under today's session: marks it done exactly as planned, in one tap."),
