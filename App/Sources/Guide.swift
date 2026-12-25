@@ -83,6 +83,18 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.55 (145)", date: "25 December 2026", headline: "Today\u{2019}s workouts stand out, clearer buttons under Not well, and a quicker Phases page", items: [
+            "Today \u{B7} Today\u{2019}s workouts: Changed (your pick). Before: the same white card as every other day. Now: while a workout is to do, its card has the sport\u{2019}s pale colour, a frame, a bigger title and the words TODAY and the sport. Done, it is white with a green frame and a tick, as before.",
+            "Today \u{B7} Back from illness: Changed (your ask). Before: the title was cut off (step 4 o\u{2026}). Now: it has the full width and is never cut.",
+            "Today \u{B7} Show steps: Changed (your ask). Before: a line with the words Show steps. Now: a small pink pill with an arrow, down to show the steps, up to hide them. A tap anywhere on the band still works too.",
+            "Today \u{B7} Step 4, Three quarters: Changed (your ask). Before: three rising bars, the same picture as the band itself. Now: its own picture, a circle that is three quarters round.",
+            "Today \u{B7} Welcome back: Changed (your ask). Before: it counted days (Today is day 1) beside the steps of the way back. Now: no day count while a way back runs; the steps say where you are.",
+            "Today \u{B7} This week: Changed (your ask). Before: a small button with the words Bar key. Now: an (i), like the one at the top of the page. It is filled while the key is open.",
+            "Not well \u{B7} The choices: Changed (your ask). Before: plain white panels with words. Now: buttons, each with an icon in a round, its own colour and a frame. An arrow at the right opens a page; without one the tap does it at once.",
+            "Not well \u{B7} The page: Changed (your ask). Before: it opened at half height and cut through When to see a doctor. Now: it opens at full height.",
+            "Fixed \u{B7} Phases: opening the page could freeze the app for most of a second, which made scrolling lag. Now it opens at once. Every page that works with the weeks of your plan is quicker too.",
+            "How this works \u{B7} Signs in this app: updated for today\u{2019}s workout card, the pill with the arrow, the (i) beside This week, the picture of step 4 and the icons under Not well. The pictures are retaken after 31 December.",
+        ]),
         Release(version: "2.54 (144)", date: "25 December 2026", headline: "The way back in pink, a phase card, an (i) for the Key, and your watch\u{2019}s extra workouts", items: [
             "Today \u{00B7} Back from illness: Changed (your ask). Before: the band was green, like everything done, with a thin picture of the step. Now: it is pink, the Body tab\u{2019}s colour, with three rising bars in a round mark. Pink says: still not full training.",
             "Today \u{00B7} The same pink: on the small mark on the Today tab, on the five steps of The way back, and on the Easy only tag of a session. Green keeps meaning done and today.",

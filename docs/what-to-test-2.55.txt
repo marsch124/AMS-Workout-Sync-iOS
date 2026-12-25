@@ -1,0 +1,13 @@
+2.55: today's workouts stand out, clearer buttons under Not well, and a quicker Phases page.
+Update every device first.
+
+On the iPhone
+1. Today: a workout still to do has its sport's pale colour, a frame and the word TODAY. Mark it done: the card turns white with a green frame and a tick.
+2. Back from illness: the title is no longer cut. Tap the small pink pill with the arrow: the steps open. Step 4 has its own picture, a circle three quarters round.
+3. Tap Phases and scroll up and down. It should open at once and no longer lag. This is the one I most need to hear about.
+4. This week: tap the (i). The key of the bars opens. Tap it again to close it.
+5. Tap Not well and only look: every choice has an icon and a colour, and When to see a doctor is in full view. Close with Done.
+6. Welcome back no longer says Today is day 1 while the way back runs.
+
+On the iPad or Mac
+1. The same cards, band, (i) and Not well page.

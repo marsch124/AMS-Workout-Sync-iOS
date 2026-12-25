@@ -5280,7 +5280,7 @@ His asks from his first look at 2.53 on the iPhone (one screenshot of Today, 25 
 - The whole card is one button (identifier `today-phase-line` as before; its spoken label is the old line plus "Phases"); it opens the Phases page.
 
 ### An (i) for the Key (`KeyButton253`)
-- **Before:** a small bordered button with the word "Key". **Now:** Apple's `info.circle` (title-2 size, about 22 points, at least 32 by 32 to tap) in the page's colour, in the same place on Today, Sessions (List, Week, Month, Year), a session, Progress and Body. VoiceOver says "Key"; the identifiers `key-open-<page>` are unchanged. The week card on Today keeps its own small "Bar key".
+- **Before:** a small bordered button with the word "Key". **Now:** Apple's `info.circle` (title-2 size, about 22 points, at least 32 by 32 to tap) in the page's colour, in the same place on Today, Sessions (List, Week, Month, Year), a session, Progress and Body. VoiceOver says "Key"; the identifiers `key-open-<page>` are unchanged. The week card on Today keeps its own small "Bar key" (from 2.55 drawn as an (i), see below).
 - **The Key of Today** (`KeyTable253`): the row "Six faces" is gone (`KeyMark.feelFaces` removed); new row `KeyMark.wayBack`, drawn as the pink round mark with the bars: "Pink, three rising bars — Back from illness: lighter days, not yet full training."; and the row `phaseColours` ("Blue to warm red — The phase: cool at the start, warm near the race.") is on Today's Key too, for the season bar.
 
 ### Not well, quiet
@@ -5317,7 +5317,7 @@ His pick "Offer it on Today". Before: since 2.53 the watch marked a run, ride or
 - Grey "Not well" with a thermometer = the one health button. (Before: pale coral.)
 - The six faces are no longer shown anywhere on Today.
 - The season's small bar on Today: the phases' colours, the dark line = this week (the same as on Phases).
-- Known and said in Signs: the three rising bars stand for the way back (on the pink band and the Today tab) and, as before, for Progress (its tab) and for step 4 "Three quarters" in The way back's list; pink is the Body tab's colour and the way back's. Both were his picks (25 Dec 2026).
+- Known and said in Signs: the three rising bars stand for the way back (on the pink band and the Today tab) and, as before, for Progress (its tab) and, in 2.54 only, for step 4 "Three quarters" in The way back's list (2.55 gave it its own picture); pink is the Body tab's colour and the way back's. Both were his picks (25 Dec 2026).
 
 ### Also in this build (made after 2.53 was uploaded)
 - `MenuWords` (`App/Sources/MenuWords.swift`): before iOS 27 a menu entry built with one of the app's drawn icons showed its words but did not exist for VoiceOver (found because GitHub's tests run on iOS 26). "Send it to somebody…" and "Ask the Coach" in a session's More, and "Take a photo" and "Choose from my photos" under Add photo, are words alone before iOS 27 and can be reached.
@@ -5333,3 +5333,32 @@ His pick "Offer it on Today". Before: since 2.53 the watch marked a run, ride or
 - A device still on 2.53 or 2.34 does not know that a counted watch workout is taken: if a session of that sport is later added or moved to that day, the old device can mark it done from the same workout (extra and session both). Update every device.
 - `HURT_FOLLOW`, the Coach's check-in and the rule book still read the diary's morning answers; with none, they behave as on a morning that was not answered.
 
+## New in 2.55 (145) — today's workouts stand out, buttons under Not well, a quicker Phases page (25 Dec 2026)
+
+What he said while he was led through 2.54 on his iPhone, step by step. Everything in this section wins over older sections where they differ.
+
+### Today's workouts (`SessionCard`, `isToday`)
+- **Before:** the same white card as on any day. **Now (his pick "Look 1: pale colour with a frame, and the workouts stay where they are now"):** a session of today that is still to do and is not rest (`standsOut`) has the line "TODAY · SPORT" (`Theme.todayInk`), its title in title-3 bold, a ground of the sport's colour at 0.16 over the surface and a frame of 2.5 points (`Theme.todayFrame`). Done, missed and rest cards of today look as before. Only the cards on the page Today; the order of the page is unchanged. The tag "Easy only" has a surface ground so that it reads on the colour.
+
+### Back from illness (`IllnessStatusView`, `ReturnLadderCard`)
+- The band's title has the full width and wraps; before it was cut beside "Show steps".
+- "Show steps" / "Hide steps" is a pink capsule with a chevron down / up (`Theme.wayBackFill`), in the title's row, no words. The whole band is still the button (`ill-status-band`); VoiceOver hears the hint "Shows the steps" / "Hides the steps".
+- Step 4 "Three quarters" has the picture `icon-three-quarters` (AMS-Icons mark `triThreeQuarters`, revision `7d451df`), a circle three quarters round. Before: the three rising bars, which are the band's own mark.
+- **Welcome back** (`BackPlan253`, `welcome(_:today:onWayBack:)`): while a way back runs the line leaves out the day number ("Today is day 1.", "Day 3 back."). Without a way back it counts as before.
+
+### The key of the week's bars
+- The button `week-key` beside This week is `info.circle`, filled while the key is open (title-2, 32 by 32); VoiceOver says "Bar key" / "Hide bar key". Before: a small button with the words.
+
+### Not well (`NotWellPlate`)
+- Opens at full height (`.large` only); before at half height, where "When to see a doctor" was cut.
+- Each choice is a framed button with a white sign on a filled round of 42 points: Rest today = moon, blue; I am ill / Illness = thermometer, orange; The illness (cold) is back = circling arrow, orange; Just not right yet = hourglass, pink; I said it too early = arrow bent back, pink; When to see a doctor = stethoscope, red. A chevron at the right = opens a page (Illness, doctor); none = the tap acts at once. What each choice does, its words and its identifiers are unchanged.
+
+### Speed (`QuickDay` in `Xlsx.swift`)
+- `parseDayKey`, `dayKey`, `PlanView.addDays` and `PlanView.weekStart` read a plain key ("2026-12-25", years 1600 to 9999) with whole-number sums instead of a pattern search and the calendar. Anything else goes the old way, so what is accepted and refused has not changed. `SeasonNow253.weeks` walks the plan once instead of once per week.
+- Measured on the iPhone 17 Pro simulator with an invented plan of 44 weeks and 440 rows: the Phases page's figures 743 ms before, 4.6 ms now; 420 week starts 33 ms before, 0.27 ms now. Not measured on a real phone.
+
+### Tests
+- `Core/Tests/WorkoutCoreTests/QuickDay255Tests.swift` (the quick sums equal the calendar for every day of 1999 to 2041 and samples from 1601 to 2500), `Welcome255Tests.swift`; `UITests/Band255UITests.swift`.
+
+### Known limits in 2.55
+- How this works still shows older pictures; they are redone after 31 December.
