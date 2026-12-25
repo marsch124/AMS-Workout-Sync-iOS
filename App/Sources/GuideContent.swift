@@ -586,7 +586,7 @@ enum GuideContent {
             .plain("Three rising bars: white in a pink round mark, on the band and small on the Today tab, they mean the way back; as the Progress tab\u{2019}s own icon, Progress."),
             .plain("Pink is the Body tab\u{2019}s colour and, since 2.54, the way back\u{2019}s: both are about your body."),
             .plain("Grey Not well with a thermometer beside the title: the one health button; grey because it is seldom needed."),
-            .plain("A session card on Today in its sport\u{2019}s pale colour with a frame and the word TODAY: today\u{2019}s workout, still to do. Once done it is white with a green frame and a tick."),
+            .plain("A session card on Today in its sport\u{2019}s pale colour with a frame and the word TODAY: today\u{2019}s workout, to do. Once done it is white with a green frame and a tick."),
             .plain("The small pink pill with an arrow on Back from illness: down shows the steps, up hides them."),
             .plain("Green tick: done — on a session card, on a block of the week card, and on the Done button that marks it done."),
             .plain("Full green Done · 45m under today's session: marks it done exactly as planned, in one tap."),

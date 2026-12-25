@@ -25,10 +25,14 @@ enum SeasonNow253 {
         }
         var planWeeks = store.book?.weeks ?? []
         if planWeeks.isEmpty {
-            let mondays = Set(view.plan.map { PlanView.weekStart($0.dayKey) }).sorted()
-            planWeeks = mondays.enumerated().map { i, monday in
-                let phase = view.plan.first { PlanView.weekStart($0.dayKey) == monday && !$0.phase.isEmpty }?.phase ?? ""
-                return PlanWeek(number: i + 1, monday: monday, phase: phase, tag: "")
+            // 2.55: one walk through the plan (before: one for every week of it).
+            var phases: [String: String] = [:]
+            for w in view.plan {
+                let monday = PlanView.weekStart(w.dayKey)
+                if (phases[monday] ?? "").isEmpty { phases[monday] = w.phase }
+            }
+            planWeeks = phases.keys.sorted().enumerated().map { i, monday in
+                PlanWeek(number: i + 1, monday: monday, phase: phases[monday] ?? "", tag: "")
             }
         }
         return planWeeks.map {

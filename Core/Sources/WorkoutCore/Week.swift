@@ -74,11 +74,14 @@ public struct PlanView {
     }
 
     public static func addDays(_ key: String, _ days: Int) -> String {
+        if let quick = QuickDay.days(key), let n = quick, abs(days) < 1_000_000, let moved = QuickDay.key(n + days) { return moved }
         guard let date = parseDayKey(key), let moved = utc.date(byAdding: .day, value: days, to: date) else { return key }
         return dayKey(moved) ?? key
     }
 
     public static func weekStart(_ key: String) -> String {
+        // 1 Jan 1970 was a Thursday: day -3 a Monday.
+        if let quick = QuickDay.days(key), let n = quick, let monday = QuickDay.key(n - (((n + 3) % 7) + 7) % 7) { return monday }
         guard let date = parseDayKey(key) else { return key }
         let weekday = (utc.component(.weekday, from: date) + 5) % 7   // Monday = 0
         return addDays(key, -weekday)

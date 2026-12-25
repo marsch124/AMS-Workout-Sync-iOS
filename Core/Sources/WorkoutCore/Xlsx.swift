@@ -208,12 +208,76 @@ func serialToDate(_ serial: Double, _ date1904: Bool) -> Date {
    timezone never slides a workout onto the day before. */
 public func dayKey(_ date: Date?) -> String? {
     guard let date else { return nil }
+    if let quick = QuickDay.key(date) { return quick }
     let c = utc.dateComponents([.year, .month, .day], from: date)
     guard let y = c.year, let m = c.month, let d = c.day else { return nil }
     return String(format: "%04d-%02d-%02d", y, m, d)
 }
 
+/*
+ * 2.55 (his "the scrolling is a bit lagging", 25 Dec 2026): the same answers without a pattern search and
+ * the calendar. A season holds hundreds of sessions and a page asks for the week of each, so the slow way
+ * cost tens of milliseconds a time. Only a plain "2026-12-25" from 1600 to 9999 is taken here; anything else
+ * goes the old way below, so what is accepted and refused has not changed (tested against it).
+ */
+enum QuickDay {
+    /* Days since 1 Jan 1970; nil when the key is not plain, `.some(nil)` when it is plain but no real day. */
+    static func days(_ key: String) -> Int?? {
+        var n = (0, 0, 0), i = 0
+        for b in key.utf8 {
+            if i == 4 || i == 7 { guard b == 45 else { return nil } }
+            else {
+                guard b >= 48, b <= 57, i < 10 else { return nil }
+                let v = Int(b) - 48
+                if i < 4 { n.0 = n.0 * 10 + v } else if i < 7 { n.1 = n.1 * 10 + v } else { n.2 = n.2 * 10 + v }
+            }
+            i += 1
+        }
+        guard i == 10, n.0 >= 1600 else { return nil }
+        guard (1...12).contains(n.1), n.2 >= 1, n.2 <= length(n.0, n.1) else { return .some(nil) }
+        return .some(number(n.0, n.1, n.2))
+    }
+
+    static func length(_ y: Int, _ m: Int) -> Int {
+        switch m {
+        case 2: return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 ? 29 : 28
+        case 4, 6, 9, 11: return 30
+        default: return 31
+        }
+    }
+
+    static func number(_ year: Int, _ m: Int, _ d: Int) -> Int {
+        let y = m <= 2 ? year - 1 : year
+        let era = y / 400, yoe = y - era * 400
+        let doy = (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + d - 1
+        return era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
+    }
+
+    static func key(_ date: Date) -> String? {
+        let s = (date.timeIntervalSince1970 / 86400).rounded(.down)
+        guard s >= -135_000, s <= 2_932_000 else { return nil }   // about 1600 to 9997
+        return key(Int(s))
+    }
+
+    static func key(_ days: Int) -> String? {
+        guard days >= -135_000, days <= 2_932_000 else { return nil }
+        let z = days + 719_468
+        let era = z / 146_097, doe = z - era * 146_097
+        let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100), mp = (5 * doy + 2) / 153
+        let d = doy - (153 * mp + 2) / 5 + 1, m = mp < 10 ? mp + 3 : mp - 9
+        let y = yoe + era * 400 + (m <= 2 ? 1 : 0)
+        func two(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
+        return "\(y)-\(two(m))-\(two(d))"
+    }
+}
+
 public func parseDayKey(_ key: String?) -> Date? {
+    if let key, let quick = QuickDay.days(key) { return quick.map { Date(timeIntervalSince1970: Double($0) * 86400) } }
+    return parseDayKeySlowly(key)
+}
+
+func parseDayKeySlowly(_ key: String?) -> Date? {
     guard let key, let m = Pattern("^(\\d{4})-(\\d{2})-(\\d{2})$").first(key.trimmingCharacters(in: .whitespaces)),
           let y = Int(m[1]!), let mo = Int(m[2]!), let d = Int(m[3]!) else { return nil }
     // A month of 13 or a 31st of February used to roll quietly into the next
