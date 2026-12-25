@@ -19,10 +19,24 @@ final class Guide250UITests: XCTestCase {
         return app
     }
 
+    /// Scrolls the guide down until the element can be tapped.
+    /// 25 Dec 2026: `app.swipeUp()` starts in the middle of the screen, on a picture (a tap opens it bigger), and flings.
+    /// On GitHub's runner the two fold rows were gone after the swipe that reached the foot of the page, twice
+    /// (5e04794, 538f001), while the same code passed here; more swipes (90, e65bbe8) cannot help, the page was at its
+    /// foot after 22. So: a slow drag in the page's right margin, where nothing
+    /// can be tapped, with a hold at its end so the page does not fly on. If the element still is not there, the
+    /// screen's contents go into the log, so the next red run says what was on the screen.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        // 2.56: 90 swipes (was 40). The guide grew, and on GitHub's slower runner each swipe moves a shorter way,
-        // so 40 ran out before the row was reached (both tests red on 538f001, green here).
-        for _ in 0..<90 where !(element.exists && element.isHittable) { app.swipeUp() }
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.985, dy: 0.85))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.985, dy: 0.15))
+        var drags = 0
+        while !(element.exists && element.isHittable), drags < 80 {
+            from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            drags += 1
+        }
+        if !element.exists {
+            print("GUIDE250-SCREEN-START after \(drags) drags\n\(app.debugDescription)\nGUIDE250-SCREEN-END")
+        }
     }
 
     func testSixBasicsShowAndEverythingElseOpensInPlace() {
