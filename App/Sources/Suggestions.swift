@@ -759,14 +759,19 @@ final class SuggestionKeeper: ObservableObject {
         if keep.isOn, let set = BackPlan253.due(input, facts: BackPlan253.facts(book), seen: seen) {
             if set.moves.isEmpty {
                 // Nothing to change: remembered, so the same days are not looked at again tomorrow.
-                say(set.key)
+                // Fix round 4 (finding 3): not while he is still away — an empty look on a day he opened the
+                // app would otherwise leave the day he really trains again with nothing.
+                if set.kind != .away || r?.firstBack != nil { say(set.key) }
             } else if set.offered {
                 // Fix round 2 (finding 6): he took the lighter days of this very return back. Never by itself again;
                 // the card offers "Make the days lighter now".
                 now.due = set
                 now.offered = true
-            } else if now.stopped && set.kind != .away {
+            } else if now.stopped && (set.kind != .away || set.key.contains("|back")) {
+                // Fix round 4 (finding 1): after his Undo on a way back, a second days-away set of the same gap
+                // ("…|back<day>") is held too, and offered — never made by itself.
                 now.due = set
+                now.offered = set.kind == .away
             } else if !cloudCaughtUp || !GarminStrengthTick.settledForBack || garminSilent {
                 // Also waits for the watch: what he trained while away is marked first (GarminStrengthTick.settledForBack).
                 now.due = set

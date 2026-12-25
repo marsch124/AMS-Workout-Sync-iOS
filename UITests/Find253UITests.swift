@@ -90,6 +90,17 @@ final class Find253UITests: XCTestCase {
         XCTAssertTrue(app.buttons["sessions-filter-upcoming"].waitForExistence(timeout: 5))
     }
 
+    /* The end of Settings lies above the bottom bar and can be tapped (it lay under the bar before). */
+    func testTheEndOfSettingsCanBeTapped() {
+        let app = launch(["AMSWS_TAB": "settings"])
+        XCTAssertTrue(app.buttons["settings-done"].waitForExistence(timeout: 20))
+        for _ in 0..<6 { app.swipeUp(velocity: .fast) }
+        let new = app.buttons["settings-whats-new"]
+        XCTAssertTrue(new.waitForExistence(timeout: 5) && new.isHittable, "What's new, the last row of Settings, cannot be tapped")
+        XCTAssertLessThanOrEqual(new.frame.maxY, app.buttons["tab-today"].exists ? app.buttons["tab-today"].frame.minY : new.frame.maxY,
+                                 "the last row of Settings runs under the bottom bar")
+    }
+
     /* C4: one Change button on a session of today or later opens Move · Swap · Shorten · Rest day; Cancel closes it. */
     func testChangeOpensTheFourChoices() {
         let app = launch(["AMSWS_TAB": "plan"])

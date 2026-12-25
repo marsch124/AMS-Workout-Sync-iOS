@@ -250,4 +250,23 @@ final class Find253Tests: XCTestCase {
         XCTAssertFalse(PhoneTabs253.closesSettings(turningTo: landing.tab), "turning to its own tab must not close it")
         for tab in PhoneTabs253.tabs where tab != landing.tab { XCTAssertTrue(PhoneTabs253.closesSettings(turningTo: tab)) }
     }
+
+    /* A rest day cannot be missed: once its day has passed it is still a rest day; in a break it is the break's. */
+    func testAPassedRestDayIsNeverMissed() throws {
+        let rest = Disciplines.rest
+        func day(_ d: String, sport: Discipline, logged: Bool = false, missed: Bool = false) -> Workout {
+            var w = Workout(key: d, sheet: "Plan", row: 1, rows: [1], date: parseDayKey(d)!, dayKey: d,
+                            disciplineRaw: sport.id, discipline: sport, title: d, phase: "", sections: [],
+                            planned: Planned(durationRaw: nil, distanceRaw: nil, intensity: "", description: ""), results: [:], loggedInSheet: logged, missed: missed)
+            w.logged = logged
+            return w
+        }
+        let today = "2026-12-24"
+        XCTAssertEqual(day("2026-12-20", sport: rest).look(today: today), .toDo)
+        XCTAssertEqual(day("2026-12-20", sport: rest).look(today: today, breakDays: ["2026-12-20"]), .onBreak)
+        XCTAssertEqual(day("2026-12-20", sport: rest, missed: true).look(today: today), .missed)
+        // A session of a sport on the same passed day is Missed, as before.
+        let run = try XCTUnwrap(Disciplines.five.first { $0.id == "run" })
+        XCTAssertEqual(day("2026-12-20", sport: run).look(today: today), .missed)
+    }
 }

@@ -532,6 +532,7 @@ public enum BackPlan253 {
      *     lighter now" makes. One Undo holds (fix round 3).
      *   · The newest set ran out while he was still away and he never took it back: his first session
      *     back gets its own set, named with that day ("away|12 Dec|back5 Jan"), made by itself.
+     *     A first session on one of the set's last two days gets the same name, but only offered.
      *   · The newest set still stands, or it covered his return: that name (it is in the change list,
      *     so nothing is due).
      */
@@ -553,11 +554,26 @@ public enum BackPlan253 {
         //     scaled to the whole gap.
         //   · otherwise it stands, or it covered his return: that name, so nothing is due.
         if facts.takenBack(newest, today: today) { return (base + "|again\(family.count)", true) }
-        let ranOutOn = max(facts.standsUntil[newest] ?? "", facts.madeOn[newest] ?? "")
-        if !facts.tookBack.contains(newest), ranOutOn < today, let back = r.firstBack, back > ranOutOn {
-            return (base + "|back" + back, false)
-        }
+        // Fix round 4 (fourth reviewer, 2 and 5): the set's last day is its OWN last day — the day it was
+        // made plus the length it was scaled to — not the day of its last changed session (a Saturday
+        // session would end a set that runs to Sunday; a session he moved would keep it "standing").
+        guard !facts.tookBack.contains(newest), let made = facts.madeOn[newest], !made.isEmpty,
+              let back = r.firstBack, back > made else { return (newest, false) }
+        let lastDay = lastDay(madeOn: made, r)
+        // His first session back came after the set's last day: its own set, made by itself.
+        if back > lastDay { return (base + "|back" + back, false) }
+        // On one of its last two days: the set was scaled to the days away when the app was opened, and
+        // from the next day the plan is at full length. Not made by itself (a set did cover his return),
+        // but offered, so he is not left with nothing.
+        if back >= PlanView.addDays(lastDay, -1) { return (base + "|back" + back, true) }
         return (newest, false)
+    }
+
+    /* The last day of a days-away set made on `madeOn`: that day plus the length it was scaled to then. */
+    static func lastDay(madeOn: String, _ r: Return253) -> String {
+        let until = min(madeOn, r.firstBack ?? madeOn)
+        let away = max(RuleBook.daysBetween(r.lastBefore, until) - 1, 0)
+        return PlanView.addDays(madeOn, window(away: away).days - 1)
     }
 
     // MARK: into the plan, and back out

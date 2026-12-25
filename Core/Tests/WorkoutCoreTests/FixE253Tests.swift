@@ -388,7 +388,21 @@ final class FixE253Tests: XCTestCase {
         covered.madeOn = ["away|2026-09-09": "2026-09-15"]
         covered.standsUntil = ["away|2026-09-09": "2026-09-21"]
         XCTAssertEqual(name("2026-09-16", "2026-09-22", covered).key, "away|2026-09-09")
-        XCTAssertEqual(name("2026-09-21", "2026-09-23", covered).key, "away|2026-09-09")
+        XCTAssertEqual(name("2026-09-19", "2026-09-23", covered).key, "away|2026-09-09")
+        // Fix round 4: back on one of its last two days (20, 21 Sep): the same own name, but only offered.
+        for day in ["2026-09-20", "2026-09-21"] {
+            let late = name(day, PlanView.addDays(day, 1), covered)
+            XCTAssertEqual(late.key, "away|2026-09-09|back" + day)
+            XCTAssertTrue(late.offered, day)
+        }
+        // The last day is the set's own (made 15 Sep after 5 days away → 7 days → 21 Sep), whatever session
+        // still carries a line: none at all, or one he moved far ahead.
+        var moved = covered
+        moved.standsUntil = [:]
+        XCTAssertEqual(name("2026-09-16", "2026-09-17", moved).key, "away|2026-09-09")
+        moved.standsUntil = ["away|2026-09-09": "2026-10-05"]
+        XCTAssertEqual(name("2026-10-01", "2026-10-01", moved).key, "away|2026-09-09|back2026-10-01")
+        XCTAssertFalse(name("2026-10-01", "2026-10-01", moved).offered)
         // And his Undo always wins over all of this: taken back → only offered, whenever he trains.
         covered.tookBack = ["away|2026-09-09"]; covered.standsUntil["away|2026-09-09"] = "2026-09-16"
         let again = name("2026-10-01", "2026-10-01", covered)

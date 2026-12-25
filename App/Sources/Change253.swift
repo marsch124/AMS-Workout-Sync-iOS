@@ -248,7 +248,8 @@ struct ChangeSheet253: View {
             }
             .buttonStyle(.borderedProminent).tint(Theme.plan)
             .accessibilityIdentifier(id)
-            if let hint = missingHint, missing != nil {
+            // Only under the button he pressed: the words are this choice's own (another choice has other words).
+            if let hint = missingHint, hint == missing {
                 Text(hint).font(.footnote.weight(.semibold)).foregroundStyle(Theme.plan)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("change-missing")

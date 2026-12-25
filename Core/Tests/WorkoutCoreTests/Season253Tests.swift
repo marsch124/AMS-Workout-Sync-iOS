@@ -307,4 +307,17 @@ final class RaceResult253Tests: XCTestCase {
         XCTAssertEqual(r?.total, 2455 + 262 + 10960 + 7820)
         XCTAssertNil(RaceResult253.from(report: RaceReport(day: "2026-11-29", legs: [RaceLegResult(leg: .swim, seconds: 2455)])))
     }
+
+    /* "week 14 of 28": weeks are counted to the race week; after it the plan's own count stands. Invented: 30 weeks, race in week 28. */
+    func testWeeksAreCountedToTheRaceWeek() {
+        let weeks = (0..<30).map { PhaseWeek253(number: $0 + 1, monday: PlanView.addDays("2026-01-05", $0 * 7), phase: $0 < 27 ? "Build" : "Race") }
+        let race = PlanView.addDays("2026-01-05", 27 * 7 + 6)
+        let mid = Phases253.now(weeks: weeks, raceDay: race, today: PlanView.addDays("2026-01-05", 13 * 7 + 2))
+        XCTAssertEqual(mid.weekNumber, 14); XCTAssertEqual(mid.weekCount, 28)
+        let raceWeek = Phases253.now(weeks: weeks, raceDay: race, today: race)
+        XCTAssertEqual(raceWeek.weekNumber, 28); XCTAssertEqual(raceWeek.weekCount, 28)
+        let after = Phases253.now(weeks: weeks, raceDay: race, today: PlanView.addDays(race, 3))
+        XCTAssertEqual(after.weekNumber, 29); XCTAssertEqual(after.weekCount, 30)
+        XCTAssertEqual(Phases253.now(weeks: weeks, raceDay: nil, today: "2026-01-07").weekCount, 30)
+    }
 }
