@@ -539,10 +539,24 @@ public enum BackPlan253 {
     static func awayName(_ r: Return253, _ facts: BackFacts253, today: String) -> (key: String, offered: Bool) {
         let base = "away|" + r.lastBefore
         let family = facts.applied.filter { $0 == base || $0.hasPrefix(base + "|") }
+        // Made the same day: an "again" set (his own tap after an Undo) is newer than the "back" or first
+        // set it followed; among "again" sets the higher number (fix round 5, finding 3).
+        func rank(_ k: String) -> Int { k.contains("|again") ? 2 : (k.contains("|back") ? 1 : 0) }
         guard let newest = family.max(by: { a, b in
             let x = facts.madeOn[a] ?? "", y = facts.madeOn[b] ?? ""
-            return x != y ? x < y : (a.count != b.count ? a.count < b.count : a < b)
-        }) else { return (base, false) }
+            if x != y { return x < y }
+            if rank(a) != rank(b) { return rank(a) < rank(b) }
+            return a.count != b.count ? a.count < b.count : a < b
+        }) else {
+            // Fix round 5 (finding 2): a session marked late inside the days away (the watch synced later,
+            // or logged by hand) gives the gap another last day and so another name. Sets made for the
+            // same days away, under the older name, still count: one he took back → only offered; one that
+            // still stands → nothing is due.
+            let kin = facts.applied.filter { $0.hasPrefix("away|") && (facts.madeOn[$0] ?? "") > r.lastBefore }
+            if kin.contains(where: { facts.takenBack($0, today: today) }) { return (base, true) }
+            if let stands = kin.filter({ (facts.standsUntil[$0] ?? "") >= today }).sorted().last { return (stands, false) }
+            return (base, false)
+        }
         // Fix round 3 (third reviewer, findings 1 and 2). ONE rule, three cases:
         //   · he took the newest set back: his Undo holds. Never by itself again for these days away,
         //     whenever he trains; only offered, under a fresh name his tap makes ("…|again1").

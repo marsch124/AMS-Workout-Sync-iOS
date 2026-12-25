@@ -409,4 +409,43 @@ final class FixE253Tests: XCTestCase {
         XCTAssertEqual(again.key, "away|2026-09-09|again1")
         XCTAssertTrue(again.offered)
     }
+
+    /* Fix round 5: a session marked late inside the days away renames the gap; his Undo of the older name still holds. */
+    func testAnUndoHoldsWhenTheGapGetsAnotherName() {
+        func name(_ last: String, _ today: String, _ f: BackFacts253) -> (key: String, offered: Bool) {
+            BackPlan253.awayName(Return253(lastBefore: last, firstBack: nil, gapDays: 5, gapTo: PlanView.addDays(today, -1)), f, today: today)
+        }
+        // Lighter days made 16 Sep for "away since 9 Sep", taken back; then 10 Sep is marked done late.
+        var f = BackFacts253()
+        f.applied = ["away|2026-09-09"]; f.madeOn = ["away|2026-09-09": "2026-09-16"]
+        f.tookBack = ["away|2026-09-09"]; f.standsUntil = [:]
+        let renamed = name("2026-09-10", "2026-09-16", f)
+        XCTAssertEqual(renamed.key, "away|2026-09-10")
+        XCTAssertTrue(renamed.offered, "made by itself again after his Undo, under the gap's new name")
+        // Not taken back and still standing: nothing more is due for the renamed gap.
+        f.tookBack = []; f.standsUntil = ["away|2026-09-09": "2026-09-20"]
+        XCTAssertEqual(name("2026-09-10", "2026-09-17", f).key, "away|2026-09-09")
+        // A set of an older gap altogether (made before this gap began) has no say.
+        var old = BackFacts253()
+        old.applied = ["away|2026-08-01"]; old.madeOn = ["away|2026-08-01": "2026-08-08"]; old.tookBack = ["away|2026-08-01"]
+        let fresh = name("2026-09-10", "2026-09-16", old)
+        XCTAssertEqual(fresh.key, "away|2026-09-10"); XCTAssertFalse(fresh.offered)
+    }
+
+    /* Fix round 5: made the same day, his own "again" set is the newest, not the "back" set it followed. */
+    func testOnTheSameDayAgainIsNewerThanBack() {
+        var f = BackFacts253()
+        let back = "away|2026-09-09|back2026-10-01", again = "away|2026-09-09|again2"
+        f.applied = ["away|2026-09-09", back, again]
+        f.madeOn = ["away|2026-09-09": "2026-09-15", back: "2026-10-01", again: "2026-10-01"]
+        f.tookBack = ["away|2026-09-09", back, again]          // Undo, his tap, Undo again — all on 1 Oct
+        f.standsUntil = ["away|2026-09-09": "2026-09-21"]
+        let r = Return253(lastBefore: "2026-09-09", firstBack: "2026-10-01", gapDays: 21, gapTo: "2026-09-30")
+        let next = BackPlan253.awayName(r, f, today: "2026-10-01")
+        XCTAssertEqual(next.key, "away|2026-09-09|again3")
+        XCTAssertTrue(next.offered)
+        // While the "again" set stands, it is the one that counts: nothing is due.
+        f.tookBack = ["away|2026-09-09", back]; f.standsUntil[again] = "2026-10-10"
+        XCTAssertEqual(BackPlan253.awayName(r, f, today: "2026-10-02").key, again)
+    }
 }

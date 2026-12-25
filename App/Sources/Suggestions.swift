@@ -756,6 +756,7 @@ final class SuggestionKeeper: ObservableObject {
         // themselves (what he trained while away may still be unmarked); the card says so, with his own button.
         // Fix round 2: only while a Garmin key is saved here, and only until a look is answered (silentForBack).
         let garminSilent = GarminStrengthTick.settledForBack && GarminStrengthTick.silentForBack
+        let wayBackRuns = RuleBook.testFree(keep.health, keep.settings).map { $0.to.isEmpty || input.today <= $0.to } ?? false
         if keep.isOn, let set = BackPlan253.due(input, facts: BackPlan253.facts(book), seen: seen) {
             if set.moves.isEmpty {
                 // Nothing to change: remembered, so the same days are not looked at again tomorrow.
@@ -767,9 +768,11 @@ final class SuggestionKeeper: ObservableObject {
                 // the card offers "Make the days lighter now".
                 now.due = set
                 now.offered = true
-            } else if now.stopped && (set.kind != .away || set.key.contains("|back")) {
-                // Fix round 4 (finding 1): after his Undo on a way back, a second days-away set of the same gap
-                // ("…|back<day>") is held too, and offered — never made by itself.
+            } else if now.stopped && (set.kind != .away || wayBackRuns) {
+                // Fix rounds 4 and 5: after his Undo on a way back NO lighter days are made by themselves while
+                // that way back runs (still ill, or up to a week after its last step) — also not under the
+                // other title "after N days away" (before: made the day after his Undo). They are offered.
+                // Once the way back is over, a new gap is a new event and is treated as any other.
                 now.due = set
                 now.offered = set.kind == .away
             } else if !cloudCaughtUp || !GarminStrengthTick.settledForBack || garminSilent {
