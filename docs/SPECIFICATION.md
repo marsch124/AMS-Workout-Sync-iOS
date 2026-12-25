@@ -2,7 +2,7 @@
 
 > **Name note.** This app was called **Workout Sync** up to version 1.1 (72). From 1.2 (73) the shown name is **AMS Triathlon Training**. It is the same app: same bundle id `com.schabbauer.AMSWorkoutSync`, same URL scheme `amsworkoutsync://`, same repository. Source file names, the Xcode target and the Swift package still say "WorkoutSync" or "WorkoutCore". Where this document quotes a text the app shows, the quote is what the code says today (version 1.2 (73)); section 12.6 records the texts that were renamed in 1.2 and the places that keep the old word on purpose.
 
-This document describes the app **as the code is today** (2.53 build 143, 24 December 2026; the "New in …" sections are later than sections 1 to 15 and win where they differ, the newest, "New in 2.53 (143)", at the end). Sections 1 to 15 were written for 1.2, where the plan lives in Excel; **from 2.0 the plan may instead live in the app — read the last section, "New in 2.0 (74)", beside every section that speaks of the workbook, Dropbox or waiting to sync.** **From 2.2 the app also runs on iPad and Mac and shares the plan through iCloud; sections 1.2 (iPhone only, portrait only) and 2 (the bottom bar) describe the iPhone, and the last section, "New in 2.2 (76)", describes the rest.** **From 2.3 the app can suggest changes by a fixed rule book, can ask Claude to pick among them (optional, off until a key is typed), and talks to two neighbour apps; the last section, "New in 2.3 (77)", describes them.** Where a code comment and the code disagree, the code wins. Every rule names the file that holds it. All examples are invented.
+This document describes the app **as the code is today** (2.54 build 144, 25 December 2026; the "New in …" sections are later than sections 1 to 15 and win where they differ, the newest, "New in 2.54 (144)", at the end). Sections 1 to 15 were written for 1.2, where the plan lives in Excel; **from 2.0 the plan may instead live in the app — read the last section, "New in 2.0 (74)", beside every section that speaks of the workbook, Dropbox or waiting to sync.** **From 2.2 the app also runs on iPad and Mac and shares the plan through iCloud; sections 1.2 (iPhone only, portrait only) and 2 (the bottom bar) describe the iPhone, and the last section, "New in 2.2 (76)", describes the rest.** **From 2.3 the app can suggest changes by a fixed rule book, can ask Claude to pick among them (optional, off until a key is typed), and talks to two neighbour apps; the last section, "New in 2.3 (77)", describes them.** Where a code comment and the code disagree, the code wins. Every rule names the file that holds it. All examples are invented.
 
 Source layout:
 
@@ -5260,3 +5260,57 @@ Moved or removed: none. (Today's title keeps its place; it now always reads "Tod
 - **Session page** keeps its own small "Not well" pill, which opens the same sheet.
 - **Reminders** are not timed by the Tomorrow answer.
 - **Is it working?** tells an indoor ride by words in its title or description; one without such a word is caught only by the 12 km/h rule.
+
+## New in 2.54 (144) — the way back in pink, a phase card, an (i) for the Key, no morning question, a watch workout outside the plan (25 Dec 2026)
+
+His asks from his first look at 2.53 on the iPhone (one screenshot of Today, 25 Dec 2026), his two picks by button the same morning ("Remove the question", "Offer it on Today"), and his pick "1, pink" from one picture of the real app with both colours by day and by night (`Triathlon Training/check-24-dec-2026/shots-254/today-254-choice.png` in his notes folder, not in this repository). Everything in this section wins over older sections where they differ.
+
+### The way back's own colour (`Theme.wayBack`, `Theme.wayBackFill`)
+- **Before:** the band "Back from illness · step k of n" on Today, its line, "Show steps", its five-part strip, the steps of The way back, the mark on the Today tab and the tag "Easy only" were all Today's green (`Theme.today`), the colour of done and of today. **Now:** they are pink — `Theme.wayBack` (= `Theme.body`, light `C21E6E`, dark `F472B6`) for words, lines, outlines and pale grounds (opacity 0.16 for the band, 0.13 and 0.20 for a step still to come and a step done), and `Theme.wayBackFill` (= `Theme.bodyFill`, light `C21E6E`, dark `B81868`) for what is filled and carries white. Pink says "still not full training". It is the Body tab's colour on purpose: health.
+- **The band's mark** (`IllnessStatusArea.wayBackMark`, identifier `ill-step-icon` as before): the three rising bars (`icon-progress`, 22 points, white) on a round ground of 38 points in `wayBackFill`. Before: the step's own picture (walk, breathing, runner, bars, plan), 26 points, green, no ground. The mark is the same on every step; the steps keep their own pictures in the list of The way back (`ReturnLadderCard`).
+- **The Today tab's mark** (`ill-tab-mark`): the bars, white on a pink pill, on every step of the way back; "Rest" on coral while resting, as before.
+- **The way back's list** (`ReturnLadderCard`): heading, rim, step pictures, rings and ticks in pink; the step he is on is filled `wayBackFill` with white words by day and by night (before: green, with dark words at night).
+- **The rest card** (coral, resting): the steps still to come in its strip have a pink outline (before green).
+- **Unchanged, still green:** "I feel well again" on the way-back sheet's buttons, the card "Your way back after illness is done", the green tick line "well since …", every Done.
+- For pictures: `AMSWS_LADDER=week2` shows step 4 of 5 ("Three quarters"), with nothing else tapped.
+
+### The phase card on Today (`PhaseLine253`, `SeasonBar254` in `PhasesPage253.swift`; rules in `Phases253`)
+- **Before:** one grey line of words under the title ("Base 2 · Aerobic development · on your way back · race in 29 weeks") and "Phases ›". **Now:** a card on the page's white ground (`Theme.surface`, corner 14), three rows: (1) `Phases253.todayHead` in bold — the phase's short name and what it is about ("Base 2 · Aerobic development"), or "Your plan starts …" before the plan — with "Phases ›" in the season's colour at the right; (2) the season as one bar, 10 points high: each phase as wide as its weeks, in its own colour (`Theme.phase(i, of: n)`), 2 points apart, and a dark line 3 points wide and 18 high on this week (`Phases253.placeInSeason`: the weeks before this phase plus the week in the phase, less a half, over all weeks; nil outside the plan, then no line); the bar shows only with two phases or more; (3) `Phases253.todayRest` in grey — the kind of week or the pause, and the race ("on your way back · race in 29 weeks").
+- The two lines together say exactly what `todayLine` said (tested), so nothing is said that was not said before, and no figure is new. The dark line and the colours are the same signs as on the Phases page.
+- The whole card is one button (identifier `today-phase-line` as before; its spoken label is the old line plus "Phases"); it opens the Phases page.
+
+### An (i) for the Key (`KeyButton253`)
+- **Before:** a small bordered button with the word "Key". **Now:** Apple's `info.circle` (title-2 size, about 22 points, at least 32 by 32 to tap) in the page's colour, in the same place on Today, Sessions (List, Week, Month, Year), a session, Progress and Body. VoiceOver says "Key"; the identifiers `key-open-<page>` are unchanged. The week card on Today keeps its own small "Bar key".
+- **The Key of Today** (`KeyTable253`): the row "Six faces" is gone (`KeyMark.feelFaces` removed); new row `KeyMark.wayBack`, drawn as the pink round mark with the bars: "Pink, three rising bars — Back from illness: lighter days, not yet full training."
+
+### Not well, quiet
+- **Before:** the button beside Today's title (`ill-not-well`) was pale coral with coral words. **Now:** the gear's grey (`Theme.settings`) for the thermometer and the words, on the same grey at opacity 0.14. His words: "I don't want the Not well button to pop (I only use it seldom)". It opens the same one sheet. Coral stays for the rest card and for alarm.
+
+### No morning question on Today
+- **Before:** Today asked "How do you feel?" each morning (six faces, then "Anything to add?", then a folded row "Feeling OK … Change"); when Magic Morning or Workout Companion had answered, Today showed "Feeling good — from Magic Morning" with a small Not well button. **Now:** none of it is drawn (`TodayView`: `FeelCard`, the neighbour's line and the grey "only records" line are no longer used; `MorningLine` keeps the weather and the night's figures). Not well beside the title is the one health control.
+- **What is kept:** every earlier answer and its words stay in the diary and keep reaching the Coach, Your week, the month review and Load. An answer another app gives is still taken over into the diary (the neighbour rules are unchanged); it is only not shown on Today.
+- **What follows:** this app writes no new answers, so over time: the Coach is told no morning word; "Your week" leaves out its feeling words; Progress › Load leaves out the row "Mornings" (it already hid itself with no answer in 14 days); the month review's tile "How you felt" and the first part of the month report ("How you felt each morning") are left out for a month with no answer (new; before: the tile said "No morning answers this month" and the report listed a dash per day; the report's heading is then "The sessions"). The suggestion of the morning no longer waits for an answer: it is made from 07:00, as it already was without one. The days he answered "Not well" in the past still bound "well since" as in 2.53.
+- **AMS Walk Through:** `WalkGlanceWriter` always writes `needsYou` false, so the Triathlon tile on Walk Through's Board never lights up for the question, and the detail line "How do you feel? Not answered yet" is never written.
+- The code of the card (`FeelViews.swift`: `FeelCard`, `FaceMark`) and the rule `MorningQuestion` are left in place, unused by Today.
+
+//WATCH254
+
+### Signs, added and changed
+- Pink band with three white rising bars, and the same small mark on the Today tab = back from illness, not yet full training. Pink tag "Easy only". (Before: green.)
+- (i) at the top of a page = the Key of that page. (Before: the word Key.)
+- Grey "Not well" with a thermometer = the one health button. (Before: pale coral.)
+- The six faces are no longer shown anywhere on Today.
+- The season's small bar on Today: the phases' colours, the dark line = this week (the same as on Phases).
+
+### Also in this build (made after 2.53 was uploaded)
+- `MenuWords` (`App/Sources/MenuWords.swift`): before iOS 27 a menu entry built with one of the app's drawn icons showed its words but did not exist for VoiceOver (found because GitHub's tests run on iOS 26). "Send it to somebody…" and "Ask the Coach" in a session's More, and "Take a photo" and "Choose from my photos" under Add photo, are words alone before iOS 27 and can be reached.
+- Tests: `Season253Tests` compiles on Xcode 16.4; the night test of the iCloud page skips itself, with words, on a simulator that will not turn to night.
+
+### Tests
+- `Core/Tests/WorkoutCoreTests/Today254Tests.swift`: the card's two lines equal the old line; the mark's place; the Key of Today names the way back and no faces.
+- Screen tests changed, not added: `WorkoutSyncUITests` (Today does not ask), `SuggestionUITests` (the Not well button without the faces), `NeighbourUITests` (Today says nothing about another app's answer); `FeelNote210UITests` removed.
+
+### Known limits in 2.54
+- How this works still shows the pictures of 2.52 and two numbered lines about the faces (parts "Today" and "The two questions"); pictures and those lines are redone after 31 December.
+- `HURT_FOLLOW`, the Coach's check-in and the rule book still read the diary's morning answers; with none, they behave as on a morning that was not answered.
+

@@ -83,6 +83,21 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.54 (144)", date: "25 December 2026", headline: "The way back in pink, a phase card, an (i) for the Key, and your watch\u{2019}s extra workouts", items: [
+            "Today \u{00B7} Back from illness: Changed (your ask). Before: the band was green, like everything done, with a thin picture of the step. Now: it is pink, the Body tab\u{2019}s colour, with three rising bars in a round mark. Pink says: still not full training.",
+            "Today \u{00B7} The same pink: on the small mark on the Today tab, on the five steps of The way back, and on the Easy only tag of a session. Green keeps meaning done and today.",
+            "Today \u{00B7} Phases: Changed (your ask). Before: two grey lines of words. Now: a card with the phase in bold, the whole season as one bar in the phases\u{2019} colours with a dark line on this week, and under it the kind of week and the weeks to the race. A tap still opens Phases.",
+            "Every page \u{00B7} Key: Changed (your ask). Before: a small button with the word Key. Now: an (i) in the same place, on Today, Sessions, a session, Progress and Body.",
+            "Today \u{00B7} Not well: Changed (your ask). Before: pale coral. Now: grey, the gear\u{2019}s colour, because it is seldom needed. It opens the same sheet.",
+            "Today \u{00B7} How do you feel?: Removed (your pick). Before: six faces each morning, then a folded row with Change. Now: Today does not ask and shows no feeling row. Not well is the one health button. Earlier answers are kept.",
+            "How do you feel? \u{00B7} What follows: the Coach, Your week and the month review get no new morning answer from this app. An answer from Magic Morning or Workout Companion still reaches them, but Today no longer shows it.",
+            "Progress \u{00B7} Month review: a month without a morning answer no longer shows the tile How you felt, and its report leaves that part out.",
+            "AMS Walk Through: the Triathlon tile no longer lights up for an unanswered How do you feel?.",
+            "Key \u{00B7} Today: the row Six faces is gone. New row: Pink, three rising bars: back from illness, lighter days, not yet full training.",
+//WATCH254
+            "Fixed \u{00B7} VoiceOver on iPhones before iOS 27: Send it to somebody\u{2026} and Ask the Coach in a session\u{2019}s More, and Take a photo and Choose from my photos under Add photo, could not be reached. The words showed and a tap worked. Now VoiceOver reaches them.",
+            "How this works \u{00B7} Signs in this app: updated for the pink band, the (i), the grey Not well and the removed faces. The pictures still show 2.52 (retaken after 31 December).",
+        ]),
         Release(version: "2.53 (143)", date: "24 December 2026", headline: "The watch marks your sessions, a kinder return after a break, iPhone Week, Month and Year", items: [
             "Recording \u{00B7} Marked by your watch: New. Before: only strength was ticked from Garmin. Now: a run, ride, swim or brick that matches your plan is marked done by itself, with time, distance and pulse.",
             "Recording \u{00B7} What counts: the same day and sport, at least 10 minutes and a third of the planned time. It looks back 35 days and never overwrites your own log, a missed session or one you set to not done.",
