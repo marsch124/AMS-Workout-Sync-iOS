@@ -21,7 +21,9 @@ struct GuideView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 14) {
+            // 2.58: not lazy. On iOS 26.2 the lazy stack drew an EMPTY page at the foot (basics gone, fold row gone);
+            // the basics were built in one go anyway. Only Everything else, once open, is lazy.
+            VStack(alignment: .leading, spacing: 14) {
                 // 2.37: the first line opens the course in the browser (no arrow: the course opens outside the app, as in Settings).
                 Button { UIApplication.shared.open(CourseLink.url) } label: {
                     Text("Course: learn it with a practice screen")
@@ -48,8 +50,10 @@ struct GuideView: View {
                 .font(.title3)
                 .accessibilityIdentifier("guide-everything-else")
                 if restOpen {
-                    ForEach(GuideContent.rest) { section in
-                        GuidePartView(section: section) { shown = $0 }
+                    LazyVStack(alignment: .leading, spacing: 14) {
+                        ForEach(GuideContent.rest) { section in
+                            GuidePartView(section: section) { shown = $0 }
+                        }
                     }
                 }
             }
