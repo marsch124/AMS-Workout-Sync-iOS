@@ -93,6 +93,7 @@
 		3F480C28B5AD9F0E7AC4376A /* PhonePlan253.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58AA515AC459B6E79EB7B713 /* PhonePlan253.swift */; };
 		3F4A850CB9C040D10607F889 /* Find253Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DCA4F6AD0C31DFE03A47CD /* Find253Settings.swift */; };
 		3F5FAA94C68722A4C67F5D30 /* guide-today-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A28C5E55F21779A874F48376 /* guide-today-night.jpg */; };
+		406D546B9CD5E9A3B090C528 /* Band255UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 931CA38BEEC943F875F7ABC1 /* Band255UITests.swift */; };
 		40A52DA3582E572D6BED63FF /* guide-ill-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 491F1F976B4BA18DF716CD50 /* guide-ill-day.jpg */; };
 		424184B6CE260A6F46486184 /* HeadFills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE74CF9DA40FD58546C066C /* HeadFills.swift */; };
 		42A8505A1244DB0F5869E5D7 /* Guide250UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 955A0DB6F5D3FAD781EEA22F /* Guide250UITests.swift */; };
@@ -515,6 +516,7 @@
 		90E7C3F09C67D051238AC768 /* SuggestionsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsSettingsView.swift; sourceTree = "<group>"; };
 		925726DFFC4F170E183130DF /* NotDone248UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotDone248UITests.swift; sourceTree = "<group>"; };
 		9264FFC724258AA3A8C3B8B5 /* guide-table-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-table-night.jpg"; sourceTree = "<group>"; };
+		931CA38BEEC943F875F7ABC1 /* Band255UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Band255UITests.swift; sourceTree = "<group>"; };
 		9322A1646D1ECEA8833A2D6C /* PlanChangesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanChangesView.swift; sourceTree = "<group>"; };
 		93A31CF69E05C65322CC0A03 /* Record253UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Record253UITests.swift; sourceTree = "<group>"; };
 		94330FB5692E564AA2B91591 /* ClaudeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUITests.swift; sourceTree = "<group>"; };
@@ -682,6 +684,7 @@
 			children = (
 				9B86E55B10FCCF54499FBECC /* AwayUITests.swift */,
 				8C893FD86441349F324645B9 /* Back253UITests.swift */,
+				931CA38BEEC943F875F7ABC1 /* Band255UITests.swift */,
 				636C2EEA9C94AE6D5D8AAC84 /* Body29GymUITests.swift */,
 				45B07C8CAA3448D16A80CF30 /* Body29HealthUITests.swift */,
 				4D6D04E4108EDA362A543F0D /* Body29LoadUITests.swift */,
@@ -1424,6 +1427,7 @@
 			files = (
 				11EB1E3C3078AD01F74A83AC /* AwayUITests.swift in Sources */,
 				AEF33D6E14014A20FFCFEB12 /* Back253UITests.swift in Sources */,
+				406D546B9CD5E9A3B090C528 /* Band255UITests.swift in Sources */,
 				D6D0DE725107E5B86F10D0FB /* Body29GymUITests.swift in Sources */,
 				3702A4225E4FCC7EADCA4E99 /* Body29HealthUITests.swift in Sources */,
 				AF56B73E5EE984647A8F32E3 /* Body29LoadUITests.swift in Sources */,
@@ -1741,7 +1745,7 @@
 			repositoryURL = "https://github.com/marsch124/AMS-Icons";
 			requirement = {
 				kind = revision;
-				revision = 2c5c095593a9d1367f745beabbfa69a02bd355c0;
+				revision = 7d451df4610d6139ed455a88172ec1512dcc2a37;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

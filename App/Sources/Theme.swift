@@ -185,6 +185,7 @@ struct Glyph: View {
         "icon-stretch": (.triStretch, 1.9),
         "icon-swim": (.triSwim, 1.9),
         "icon-sync": (.triSync, 1.9),
+        "icon-three-quarters": (.triThreeQuarters, 1.9),   // 2.55: step 4 of the way back
         "icon-today": (.triToday, 1.9),
         "icon-walk": (.triWalk, 1.9),
         "icon-yoga": (.triYoga, 1.9),

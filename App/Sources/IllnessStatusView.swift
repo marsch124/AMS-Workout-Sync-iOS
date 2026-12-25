@@ -574,18 +574,25 @@ struct IllnessStatusArea<Title: View>: View {
                 HStack(alignment: .center, spacing: 10) {
                     wayBackMark
                     VStack(alignment: .leading, spacing: 1) {
+                        // 2.55 (his ask, 25 Dec 2026): the title has the whole width; "Show steps" stands on the line below it.
+                        // Before, it stood beside all three lines and cut the title to "step 4 o\u{2026}".
                         Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                        Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.wayBack)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.wayBack)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.wayBack)
+                                .fixedSize()
+                        }
                         if let next = s.next {
                             /* 2.49.5: a step can last days; this says when the next one starts, by itself. */
                             Text(next).font(.caption).foregroundStyle(Theme.text.opacity(0.8))
-                                .fixedSize(horizontal: false, vertical: true)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("ill-next-step")
                         }
                     }
-                    Spacer(minLength: 2)
-                    Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.wayBack)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 steps(stairs, now: Theme.wayBack, ahead: Theme.wayBack)
                 if let hard = IllnessNow.hardNow(keeper) {

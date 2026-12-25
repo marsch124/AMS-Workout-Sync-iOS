@@ -67,14 +67,14 @@ struct ReturnLadderCard: View {
         return ""
     }
 
-    /* 2.44.1: one hand-drawn icon per step — rest, walk, breathe, run, climbing curve, plan. */
+    /* 2.44.1: one hand-drawn icon per step — rest, walk, breathe, run, three quarters of a round, plan. */
     static func icon(_ step: RBLadder) -> String {
         switch step {
         case .rest, .paused, .none: return "icon-rest"
         case .easyDays: return "icon-walk"
         case .cold: return "icon-breathing"
         case .week1: return "icon-run"
-        case .week2: return "icon-progress"
+        case .week2: return "icon-three-quarters"   // 2.55 (his yes): the rising bars mean the way back itself
         case .back, .outLong: return "icon-plan"
         }
     }

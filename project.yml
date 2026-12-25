@@ -22,7 +22,7 @@ packages:
   # The shared AMS icon hub: every mark this app draws comes from it (its own drawings live there as the tri… marks).
   AMSIcons:
     url: https://github.com/marsch124/AMS-Icons
-    revision: 2c5c095593a9d1367f745beabbfa69a02bd355c0
+    revision: 7d451df4610d6139ed455a88172ec1512dcc2a37
 targets:
   AMSWorkoutSync:
     type: application

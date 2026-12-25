@@ -541,8 +541,14 @@ struct WeekCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
                     Text("This week").font(.headline).foregroundStyle(Theme.text)
-                    Button(keyOpen ? "Hide bar key" : "Bar key") { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } }
-                        .font(.caption.weight(.semibold)).buttonStyle(.bordered).controlSize(.mini).tint(Theme.today)
+                    // 2.55 (his ask, 25 Dec 2026): an (i) like the one at the top of the page, in place of the words "Bar key"; filled while the key is open.
+                    Button { withAnimation(.easeInOut(duration: 0.15)) { keyOpen.toggle() } } label: {
+                        Image(systemName: keyOpen ? "info.circle.fill" : "info.circle").font(.title2).foregroundStyle(Theme.today)
+                            .frame(minWidth: 32, minHeight: 32).contentShape(Rectangle())
+                    }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(keyOpen ? "Hide bar key" : "Bar key")
+                        .accessibilityHint("What the bars and colours in this card mean")
                         .accessibilityIdentifier("week-key")
                     Spacer(minLength: 0)
                     if let extraButton { extraButton }
