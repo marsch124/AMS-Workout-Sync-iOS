@@ -1,23 +1,20 @@
 import XCTest
 
 /*
- * 2.55: the pink band's title is never cut (the arrow pill shares its row), and the week card's
- * bar key opens behind an (i). Invented data; found by identifier only.
+ * 2.55: the week card's bar key opens behind an (i). (2.56: the pink band is gone with the way back.)
+ * Invented data; found by identifier only.
  */
 final class Band255UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    func testBandTitleAndWeekKey() {
+    func testWeekKey() {
         let app = XCUIApplication()
         let plan = Bundle(for: Self.self).url(forResource: "plan", withExtension: "xlsx")!
         app.launchEnvironment = ["AMSWS_FILE": plan.path, "AMSWS_HOME": "app", "AMSWS_TODAY": "2026-09-16",
-                                 "AMSWS_RESET": "1", "AMSWS_LADDER": "week2"]
+                                 "AMSWS_RESET": "1"]
         app.launch()
-        let band = app.buttons["ill-status-band"]
-        XCTAssertTrue(band.waitForExistence(timeout: 15), "no way-back band")
-        band.tap()
-        keep(app, "steps")
-        band.tap()
+        XCTAssertTrue(app.buttons["tab-today"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["ill-status-band"].exists, "the way-back band is back")
         let key = app.buttons["week-key"]
         for _ in 0..<6 where !(key.exists && key.isHittable) { app.swipeUp() }
         XCTAssertEqual(key.label, "Bar key")

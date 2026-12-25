@@ -27,7 +27,7 @@ extension Color {
 }
 
 enum Theme {
-    static let bg = Color.dynamic(light: 0xf6f7f9, dark: 0x0e141b)
+    static let bg = Color.dynamic(light: 0xeceff3, dark: 0x0e141b)
     static let surface = Color.dynamic(light: 0xffffff, dark: 0x1b2530)
     static let surface2 = Color.dynamic(light: 0xeef1f5, dark: 0x25313e)
     static let text = Color.dynamic(light: 0x17212e, dark: 0xffffff)
@@ -45,7 +45,7 @@ enum Theme {
     static let plan = Color.dynamic(light: 0x1266C8, dark: 0x3B9EFF)
     static let progress = Color.dynamic(light: 0x7C3AED, dark: 0xC084FC)
     static let settings = Color.dynamic(light: 0x5A6B7B, dark: 0x94A3B8)
-    /* Body's own colour, raspberry: its heading, its head card and its tab; the Garmin row in Connections; and, since 2.54, the way back from illness (`wayBack`). No sport uses it. */
+    /* Body's own colour, raspberry: its heading, its head card and its tab; the Garmin row in Connections. No sport uses it. */
     static let body = Color.dynamic(light: 0xC21E6E, dark: 0xF472B6)
     /* 2.38: the Coach's own colour, indigo. */
     static let coach = Color.dynamic(light: 0x4338CA, dark: 0x8B93F8)
@@ -56,15 +56,7 @@ enum Theme {
     static let coachSurface = Color.dynamic(light: 0xFFFFFF, dark: 0x1F2042)
     /* 2.39: the "Not allowed:" line on a Coach card (the orange of Bad, one meaning: a rule says no). */
     static let coachWarning = Color.dynamic(light: 0xC2570A, dark: 0xFF9A3D)
-    /* 2.44: resting after illness, coral (one meaning: resting while ill). Ink for words on the pale card. */
-    /*
-     * 2.54 (his ask, 25 Dec 2026): the way back from illness has a colour of its own, not Today's green —
-     * "still not full training". His pick from the picture of 25 Dec: pink, the Body tab's colour.
-     * Words, lines and the outline take `wayBack`; what is filled and carries
-     * white (the round mark, the tab's mark) takes `wayBackFill`.
-     */
-    static var wayBack: Color { body }
-    static var wayBackFill: Color { bodyFill }
+    /* Coral: sick, training paused (one meaning). Ink for words on the pale card. */
     static let ill = Color.dynamic(light: 0xC4502A, dark: 0xD85A30)
     static let illInk = Color.dynamic(light: 0x993C1D, dark: 0xF5C4B3)
     static let illSurface = Color.dynamic(light: 0xFAECE7, dark: 0x4A2A24)
@@ -105,7 +97,7 @@ enum Theme {
         case "mobility": return 0x8650fe
         case "race": return 0xef4444
         case "rest": return 0x64748b
-        default: return 0x22d3ee
+        default: return 0x64748b   // 2.56: a sport the app does not know is the calm slate of rest (it was a teal)
         }
     }
 
@@ -126,7 +118,7 @@ enum Theme {
         let hex = sportHex(id)
         // At night the slate of rest, breathing and meditation is too dim to read
         // on the dark cards (2.8:1); it gets a lighter slate there, and only there.
-        let dark = Color(hex: id == "rest" ? 0xA3B1C2 : hex)
+        let dark = Color(hex: hex == 0x64748b ? 0xA3B1C2 : hex)
         let r = Double((hex >> 16) & 0xff) / 255 * 0.55
         let g = Double((hex >> 8) & 0xff) / 255 * 0.55
         let b = Double(hex & 0xff) / 255 * 0.55
@@ -325,6 +317,8 @@ enum Dates {
 extension Theme {
     static let week = plan
     static let season = Color.dynamic(light: 0xB45309, dark: 0xF59E0B)
+    /* 2.56: filled shapes in the Phases colour that carry white (the small arrow pill on Today): deep enough by night too. */
+    static let seasonFill = Color.dynamic(light: 0xB45309, dark: 0xC2570A)
     /* Today's column on the week board: a pale green that is a place, not a state. */
     static let todayColumn = Color.dynamic(light: 0xDDEFE6, dark: 0x0F3A30)
     /* A day column that is not today. */

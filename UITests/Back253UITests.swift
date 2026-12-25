@@ -1,8 +1,8 @@
 import XCTest
 
 /*
- * 2.53, lane "back": the Welcome back card and its page, the quiet line for passed sessions,
- * the break sheet, the ONE Not well sheet. Invented plan and invented state (AMSWS_BACK).
+ * 2.53, lane "back": the Welcome back card and its page, the break sheet.
+ * (2.56: the line for passed sessions is gone from Today; Not well is tested in Sick256UITests.) Invented plan and invented state (AMSWS_BACK).
  */
 final class Back253UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
@@ -38,30 +38,11 @@ final class Back253UITests: XCTestCase {
         reveal(week, in: app)
         XCTAssertTrue(week.label.hasPrefix("From today:"), "the week line still counts what was not done")
         XCTAssertFalse(any(app, "week-next").exists)
-        let line = any(app, "passed-line")
-        reveal(line, in: app)
-        XCTAssertEqual(line.label, "14 sessions passed while you were away. Nothing to do.")
-        XCTAssertTrue(app.buttons["passed-look"].exists, "no Look at them button")
+        // 2.56 (his ask): Today no longer says how many sessions passed.
+        XCTAssertFalse(any(app, "passed-line").exists, "the passed-sessions line is back on Today")
         XCTAssertFalse(any(app, "earlier-next").exists, "the cards of earlier days are back")
     }
 
-    /* A3: "Look at them" opens Sessions on its Missed list — also on a fresh start, when Sessions has not been shown yet. */
-    func testLookAtThemOpensTheMissedList() {
-        let app = launch()
-        let look = app.buttons["passed-look"]
-        XCTAssertTrue(app.buttons["tab-today"].waitForExistence(timeout: 15))
-        reveal(look, in: app)
-        XCTAssertTrue(look.exists && look.isHittable, "Today has no Look at them button for the sessions that passed without a mark")
-        look.tap()
-        let missed = app.buttons["sessions-filter-missed"]
-        XCTAssertTrue(missed.waitForExistence(timeout: 10), "Look at them did not open Sessions")
-        let chosen = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: missed)
-        XCTAssertEqual(XCTWaiter.wait(for: [chosen], timeout: 5), .completed,
-                       "Look at them opened Sessions, but not on its Missed list (Upcoming chosen: \(app.buttons["sessions-filter-upcoming"].isSelected))")
-        XCTAssertTrue(any(app, "sessions-session-2026-09-13-strength").waitForExistence(timeout: 5), "the Missed list does not show a session that passed")
-    }
-
-    /* The break sheet: kind, From, To, Cancel and Save. */
     func testTheBreakSheetHasCancelAndSave() {
         let app = launch(["AMSWS_BACK": "welcome"])
         XCTAssertTrue(app.buttons["back-gap-travel"].waitForExistence(timeout: 15))
@@ -95,16 +76,5 @@ final class Back253UITests: XCTestCase {
         app = launch(["AMSWS_BACK": "waiting"])
         XCTAssertTrue(any(app, "back-waiting-line").waitForExistence(timeout: 15), "no line saying why the lighter days wait")
         XCTAssertTrue(app.buttons["back-lighten-now"].exists)
-    }
-
-    /* ONE Not well button beside the title; its one sheet has Rest today, I am ill and When to see a doctor. */
-    func testOneNotWellButtonOneSheet() {
-        let app = launch(["AMSWS_NOTWELL": "1"])
-        XCTAssertTrue(app.buttons["not-well-rest"].waitForExistence(timeout: 15), "the sheet did not open")
-        XCTAssertTrue(app.buttons["ill-button"].exists && app.buttons["stop-sign"].exists)
-        app.buttons["ill-button"].tap()
-        XCTAssertTrue(any(app, "ill-since").waitForExistence(timeout: 5), "no Since when on the illness page")
-        app.buttons["ill-close"].tap()
-        XCTAssertTrue(app.buttons["ill-not-well"].waitForExistence(timeout: 5), "no Not well button beside the title")
     }
 }

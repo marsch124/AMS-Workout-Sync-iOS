@@ -11,85 +11,9 @@ final class BackPlan253Tests: XCTestCase {
 
     // MARK: A5 — a step moves on only after a session on it, or his own tap
 
-    func testAStepWaitsForASessionOrHisTap() {
-        let s = RuleBookSettings()
-        var h = RBHealthTaps(illSince: "2030-01-01", illness: .belowNeck, symptomFreeSince: "2030-01-10")
-        let easy = RuleBook.wayBack(h, s).first { $0.step == .easyDays }!
-        let length = RuleBook.daysBetween(easy.from, easy.to) + 1
-        let late = PlanView.addDays(easy.to, 3)
-        XCTAssertNotEqual(step(h, late), .easyDays, "by the calendar alone the step had passed")
-
-        // Nothing done on it: it waits.
-        h.done = RBDoneDays(days: [], asOf: late)
-        XCTAssertEqual(step(h, late), .easyDays)
-        XCTAssertEqual(RuleBook.waitingStep(h, s, today: late)?.step, .easyDays)
-
-        // His first session on it: the step lasts its own days from there, and no longer waits.
-        h.done = RBDoneDays(days: [late], asOf: late)
-        XCTAssertEqual(RuleBook.wayBack(h, s).first { $0.step == .easyDays }?.to, PlanView.addDays(late, length - 1))
-        XCTAssertNil(RuleBook.waitingStep(h, s, today: late))
-
-        // His own "Move on": the next step starts that day. A second tap changes nothing.
-        h.done = RBDoneDays(days: [], asOf: late)
-        let moved = RuleBook.moveOn(h, today: late, settings: s)
-        XCTAssertEqual(moved.movedOn, [late])
-        XCTAssertEqual(step(moved, late), .week1)
-        XCTAssertEqual(RuleBook.moveOn(moved, today: late, settings: s).movedOn, [late])
-
-        // A session inside the step's own days: by the calendar, as before.
-        h.done = RBDoneDays(days: [easy.from], asOf: late)
-        XCTAssertEqual(RuleBook.wayBack(h, s).first { $0.step == .easyDays }?.to, easy.to)
-        // The days he trained are not a tap: two sets of taps stay equal.
-        var plain = h; plain.done = nil
-        XCTAssertEqual(plain, h)
-    }
-
     // MARK: A5 — no test on a way back or in the first week after it
 
-    func testEveryTestGoesOnTheWayBackAndInTheFirstWeekAfter() throws {
-        // Week 1 back falls on the test week (week 5): swim, bike and run test all go.
-        var f = Fixture.standard()
-        f.health = RBHealthTaps(illSince: d(3, 0), illness: .belowNeck, symptomFreeSince: d(4, 2))
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(5, 0))).step, .week1)
-        let set = try XCTUnwrap(BackPlan253.due(f.input(d(5, 0)), facts: BackFacts253()))
-        XCTAssertEqual(set.kind, .illness)
-        XCTAssertEqual(set.key, "ill|week1|" + d(3, 0))
-        for title in ["TEST — threshold run", "TEST — swim time trial", "TEST — bike threshold"] {
-            XCTAssertTrue(set.moves.contains(.drop(session: f.id(5, title))), title)
-        }
-
-        // "Back on your plan" falls on the test week: the tests still go (before: a 30-minute all-out run test stood there).
-        var b = Fixture.standard()
-        b.health = RBHealthTaps(illSince: d(1, 0), illness: .belowNeck, symptomFreeSince: d(2, 2))
-        XCTAssertEqual(RuleBook.ladderStep(b.input(d(5, 0))).step, .back)
-        XCTAssertEqual(RuleBook.testFree(b.health, b.settings)?.to, d(5, 6))
-        let tests = try XCTUnwrap(BackPlan253.due(b.input(d(5, 0)), facts: BackFacts253()))
-        XCTAssertEqual(tests.kind, .tests)
-        XCTAssertEqual(Set(tests.moves.compactMap(BackPlan253.sessionOf)),
-                       Set(["TEST — threshold run", "TEST — swim time trial", "TEST — bike threshold"].map { b.id(5, $0) }))
-        XCTAssertTrue(tests.moves.allSatisfy { if case .drop = $0 { return true } else { return false } })
-        // A set every device already knows of is not made again.
-        XCTAssertNil(BackPlan253.due(b.input(d(5, 0)), facts: BackFacts253(), seen: [tests.key]))
-        // The Monday-swim limit no longer stands in the way of a way back.
-        XCTAssertNil(RuleBook.l9MondaySwim(LimitCase(input: b.input(d(5, 0)), trigger: .section5, moves: [], before: [], after: [])))
-        // With the app making the days lighter, the two way-back cards are not offered any more.
-        var input = f.input(d(5, 0)); input.backByItself = true
-        XCTAssertNotEqual(RuleBook.evaluate(input).fired, .section5)
-    }
-
     // MARK: A1b — "ill since" may be earlier; "well since" never on or before a Not well day
-
-    func testIllSinceAndWellSince() {
-        let s = RuleBookSettings()
-        let h = RuleBook.fallIll(RBHealthTaps(), kind: .aboveNeck, since: "2030-01-03", today: "2030-01-06", settings: s)
-        XCTAssertEqual(h.illSince, "2030-01-03")
-        // Never after today, never further back than the range.
-        XCTAssertEqual(RuleBook.fallIll(RBHealthTaps(), kind: .aboveNeck, since: "2030-02-01", today: "2030-01-06", settings: s).illSince, "2030-01-06")
-        XCTAssertEqual(RuleBook.earliestWellDay(h, notWellDays: [], today: "2030-01-10"), "2030-01-03")
-        XCTAssertEqual(RuleBook.earliestWellDay(h, notWellDays: ["2030-01-05", "2030-01-08"], today: "2030-01-10"), "2030-01-09")
-        XCTAssertEqual(RuleBook.wellDay("2030-01-04", h, notWellDays: ["2030-01-08"], today: "2030-01-10"), "2030-01-09")
-        XCTAssertNil(RuleBook.wellDay("2030-01-10", h, notWellDays: ["2030-01-10"], today: "2030-01-10"))
-    }
 
     // MARK: A1 — breaks, answers and "Move on" are the same on every device
 

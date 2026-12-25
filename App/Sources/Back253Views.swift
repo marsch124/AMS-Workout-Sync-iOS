@@ -105,7 +105,7 @@ struct WelcomeBackCard253: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
                 Glyph(name: "icon-plan", size: 24).foregroundStyle(Theme.today)
-                Text(BackPlan253.welcome(r, today: keeper.today, onWayBack: IllnessNow.status(keeper) != nil))
+                Text(BackPlan253.welcome(r, today: keeper.today))
                     .font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-welcome-line")
@@ -192,7 +192,7 @@ struct WelcomeBackCard253: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("back-tests-question")
             ForEach(offer.places, id: \.test) { p in
-                Text("\(ReturnLadder.dayWords(p.day)): \(p.title), in place of \(p.insteadTitle)")
+                Text("\(Breaks253.dayWords(p.day)): \(p.title), in place of \(p.insteadTitle)")
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -206,30 +206,6 @@ struct WelcomeBackCard253: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("back-tests")
-    }
-}
-
-/* One quiet line where the cards of earlier days used to be. */
-struct PassedLine253: View {
-    /* Sessions of the last days without a mark (when he was not away). */
-    let unmarked: Int
-    @ObservedObject private var keeper = SuggestionKeeper.shared
-
-    var body: some View {
-        let away = keeper.back.returned != nil
-        if let words = BackPlan253.passedLine(count: away ? keeper.back.passed : unmarked, away: away) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(words).font(.footnote).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("passed-line")
-                Button(BackPlan253.lookButton) { BackDoor253.shared.openMissed() }
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("passed-look")
-            }
-            .padding(.horizontal, 2)
-        }
     }
 }
 
@@ -320,7 +296,7 @@ struct BackPage253: View {
                 }
                 ForEach(days, id: \.key) { day, rows in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(ReturnLadder.dayWords(day)).font(.footnote.weight(.bold)).foregroundStyle(Theme.today)
+                        Text(Breaks253.dayWords(day)).font(.footnote.weight(.bold)).foregroundStyle(Theme.today)
                         ForEach(rows) { row in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 Text(row.title).font(.subheadline).foregroundStyle(Theme.text)
@@ -375,6 +351,7 @@ struct BreakRows253: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @State private var editing: EditedBreak253?
     @State private var removing: EditedBreak253?
+    @State private var sickPage: NotWellPage.Start?
 
     var body: some View {
         let all = keeper.enteredBreaks
@@ -385,7 +362,8 @@ struct BreakRows253: View {
                     Text(b.label(today: keeper.today)).font(.subheadline).foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Button("Change") { editing = EditedBreak253(b: b) }
+                    // 2.56: a sick break is changed on the Not well page (its last day may lie ahead; it stays a sick break).
+                    Button("Change") { if Sick256.isSick(b) { sickPage = .change(b) } else { editing = EditedBreak253(b: b) } }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("back-break-change")
@@ -407,6 +385,7 @@ struct BreakRows253: View {
             }
         }
         .sheet(item: $editing) { e in BreakEntrySheet253(old: e.b, from: e.b.from, to: e.b.to) }
+        .sheet(item: $sickPage) { NotWellPage(start: $0) }
         .confirmationDialog("Remove this break? Its days are counted again.",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
             Button("Remove", role: .destructive) {
@@ -418,7 +397,8 @@ struct BreakRows253: View {
     }
 }
 
-/* "Breaks": every break he entered, with Change and Remove, and below them the ones that come from Not well. */
+/* "Breaks": every break he entered and his sick days, with Change and Remove (a sick break's Change opens the Not well
+   page), and below them the illnesses an older version kept (words only). */
 struct BreaksPage253: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @Environment(\.dismiss) private var dismiss
@@ -428,8 +408,8 @@ struct BreaksPage253: View {
     static let ownHeading = "Breaks you entered"
     static let noneWords = "You have entered no break."
     static let footer = "The days of a break are named, not counted. Nothing in them is owed."
-    static let illHeading = "From Not well"
-    static let illWords = "These follow what you answered under Not well, the button beside the title on Today."
+    static let illHeading = "Illnesses from before version 2.56"
+    static let illWords = "Kept from an older version of the app. They cannot be changed here."
 
     var body: some View {
         NavigationStack {

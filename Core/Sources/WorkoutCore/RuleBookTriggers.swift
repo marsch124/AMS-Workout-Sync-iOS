@@ -188,9 +188,7 @@ extension RuleBook {
 
     static func t3BackAfterBreak(_ input: RuleBookInput) -> [Candidate]? {
         guard input.moment == .morning else { return nil }
-        if ladderStep(input).step != .none || input.health.illSince.map({ $0 <= input.today && input.health.symptomFreeSince == nil }) == true {
-            return nil
-        }
+        if ladderStep(input).step != .none { return nil }
         let today = input.today, yesterday = PlanView.addDays(today, -1)
 
         // Week 2 of the return ladder, seven days after a taken week 1.
@@ -198,9 +196,9 @@ extension RuleBook {
            !input.log.contains(where: { $0.trigger == .t3 && $0.key == w1.key && $0.step == 2 }) {
             let d = days(from: today, count: 7)
             return [Candidate(trigger: .t3, step: 2, key: w1.key, moves: ladderWeek2(input, days: d, tests: false),
-                              headline: "Next 7 days: three quarters of the minutes, one hard session", why: ladderText(.week2)),
+                              headline: "Next 7 days: three quarters of the minutes, one hard session", why: RuleBookWords.week2Text),
                     Candidate(trigger: .t3, step: 2, key: w1.key, moves: ladderWeek2(input, days: d, rowInstead: true, tests: false),
-                              headline: RuleBookWords.rowInstead, why: ladderText(.week2))]
+                              headline: RuleBookWords.rowInstead, why: RuleBookWords.week2Text)]
         }
 
         // The first morning after the break: yesterday something was done again.

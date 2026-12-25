@@ -5362,3 +5362,62 @@ What he said while he was led through 2.54 on his iPhone, step by step. Everythi
 
 ### Known limits in 2.55
 - How this works still shows older pictures; they are redone after 31 December.
+
+## New in 2.56 (146) — Not well asks only which days he is sick; a tidier Today (25 Dec 2026)
+
+His words after the guided try of 2.55: "You shall never ask what's wrong with me. Only ask which day I'm sick and when I'm back." His pick "Days only": when he is back the plan goes on in full. Everything in this section wins over older sections where they differ; every older section about kinds of illness, the steps back (the ladder, the pink band), Rest today, the Stop sign and "When to see a doctor" no longer applies.
+
+### Being sick is a break (`Sick256` in Core, `Sick256Views` in the app)
+- A sick stretch is a `TrainingBreak` of kind `.ill` with the id `sick|<first day>`, kept in `keep.breaks` (pause.json) like the breaks he enters himself, so it syncs through iCloud and shows on the Breaks page. The same id on two devices is one break; the later stamp stands.
+- The app never ends or shortens a sick break (`Breaks253.settled` skips `sick|…`, `Sick256.isSick`): only I am back, Change days or the last day he set. A session done on a sick day stays done and the card stays. An end made by a device still on 2.55 is undone at every refresh and meeting with iCloud (`Sick256.unended`): running again, `auto` + 1, `endedBy` kept so that 2.55 leaves it alone.
+- The word shown for the kind is **Sick** (before: Ill): on session cards of break days, in break labels ("Sick · 2–23 Dec"), in the Key.
+
+### The page Not well (`not-well` → `sick-page`)
+- Cancel in the bar (`sick-cancel`; Escape on the Mac). The one Save is the coral button at the foot (Return on the Mac).
+- **First sick day:** Today (chosen at first) · Yesterday · Pick a day (`sick-first-today`, `-yesterday`, `-pick`; a graphical picker `sick-first-date`, never after today).
+- **Last sick day:** Today · I don't know yet (chosen at first, his word) · Pick a day (`sick-last-today`, `-open`, `-pick`; picker `sick-last-date`, never before the first day, may lie in the future).
+- One line (`sick-line`): "No training on these days. Nothing counts as missed."
+- The coral button at the foot (`sick-save`, `Theme.ill`, white words) says what it does: "Save: sick today", "Save: sick from today", "Save: sick from yesterday", "Save: sick 24–26 Dec".
+- Nothing else is on the page: no kinds of illness, no symptoms, no Rest today, no When to see a doctor.
+- The grey Not well button stands on Today only and is hidden while a sick break runs; then Change days is the one door.
+
+### Today while he is sick (`sick-card`)
+- A card on `Theme.illSurface` with words in `Theme.illInk`: "Sick since Fri 25 Dec" (`sick-card-title`) and "Day N. [Last sick day: Sat 27 Dec. ]Training is paused. Nothing counts as missed." (`sick-card-line`).
+- Two equal buttons: **I am back** (`sick-back`, green `Theme.today`, white words) and **Change days** (`sick-change`, coral outline), shown only where the plan lives. Change days opens the page filled in; saving replaces every sick break that shares a day with the one opened. A failed write keeps the page open with "Could not save. Try again." (`sick-save-failed`; on the card `sick-card-failed`) and shows nothing that is not on disk.
+- A last sick day set ahead: the days up to it (60 at most) are drawn as paused, cards and week bars grey with the word Sick, and Tomorrow says "Sick: training is paused" (`Sick256.daysAhead`); no counted figure reads them.
+- On the Breaks page, Change on a `sick|…` row opens the Not well page; Remove is unchanged. The block of older illnesses is headed "Illnesses from before version 2.56".
+- Session cards of sick days look as on any break (grey, the word Sick, no Done). The week card and Tomorrow stay visible. The Today tab carries a small coral mark "Sick" (`sick-tab-mark`).
+- While sick: no suggestion cards (an open one is put away), no "still sore" question, no reminders, the phase line says "sick, training paused", and the Coach is told "sick, training paused; plan goes on in full when back".
+
+### I am back
+- The break ends yesterday; a break that began today is removed, so today is a training day again. `said["sickback|<today>"]` is stored and Today shows "Welcome back. Your plan goes on from today." (`sick-welcome-back`) for that day; also on the day after a last sick day he set himself. I am back ends every sick break that covers today. The mark is stamped 1 second after the tap; after every meeting with iCloud `Sick256.heldBack` ends each sick break covering that day whose stamp is older than the mark, and a Save or Change days made after it stands (it relies on the devices' clocks).
+- **After sick days nothing is ever made lighter.** `RuleBookInput.sickDays` stops `BackPlan253` (Welcome back with lighter days, and the question "What was it?") for days away that END in sick days: fewer than 4 days between his last sick day in them and their end (`Sick256.endsInSickDays`). Sick at the start of a long gap: Welcome back works as for any gap, and the days away then begin the day after the last sick day (`Return253.sickUntil`): their count, the span shown, the passed sessions and the lighter set are measured from there, so sick days add nothing.
+
+### Removed
+- `NotWellPlate`, Rest today, I am ill / `IllnessView` with the kinds of illness, The illness is back, Just not right yet, I said it too early, `StopSignView` ("When to see a doctor") and each of its doors (the Not well sheet, a session's More menu, "Open" on the paused line, the Niggles card's doctor line), the pink band `IllnessStatusView`, `ReturnLadderCard`, Core `ReturnLadder`, the Easy only tag, the illness suggestion card (rule book section 5), the card "Ill close to the race", Progress's row and pages "Your way back".
+- Still there: the Coach answers a medical question with "That is a question for a doctor." That is the Coach declining, not the removed page.
+- "Zones are old" now reads sick breaks of 14 days or more.
+
+### Old data and older devices (`Sick256.takeOver`, `Sick256.setsToTakeBack`)
+- Once iCloud has caught up (or is off for good), and at every meeting with iCloud, never from the local file alone, old illness taps are turned into a break once and cleared, with a stamp so that older devices take the clearing over. Still ill → a running break `sick|<first ill day>`. Already well → a closed break `ill|<day>` as the list showed it, ending yesterday at the latest. A Stop sign tap → nothing. No running break is made where a break already names the first ill day. A later "well" from an older device removes the open `sick|<same first day>` unless he changed it afterwards. While old still-ill taps wait to be taken over they read as a running sick break everywhere (`Sick256.waiting`): the coral card "Sick since <first ill day>", the rule book says sick. I am back, Change days or Save take them over on the spot. Only a break of kind Sick over the first ill day stops the take-over from making a running break; Travel or Other does not.
+- A way back that was running ends. Lighter days an older version made (`ill|…`, `tests|…`, and `away|…` whose days away ended in sick days) are undone from today on, through the existing Undo path: only with iCloud caught up, never a set he asked for himself (`said["asked|<set>"]`, written from 2.56 on), and said once on Today: "Your plan is back in full. The lighter days from before are taken back." (`sick-taken-back`). Old files still decode.
+- Limits: a device still on 2.55 or 2.34 can show its ladder and make lighter days until it is updated. Changes he took from an illness suggestion card before 2.53 are not undone.
+
+### Today, his graphical asks
+- **Morning numbers** (`MorningCard256`; `morning-garmin` when Garmin's numbers show, a tap opens the page; else `morning-line`): a white card under the title, above the sick card and the phase card. Equal columns HRV · Sleep · Pulse · Battery, the figure in title-3 bold, its name under it, the difference from his normal in brackets in its colour. With no normal yet one line "Your normal: in N days". Nothing is drawn without numbers. Before: one grey line under the session card. The weather line stays under the session card.
+- **Phase card:** the words "Phases ›" are a filled pill of 44 by 22 with a white chevron to the right, in the card's top right corner (`Theme.seasonFill`, by night `C2570A`); the heading is one line.
+- **Session cards** (`CardWords256.title / why / facts`): the sport is said once. A title that starts with the sport's own name and a colon loses it ("Mobility: hips…" → "Hips…"); a Why line that starts with the sport and a dash loses it. Stored titles are unchanged. The pills "30m" and "Easy" are one plain grey line "30m · Easy" (`session-facts`; the app's usual form, "1h 15m"), on every session card.
+- The (i) beside Today's title: title-2 → title-3; the tap area stays 32 by 32.
+- **This week:** "+ Extra workout" in subheadline, in the card's top right corner, less padding in the head.
+- `PassedLine253` ("N sessions passed while you were away") is gone from Today; the page "While you were away" keeps its own line.
+- `Theme.bg` by day `f6f7f9` → `eceff3`; by night unchanged.
+- `Theme.sportHex` for a sport the app does not know: teal `22d3ee` → slate `64748b` (the lighter slate by night).
+
+### Debug switches for pictures
+- New: `AMSWS_NOTWELL=1` (the page), `AMSWS_SICK=<day number>` (the card), `AMSWS_SICK=back` (the welcome line). Gone: `AMSWS_LADDER*`, `AMSWS_STOP`, `AMSWS_ILL`, `AMSWS_ILL_RACE`, `AMSWS_BACK=step`, `AMSWS_SUGGEST=ill`.
+
+### How it works
+- The parts "ill", "notwell", "waylength" and "illrace" are removed; "Not well" is rewritten and has no picture until the guide round after 31 December; Signs has the coral card and mark, the green I am back, the Welcome back line, the orange pill and the grey facts line, "Full-colour button: the main step on that screen; green everywhere, coral on the Not well page" and "Coral: you are sick".
+
+### Tests
+- `Core/Tests/WorkoutCoreTests/Sick256Tests.swift`, `CardWords256` tests; `UITests/Sick256UITests.swift` (Not well → Save → card → I am back). Removed with their features: WayBack243, IllnessFlow248, Ill249, IllnessGate253, CoachBreak253, Welcome255 tests.

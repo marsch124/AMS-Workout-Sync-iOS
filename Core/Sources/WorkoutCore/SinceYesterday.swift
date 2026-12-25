@@ -32,9 +32,6 @@ public enum SinceYesterday {
         public var ticks: [Tick] = []
         /* Every card the suggestions keep. */
         public var cards: [SuggestionEntry] = []
-        /* His illness taps and settings, for the steps of the way back. */
-        public var health = RBHealthTaps()
-        public var settings = RuleBookSettings()
         /* The plan's changes, and for those that arrived from another device the moment they arrived here. */
         public var changes: [PlanChange] = []
         public var arrived: [String: Date] = [:]
@@ -78,8 +75,6 @@ public enum SinceYesterday {
                             at: d.addingTimeInterval(86_399)))
         }
 
-        out += stepLines(health: input.health, settings: input.settings, after: sinceDay, through: today)
-
         for c in input.changes where !c.undone {
             guard let at = input.arrived[c.id], at > since else { continue }
             let what: String
@@ -96,42 +91,6 @@ public enum SinceYesterday {
         }
 
         return out.sorted { ($0.at, $0.id) > ($1.at, $1.id) }
-    }
-
-    /*
-     * The way back moves on by the calendar, with no tap: for each day after `after` up to `through`,
-     * the step that day against the day before. Only a step that ENDED by the calendar is said
-     * (a step that begins with his own tap — "I'm ill" — is his doing, not the app's).
-     */
-    static func stepLines(health: RBHealthTaps, settings: RuleBookSettings, after: String, through: String) -> [Line] {
-        guard health.illSince != nil, after < through else { return [] }
-        func step(_ day: String) -> RBLadder {
-            RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: day, weekCaps: [:], today: day,
-                                              health: health, settings: settings)).step
-        }
-        var out: [Line] = []
-        var day = PlanView.addDays(after, 1)
-        var before = step(after)
-        var guardCount = 0
-        while day <= through, guardCount < 60 {
-            let now = step(day)
-            if now != before, ReturnLadder.shown.contains(before), let at = parseDayKey(day) {
-                let was = ReturnLadder.title(before)
-                let text: String
-                if ReturnLadder.shown.contains(now) {
-                    text = "The way back: \u{201C}\(was)\u{201D} ended and \u{201C}\(ReturnLadder.title(now))\u{201D} began on \(TodayNext.dayWords(day))."
-                } else if before == .back {
-                    text = "The way back is finished since \(TodayNext.dayWords(day)); your plan runs as written."
-                } else {
-                    text = "The way back: \u{201C}\(was)\u{201D} ended on \(TodayNext.dayWords(day))."
-                }
-                out.append(Line(id: "step|" + day, text: text, at: at))
-            }
-            before = now
-            day = PlanView.addDays(day, 1)
-            guardCount += 1
-        }
-        return out
     }
 
     /* What the card shows: the first six, and "and 3 more" when there are more. */

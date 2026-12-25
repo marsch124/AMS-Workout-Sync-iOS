@@ -222,7 +222,6 @@ public enum CoachChange {
 
     /* 2.53: why a card that is more than rest is refused while he rests / while the Stop sign is on (after "Not allowed: "). */
     public static let restingWords = "while you rest, a card can only turn sessions into rest."
-    public static let pausedWords = "while the Stop sign is on, a card can only turn sessions into rest."
 
     /* The first reason the moves may not be applied, in plain words; nil when they may. */
     public static func problem(_ moves: [Move], input: RuleBookInput) -> String? {
@@ -242,17 +241,7 @@ public enum CoachChange {
             if b.day < input.today || a.day < input.today { return "nothing before today can change." }
             if b.status == .done || b.status == .missed { return "a done or missed session cannot be changed." }
         }
-        // 2.48: on the way back after illness (and while ill) the Coach may make things lighter, never longer, harder or more.
         let step = RuleBook.ladderStep(input).step
-        if [.rest, .easyDays, .cold, .week1, .week2, .paused, .outLong].contains(step) {
-            for m in moves {
-                switch m {
-                case .lengthen, .setIntensity, .addSession:
-                    return "nothing gets longer, harder or added while you are ill, paused or on the way back."
-                default: break
-                }
-            }
-        }
         // A new session only inside a plan week that has a minute limit, and never in an easy, race or wrap-up week.
         for case .addSession(_, let day, _, _) in moves {
             let w = input.week(of: day)
@@ -267,11 +256,10 @@ public enum CoachChange {
         for case .lengthen(let id, let n) in moves where (old[id]?.plannedMin ?? Int.max) >= n {
             return "longer must mean more minutes than planned."
         }
-        // 2.53: while he rests (or the Stop sign is on) a card may turn sessions INTO rest, and nothing else.
-        // Such a card is judged as the illness steps' own cards are: L10 ("rest until …") and the Monday-swim
-        // rule do not stand in the way of resting; a simulation, the race and race week stay protected.
-        let resting = step == .rest || step == .paused
-        if resting, !restOnly(moves) { return step == .paused ? pausedWords : restingWords }
+        // While he is sick a card may turn sessions INTO rest, and nothing else. Such a card is not stopped by
+        // L10 ("you are sick") or the Monday-swim rule; a simulation, the race and race week stay protected.
+        let resting = step != .none
+        if resting, !restOnly(moves) { return restingWords }
         let failures = RuleBook.limitFailures(moves, trigger: resting ? .section5 : .t1, input: input)
             .filter { $0.limit != .l11 && $0.limit != .l12 && $0.limit != .l7 && !(resting && ($0.limit == .l10 || $0.limit == .l9)) }
         if let f = failures.first { return f.reason.prefix(1).lowercased() + f.reason.dropFirst() }

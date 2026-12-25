@@ -20,13 +20,12 @@ struct SessionView: View {
     /* 2.50 (T7): what the More menu opens. */
     @State private var moreSheet: MoreSheet?
     @State private var poolOpen = false
-    @State private var notWell: NotWellPill.Page?
     @State private var favouriteFull = false
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var coachClient = ClaudeClient.shared
     /* Round 28 safety: the Space key on "Done" only while no sheet, alert or dialog of this page is up. */
     private var spaceLogs: Bool { door.isQuiet && !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil
-        && moreSheet == nil && !poolOpen && notWell == nil }
+        && moreSheet == nil && !poolOpen }
     @ObservedObject private var neighbours = Neighbours.shared
     /* 2.53: this page's Change sheet, and whether its Key is open. */
     @StateObject private var door = PageDoor253()
@@ -57,8 +56,6 @@ struct SessionView: View {
                     // 2.50 (T7): "Change" moved into More, with the page's other actions.
                     Text(w.title).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
                         .accessibilityIdentifier("session-title")
-                    // 2.49: on an easy-only step of the way back, what easy means and when to stop.
-                    EasyMeansLines(workout: w)
                     // 2.50 (T15): ONE "Why:" line — the plan's own purpose joined with the app's reason.
                     SessionWhyLine(workout: w, purpose: Self.purposeText(w))
                     if favouriteFull {
@@ -303,7 +300,6 @@ struct SessionView: View {
                     if w.state == .done, w.discipline.id != "rest" { SessionNotesBlock(workout: w, mapping: mapping).id("notes-block") }
                     if w.state == .done, w.discipline.id != "rest" { DoneSessionGarmin(workout: w, mapping: mapping) }
                     PhotoStrip(owner: PhotoOwner(w))
-                    // 2.50 (T7): "Not well?" is in More; the step of the way back stays shown here.
                     SessionLadderLabel(showsState: w.dayKey >= store.today)
                     Color.clear.frame(height: 1).id("page-end")
                 }
@@ -330,7 +326,6 @@ struct SessionView: View {
                 PoolCardView(title: w.title, set: w.swimSet, close: { poolOpen = false })
             }
         }
-        .notWellSheet($notWell)
         .confirmationDialog("Send it to somebody", isPresented: $sharing, titleVisibility: .visible) {
             if let w = store.workout(key), let mapping = store.mapping {
                 if w.state == .done {
@@ -523,10 +518,6 @@ struct SessionView: View {
                 }
                 .accessibilityIdentifier("session-ask-coach")
             }
-        }
-        Section {
-            Button(NotWellWords.door) { notWell = .plate }
-                .accessibilityIdentifier("not-well")
         }
         if store.canLog, sport != "rest", w.state == .done {
             Section {
@@ -728,14 +719,14 @@ struct AskCoachButton: View {
     }
 }
 
-/* 2.50 (T7): the step of the way back, as the stop-sign row showed it; "Not well?" itself is in More. */
+/* On a session of today or later while he is sick: one line saying training is paused (2.56: Not well itself is on Today only). */
 struct SessionLadderLabel: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     var showsState = false
 
     var body: some View {
-        if showsState, let label = LadderLine.label(keeper.ladder.step) {
-            Text(label).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+        if showsState, keeper.sick != nil {
+            Text(RuleBookWords.sickWords).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
                 .accessibilityIdentifier("session-ladder")
         }
     }

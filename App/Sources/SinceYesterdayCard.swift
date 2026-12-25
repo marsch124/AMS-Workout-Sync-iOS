@@ -99,8 +99,6 @@ struct SinceYesterdayCard: View {
         }
         if suggestions.readable {
             input.cards = suggestions.keep.entries
-            input.health = suggestions.keep.health
-            input.settings = suggestions.keep.settings
         }
         input.checkins = coach.chat.filter(\.isCheckin).map(\.at)
         return input
@@ -113,7 +111,6 @@ struct SinceYesterdayCard: View {
             let t = Date()
             let texts = ["Marked from Garmin: Tue run, 45m.", "Marked from Workout Companion: Tue strength, 30m.",
                          "A suggestion closed without your answer, so your plan stayed as it was: Thu run: 40 \u{2192} 30 min, easy.",
-                         "The way back: \u{201C}Two easy days\u{201D} ended and \u{201C}Half and all easy\u{201D} began on Wed 16 Sep.",
                          "Your plan was changed on another device: Fri swim: 45 min \u{2192} 30 min.",
                          "The Coach wrote your Sunday check-in; it is in Coach.",
                          "Marked from Magic Morning: Mon mobility, 15m.", "Marked from Garmin: Mon bike, 1h."]

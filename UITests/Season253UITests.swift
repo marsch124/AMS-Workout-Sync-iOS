@@ -47,7 +47,7 @@ final class Season253UITests: XCTestCase {
         let line = app.buttons["today-phase-line"]
         XCTAssertTrue(line.waitForExistence(timeout: 20))
         XCTAssertFalse(line.label.contains("easy week"), "the line says easy week over a rest: \(line.label)")
-        XCTAssertTrue(line.label.contains("resting while ill"))
+        XCTAssertTrue(line.label.contains("sick, training paused"), line.label)
     }
 
     /* E3: the recap card on Today, and every week under "Your weeks". */

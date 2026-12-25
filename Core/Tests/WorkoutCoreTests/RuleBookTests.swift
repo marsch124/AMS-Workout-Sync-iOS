@@ -164,8 +164,7 @@ final class RuleBookTests: XCTestCase {
         XCTAssertNil(RuleBook.l13Words([RuleBookWords.footer, RuleBookWords.whyPoorMornings, "It fits the week"]))
         let every = [RuleBookWords.whyHardSessions, RuleBookWords.whyStillTired, RuleBookWords.whyTiredOverWeek,
                      RuleBookWords.whyTwoTiredWeeks, RuleBookWords.whyMissedKey, RuleBookWords.whyBackLong,
-                     RuleBookWords.whyHurts, RuleBookWords.whyBackToBack, RuleBookWords.stopSignDoctor]
-            + [RBLadder.rest, .easyDays, .cold, .week1, .week2, .back, .outLong].map(RuleBookWords.ladderText)
+                     RuleBookWords.whyHurts, RuleBookWords.whyBackToBack, RuleBookWords.sickWords, Sick256.pageLine, Sick256.welcomeBack]
         XCTAssertNil(RuleBook.l13Words(every))
     }
 

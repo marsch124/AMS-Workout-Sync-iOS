@@ -49,16 +49,15 @@ final class Today250UITests: XCTestCase {
 
     /* 2.50.1: no row for one button — Done inside the session card, Not well on the title row, Extra workout in the week card's title row. */
     func testButtonsSitInTheirCards() {
-        let app = launch(["AMSWS_FAKE_DONE": "1", "AMSWS_FEEL": "4", "AMSWS_LADDER": "2"])
+        let app = launch(["AMSWS_FAKE_DONE": "1", "AMSWS_FEEL": "4"])
         let session = app.buttons["today-session-2026-09-16-run"]
         XCTAssertTrue(session.waitForExistence(timeout: 15), "no session card for today")
         let done = app.buttons["today-done-2026-09-16-run"]
         XCTAssertTrue(done.exists, "today's session has no Done button")
         XCTAssertLessThan(done.frame.maxY, session.frame.maxY + 1, "Done is not inside the session card")
-        let band = any(app, "ill-status-band")
-        let notWell = app.buttons["ill-not-well"]
-        XCTAssertTrue(band.exists && notWell.exists, "no way-back band or no Not well button")
-        XCTAssertLessThan(notWell.frame.maxY, band.frame.minY + 1, "Not well is not above the band, on the title row")
+        let notWell = app.buttons["not-well"]
+        XCTAssertTrue(notWell.exists, "no Not well button")
+        XCTAssertLessThan(notWell.frame.maxY, session.frame.minY + 1, "Not well is not on the title row, above the session")
         let week = any(app, "week-line")
         reveal(week, in: app)
         let extra = app.buttons["today-add-extra"]

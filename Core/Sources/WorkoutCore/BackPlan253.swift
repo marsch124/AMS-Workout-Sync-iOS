@@ -6,9 +6,10 @@ import Foundation
  * His picks (24 Dec 2026): "A Welcome back card", "One line with a button",
  * "By itself, with Undo", "Tests offered again".
  *
- * When he comes back after four days or more with nothing recorded, or walks
- * the way back after an illness, the app makes the next days lighter BY
- * ITSELF. Every such change is ONE set:
+ * When he comes back after four days or more with nothing recorded, the app
+ * makes the next days lighter BY ITSELF. Every such change is ONE set:
+ * (2.56: never after days he was SICK — a gap that holds a sick day gets no
+ * card and no lighter days; when he is back the plan goes on in full.)
  *
  *   - written through the plan's own change list (SuggestionApply.take), so it
  *     travels to every device with the plan and one Undo takes it back;
@@ -32,10 +33,16 @@ public struct Return253: Equatable, Sendable {
     /* The days with nothing recorded, and the last of them. */
     public var gapDays: Int
     public var gapTo: String
-    public var gapFrom: String { PlanView.addDays(lastBefore, 1) }
+    /*
+     * 2.56: his last sick day inside these days, when there is one. Sick days are not "days away": the
+     * days away then begin the day after it, and `gapDays` counts from there (BackPlan253.returned).
+     */
+    public var sickUntil: String?
+    public var gapFrom: String { PlanView.addDays(sickUntil ?? lastBefore, 1) }
 
-    public init(lastBefore: String, firstBack: String?, gapDays: Int, gapTo: String) {
+    public init(lastBefore: String, firstBack: String?, gapDays: Int, gapTo: String, sickUntil: String? = nil) {
         self.lastBefore = lastBefore; self.firstBack = firstBack; self.gapDays = gapDays; self.gapTo = gapTo
+        self.sickUntil = sickUntil
     }
 
     /* "Today is day 1": the days count from his first session back. */
@@ -46,7 +53,7 @@ public struct Return253: Equatable, Sendable {
 
 /* One set of lighter days, ready to be written into the plan. */
 public struct BackSet253: Equatable, Sendable {
-    public enum Kind: String, Sendable { case away, illness, tests }
+    public enum Kind: String, Sendable { case away }
     public var kind: Kind
     /* The set's name: the same on every device for the same break and step. */
     public var key: String
@@ -160,7 +167,6 @@ public enum BackPlan253 {
     public static let passedHeading = "What passed"
     public static let seeButton = "See the lighter days"
     public static let lookButton = "Look at them"
-    public static let moveOnButton = "Move on"
     public static let waitingForICloud = "The lighter days follow when iCloud and your watch have caught up."
     /* Fix round: the look at Garmin ended without an answer (no internet, or its key was refused). */
     public static let garminSilent = "Garmin did not answer. The app cannot yet see what you trained while away."
@@ -182,21 +188,13 @@ public enum BackPlan253 {
     public static func sunday(of day: String) -> String { PlanView.addDays(day, 6 - RuleBook.weekday(day)) }
 
     /* "Welcome back. Last session: Wed 16 Dec. Today is day 1." */
-    /* 2.55 (his yes, 25 Dec 2026): while a way back after illness runs, its band already counts the days ("day 3 of 7"),
-       so this card names no day number of its own. */
-    public static func welcome(_ r: Return253, today: String, onWayBack: Bool = false) -> String {
-        if onWayBack {
-            if r.firstBack == nil { return "Welcome back. Last session: \(ReturnLadder.dayWords(r.lastBefore))." }
-            let n = r.sessionAfterDays(today: today)
-            if r.firstBack == today { return "Welcome back. First session in \(n) days: done today." }
-            return "Welcome back. Your first session in \(n) days was on \(ReturnLadder.dayWords(r.firstBack ?? today))."
-        }
+    public static func welcome(_ r: Return253, today: String) -> String {
         if r.firstBack == nil {
-            return "Welcome back. Last session: \(ReturnLadder.dayWords(r.lastBefore)). Today is day 1."
+            return "Welcome back. Last session: \(Breaks253.dayWords(r.lastBefore)). Today is day 1."
         }
         let n = r.sessionAfterDays(today: today)
         if r.firstBack == today { return "Day 1 done. First session in \(n) days." }
-        return "Day \(r.day(today: today)) back. Your first session in \(n) days was on \(ReturnLadder.dayWords(r.firstBack ?? today))."
+        return "Day \(r.day(today: today)) back. Your first session in \(n) days was on \(Breaks253.dayWords(r.firstBack ?? today))."
     }
 
     /* "From today: 6 sessions · 4h 03m" — the week line after a break or on a way back: it counts forward, never what was not done. */
@@ -225,11 +223,6 @@ public enum BackPlan253 {
         if kept == 0 { return undoneLine }
         let k = kept == 1 ? "1 session you changed since stays as it is." : "\(kept) sessions you changed since stay as they are."
         return undone == 0 ? k : "The lighter days are taken back. \(k)"
-    }
-
-    /* A step of the way back that waits for his first session on it. */
-    public static func waitingLine(_ state: RBLadderState) -> String {
-        "This step waits for your first session on it. Nothing is lost by waiting."
     }
 
     // MARK: is he back?
@@ -280,7 +273,18 @@ public enum BackPlan253 {
 
     /* As above, and only when the plan had sessions in those days (no plan then: he was not away from anything). */
     public static func returned(_ input: RuleBookInput) -> Return253? {
-        guard let r = returned(done: doneDays(input), today: input.today), !passed(r, input).isEmpty else { return nil }
+        guard var r = returned(done: doneDays(input), today: input.today), !passed(r, input).isEmpty else { return nil }
+        // 2.56: after sick days the plan goes on in full — no Welcome back, nothing lighter. Only where the
+        // sick days reach the end of the days away (Sick256.endsInSickDays); sick at the start of three weeks
+        // away is a gap like any other.
+        if Sick256.endsInSickDays(from: r.gapFrom, to: r.gapTo, sickDays: input.sickDays) { return nil }
+        // Sick days earlier in the gap add nothing to it: the days away begin the day after the last of them —
+        // so does their count, what is shown, and how much lighter the days become.
+        if let last = input.sickDays.filter({ $0 >= r.gapFrom && $0 <= r.gapTo }).max() {
+            r.sickUntil = last
+            r.gapDays = RuleBook.daysBetween(last, r.gapTo)
+            if passed(r, input).isEmpty { return nil }
+        }
         return r
     }
 
@@ -332,28 +336,11 @@ public enum BackPlan253 {
      * so a set is not made twice while the plan itself is still on its way.
      */
     public static func due(_ input: RuleBookInput, facts: BackFacts253, seen: Set<String> = []) -> BackSet253? {
-        let state = RuleBook.ladderStep(input)
-        let set: BackSet253?
-        switch state.step {
-        case .paused, .rest, .outLong: return nil
-        case .cold: set = illnessSet(state, input, facts)
-        case .easyDays, .week1, .week2:
-            // Fix round (finding 3): after four days or more with nothing done, the days-away set comes FIRST on
-            // every step he trains on (half length, all easy, one session a day at first). The step's own set
-            // follows on the next look, for the sessions the first one has not made lighter.
-            if let away = awaySet(input, facts), !away.moves.isEmpty, !facts.applied.contains(away.key), !seen.contains(away.key) {
-                set = away
-            } else {
-                set = illnessSet(state, input, facts)
-            }
-        case .none, .back: set = awaySet(input, facts) ?? testsSet(input, facts)
-        }
-        guard let set, !facts.applied.contains(set.key), !seen.contains(set.key) else { return nil }
+        // 2.56: never while he is sick; the only set left is the one after days away.
+        guard RuleBook.ladderStep(input).step == .none else { return nil }
+        guard let set = awaySet(input, facts), !facts.applied.contains(set.key), !seen.contains(set.key) else { return nil }
         return set
     }
-
-    /* The name his Undo is kept under for an illness: later steps of it are then not made lighter by themselves. */
-    public static func stopKey(_ h: RBHealthTaps) -> String? { h.illSince.map { "stop|" + $0 } }
 
     /* Open tests from `from` to `to`: dropped (swim, bike or run — no test on a way back or in the first week after). */
     static func testDrops(_ input: RuleBookInput, from: String, to: String) -> [Move] {
@@ -398,56 +385,9 @@ public enum BackPlan253 {
             return !(sessionOf(m).map(dropped.contains) ?? false)
         }
         guard !moves.isEmpty || !kept.isEmpty else { return BackSet253(kind: kind, key: key, moves: [], title: title, why: why, from: from, to: to, kept: []) }
-        // The rule book's limits still judge (as for a way-back card).
+        // The rule book's limits still judge (as they judged the old way-back cards).
         if !moves.isEmpty, !RuleBook.limitFailures(moves, trigger: .section5, input: input).isEmpty { return nil }
         return BackSet253(kind: kind, key: key, moves: moves, title: title, why: why, from: from, to: to, kept: kept)
-    }
-
-    /* The way back after an illness: what used to be offered as a card at each step is now made. */
-    static func illnessSet(_ state: RBLadderState, _ input: RuleBookInput, _ facts: BackFacts253) -> BackSet253? {
-        guard let cardKey = RuleBook.ladderCardKey(state, input.health, today: input.today) else { return nil }
-        // A card of 2.52 he already answered for this very step: his answer stands.
-        if input.log.contains(where: { $0.trigger == .section5 && $0.key == cardKey && $0.answer != nil }) { return nil }
-        var at: [String: Int] = RuleBook.lightened(input)
-        for id in facts.lightened { at[id] = 0 }
-        let today = input.today
-        func dayWord(_ n: Int) -> String { n == 1 ? "day" : "days" }
-        let d: [String], moves: [Move], title: String
-        switch state.step {
-        case .easyDays:
-            d = RuleBook.days(from: today, count: RuleBook.daysBetween(today, state.to) + 1)
-            moves = RuleBook.ladderEasy(input, days: d, percent: 50, dropKeys: true, at: at)
-            title = "Next \(d.count) \(dayWord(d.count)): easy, and half the minutes"
-        case .cold:
-            d = RuleBook.days(from: today, count: 7)
-            moves = RuleBook.ladderEasy(input, days: d, percent: 70, dropKeys: true, at: at)
-            title = "Next 7 days: easy and shorter, no hard sessions"
-        case .week1:
-            d = RuleBook.days(from: today, count: min(7, RuleBook.daysBetween(today, state.to) + 1))
-            moves = RuleBook.ladderWeek1(input, days: d, at: at)
-            title = "Next \(d.count) \(dayWord(d.count)): half the minutes, all easy"
-        case .week2:
-            d = RuleBook.days(from: today, count: min(7, RuleBook.daysBetween(today, state.to) + 1))
-            moves = RuleBook.ladderWeek2(input, days: d, at: at)
-            title = "Next \(d.count) \(dayWord(d.count)): three quarters of the minutes, one hard session"
-        default:
-            return nil
-        }
-        let free = RuleBook.testFree(input.health, input.settings)?.to ?? ""
-        let until = max(d.last ?? today, free)
-        return finish(kind: .illness, key: "ill|" + cardKey, moves: moves, tests: testDrops(input, from: today, to: until),
-                      title: title, why: RuleBookWords.ladderText(state.step), from: today, to: d.last ?? today, input: input, facts: facts)
-    }
-
-    /* Back on the plan after an illness: only the tests of the first week go. */
-    static func testsSet(_ input: RuleBookInput, _ facts: BackFacts253) -> BackSet253? {
-        guard let free = RuleBook.testFree(input.health, input.settings), !free.to.isEmpty, input.today <= free.to,
-              let ill = input.health.illSince else { return nil }
-        let tests = testDrops(input, from: input.today, to: free.to)
-        guard !tests.isEmpty else { return nil }
-        return finish(kind: .tests, key: "tests|\(ill)|\(free.to)", moves: [], tests: tests,
-                      title: "No test in your first week back", why: "A test is an all-out effort. It waits until you are back on your plan for a week.",
-                      from: input.today, to: free.to, input: input, facts: facts)
     }
 
     /* How many days the lighter time lasts, and how many of them have one session a day. */
@@ -481,31 +421,16 @@ public enum BackPlan253 {
         // Each day's treatment, most careful first: half and all easy with main sessions and bricks resting (3),
         // half and easy (2), three quarters with one hard session (1), easy at full length (0).
         let half = away < 7 ? 2 : (w.days + 1) / 2
-        // Fix round (finding 3): on a way back after an illness a day is never treated less carefully than the
-        // step it lies on. Without an illness there are no steps and the days read exactly as before.
-        let steps = RuleBook.wayBack(input.health, input.settings)
         var care: [Int: [String]] = [:]
-        var floored = false
         for (i, day) in all.enumerated() {
-            let own = away < 7 ? (i < 2 ? 2 : 0) : (i < half ? 3 : 1)
-            let floor: Int
-            switch steps.first(where: { day >= $0.from && day <= $0.to })?.step {
-            case .week1?: floor = 3
-            case .easyDays?: floor = 2
-            case .week2?: floor = 1
-            default: floor = 0
-            }
-            if floor > own { floored = true }
-            care[max(own, floor), default: []].append(day)
+            care[away < 7 ? (i < 2 ? 2 : 0) : (i < half ? 3 : 1), default: []].append(day)
         }
         var moves: [Move] = RuleBook.ladderWeek1(input, days: care[3] ?? [], at: at)
             + RuleBook.ladderEasy(input, days: care[2] ?? [], percent: 50, dropKeys: true, at: at)
             + RuleBook.ladderWeek2(input, days: care[1] ?? [], at: at)
             + RuleBook.ladderEasy(input, days: care[0] ?? [], percent: 100, dropKeys: false, at: at)
         let why: String
-        if floored {
-            why = "Half length and all easy while your way back says so, then lighter to the end of the \(w.days) days. One session a day for the first \(w.oneADay) days. No test."
-        } else if away < 7 {
+        if away < 7 {
             why = "Two easy days at half length, then easy to the end of the \(w.days) days. One session a day at first. No test."
         } else {
             why = "\(half) days at half length and all easy, then \(w.days - half) days at three quarters. One session a day for the first \(w.oneADay) days. No test."
@@ -597,7 +522,7 @@ public enum BackPlan253 {
     /* The last day of a days-away set made on `madeOn`: that day plus the length it was scaled to then. */
     static func lastDay(madeOn: String, _ r: Return253) -> String {
         let until = min(madeOn, r.firstBack ?? madeOn)
-        let away = max(RuleBook.daysBetween(r.lastBefore, until) - 1, 0)
+        let away = max(RuleBook.daysBetween(r.gapFrom, until), 0)
         return PlanView.addDays(madeOn, window(away: away).days - 1)
     }
 
@@ -717,8 +642,7 @@ public enum BackPlan253 {
     public static func testsAgain(_ input: RuleBookInput, dropped tests: [DroppedTest253], lighterUntil: String,
                                   seen: Set<String> = []) -> TestsAgain253? {
         let today = input.today
-        var end = lighterUntil
-        if let free = RuleBook.testFree(input.health, input.settings)?.to { end = max(end, free) }
+        let end = lighterUntil
         guard !tests.isEmpty, !end.isEmpty, RuleBook.daysBetween(end, today) < 60 else { return nil }
         let key = testsAgainSet + (tests.map(\.day).min() ?? "")
         if seen.contains(key) { return nil }

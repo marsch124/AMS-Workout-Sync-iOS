@@ -20,7 +20,7 @@ struct YearView: View {
     /* The days of his named breaks; the lead wires the real list (BreakDays253). */
     var breakDays: Set<String> = []
     /* The break's word in the key. */
-    var breakWord = "Ill"
+    var breakWord = "Sick"
     /* The iPhone: two months abreast. */
     var narrow = false
     let openMonth: (String) -> Void

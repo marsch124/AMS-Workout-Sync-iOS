@@ -64,19 +64,4 @@ final class TodayRound28Tests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(sums.first { $0.sport == "bike" }).hours.done, 0, accuracy: 1)
     }
 
-    /* Fever: rest, two easy days, week 1, week 2, back — the rule book's own steps, with the step he is on. */
-    func testReturnStairsAreTheRuleBooksSteps() {
-        var h = RBHealthTaps(illSince: "2026-11-01", illness: .belowNeck, symptomFreeSince: "2026-11-05")
-        let s = ReturnLadder.stairs(health: h, settings: RuleBookSettings(), today: "2026-11-10")
-        XCTAssertEqual(s.map(\.step), [.rest, .easyDays, .week1, .week2, .back])
-        XCTAssertEqual(s.map(\.state), [.done, .done, .current, .ahead, .ahead])
-        XCTAssertEqual(s[2].from, "2026-11-10")
-        // Still ill: only the current stair has a start; the ones ahead have lengths, no dates.
-        h.symptomFreeSince = nil
-        let open = ReturnLadder.stairs(health: h, settings: RuleBookSettings(), today: "2026-11-03")
-        XCTAssertEqual(open.first?.state, .current)
-        XCTAssertEqual(open.first?.to, "")
-        XCTAssertEqual(open.last?.from, "")
-        XCTAssertTrue(ReturnLadder.stairs(health: RBHealthTaps(), settings: RuleBookSettings(), today: "2026-11-03").isEmpty)
-    }
 }

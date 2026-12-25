@@ -13,13 +13,15 @@ import WorkoutCore
 struct KeyButton253: View {
     let page: KeyPage
     var tint: Color = Theme.today
+    /* 2.56 (his ask): Today's (i) a little smaller; the room to tap stays the same. */
+    var small = false
     @State private var open = false
     @Environment(\.pageDoor253) private var door
 
     var body: some View {
         // 2.54 (his ask, 25 Dec 2026): an (i) in place of the word "Key"; VoiceOver still says Key.
         Button { open = true } label: {
-            Image(systemName: "info.circle").font(.title2).foregroundStyle(tint)
+            Image(systemName: "info.circle").font(small ? .title3 : .title2).foregroundStyle(tint)
                 .frame(minWidth: 32, minHeight: 32).contentShape(Rectangle())
         }
             .buttonStyle(.plain)
@@ -172,12 +174,8 @@ struct KeyDrawing253: View {
             }
         case .extraTime:
             Text("+31m").font(.footnote.weight(.semibold)).foregroundStyle(Theme.extraHour)
-        case .wayBack:
-            Glyph(name: "icon-progress", size: 14).foregroundStyle(.white)
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(Theme.wayBackFill))
         case .resting:
-            Text("Rest").font(.footnote.weight(.bold)).foregroundStyle(Theme.illInk)
+            Text("Sick").font(.footnote.weight(.bold)).foregroundStyle(Theme.illInk)
                 .padding(.horizontal, 8).padding(.vertical, 3)
                 .background(Capsule().fill(Theme.illSurface))
         case .attention:

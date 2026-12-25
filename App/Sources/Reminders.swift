@@ -170,14 +170,9 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
     var paused: Bool {
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return false }
-        if PauseShare.stopOn(keeper.keep.health) { return true }
         // 2.53: while ANY break runs (Ill, Travel, Other) — also one he entered himself, on any device.
-        if CoachBreak253Now.breakRuns() { return true }
-        // 2.49: while ill and on the way back — not for ever after it. Before, an illness once tapped kept the
-        // reminders off until "I tapped this by mistake", so after the way back they never came again.
-        guard PauseShare.illOn(keeper.keep.health) else { return false }
-        guard let input = keeper.input(.morning) else { return true }
-        return RuleBook.ladderStep(input).step != .none
+        // 2.56: being sick is such a break; there is no Stop sign and no way back any more.
+        return CoachBreak253Now.breakRuns()
     }
 
     func replan() {

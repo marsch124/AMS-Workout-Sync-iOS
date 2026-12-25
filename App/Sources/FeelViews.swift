@@ -5,7 +5,7 @@ import WorkoutCore
  * The two questions, each answered with one tap.
  *
  *   "How do you feel?"   — Today, once a morning, six faces with a word each,
- *                          each in its own colour; Unwell also opens Stop sign and I'm ill.
+ *                          each in its own colour.
  *   "How hard was it?"   — after Done, the numbers 1 to 10.
  *
  * Neither leads to advice. The first is kept on the phone; the second goes
@@ -109,7 +109,7 @@ struct FeelCard: View {
     var current: Feel?
     /* The comment already given today, put in the field. */
     var note: String = ""
-    /* Unwell is offered only where the plan lives in the app: Stop sign and I'm ill need it. */
+    /* Unwell is offered only where the plan lives in the app. */
     var showsUnwell = true
     /* Answered, and not adding words: one slim row instead of the whole card. */
     var slim = false
@@ -225,7 +225,6 @@ struct FeelCard: View {
                 ForEach(faces) { f in
                     let hue = Theme.feel(f)
                     Button {
-                        // Unwell opens a page: the keyboard, if up, goes down first.
                         if f == .unwell { focused = false }
                         pick(f)
                     } label: {

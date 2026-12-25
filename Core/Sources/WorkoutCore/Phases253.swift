@@ -95,12 +95,11 @@ public enum WeekKind253: String, Sendable {
 }
 
 /*
- * A break or a way back that is running. Lane `back` owns that state; this lane
+ * A break that is running (2.56: sick is a break of kind Ill; there is no way back). Lane `back` owns that state; this lane
  * only reads it, so Today's line never says "easy week" over a rest.
  */
 public enum PhasePause253: Equatable, Sendable {
     case ill
-    case wayBack
     /* A named break that is not an illness: "away", "on a break". */
     case other(String)
 }
@@ -206,8 +205,7 @@ public enum Phases253 {
     /* The kind of week, or what stands in its place while he rests or comes back. */
     public static func weekWords(_ kind: WeekKind253, pause: PhasePause253? = nil) -> String {
         switch pause {
-        case .ill: return "resting while ill"
-        case .wayBack: return "on your way back"
+        case .ill: return "sick, training paused"
         case .other(let words): return words
         case nil: break
         }
@@ -249,7 +247,7 @@ public enum Phases253 {
     /*
      * 2.54: Today's phase card says what `todayLine` says, on two lines: the phase first
      * ("Base 2 \u{00B7} Aerobic development"), then the kind of week and the race
-     * ("on your way back \u{00B7} race in 29 weeks"). Either may be nil; both nil when todayLine is.
+     * ("sick, training paused \u{00B7} race in 29 weeks"). Either may be nil; both nil when todayLine is.
      */
     public static func todayHead(_ now: PhaseNow253) -> String? {
         if let p = now.phase {

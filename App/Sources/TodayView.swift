@@ -19,16 +19,7 @@ struct TodayView: View {
     @ObservedObject private var neighbours = Neighbours.shared
     /* 2.50.1: at the largest text sizes Done keeps its own row under the card (reviewer). */
     @Environment(\.dynamicTypeSize) private var typeSize
-    /* The "Not well?" plate and its pages, opened by the Unwell face (2.35). */
-    @State private var notWell: NotWellPill.Page?
-    /* 2.44: the illness status at the top; The way back opens under it. */
     @ObservedObject private var keeper = SuggestionKeeper.shared
-    #if DEBUG
-    @State private var wayBackOpen = ProcessInfo.processInfo.environment["AMSWS_LADDER_OPEN"] != nil
-    #else
-    @State private var wayBackOpen = false
-    #endif
-    @State private var heldOpen = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -67,20 +58,15 @@ struct TodayView: View {
     private func content(_ view: PlanView) -> some View {
         let today = store.today
         let sessions = view.forDay(today)
-        // 2.48: sessions on the rest days of an illness are skipped, never "behind".
-        let restDays = IllnessNow.restDays(keeper)
-        let late = view.outstanding(before: today).filter { $0.dayKey >= PlanView.addDays(today, -7) }
-        let behind = late.filter { !restDays.contains($0.dayKey) }
-        let rested = late.count - behind.count
         let tomorrow = view.forDay(PlanView.addDays(today, 1))
 
-        let ill = IllnessNow.status(keeper)?.0
-        let resting = ill?.resting == true
+        // 2.56: sick = a break of kind Ill that covers today. The day's cards show as on any break; nothing else changes.
+        let resting = SickNow.resting(keeper)
 
         VStack(alignment: .leading, spacing: 14) {
-            // Health first, by its own rules (2.44): the illness card or the way-back band, never folded.
-            // 2.50.1: the area draws the title row too, so "Not well after all" sits beside the title, not on a row of its own.
-            IllnessStatusArea(open: $wayBackOpen) { header(view, today) }
+            // The title row with the one grey Not well button; under it the coral card while he is sick (Sick256Views).
+            // 2.56 (his pick): the morning numbers stand right under the title, above everything else.
+            SickTitleRow { header(view, today) } under: { MorningCard256(today: today) }
             PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
             // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
             if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
@@ -88,25 +74,7 @@ struct TodayView: View {
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 
             // 2.50 (T1): today's session comes first, right under the title, each with its own Done.
-            // 2.44: while resting, today's sessions wait folded ("on hold"), with the week and tomorrow hidden.
-            if resting, !view.plan.isEmpty, sessions.contains(where: { $0.discipline.id != "rest" }) {
-                let n = sessions.filter { $0.discipline.id != "rest" }.count
-                Button { withAnimation(.easeInOut(duration: 0.15)) { heldOpen.toggle() } } label: {
-                    HStack {
-                        Text("Planned today, skipped while you rest \u{00B7} \(n) \(n == 1 ? "session" : "sessions")")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
-                        Spacer()
-                        Text(heldOpen ? "Hide" : "Show").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Theme.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("ill-on-hold")
-            }
-
+            // 2.56: on a sick day the cards show as on any break (grey, "Ill"), without Done.
             TodayWhenLine253(sessions: sessions, mapping: view.mapping)   // 2.53 (E4, lane season): "This morning: run 48 min"
             if view.plan.isEmpty {
                 // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
@@ -115,7 +83,6 @@ struct TodayView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 2)
                     .accessibilityIdentifier("today-no-plan")
-            } else if resting && !heldOpen {
             } else if sessions.isEmpty {
                 RestCard(text: "Nothing planned today")
             } else if sessions.allSatisfy({ $0.discipline.id == "rest" }) {
@@ -132,7 +99,7 @@ struct TodayView: View {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
                                         cornerRoom: doneInCard ? 150 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
-                                        cornerHeight: doneInCard ? 34 : 0, isToday: true, easyOnly: ill?.easyOnly == true)
+                                        cornerHeight: doneInCard ? 34 : 0, isToday: true)
                         }
                         .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
                         .buttonStyle(.plain)
@@ -173,8 +140,8 @@ struct TodayView: View {
             WatchExtra254TodayArea()   // 2.54: a watch workout that is not in the plan, offered as an extra workout
             WeekRecapCard253()   // 2.53 (E3, lane season): "Your week", Sunday 17:00 to Monday night
 
-            // 2.50 (T1): then the night's figures and the week.
-            // 2.51: one morning strip — the weather of today's first outdoor session, then the night's figures.
+            // 2.51: the morning strip — the weather of today's first outdoor session.
+            // 2.56: the night's figures left it for the top of the page (MorningCard256).
             // 2.54 (his pick, 25 Dec 2026: "Remove the question"): Today no longer asks "How do you feel?" and
             // shows no answer; Not well beside the title is the one health button. Answers of earlier days stay.
             MorningLine(today: today,
@@ -185,7 +152,7 @@ struct TodayView: View {
             // (2.50: the week so far is inside the one week card).
             // 2.50.1: the Extra workout pill sits in the week card's title row (still right at the week, his 2.19 place);
             // on its own line only when there is no week card.
-            let weekShown = !view.plan.isEmpty && !resting
+            let weekShown = !view.plan.isEmpty
             if store.canLog && !weekShown {
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
@@ -195,45 +162,23 @@ struct TodayView: View {
             }
             // 2.50 (T4, T5): ONE week card; the sports of "Week so far" unfold inside it.
             if weekShown {
-                if let s = ill, s.lighter, let words = IllnessNow.cardWords(keeper, step: s.step) {
-                    /* 2.48: says whether the plan WAS made lighter — "lighter" is never claimed of an unchanged plan. */
-                    Text(words)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-                        .padding(.horizontal, 2).padding(.bottom, -8)
-                        .accessibilityIdentifier("ill-lighter-line")
-                }
                 WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil)
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
-            // 2.53 (his pick "One line with a button"): past sessions without a mark are no longer cards here.
-            // They show under Sessions › Missed by themselves; Today says so in one quiet line.
+            // 2.56 (his ask): past sessions without a mark are not said on Today at all; they show under Sessions › Missed.
             TodayNotes250 { }
-            if !resting { PassedLine253(unmarked: behind.count) }
             // Takes no room; starts the Garmin read for the zones card (was inside TuningTodayCards).
             TuningReader(spacing: 14)
-            if rested > 0, !resting {
-                Text("\(rested) \(rested == 1 ? "session" : "sessions") fell in your rest days. \(rested == 1 ? "It is" : "They are") skipped, and gone for good.")
-                    .font(.footnote).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 2)
-                    .accessibilityIdentifier("ill-rested-line")
-            }
             // Only tomorrow, as he asked: what to think about tonight, not the
             // week — and on its own pale blue ground, so the eye knows at once
             // that everything below the line is no longer today.
-            if resting {
-                Text("The week and tomorrow are hidden while you rest.")
-                    .font(.footnote).foregroundStyle(Theme.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-            } else if !tomorrow.isEmpty {
+            if !tomorrow.isEmpty {
                 // 2.51: Tomorrow is one line on its pale blue ground; a tap unfolds the cards in place.
                 TomorrowLine251(tomorrow: tomorrow, mapping: view.mapping)
             }
             // 2.35, his ask: no second question at the foot. "Not well?" is the Unwell face of the
             // morning question at the top (before, a small grey pill here, the last thing on the page).
         }
-        .notWellSheet($notWell)
     }
 
     /*
@@ -257,39 +202,11 @@ struct TodayView: View {
         var weather: Workout? = nil
         var mapping: Mapping? = nil
         var body: some View {
-            // On the iPad and the Mac the numbers may be the iPhone's: then they say so, and when.
-            let shown = health.shownMorning(today: today)
-            // Garmin's numbers take the place of Health's for the same thing: never two numbers side by side.
-            let m = garmin.withoutDuplicates(of: shown.morning)
-            let healthLine = !m.isEmpty
             let wantsWeather = weather != nil && weatherOn
             let weatherReady = wantsWeather && weatherModel.snapshot?.day == today
-            if healthLine || garmin.shown != nil || weatherReady {
+            if weatherReady {
                 VStack(alignment: .leading, spacing: 2) {
                 if weatherReady, let weather, let mapping { TodayWeatherLine(workout: weather, mapping: mapping, inStrip: true) }
-                if healthLine {
-                // One row, not three stacked readings: the figure, and beside it
-                // in brackets how far it sits from his own fortnight — always,
-                // so a missing trend never looks like a fault (his ask, 28
-                // October 2026). Green the good way, red the other, grey as usual.
-                line(m)
-                    .font(.footnote)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 2)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityIdentifier("morning-line")
-                    .accessibilityLabel(spoken(m))
-                    .opacity(shown.stale ? 0.6 : 1)
-                    if let from = shown.from, !m.isEmpty {
-                        Text(from).font(.caption2).foregroundStyle(Theme.secondary)
-                            .padding(.horizontal, 2)
-                            .accessibilityIdentifier("morning-from-iphone")
-                    }
-                }
-                GarminMorningRow(today: today, alone: !weatherReady && !healthLine)
-                // 2.50: "Garmin not read since …" is one of Today's notes now (TodayNotes250).
                 }
                 .task { await health.readMorning() }
                 .task { await garmin.readIfDue(today: today) }
@@ -302,77 +219,19 @@ struct TodayView: View {
             }
         }
 
-        private func line(_ m: HealthImport.Morning) -> Text {
-            var parts: [Text] = []
-            if let s = m.sleepHours { parts.append(name("Slept ") + value(hours(s))) }
-            if let r = m.restingHR {
-                parts.append(name("Resting pulse ") + value("\(Int(r.rounded()))")
-                             + delta(r, m.restingHRNormal, days: m.restingDays, lowerIsBetter: true))
-            }
-            if let v = m.hrv {
-                parts.append(name("HRV ") + value("\(Int(v.rounded()))")
-                             + delta(v, m.hrvNormal, days: m.hrvDays, lowerIsBetter: false))
-            }
-            guard var out = parts.first else { return Text("") }
-            for part in parts.dropFirst() { out = out + Text("   ").foregroundStyle(Theme.secondary) + part }
-            return out
-        }
-
-        private func name(_ s: String) -> Text { Text(s).foregroundStyle(Theme.secondary) }
-        private func value(_ s: String) -> Text { Text(s).fontWeight(.bold).foregroundStyle(Theme.text) }
-
-        private func hours(_ h: Double) -> String {
-            // As every other length of time: "7h 24m", "45m" (a plain space: the row is one line).
-            let total = Int((h * 60).rounded()), whole = total / 60, minutes = total % 60
-            return whole == 0 ? "\(minutes)m" : "\(whole)h " + String(format: "%02dm", minutes)
-        }
-
-        /* How far from his own fortnight, in brackets — or how soon there will be one. */
-        private func delta(_ value: Double, _ normal: Double?, days: Int, lowerIsBetter: Bool) -> Text {
-            guard let normal, normal > 0 else { return Text(" (" + untilNormal(days) + ")").foregroundStyle(Theme.secondary) }
-            let d = value - normal
-            let whole = Int(abs(d).rounded())
-            let figure = whole == 0 ? "±0" : (d > 0 ? "+" : "−") + "\(whole)"
-            guard abs(d) >= max(1, normal * 0.04) else { return Text(" (\(figure))").foregroundStyle(Theme.secondary) }
-            let good = lowerIsBetter ? d < 0 : d > 0
-            return Text(" (\(figure))").foregroundStyle(good ? Theme.today : Theme.danger)
-        }
-
-        /* No normal yet: say when there will be one rather than leave a gap. */
-        private func untilNormal(_ days: Int) -> String {
-            let left = max(1, Fortnight.daysNeeded - days)
-            return left == 1 ? "normal tomorrow" : "normal in \(left) days"
-        }
-
-        /* What VoiceOver says, and what a test can read: the words, in full. */
-        private func spoken(_ m: HealthImport.Morning) -> String {
-            var out: [String] = []
-            if let s = m.sleepHours { out.append("Slept " + hours(s)) }
-            if let r = m.restingHR {
-                out.append("Resting pulse \(Int(r.rounded()))" + spokenDelta(r, m.restingHRNormal, days: m.restingDays))
-            }
-            if let v = m.hrv { out.append("HRV \(Int(v.rounded()))" + spokenDelta(v, m.hrvNormal, days: m.hrvDays)) }
-            return out.joined(separator: ". ")
-        }
-
-        private func spokenDelta(_ value: Double, _ normal: Double?, days: Int) -> String {
-            guard let normal, normal > 0 else { return ", " + untilNormal(days) }
-            let d = value - normal
-            guard abs(d) >= max(1, normal * 0.04) else { return ", as usual" }
-            return ", \(Int(abs(d).rounded())) \(d > 0 ? "above" : "below") your normal"
-        }
     }
 
     /* A small pill, the size of the week card's Key button: an extra is today's, not a plan. */
     private var extraButton: some View {
         Button { addingExtra = ExtraDay(key: store.today) } label: {
             HStack(spacing: 4) {
-                Glyph(name: "icon-plus", size: 11)
+                Glyph(name: "icon-plus", size: 13)
                 Text("Extra workout")
             }
         }
-        .font(.caption.weight(.semibold))
-        .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
+        // 2.56 (his ask): a little larger, in the week card's top right corner.
+        .font(.subheadline.weight(.semibold))
+        .buttonStyle(.bordered).controlSize(.regular).tint(Theme.today)
         .accessibilityIdentifier("today-add-extra")
     }
 
@@ -514,7 +373,7 @@ struct WeekCard: View {
         // Extras count towards the day total, or a two-hour hike would draw
         // a bar taller than the column it sits in.
         let tallest = max(days.map { $0.plannedSeconds + $0.extraSeconds }.max() ?? 0, 1)
-        let rested = IllnessNow.restDays(SuggestionKeeper.shared)
+        let rested = Sick256.sickDays(SuggestionKeeper.shared.breaks, today: today)
         let planned = days.reduce(0) { $0 + $1.plannedSeconds }
         // The time actually recorded, as Progress counts it — the planned length
         // only where a session was marked done without a time. It used to add up
@@ -548,8 +407,10 @@ struct WeekCard: View {
                         .accessibilityHint("What the bars and colours in this card mean")
                         .accessibilityIdentifier("week-key")
                     Spacer(minLength: 0)
-                    if let extraButton { extraButton }
+                    // 2.56: tucked into the card's top right corner.
+                    if let extraButton { extraButton.padding(.trailing, -6) }
                 }
+                .padding(.top, -6)
                 // 2.53: after a break and on a way back the week counts forward from today — never what was not done.
                 Text(keeper.back.weekSessions.map { BackPlan253.weekLine(sessions: $0, seconds: keeper.back.weekSeconds) }
                      ?? WeekLine250.words(done: done, planned: planned, paceDelta: done - pace.due))
@@ -771,6 +632,7 @@ struct DoneMarkView: View {
 struct TomorrowLine251: View {
     let tomorrow: [Workout]
     let mapping: Mapping
+    @ObservedObject private var keeper = SuggestionKeeper.shared
     @AppStorage("today251.tomorrowOpen") private var open = false
 
     private var forcedOpen: Bool {
@@ -784,12 +646,15 @@ struct TomorrowLine251: View {
     var body: some View {
         let shown = open || forcedOpen
         let training = tomorrow.filter { $0.discipline.id != "rest" }
+        let sickTomorrow = tomorrow.first.map { keeper.sickDaysAhead.contains($0.dayKey) } ?? false
         VStack(alignment: .leading, spacing: 12) {
             Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("Tomorrow").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-                    Text(TomorrowWords251.summary(training.map { (sport: $0.discipline.label, seconds: Plan.plannedSeconds($0, mapping)) },
-                                                  restTitle: tomorrow.first?.title ?? ""))
+                    // 2.56: tomorrow is a sick day he has set: the line says so (the cards under it are grey, "Sick").
+                    Text(sickTomorrow ? Sick256.tomorrowWords
+                         : TomorrowWords251.summary(training.map { (sport: $0.discipline.label, seconds: Plan.plannedSeconds($0, mapping)) },
+                                                    restTitle: tomorrow.first?.title ?? ""))
                         .font(.subheadline).foregroundStyle(Theme.secondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
@@ -802,7 +667,7 @@ struct TomorrowLine251: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("tomorrow-line")
             .accessibilityHint(shown ? "Hides tomorrow's sessions" : "Shows tomorrow's sessions")
-            TomorrowWhenRow253(tomorrow: tomorrow, mapping: mapping)   // 2.53 (E4, lane season): "When? Morning · Midday · Evening"
+            if !sickTomorrow { TomorrowWhenRow253(tomorrow: tomorrow, mapping: mapping) }   // 2.53 (E4, lane season): "When? Morning · Midday · Evening"
             if shown {
                 if training.isEmpty {
                     RestCard(text: tomorrow[0].title)

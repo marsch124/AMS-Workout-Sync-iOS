@@ -3,33 +3,9 @@ import WorkoutCore
 
 /*
  * 2.49, three small pieces of the screen (their words and rules are in Core, Train249.swift):
- * what "easy" means on a session of an easy-only step, the "still sore?" question on Today,
+ * the "still sore?" question on Today,
  * and the grey line when the test behind his zones is old.
  */
-
-/* On a session's page, under its title, while he is on an easy-only step of the way back. */
-struct EasyMeansLines: View {
-    @EnvironmentObject var store: Store
-    @ObservedObject private var keeper = SuggestionKeeper.shared
-    let workout: Workout
-
-    var body: some View {
-        let now = IllnessNow.status(keeper)
-        let lines = EasyMeans.lines(sport: workout.discipline.id, easyOnly: now?.0.easyOnly == true,
-                                    done: workout.logged, missed: workout.missed, day: workout.dayKey, today: store.today,
-                                    stepEnds: now?.1.first { $0.state == .current }?.to)
-        if lines.count == 2 {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lines[0]).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-                Text(lines[1]).font(.footnote).foregroundStyle(Theme.secondary)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("session-easy-means")
-        }
-    }
-}
 
 /* On Today, above the day's card: one small question with Yes and No, then one or two lines in its place. */
 struct HurtFollowUpArea: View {
@@ -100,7 +76,7 @@ struct ZonesOldNote: View {
             tests = [TestResult(name: "Test 1", dates: TestEntry.datesText(first: day, last: day) ?? "", lthr: 150, ftp: 200, css: 110)]
         }
         #endif
-        let illnesses = keeper.readable ? [keeper.keep.health] + keeper.keep.pastIllness : []
+        let illnesses = keeper.breaks
         if let sport {
             return ZonesAge.note(sport: sport, tests: tests, illnesses: illnesses, today: store.today).map { [$0] } ?? []
         }

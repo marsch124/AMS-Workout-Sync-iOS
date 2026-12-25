@@ -182,11 +182,9 @@ final class SuggestionSafetyTests: XCTestCase {
         XCTAssertEqual(keep.putAwayOpen(.paused, on: Fixture.day(2, 2)), [card.record.id])
         XCTAssertNil(keep.openEntry(on: Fixture.day(2, 2)))
         XCTAssertEqual(keep.answerWords(keep.entries[0], today: Fixture.day(2, 2)), "Put away \u{2014} you paused")
-        f.health.stopSignSince = Fixture.day(2, 2)
-        XCTAssertNil(f.suggest(Fixture.day(2, 2)))
-        XCTAssertNil(f.suggest(Fixture.day(2, 3)))
-        f.health = RBHealthTaps(illSince: Fixture.day(2, 2), illness: .belowNeck)
-        XCTAssertNil(f.suggest(Fixture.day(2, 3)), "no card in the rest step")
+        // 2.56: an old Stop sign pauses nothing; a sick break (handed in as Sick256.health) keeps every card away.
+        f.health = Sick256.health([TrainingBreak(id: Sick256.id(from: Fixture.day(2, 2)), kind: .ill, from: Fixture.day(2, 2), to: nil)], today: Fixture.day(2, 3))
+        XCTAssertNil(f.suggest(Fixture.day(2, 3)), "no card while he is sick")
     }
 
     func testTheIllnessCardMayFollowAnotherCardTheSameDay() throws {
@@ -229,15 +227,4 @@ final class SuggestionSafetyTests: XCTestCase {
         XCTAssertNotNil(RuleBook.t1Tired(f.input(Fixture.day(2, 3))), "without it, the same mornings do speak")
     }
 
-    func testReturnWeekTwoDropsTestsInsteadOfShorteningThem() throws {
-        var f = Fixture.standard()
-        f.health = RBHealthTaps(illSince: Fixture.day(2, 0), illness: .belowNeck, symptomFreeSince: Fixture.day(3, 0))
-        let day = Fixture.day(4, 5)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(day)).step, .week2)
-        let moves = RuleBook.ladderWeek2(f.input(day), days: RuleBook.days(from: day, count: 7))
-        let tests = f.sessions.filter { RuleBook.labels($0).test }.map(\.id)
-        let touched = moves.filter { !Set($0.sessionIDs).isDisjoint(with: tests) }
-        XCTAssertFalse(touched.isEmpty)
-        XCTAssertTrue(touched.allSatisfy { if case .drop = $0 { return true } else { return false } })
-    }
 }

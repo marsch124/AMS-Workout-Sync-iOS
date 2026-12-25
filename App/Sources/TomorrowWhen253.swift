@@ -44,7 +44,7 @@ struct TomorrowWhenRow253: View {
     var body: some View {
         let training = tomorrow.filter { $0.discipline.id != "rest" }
         // Never while he rests: a rest is not asked when it will be trained through.
-        let resting = IllnessNow.status(keeper)?.0.resting == true
+        let resting = SickNow.resting(keeper)
         if !resting, let day = training.first?.dayKey, day > store.today {
             let chosen = Self.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: day)
             VStack(alignment: .leading, spacing: 6) {
@@ -118,7 +118,7 @@ struct TodayWhenLine253: View {
     var body: some View {
         let today = store.today
         let open = sessions.filter { $0.discipline.id != "rest" && $0.state == .todo }
-        let resting = IllnessNow.status(keeper)?.0.resting == true
+        let resting = SickNow.resting(keeper)
         if !resting, let part = TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: today),
            let line = TomorrowWhen253.todayLine(part, sessions: TomorrowWhenStore253.words(open, mapping)) {
             Group {

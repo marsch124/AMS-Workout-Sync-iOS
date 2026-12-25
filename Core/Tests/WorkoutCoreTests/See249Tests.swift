@@ -76,7 +76,6 @@ final class See249Tests: XCTestCase {
         XCTAssertEqual(TodayNext.earlier(oldestDay: "2026-09-10"),
                        "Next: open each one and tap Done if you did it, Missed if not; left alone, the oldest leaves this list on Fri 18 Sep.")
         XCTAssertTrue(TodayNext.weekBehind(today: today).hasSuffix("a new week starts on Mon 21 Sep."))
-        XCTAssertTrue(TodayNext.paused(since: "2026-09-14").contains("paused since Mon 14 Sep"))
         XCTAssertTrue(TodayNext.sundayCard(monday: "2026-09-21").contains("on Mon 21 Sep at 08:00"))
         for line in [TodayNext.changed, TodayNext.nextWeekOffers(monday: "2026-09-21"), TodayNext.weekBehind(today: today)] {
             XCTAssertTrue(line.hasPrefix("Next: ") && line.hasSuffix("."))
@@ -121,25 +120,16 @@ final class See249Tests: XCTestCase {
 
     // MARK: 13 — the pause
 
-    /* A suggestions file as 2.48 wrote it after the Stop sign page was merely opened: it still reads as paused, and ends the old way. */
-    func testAnOldPauseStillReadsAndEndsTheOldWay() throws {
+    /* A suggestions file as 2.48 wrote it with the Stop sign on: it still reads, and since 2.56 it pauses nothing. */
+    func testAnOldPauseStillReadsAndPausesNothing() throws {
         let old = #"{"entries":[],"format":1,"health":{"stillNotRight":[],"stopSignSince":"2026-09-14"},"hurtAsked":{},"hurtDays":[],"illStamp":{"at":0},"settings":{},"stopStamp":{"at":777000000}}"#
-        var keep = try SuggestionKeep.decoded(Data(old.utf8))
-        func step(_ k: SuggestionKeep) -> RBLadderState {
-            RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: today, weekCaps: [:], today: today,
-                                              health: k.health, settings: k.settings))
-        }
-        XCTAssertEqual(step(keep).step, .paused)
-        XCTAssertEqual(step(keep).from, "2026-09-14")
-        XCTAssertTrue(PauseShare.stopOn(keep.pause.health))
-        XCTAssertEqual(TodayNext.whilePaused(since: step(keep).from, today: today).count, 2, "not the day it began: no 'take it back today'")
-        XCTAssertEqual(TodayNext.whilePaused(since: today, today: today).count, 3)
-        // "A doctor has seen me" ends it, as before.
-        let was = keep.pause
-        keep.health.doctorSeenOn = today
-        keep.stampPause(from: was, now: t(0))
-        XCTAssertEqual(step(keep).step, .none)
-        XCTAssertNotNil(keep.pause.stop.lifts, "the all clear names the pause it ended, so the other devices follow")
+        let keep = try SuggestionKeep.decoded(Data(old.utf8))
+        XCTAssertEqual(keep.health.stopSignSince, "2026-09-14")
+        let step = RuleBook.ladderStep(RuleBookInput(sessions: [], weeks: [], planStart: today, weekCaps: [:], today: today,
+                                                     health: keep.health, settings: keep.settings))
+        XCTAssertEqual(step.step, .none)
+        XCTAssertTrue(Sick256.takeOver(keep.health, stamp: keep.stopStamp.at, today: today).add.isEmpty)
+        XCTAssertNil(Sick256.takeOver(keep.health, stamp: keep.stopStamp.at, today: today).health.stopSignSince)
     }
 
     /* The file shared between devices keeps its format: the same four keys, format 1. */
@@ -152,8 +142,6 @@ final class See249Tests: XCTestCase {
         XCTAssertEqual(Set(json.keys), ["format", "health", "ill", "stop"])
         XCTAssertEqual(json["format"] as? Int, 1)
         XCTAssertEqual(try PauseShare.decoded(keep.pause.encoded()), keep.pause)
-        XCTAssertEqual(TodayNext.beforePause.count, 3)
-        XCTAssertTrue(TodayNext.beforePause[0].hasPrefix("Opening this page changes nothing"))
     }
 
     // MARK: 14 — since yesterday
@@ -198,19 +186,6 @@ final class See249Tests: XCTestCase {
         XCTAssertEqual(shown.lines.count, 6)
         XCTAssertEqual(shown.more, "and 3 more")
         XCTAssertEqual(shown.lines.first?.id, "tick|k8", "newest first")
-    }
-
-    /* The way back moves on by the calendar: a step that ended since he last looked is said; his own "I'm ill" tap is not. */
-    func testSinceYesterdaySaysAStepOfTheWayBackThatEnded() {
-        // Fever from the 1st, symptom-free on the 8th: rest to the 10th, two easy days (11th, 12th), week 1 back from the 13th.
-        let health = RBHealthTaps(illSince: "2026-09-01", illness: .belowNeck, symptomFreeSince: "2026-09-08")
-        let lines = SinceYesterday.stepLines(health: health, settings: RuleBookSettings(), after: "2026-09-10", through: "2026-09-11")
-        XCTAssertEqual(lines.map(\.text), ["The way back: \u{201C}Rest\u{201D} ended and \u{201C}Two easy days\u{201D} began on Fri 11 Sep."])
-        XCTAssertTrue(SinceYesterday.stepLines(health: health, settings: RuleBookSettings(), after: "2026-09-08", through: "2026-09-09").isEmpty,
-                      "still resting: nothing moved")
-        // Ill since today (his own tap): nothing "by itself".
-        let fresh = RBHealthTaps(illSince: today, illness: .belowNeck)
-        XCTAssertTrue(SinceYesterday.stepLines(health: fresh, settings: RuleBookSettings(), after: "2026-09-15", through: today).isEmpty)
     }
 
     func testArrivedChangesAreThoseThisDeviceDidNotHold() {

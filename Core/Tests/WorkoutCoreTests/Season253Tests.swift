@@ -45,9 +45,7 @@ final class Phases253Tests: XCTestCase {
     func testTheLineNeverSaysEasyWeekOverABreak() {
         let now = Phases253.now(weeks: weeks(), raceDay: "2026-11-29", today: "2026-10-28")
         XCTAssertEqual(Phases253.todayLine(now, pause: .ill),
-                       "Base 2 \u{00B7} Aerobic development \u{00B7} resting while ill \u{00B7} race in 5 weeks")
-        XCTAssertEqual(Phases253.todayLine(now, pause: .wayBack),
-                       "Base 2 \u{00B7} Aerobic development \u{00B7} on your way back \u{00B7} race in 5 weeks")
+                       "Base 2 \u{00B7} Aerobic development \u{00B7} sick, training paused \u{00B7} race in 5 weeks")
     }
 
     func testWhatAPhaseBuildsComesFromThePlanAndTheAppsOwnWords() {

@@ -9,10 +9,9 @@ import Foundation
  * missed, behind or owed, and the figures leave them out.
  *
  * Where breaks come from:
- *   · his own illness taps (Not well › I am ill; the same on every device
- *     through the shared illness note) — one break per illness, from the first
- *     ill day to the last day he rested;
- *   · illnesses before the one that runs (kept beside the taps);
+ *   · Not well on Today (2.56, Sick256): the days he is sick, kind Ill;
+ *   · illnesses tapped before 2.56 (kinds of illness, the way back): each stays a
+ *     break from its first ill day to the last day he rested, so old figures do not change;
  *   · breaks he enters himself for the past ("You did not train from 2 to
  *     23 Dec. What was it?"), kept in the same shared note.
  *
@@ -28,10 +27,10 @@ import Foundation
 public enum BreakKind: String, Codable, CaseIterable, Equatable, Sendable {
     case ill, travel, other
 
-    /* The one word shown for the kind: "Ill", "Travel", "Other". */
+    /* The one word shown for the kind: "Sick", "Travel", "Other". */
     public var word: String {
         switch self {
-        case .ill: return "Ill"
+        case .ill: return "Sick"
         case .travel: return "Travel"
         case .other: return "Other"
         }
@@ -244,7 +243,9 @@ public enum Breaks253 {
 
     public static func settled(_ entered: [TrainingBreak], done: Set<String>, today: String, caughtUp: Bool = true) -> [TrainingBreak] {
         entered.compactMap { b in
-            guard !b.removed, isHisOwn(b), b.to == nil || b.endedBy != nil else { return nil }
+            // 2.56: a sick break ("sick|…") is never ended or shortened by the app, whatever he trained:
+            // only I am back, Change days, or the last day he set end it.
+            guard !b.removed, isHisOwn(b), !Sick256.isSick(b), b.to == nil || b.endedBy != nil else { return nil }
             let first = firstSession(after: b.from, done: done, today: today)
             guard first != b.endedBy else { return nil }
             if let was = b.endedBy, first.map({ $0 > was }) ?? true {
@@ -273,18 +274,18 @@ public enum Breaks253 {
     /* "Your break ended on Sat 19 Dec, the day before your first session." (then the button "Change") */
     public static func endedWords(_ b: TrainingBreak) -> String? {
         guard endedKey(b) != nil, let to = b.to else { return nil }
-        return "Your break ended on \(ReturnLadder.dayWords(to)), the day before your first session."
+        return "Your break ended on \(Breaks253.dayWords(to)), the day before your first session."
     }
 
     /* Under its row on the Breaks page, for as long as the end is the app's own. */
     public static func endedByWords(_ b: TrainingBreak) -> String? {
         guard endedKey(b) != nil, let by = b.endedBy else { return nil }
-        return "It ended by itself: you trained on \(ReturnLadder.dayWords(by)). Change it if that is not right."
+        return "It ended by itself: you trained on \(Breaks253.dayWords(by)). Change it if that is not right."
     }
 
     /* In the break's sheet, under "Still running", when a session lies after its first day: why it will not stay open. */
     public static func cannotRunWords(session: String) -> String {
-        "You trained on \(ReturnLadder.dayWords(session)), so this break ends on \(ReturnLadder.dayWords(PlanView.addDays(session, -1))), the day before."
+        "You trained on \(Breaks253.dayWords(session)), so this break ends on \(Breaks253.dayWords(PlanView.addDays(session, -1))), the day before."
     }
 
     private static func touches(_ a: TrainingBreak, _ b: TrainingBreak, today: String) -> Bool {
@@ -308,6 +309,9 @@ public enum Breaks253 {
     }
 
     // MARK: words
+
+    /* "Mon 2 Nov" */
+    public static func dayWords(_ day: String) -> String { "\(CoachChange.dayName(day)) \(CoachChange.shortDay(day))" }
 
     /* "2–23 Dec", "28 Dec–3 Jan", "5 Dec", "since 2 Dec" (no last day). */
     public static func span(from: String, to: String?) -> String {

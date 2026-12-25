@@ -56,44 +56,6 @@ struct ProgressView: View {
     /* 2.20: the navigation at the top — which part is on screen, and whether the tiles have scrolled away. */
     @State private var active: ProgressNav.Part?
     @State private var chipsShown = false
-    /* 2.47: the "Your way back" row, after a way back after illness ended. */
-    @ObservedObject private var keeper = SuggestionKeeper.shared
-    @State private var showingWayBack: Bool = {
-        #if DEBUG
-        return ProcessInfo.processInfo.environment["AMSWS_LADDER_SUMMARY"] == "1"
-        #else
-        return false
-        #endif
-    }()
-
-    private func wayBackRow(_ all: [ReturnLadder.Summary]) -> some View {
-        let sum = all[0]
-        return Button { showingWayBack = true } label: {
-            HStack(spacing: 10) {
-                Glyph(name: "icon-plan", size: 22).foregroundStyle(Theme.today)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(all.count > 1 ? "Your ways back \u{00B7} \(all.count)" : "Your way back")
-                        .font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-                    Text("After illness \u{00B7} \(all.count > 1 ? "last " : "")back on \(ReturnLadder.dayWords(sum.backOn))")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
-                }
-                Spacer(minLength: 0)
-                Text(all.count > 1 ? "See all \u{203A}" : "See how it went \u{203A}").font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-            }
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.12)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("progress-wayback")
-        .sheet(isPresented: $showingWayBack) {
-            Group {
-                if all.count > 1 { WayBackHistoryPage(all: all) } else { WayBackSummaryPage(summary: sum) }
-            }
-            .presentationDetents([.height(640), .large]).presentationBackground(Theme.bg)
-        }
-    }
-
     var body: some View {
         NavigationStack {
             ScrollViewReader { reader in
@@ -121,8 +83,6 @@ struct ProgressView: View {
                     // 2.50 (T3): then the season's hours, week by week (it was the At a glance page's chart).
                     let season = progress == nil ? nil : GlanceData.make(store, breaks: breaks)
                     if let season { GlanceChart(data: season, compact: !two) }
-                    let backs = IllnessNow.history(keeper)
-                    if !backs.isEmpty { wayBackRow(backs) }
                     if let p = progress, let mapping = store.mapping, let facts {
                         let nav = navItems(p, mapping, facts)
                         if !nav.isEmpty {

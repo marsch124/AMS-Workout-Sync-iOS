@@ -42,12 +42,11 @@ struct BackNow: Equatable {
     var returned: Return253?
     /* The plan's sessions that passed in those days. */
     var passed = 0
-    /* A set that is due but not made: iCloud has not caught up (`waiting`), or he took the lighter days back (`stopped`). */
+    /* A set that is due but not made: iCloud has not caught up (`waiting`), or he took the lighter days back (`offered`). */
     var due: BackSet253?
     var waiting = false
     /* Fix round (14b): it waits because the look at Garmin ended without an answer. */
     var garminSilent = false
-    var stopped = false
     /* Fix round 2: he took the lighter days of this return back; the set is only offered ("Make the days lighter now"). */
     var offered = false
     /* The before → after lines of the lighter days still ahead, and the sets they belong to. */
@@ -55,8 +54,6 @@ struct BackNow: Equatable {
     var standing: [String] = []
     /* Sessions he changed himself that the lighter days left alone. */
     var kept = 0
-    /* A step of the way back that waits for his first session on it. */
-    var waitingStep: RBLadderState?
     var tests: TestsAgain253?
     /* The week line counts from today: open sessions to Sunday, and their planned time. Nil: the usual line. */
     var weekSessions: Int?
@@ -75,7 +72,6 @@ struct BackNow: Equatable {
      *   AMSWS_BACK=done     "Day 1 done. First session in 8 days."
      *   AMSWS_BACK=waiting  the lighter days wait for iCloud
      *   AMSWS_BACK=tests    "Your tests were dropped by the break."
-     *   AMSWS_BACK=step     a step of the way back waits ("Move on")
      */
     static func sample(today: String) -> BackNow? {
         guard let mode = ProcessInfo.processInfo.environment["AMSWS_BACK"] else { return nil }
@@ -105,9 +101,6 @@ struct BackNow: Equatable {
             now.tests = TestsAgain253(key: "testsagain|sample", monday: monday, places: [
                 .init(test: "a", title: "TEST — threshold run", instead: "b", insteadTitle: "Run with short Z3 reps", day: PlanView.addDays(monday, 2)),
                 .init(test: "c", title: "TEST — swim time trial", instead: "d", insteadTitle: "Drill swim", day: monday)])
-        case "step":
-            now.returned = nil; now.passed = 0
-            now.waitingStep = RBLadderState(step: .week1, from: PlanView.addDays(today, -9), to: PlanView.addDays(today, 6))
         default: break
         }
         return now

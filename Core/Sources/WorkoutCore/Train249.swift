@@ -1,40 +1,12 @@
 import Foundation
 
 /*
- * 2.49, four small things a coach would say:
- *   · what "easy" means, on every session of an easy-only step of the way back;
+ * 2.49, three small things a coach would say (2.56: the fourth, what "easy" means on a way back, left with the way back):
  *   · the plan's own week checked against what he did in the last three weeks;
  *   · "Something hurts" asked about again on the next two mornings;
  *   · one grey line when the test behind his zones is old.
  * Pure: no clock but the `today` handed in. Fixed words only, never medical advice.
  */
-
-// MARK: - what "easy" means
-
-public enum EasyMeans {
-    /* A check he can do without a device. */
-    public static func easyLine(sport: String) -> String {
-        switch sport {
-        case "swim": return "Easy = calm breathing, and you could chat at every wall."
-        case "strength": return "Easy = light weights. Stop each set while you could do several more."
-        default: return "Easy = you can speak in full sentences the whole time."
-        }
-    }
-
-    public static let stopLine = "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well beside the title on Today."
-
-    /*
-     * The two lines on a session's page, or none. Shown only while he is on an
-     * easy-only step (two easy days, a cold, week 1 back), on a session still to
-     * do, from today to the last day of that step ("" or nil: its end is not known yet).
-     */
-    public static func lines(sport: String, easyOnly: Bool, done: Bool, missed: Bool, day: String, today: String,
-                             stepEnds: String?) -> [String] {
-        guard easyOnly, sport != "rest", !done, !missed, day >= today else { return [] }
-        if let end = stepEnds, !end.isEmpty, day > end { return [] }
-        return [easyLine(sport: sport), stopLine]
-    }
-}
 
 // MARK: - is this week a big jump?
 
@@ -74,14 +46,10 @@ public enum WeekJump {
 }
 
 extension RuleBookInput {
-    /* A week the illness steps touched (ill, resting, the way back, a pause): its minutes say nothing about a normal week. */
+    /* A week with a sick day in it: its minutes say nothing about a normal week. */
     func illnessWeek(_ number: Int) -> Bool {
         let monday = monday(of: number)
-        var at = self
-        return (0..<7).contains { i in
-            at.today = PlanView.addDays(monday, i)
-            return RuleBook.ladderStep(at).step != .none
-        }
+        return (0..<7).contains { sickDays.contains(PlanView.addDays(monday, $0)) }
     }
 
     /*
@@ -119,8 +87,7 @@ extension RuleBook {
     static func weekJump(_ input: RuleBookInput) -> [Candidate]? {
         let today = input.today, w = input.todayWeek
         // 2.53: also in the week "Back on your plan" — the first full week after an illness is the one that jumps.
-        guard input.moment == .morning, !input.easyStretch(today), [.none, .back].contains(ladderStep(input).step) else { return nil }
-        if let ill = input.health.illSince, ill <= today, (input.health.symptomFreeSince ?? "9") > today { return nil }
+        guard input.moment == .morning, !input.easyStretch(today), ladderStep(input).step == .none else { return nil }
         let tag = input.tag(w)
         if tag == .easy || tag == .race || tag == .wrapup || input.isTaper(w) { return nil }
         let key = "week|\(w)"
@@ -345,18 +312,17 @@ public enum ZonesAge {
 
     /*
      * Why a sport's zones count as old, or nil: its test's last day is more
-     * than 12 weeks back, or lies before an illness that kept him away 14
-     * days or more (from "I'm ill" to the day he felt well; to today while he
-     * is still ill). A test whose day is not kept, or lies ahead, says nothing.
+     * than 12 weeks back, or lies before a break of kind Ill of 14 days or
+     * more (to today while it still runs). A test whose day is not kept, or
+     * lies ahead, says nothing.
      */
-    public static func reason(for sport: Sport, tests: [TestResult], illnesses: [RBHealthTaps], today: String) -> Reason? {
+    public static func reason(for sport: Sport, tests: [TestResult], illnesses: [TrainingBreak], today: String) -> Reason? {
         guard let t = test(for: sport, in: tests), let day = lastDay(of: t.dates), day <= today else { return nil }
         let age = RuleBook.daysBetween(day, today)
         if age > oldAfterDays { return .old(weeks: age / 7) }
-        let long = illnesses.contains { h in
-            guard let ill = h.illSince, ill > day, ill <= today else { return false }
-            let end = h.symptomFreeSince.map { min($0, today) } ?? today
-            return RuleBook.daysBetween(ill, end) >= longIllnessDays
+        let long = illnesses.contains { b in
+            guard b.kind == .ill, !b.removed, b.from > day, b.from <= today else { return false }
+            return b.dayCount(today: today) >= longIllnessDays
         }
         return long ? .beforeIllness : nil
     }
@@ -368,18 +334,18 @@ public enum ZonesAge {
         case .old(let weeks):
             return "Your \(list) zones are from a test \(weeks) weeks ago. Go by feel on easy days; a new test is worth it."
         case .beforeIllness:
-            return "Your \(list) zones are from a test before your illness. Go by feel on easy days; a new test is worth it once you are back on your plan."
+            return "Your \(list) zones are from a test before your illness. Go by feel on easy days; a new test is worth it."
         }
     }
 
     /* The one grey line in a session's zone sheet, for that session's sport. */
-    public static func note(sport: String, tests: [TestResult], illnesses: [RBHealthTaps], today: String) -> String? {
+    public static func note(sport: String, tests: [TestResult], illnesses: [TrainingBreak], today: String) -> String? {
         guard let s = Sport(session: sport), let r = reason(for: s, tests: tests, illnesses: illnesses, today: today) else { return nil }
         return words([s], r)
     }
 
     /* The Zones page: one line for the sports that share a reason (most often one line in all). */
-    public static func pageNotes(tests: [TestResult], illnesses: [RBHealthTaps], today: String) -> [String] {
+    public static func pageNotes(tests: [TestResult], illnesses: [TrainingBreak], today: String) -> [String] {
         var groups: [(Reason, [Sport])] = []
         for s in Sport.allCases {
             guard let r = reason(for: s, tests: tests, illnesses: illnesses, today: today) else { continue }

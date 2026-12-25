@@ -21,7 +21,9 @@ import WorkoutCore
 enum BreakDays253 {
     static var source: () -> (list: [TrainingBreak], today: String) = { ([], "") }
     private static var cache = BreakDayCache()
-    static var word: () -> String = { "Ill" }
+    static var word: () -> String = { "Sick" }
+    /* 2.56: the days ahead up to a last sick day he has set — drawn as paused, never counted (Sick256.daysAhead). */
+    static var ahead: () -> Set<String> = { [] }
 
     static var days: Set<String> {
         #if DEBUG
@@ -29,7 +31,7 @@ enum BreakDays253 {
         if let debug = debugDays { return debug }
         #endif
         let now = source()
-        return cache.days(now.list, today: now.today)
+        return cache.days(now.list, today: now.today).union(ahead())
     }
 
     #if DEBUG

@@ -82,8 +82,6 @@ struct NigglesCard: View {
                 if list.count > shown {
                     Text("\(list.count - shown) earlier ones are kept.").font(.caption).foregroundStyle(Theme.secondary)
                 }
-                Text("If something hurts, the doctor list is under Not well, the button beside the title on Today.")
-                    .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(12)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))

@@ -44,7 +44,7 @@ struct TodayTools253: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            KeyButton253(page: .today, tint: Theme.today)
+            KeyButton253(page: .today, tint: Theme.today, small: true)
             if !wide { SettingsGear253() }
         }
         .fixedSize()

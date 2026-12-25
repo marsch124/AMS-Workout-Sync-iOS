@@ -129,7 +129,7 @@ final class Tuning30Tests: XCTestCase {
         f.settings.raceWeek = 3
         XCTAssertNil(card(f))
         var g = Fixture.standard()
-        g.health.stopSignSince = Fixture.day(2, 5)
+        g.health = RBHealthTaps(illSince: Fixture.day(2, 5), illness: .belowNeck)   // sick (Sick256.health)
         XCTAssertNil(card(g))
     }
 

@@ -225,7 +225,7 @@ struct WatchExtra254TodayArea: View {
                 if now.offers.count == 1, let offer = now.offers.first {
                     WatchExtraOfferLine(text: WatchExtra.offerWords(offer, today: store.today),
                                         // Not while he rests ill: the plan's sessions are skipped then, and the offer comments on nothing.
-                                        hint: IllnessNow.status(keeper)?.0.resting == true ? nil
+                                        hint: SickNow.resting(keeper) ? nil
                                             : WatchExtra.nextDayWords(offer, sessions: store.view?.plan ?? [], today: store.today),
                                         count: { putAwayNote = false; act(WatchExtraNow.count(offer, store: store)) },
                                         away: {

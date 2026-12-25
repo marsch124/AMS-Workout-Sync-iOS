@@ -29,9 +29,9 @@ final class Words249Tests: XCTestCase {
     }
 
     func testBannedWordsStayOutOfTheMainWordSources() throws {
-        let core = ["RuleBookWords", "RuleBookHealth", "RuleBookTriggers", "ReturnLadder", "TodayNext", "WeekPace", "CoachAsk", "CoachChange", "ClaudeCoach"]
+        let core = ["RuleBookWords", "RuleBookHealth", "RuleBookTriggers", "Sick256", "TodayNext", "WeekPace", "CoachAsk", "CoachChange", "ClaudeCoach"]
             .map { "Core/Sources/WorkoutCore/\($0).swift" }
-        let app = ["CoachView", "IllnessStatusView", "StopSignView", "TodayView", "PlanChangesView", "GuideContent"]
+        let app = ["CoachView", "Sick256Views", "TodayView", "PlanChangesView", "GuideContent"]
             .map { "App/Sources/\($0).swift" }
         let banned = ["symptom-free", "quality session", "key session", "your guide", "week 1 back", "week 2 back",
                       "catching up", "make this one up", "still to do", "under plan changes", "\u{203A} plan changes", "› plan changes", "at half,", "row instead,"]
@@ -74,20 +74,6 @@ final class Words249Tests: XCTestCase {
     }
 
     // MARK: C — the way back's steps are named by what they are
-
-    func testTheStepsAreNamedByWhatTheyAre() {
-        XCTAssertEqual(ReturnLadder.title(.week1), "Half and all easy")
-        XCTAssertEqual(ReturnLadder.title(.week2), "Three quarters")
-        XCTAssertEqual(ReturnLadder.title(.easyDays), "Two easy days")
-        XCTAssertEqual(ReturnLadder.title(.back), "Back on your plan")
-        for step in [RBLadder.rest, .easyDays, .cold, .week1, .week2, .back] {
-            let all = (RuleBookWords.ladderText(step) + " " + ReturnLadder.plain(step) + " " + ReturnLadder.title(step)).lowercased()
-            XCTAssertFalse(all.contains("week 1") || all.contains("week 2"), "\(step) is still named by a week")
-            XCTAssertFalse(all.contains("symptom") || all.contains("guide") || all.contains("key session") || all.contains("quality"), "\(step): \(all)")
-        }
-        XCTAssertTrue(RuleBookWords.ladderText(.week1).contains("half the planned minutes"))
-        XCTAssertTrue(RuleBookWords.rowInstead.contains("instead of each run"))
-    }
 
     // MARK: E — a number has a name and the week's length reads the same everywhere
 

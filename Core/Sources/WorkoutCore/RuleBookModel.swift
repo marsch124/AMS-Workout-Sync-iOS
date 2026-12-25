@@ -320,6 +320,8 @@ public struct RuleBookInput {
     public var stillSore: HurtFollowUp.Sore? = nil
     /* 2.53: the days after illness or a break are made lighter by the app itself (BackPlan253), so no card is offered for them. */
     public var backByItself = false
+    /* 2.56: every day inside a break of kind Ill (Sick256.sickDays). Days away that hold one never get lighter days. */
+    public var sickDays: Set<String> = []
 
     public init(sessions: [RBSession], weeks: [RBWeek], planStart: String, weekCaps: [Int: Int]? = nil,
                 extras: [RBExtra] = [], feel: FeelLog = FeelLog(), today: String, moment: RBMoment = .morning,

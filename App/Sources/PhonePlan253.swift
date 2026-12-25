@@ -20,7 +20,7 @@ struct PhoneSessionRow253: View {
     let workout: Workout
     let mapping: Mapping
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
     /* "week" or "month": the page the row stands on, for its identifier. */
     var place = "week"
 
@@ -157,7 +157,7 @@ struct PhoneWeek253: View {
     /* The first of the seven days shown; empty means today. */
     @Binding var first: String
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
     let add: (String) -> Void
     let openExtra: (ExtraSummary) -> Void
 
@@ -222,7 +222,7 @@ private struct PhoneDayRows253: View {
     let restOnly: Bool
     let mapping: Mapping
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
     var place = "week"
     let openExtra: (ExtraSummary) -> Void
 
@@ -255,7 +255,7 @@ struct PhoneMonth253: View {
     /* The day whose sessions stand under the calendar; empty means today (or the 1st of another month). */
     @Binding var picked: String
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
     let add: (String) -> Void
     let openExtra: (ExtraSummary) -> Void
 

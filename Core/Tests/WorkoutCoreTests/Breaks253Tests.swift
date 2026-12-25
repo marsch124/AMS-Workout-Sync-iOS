@@ -10,7 +10,7 @@ final class Breaks253Tests: XCTestCase {
         let list = Breaks253.list(health: h, today: "2026-12-30")
         XCTAssertEqual(list.count, 1)
         XCTAssertEqual(list[0].id, "ill|2026-12-02")
-        XCTAssertEqual(list[0].label(today: "2026-12-30"), "Ill \u{00B7} 2\u{2013}23 Dec")
+        XCTAssertEqual(list[0].label(today: "2026-12-30"), "Sick \u{00B7} 2\u{2013}23 Dec")
         let days = Breaks253.breakDays(list, today: "2026-12-30")
         XCTAssertEqual(days.count, 22)
         XCTAssertTrue(days.contains("2026-12-02") && days.contains("2026-12-23"))
@@ -20,7 +20,7 @@ final class Breaks253Tests: XCTestCase {
     func testStillRunningCountsToTodayAndSaysSince() {
         let h = RBHealthTaps(illSince: "2026-12-02", illness: .belowNeck)
         let list = Breaks253.list(health: h, today: "2026-12-10")
-        XCTAssertEqual(list[0].label(today: "2026-12-10"), "Ill \u{00B7} since 2 Dec")
+        XCTAssertEqual(list[0].label(today: "2026-12-10"), "Sick \u{00B7} since 2 Dec")
         XCTAssertTrue(list[0].isRunning(today: "2026-12-10"))
         XCTAssertEqual(Breaks253.breakDays(list, today: "2026-12-10").count, 9)
         // A cold ends the day before the well day.
@@ -40,7 +40,7 @@ final class Breaks253Tests: XCTestCase {
         let gone = TrainingBreak(id: "t2", kind: .other, from: "2026-09-01", to: "2026-09-05", removed: true)
         let list = Breaks253.list(health: now, past: [before], entered: [trip, whole, gone], today: "2026-12-30")
         XCTAssertEqual(list.map { $0.label(today: "2026-12-30") },
-                       ["Ill \u{00B7} 1\u{2013}3 Oct", "Travel \u{00B7} 10\u{2013}16 Nov", "Ill \u{00B7} 2\u{2013}23 Dec"])
+                       ["Sick \u{00B7} 1\u{2013}3 Oct", "Travel \u{00B7} 10\u{2013}16 Nov", "Sick \u{00B7} 2\u{2013}23 Dec"])
         XCTAssertEqual(Breaks253.breakOn("2026-11-12", in: list, today: "2026-12-30")?.kind, .travel)
         XCTAssertNil(Breaks253.breakOn("2026-11-20", in: list, today: "2026-12-30"))
         XCTAssertEqual(Breaks253.breakDays(list, today: "2026-12-30").count, 3 + 7 + 22)

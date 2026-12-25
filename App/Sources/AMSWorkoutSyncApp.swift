@@ -16,9 +16,10 @@ struct AMSWorkoutSyncApp: App {
         ReminderCentre.shared.start()
         // 2.53, joined at the merge: the Week, Month and Year views draw his named breaks grey (lane back's list).
         BreakDays253.source = { MainActor.assumeIsolated { (BreaksNow.list, SuggestionKeeper.shared.today) } }
+        BreakDays253.ahead = { MainActor.assumeIsolated { SuggestionKeeper.shared.sickDaysAhead } }
         BreakDays253.word = { MainActor.assumeIsolated {
             let kinds = Set(BreaksNow.list.filter { !$0.removed }.map(\.kind))
-            return kinds.count == 1 ? (kinds.first == .travel ? "Away" : kinds.first == .ill ? "Ill" : "Break") : (kinds.isEmpty ? "Ill" : "Break")
+            return kinds.count == 1 ? (kinds.first == .travel ? "Away" : kinds.first == .ill ? "Sick" : "Break") : (kinds.isEmpty ? "Sick" : "Break")
         } }
     }
 
@@ -236,13 +237,7 @@ struct RootView: View {
             if ProcessInfo.processInfo.environment["AMSWS_CHANGES"] != nil {
                 NavigationStack { PlanChangesView() }
             }
-            // Suggestions: the stop-sign page, the Settings page with three sample rows, "Something hurts?".
-            if ProcessInfo.processInfo.environment["AMSWS_STOP"] != nil {
-                StopSignView()
-            }
-            if ProcessInfo.processInfo.environment["AMSWS_ILL"] != nil {
-                IllnessView()
-            }
+            // Suggestions: the Settings page with three sample rows, "Something hurts?".
             if ProcessInfo.processInfo.environment["AMSWS_SUGGEST_LOG"] != nil {
                 let _ = SuggestionKeeper.shared.debugSeedLog()
                 NavigationStack { SuggestionsSettingsView() }
@@ -369,7 +364,7 @@ struct BottomBar: View {
                                 // 2.42: a Sunday check-in he has not read yet. The dot means only that.
                                 if item.id == "coach", coach.doc.unreadCheckin != nil { CheckinDot().offset(x: 5, y: -3) }
                                 // 2.44: resting after illness ("Rest") or the step back ("2/5").
-                                if item.id == "today" { IllnessTabMark().offset(x: 14, y: -4) }
+                                if item.id == "today" { SickTabMark().offset(x: 14, y: -4) }
                             }
                         Text(item.label).font(.caption2.weight(.semibold))
                             .foregroundStyle(chosen ? item.colour : Theme.secondary)

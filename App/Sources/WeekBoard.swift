@@ -22,7 +22,7 @@ struct WeekBoard: View {
     var showsHead = true
     /* The days of his named breaks (ill, away) and the break's word; the lead wires the real list (BreakDays253). */
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
 
     @State private var moved: MovedLine.Moved?
     /* 2.53: why a drag was refused, for a few seconds. */
@@ -333,7 +333,7 @@ struct DayColumn: View {
     let canChange: Bool
     let height: CGFloat
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
     let add: () -> Void
     let openExtra: (ExtraSummary) -> Void
     let drop: (String) -> Bool
@@ -405,7 +405,7 @@ struct BoardCard: View {
     let mapping: Mapping
     let movable: Bool
     var breakDays: Set<String> = []
-    var breakWord = "Ill"
+    var breakWord = "Sick"
 
     /* 2.53: by its look — a past day without a mark is Missed, a day of a break is grey. */
     private var look: SessionLook { workout.look(today: store.today, breakDays: breakDays) }

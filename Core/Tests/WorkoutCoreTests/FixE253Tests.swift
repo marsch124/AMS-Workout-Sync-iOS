@@ -107,51 +107,6 @@ final class FixE253Tests: XCTestCase {
         XCTAssertEqual(PauseShare.join(a, b).breaks.first?.removed, true)
     }
 
-    func testTheCoachTreatsAnIllnessThatEndedAsComingBackForSevenDays() {
-        let f = Fixture.standard()
-        let today = Fixture.day(1, 1)
-        let run = f.id(1, "Steady easy run with pickups")
-        // Ill, entered by himself, ended two days ago (by itself on his first session, or by hand: the same).
-        let byItself = TrainingBreak(id: "own", kind: .ill, from: PlanView.addDays(today, -8), to: PlanView.addDays(today, -2),
-                                     endedBy: PlanView.addDays(today, -1), auto: 1)
-        var byHand = byItself; byHand.endedBy = nil; byHand.auto = 0
-        for own in [byItself, byHand] {
-            let found = CoachBreak253.comingBack(entered: [own], breaks: [own], today: today)
-            XCTAssertEqual(found, own)
-            // A card may only make things lighter (or leave them): the way-back handling the app already has.
-            let input = CoachBreak253.judged(f.input(today), illBreak: nil, back: found)
-            XCTAssertNil(CoachChange.problem([.drop(session: run)], input: input))
-            for m in [Move.lengthen(session: run, minutes: 300), .setIntensity(session: run, intensity: "Z4"),
-                      .addSession(sport: .run, day: Fixture.day(1, 2), minutes: 30, intensity: "Z2")] {
-                XCTAssertEqual(CoachChange.problem([m], input: input), "nothing gets longer, harder or added while you are ill, paused or on the way back.")
-            }
-            // What Claude is told: coming back, lighter only, no test. And the doctor line goes under the answer.
-            let lines = CoachBreak253.lines(health: RBHealthTaps(), entered: [own], today: today)
-            XCTAssertTrue(lines[0].hasPrefix("He was ill until ") && lines[0].contains("coming back"), lines[0])
-            XCTAssertTrue(lines.contains(CoachBreak253.lighterCardRule))
-            XCTAssertTrue(lines.contains(CoachBreak253.noTestRule))
-            XCTAssertFalse(lines.contains(CoachBreak253.restCardRule))
-            XCTAssertTrue(CoachBreak253.needsDoctorLine(health: RBHealthTaps(), breaks: [own], entered: [own], today: today))
-        }
-        // Without such a break the judge is as it was: not on any step.
-        XCTAssertEqual(RuleBook.ladderStep(CoachBreak253.judged(f.input(today), illBreak: nil, back: nil)).step, .none)
-        // Seven days after its last day, and no longer.
-        let last = PlanView.addDays(byHand.to ?? today, CoachBreak253.comingBackDays)
-        XCTAssertNotNil(CoachBreak253.comingBack(entered: [byHand], breaks: [byHand], today: last))
-        XCTAssertNil(CoachBreak253.comingBack(entered: [byHand], breaks: [byHand], today: PlanView.addDays(last, 1)))
-        XCTAssertFalse(CoachBreak253.needsDoctorLine(health: RBHealthTaps(), breaks: [byHand], entered: [byHand], today: PlanView.addDays(last, 1)))
-        // Travel is never an illness; a removed break is gone; and while an illness still runs it is "resting", not this.
-        var trip = byHand; trip.kind = .travel
-        var gone = byHand; gone.removed = true
-        let running = TrainingBreak(id: "now", kind: .ill, from: PlanView.addDays(today, -1), to: nil)
-        XCTAssertNil(CoachBreak253.comingBack(entered: [trip], breaks: [trip], today: today))
-        XCTAssertNil(CoachBreak253.comingBack(entered: [gone], breaks: [], today: today))
-        XCTAssertNil(CoachBreak253.comingBack(entered: [byHand, running], breaks: [byHand, running], today: today))
-        // His own taps already hold him on the rest step: that stands.
-        var resting = f; resting.health = RBHealthTaps(illSince: PlanView.addDays(today, -1), illness: .belowNeck)
-        XCTAssertEqual(RuleBook.ladderStep(CoachBreak253.judged(resting.input(today), illBreak: nil, back: byHand)).step, .rest)
-    }
-
     // MARK: a brought-back session he did not do after all (finding 5)
 
     /* The lighter days turned a run into rest; `book` is the plan on the morning of that run's day. */

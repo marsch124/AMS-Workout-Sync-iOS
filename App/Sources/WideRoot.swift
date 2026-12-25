@@ -279,7 +279,7 @@ struct SideList: View {
                     .foregroundStyle(row.colour)
                     .lineLimit(1)
                 /* 2.44.1: the same "Rest" / "2/5" mark as the iPhone Today tab, beside the name. */
-                if row == .today { IllnessTabMark() }
+                if row == .today { SickTabMark() }
                 Spacer(minLength: 0)
                 /* 2.26: the row's key, faint, only while ⌘ is held (his pick, option 2). */
                 if command.held, let hint = SideKeyHint.label(row: index) {

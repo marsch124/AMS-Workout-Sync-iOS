@@ -46,7 +46,7 @@ struct RemindersSettingsView: View {
                 .accessibilityIdentifier("reminder-test")
                 .padding(.top, 4)
 
-                Text("Nothing is sent while the stop sign, an illness or a break is on. Each time you open the app, reminders are set for today and tomorrow. If you do not open it, and the evening reminder or the morning question is on, one last quiet notice on the third evening says that they stop on this \(Device.word) until you do. These switches belong to this \(Device.word): your other devices have their own. Reminders are worked out on the device from your plan; nothing goes through a server.")
+                Text("Nothing is sent while you are sick or on a break. Each time you open the app, reminders are set for today and tomorrow. If you do not open it, and the evening reminder or the morning question is on, one last quiet notice on the third evening says that they stop on this \(Device.word) until you do. These switches belong to this \(Device.word): your other devices have their own. Reminders are worked out on the device from your plan; nothing goes through a server.")
                     .font(.caption).foregroundStyle(Theme.secondary)
             }
             .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 24).readableWidth(680)

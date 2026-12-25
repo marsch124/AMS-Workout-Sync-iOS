@@ -102,7 +102,7 @@ extension RuleBook {
               Double(input.countedMinutes(week: n)) < input.settings.behindFraction * Double(cap) {
             behind += 1; n -= 1
         }
-        let longOff = gapBefore(PlanView.addDays(input.today, 1), input) >= 21 || ladderStep(input).step == .outLong
+        let longOff = gapBefore(PlanView.addDays(input.today, 1), input) >= 21
         if longOff { behind = max(behind, 3) }
         guard behind >= 1 else { return nil }
         let option = behind <= 2 ? "1–2" : (behind <= 4 ? "3–4" : "5+")

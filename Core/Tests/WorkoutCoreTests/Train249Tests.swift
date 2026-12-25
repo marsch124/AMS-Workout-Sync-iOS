@@ -7,25 +7,6 @@ final class Train249Tests: XCTestCase {
 
     // MARK: what "easy" means
 
-    func testEasyMeansOnlyOnAnEasyOnlyStepAndASessionStillToDo() {
-        let on = EasyMeans.lines(sport: "run", easyOnly: true, done: false, missed: false, day: "2030-03-05", today: "2030-03-05", stepEnds: "2030-03-06")
-        XCTAssertEqual(on, ["Easy = you can speak in full sentences the whole time.",
-                            "Chest pain, a racing pulse or unusual breathlessness: stop, and tap Not well beside the title on Today."])
-        XCTAssertNil(RuleBook.l13Words(on + [EasyMeans.easyLine(sport: "swim"), EasyMeans.easyLine(sport: "strength")]))
-        func lines(easyOnly: Bool = true, sport: String = "run", done: Bool = false, missed: Bool = false, day: String = "2030-03-05", ends: String? = "2030-03-06") -> [String] {
-            EasyMeans.lines(sport: sport, easyOnly: easyOnly, done: done, missed: missed, day: day, today: "2030-03-05", stepEnds: ends)
-        }
-        XCTAssertTrue(lines(easyOnly: false).isEmpty)
-        XCTAssertTrue(lines(sport: "rest").isEmpty)
-        XCTAssertTrue(lines(done: true).isEmpty)
-        XCTAssertTrue(lines(missed: true).isEmpty)
-        XCTAssertTrue(lines(day: "2030-03-04").isEmpty, "a day already over")
-        XCTAssertFalse(lines(day: "2030-03-06").isEmpty, "the step's last day")
-        XCTAssertTrue(lines(day: "2030-03-07").isEmpty, "after the step")
-        XCTAssertFalse(lines(day: "2030-03-20", ends: "").isEmpty, "a cold: its end is not known")
-        XCTAssertTrue(lines(sport: "swim")[0].contains("wall"))
-    }
-
     // MARK: the week jump
 
     /* Weeks 9–11 done with `did` minutes each, today Monday of week 13 … no: week 12 is easy. Weeks 9, 10, 11 load; 13 is the week judged, so 10, 11, 12. */
@@ -98,12 +79,15 @@ final class Train249Tests: XCTestCase {
         taper.weeks[4].isTaper = true
         XCTAssertNil(taper.suggest(d(5, 0)))
 
-        // Ill in week 3, well again in week 4: since 2.53 those weeks count with what he did in them; today is still on the way back.
-        var ill = jumpFixture(did: [2: 200, 3: 200, 4: 200], planned: 300)
-        ill.health = RBHealthTaps(illSince: d(2, 6), illness: .aboveNeck, symptomFreeSince: d(4, 0))
-        let input = ill.input(d(5, 0))
-        XCTAssertTrue(input.illnessWeek(3) && input.illnessWeek(4))
+        // Sick in weeks 3 and 4: those weeks count with what he did in them. While he is sick the card stays away;
+        // 2.56: once he is back there is no way back, and the card speaks as on any other day.
+        let ill = jumpFixture(did: [2: 200, 3: 200, 4: 200], planned: 300)
+        var input = ill.input(d(5, 0))
+        input.sickDays = [d(3, 2), d(4, 1)]
+        XCTAssertTrue(input.illnessWeek(3) && input.illnessWeek(4) && !input.illnessWeek(2))
         XCTAssertEqual(input.weekJumpVerdict(), WeekJump.Verdict(planned: 300, mean: 200, weeks: 3))
+        XCTAssertNotNil(RuleBook.weekJump(input))
+        input.health = RBHealthTaps(illSince: d(4, 6), illness: .belowNeck)
         XCTAssertNil(RuleBook.weekJump(input))
     }
 
@@ -246,15 +230,15 @@ final class Train249Tests: XCTestCase {
 
     func testZonesFromBeforeALongIllness() {
         let tests = [TestResult(name: "Test 1", dates: "07 Jan 2030", lthr: 158)]
-        func note(_ ill: RBHealthTaps, today: String = "2030-02-20") -> String? {
-            ZonesAge.note(sport: "run", tests: tests, illnesses: [RBHealthTaps(), ill], today: today)
+        func note(_ from: String, _ to: String?, today: String = "2030-02-20") -> String? {
+            ZonesAge.note(sport: "run", tests: tests, illnesses: [TrainingBreak(kind: .travel, from: "2030-01-10", to: "2030-02-10"),
+                                                                    TrainingBreak(kind: .ill, from: from, to: to)], today: today)
         }
-        let long = RBHealthTaps(illSince: "2030-01-20", illness: .belowNeck, symptomFreeSince: "2030-02-03")
-        XCTAssertEqual(note(long), "Your run zones are from a test before your illness. Go by feel on easy days; a new test is worth it once you are back on your plan.")
-        XCTAssertNil(note(RBHealthTaps(illSince: "2030-01-20", illness: .belowNeck, symptomFreeSince: "2030-02-02")), "13 days away")
-        XCTAssertNil(note(RBHealthTaps(illSince: "2030-01-01", illness: .belowNeck, symptomFreeSince: "2030-01-20")), "the test came after it began")
-        // Still ill: counted to today.
-        XCTAssertNil(note(RBHealthTaps(illSince: "2030-02-10", illness: .belowNeck)))
-        XCTAssertNotNil(note(RBHealthTaps(illSince: "2030-02-06", illness: .belowNeck)))
+        XCTAssertEqual(note("2030-01-20", "2030-02-02"), "Your run zones are from a test before your illness. Go by feel on easy days; a new test is worth it.")
+        XCTAssertNil(note("2030-01-20", "2030-02-01"), "13 sick days")
+        XCTAssertNil(note("2030-01-01", "2030-01-20"), "the test came after it began")
+        // Still sick: counted to today.
+        XCTAssertNil(note("2030-02-10", nil))
+        XCTAssertNotNil(note("2030-02-07", nil))
     }
 }

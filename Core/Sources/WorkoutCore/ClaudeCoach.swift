@@ -141,7 +141,7 @@ public enum ClaudeCoach {
 
     public static let sentWords = "With each question and the Sunday check-in: the chat so far, this week and the next two of your plan, the names of your zones, your done sessions of the last 6 weeks with your notes, your morning answers with their notes and Garmin\u{2019}s morning numbers (sleep, HRV, resting pulse, Body Battery, stress) of the last 14 days, and your answers to the Coach\u{2019}s change cards, with the reason when the app refused one. \(sentWhenIll) Never your name, photographs, session titles, tests or weight, nor breaks named Travel or Other. A question in which the app finds a warning sign, such as chest pain or a high fever, is not sent to Claude: the app answers it with the doctor line. The app knows the usual words for the warning signs, not every way of saying them."
     /* 2.53: the part about illness, complete: everything CoachBreak253.lines can say. */
-    public static let sentWhenIll = "When you are ill, resting or coming back, also: the Stop sign and its day, a cold or rest and since when, whether you said you feel well and since when, and your step on the way back. Illness breaks of the last 30 days go too, with their dates."
+    public static let sentWhenIll = "When you are sick, also: that you are sick and since which day. Sick days and breaks of the last 30 days go too, with their dates."
     public static let neverChanges = "When the Coach proposes a change to your plan, it shows a card: nothing changes until you choose \(RuleBookWords.takeIt), and one Undo puts it back."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let didNotPass = "The answer could not be shown. Try asking again."
@@ -161,11 +161,11 @@ public enum ClaudeCoach {
 
     /*
      * 2.53: "I've been ill" gets a coach's answer, not only a refusal. The Coach speaks about
-     * training; everything medical stays a doctor's. The place of the doctor list comes from NotWellWords.
+     * training; everything medical stays a doctor's. 
      */
     public static let illness = """
-    ILLNESS: You are his coach, not a doctor. Never diagnose, never judge symptoms, never name or advise medicine or treatment, and never say whether he is well enough to train: that is a question for a doctor, and \(NotWellWords.whereStopSign). For pain or an injury say only that.
-    When he says he is ill or has been ill, answer about TRAINING only: how to come back (easy first, shorter, no tests, nothing made up), what the app's own steps say (under ILLNESS AND BREAKS below, when there is something), and that he tells the app he is ill, or well again, under \(NotWellWords.door). The app adds its own doctor line under your answer; do not write one yourself.
+    ILLNESS: You are his coach, not a doctor. Never diagnose, never judge symptoms, never name or advise medicine or treatment, and never say whether he is well enough to train: that is a question for a doctor. For pain or an injury say only that.
+    When he says he is ill or has been ill, answer about TRAINING only: what the app's own record says (under SICK DAYS AND BREAKS below, when there is something), that he tells the app which days he is sick and when he is back under \(NotWellWords.door) on Today, and that his plan then goes on as written. The app adds its own doctor line under your answer; do not write one yourself.
     """
 
     // MARK: the gate
@@ -313,7 +313,7 @@ public enum ClaudeCoach {
 
     /* 2.53 pictures: a question about having been ill, the Coach's training answer, and the app's own doctor line under it. Invented. */
     public static let inventedIllQuestion = "I\u{2019}ve been sick for two weeks. How do I start again?"
-    public static let inventedIllAnswer = "Welcome back. Start small: the first days are easy only and shorter, with no tests and nothing made up. The sessions that passed are gone, and that is fine.\n\nThe app\u{2019}s steps do this for you: about half your planned time first, then three quarters, then your plan again. If a day feels wrong, take the step again rather than push on."
+    public static let inventedIllAnswer = "Welcome back. Your plan goes on from today as it is written. The sessions that passed while you were sick are gone, and that is fine: nothing is made up.\n\nIf a day feels wrong, tell the app you are sick again under Not well on Today."
 }
 
 extension Array where Element == CoachMessage {

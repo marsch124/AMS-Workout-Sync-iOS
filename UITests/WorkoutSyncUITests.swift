@@ -280,7 +280,7 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(line(containing: "your normal").exists, "the numbers have nothing to be measured against")
         // The trend is said, not only shown: 48 against 50 is two below.
         XCTAssertTrue(line(containing: "Resting pulse 48, 2 below your normal").exists, "the resting trend is missing")
-        XCTAssertLessThan(line(containing: "7h 24m").frame.height, 40, "the morning line is meant to be a single row")
+        XCTAssertLessThan(line(containing: "7h 24m").frame.height, 90, "2.56: the morning numbers are one compact card of columns")
     }
 
     /* 16. 2.53 (his pick): the list offers four filters in a row — Upcoming, Done, Missed, All — each with its

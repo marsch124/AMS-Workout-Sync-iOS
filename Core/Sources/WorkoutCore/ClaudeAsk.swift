@@ -62,27 +62,27 @@ public enum ClaudeAsk {
     public static let didNotPass = "Claude\u{2019}s answer did not pass the app\u{2019}s check \u{2014} nothing shown."
     public static let nothingCame = "No answer came back. Try again in a minute."
     public static let noChange = "Claude explains only. To change something, use Move or Change on a session, or the suggestion card on Today."
-    /* A warning sign, pain or an injury is never put to Claude: the app says this instead. The place comes from NotWellWords. */
-    public static let doctorLine = "That is a question for a doctor. In the app, \(NotWellWords.whereStopSign)."
+    /* A warning sign, pain or an injury is never put to Claude: the app says this instead. (2.56: no page to point to any more.) */
+    public static let doctorLine = "That is a question for a doctor."
     /* 2.53: the app's own line under every Coach answer to "I have been ill". */
-    public static let doctorPointer = "For the illness itself, ask a doctor. In the app, \(NotWellWords.whereStopSign)."
+    public static let doctorPointer = "For the illness itself, ask a doctor."
     /*
      * 2.53, second fix round: "Ask about your plan" knows what the app knows of an illness, a rest or the way back
      * — the same lines the Coach gets (CoachBreak253.lines), without the two rules about change cards (there are
      * no cards here). What Claude reads after them, never shown to him:
      */
-    public static let askIllNote = "The app's record above comes first. While it says rest or no training: say that the app has him resting, and suggest no session, however easy. On a step of the way back: stay inside that step. Nothing medical; the app adds its own doctor line under your answer."
+    public static let askIllNote = "The app's record above comes first. While it says he is sick: say that training is paused until he taps I am back on Today, and suggest no session, however easy. When he is back his plan goes on as written. Nothing medical; the app adds its own doctor line under your answer."
     public static func healthLines(_ coach: [String]) -> [String] {
-        coach.filter { $0 != CoachBreak253.restCardRule && $0 != CoachBreak253.lighterCardRule }
+        coach.filter { $0 != CoachBreak253.restCardRule }
     }
 
     /* 2.53: what Claude reads with a question that speaks of being ill (never shown to him). */
-    public static let coachIllNote = "He speaks of being ill or having been ill. Answer as his coach about training only: how to come back, and what the app's own steps say. No diagnosis, no medicine. The app adds the doctor line under your answer."
+    public static let coachIllNote = "He speaks of being ill or having been ill. Answer as his coach about training only: how to come back, and what the app's own record says. No diagnosis, no medicine. The app adds the doctor line under your answer."
 
     public static let system = """
     You explain ONE athlete's training plan and the app's rule book, in plain British English, in at most 120 words. Answer only from the plan and rules you are given, inside them. You never change the plan.
     If he wants a change, say what the rule book allows and point to the app's own buttons: Move or Change on a session, or the suggestion card on Today. Never offer a button or a step of your own.
-    No medical advice: for illness or pain say only "That is a question for a doctor; \(NotWellWords.whereStopSign)". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
+    No medical advice: for illness or pain say only "That is a question for a doctor". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
     Reply with the JSON only: {"answer": "<text>"}.
     """
 
@@ -343,7 +343,7 @@ public enum ClaudeAsk {
             "A suggestion never makes anything harder or longer and never adds a session.",
             "A missed session is gone for ever: nothing is made up, done later or added elsewhere.",
             "The Monday swim never goes two weeks running.",
-            "After a fever nothing is suggested for \(s.feverRestHours) hours; the Stop sign and illness steps are his own taps.",
+            "While he is sick nothing is suggested; he says which days he is sick and when he is back, and then his plan goes on in full.",
             "Calm: one open suggestion, one a day, \(s.cardsPerSevenDays) a week, none in race week (week \(s.raceWeek)); a change he took is left alone for a week.",
             "A suggestion comes only from a fixed menu of moves, and nothing in the plan moves without his own tap. He can always change a session himself with Move or Change; the app then shows one calm grey line if that breaks a rule, and lets him go on.",
         ].map { "- " + $0 }.joined(separator: "\n")

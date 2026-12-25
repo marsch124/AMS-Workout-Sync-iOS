@@ -116,7 +116,7 @@ final class ClaudeReviewTests: XCTestCase {
         XCTAssertTrue(ClaudeAsk.isAboutIllness("Is this injury a problem?"))
         XCTAssertFalse(ClaudeAsk.isAboutIllness("Why is Thursday's ride only 45 minutes?"))
         XCTAssertFalse(ClaudeAsk.isAboutIllness("Will it still fit this week?"), "will and still are not ill")
-        XCTAssertTrue(ClaudeAsk.doctorLine.contains("doctor") && ClaudeAsk.doctorLine.contains("Not well"))
+        XCTAssertEqual(ClaudeAsk.doctorLine, "That is a question for a doctor.")
     }
 
     func testTheQuestionRequestHoldsPlanRulesAndZoneNamesOnly() {

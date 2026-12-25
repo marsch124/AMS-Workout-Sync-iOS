@@ -188,36 +188,6 @@ final class RuleBookTriggerTests: XCTestCase {
 
     // MARK: section 5
 
-    func testStopSignPausesEveryCardUntilADoctorHasSeenHim() {
-        var f = Fixture.standard()
-        f.feel.set(.bad, on: d(2, 1)); f.feel.set(.bad, on: d(2, 2))
-        f.health.stopSignSince = d(2, 1)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(2, 2))).step, .paused)
-        XCTAssertNil(f.suggest(d(2, 2)))
-        f.health.doctorSeenOn = d(2, 2)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(2, 2))).step, .none)
-        XCTAssertEqual(RuleBookWords.stopSignText.first, "Stop training now.")
-    }
-
-    func testIllnessLadderSteps() {
-        var f = Fixture.standard()
-        f.health = RBHealthTaps(illSince: d(2, 0), illness: .belowNeck)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(2, 3))).step, .rest)
-        f.health.symptomFreeSince = d(3, 0)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(3, 2))).step, .rest)       // 48 h after
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(3, 3))).step, .easyDays)   // + 2 easy days
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(3, 5))).step, .week1)      // 12 days off
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(4, 5))).step, .week2)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(5, 5))).step, .back)
-        f.health.stillNotRight = [d(3, 6)]
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(4, 6))).step, .week1)      // three more days
-        let card = f.suggest(d(3, 3))
-        XCTAssertEqual(card?.trigger, .section5)
-        XCTAssertEqual(card?.why, "Two extra easy days, as your plan\u{2019}s rules say after fever or chest or body aches.")
-        f.health = RBHealthTaps(illSince: d(2, 0), illness: .aboveNeck)
-        XCTAssertEqual(RuleBook.ladderStep(f.input(d(2, 1))).step, .cold)
-    }
-
     // MARK: the five switches
 
     func testQ1OffSuggestsTheRunQualityOnThursday() {

@@ -81,8 +81,6 @@ struct SessionCard: View {
     var cornerHeight: CGFloat = 0
     /* 2.55: Today's own card; it stands out (pale sport colour, frame, bigger title) while it is still to do. */
     var isToday = false
-    /* The tag "Easy only" on a way back: beside the sport's name, or under it when the words are too big for one line. */
-    var easyOnly = false
     private var standsOut: Bool { isToday && shown == .toDo && workout.discipline.id != "rest" }
 
     /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
@@ -92,27 +90,23 @@ struct SessionCard: View {
         HStack(alignment: .top, spacing: 14) {
             SportBadge(discipline: workout.discipline)
             VStack(alignment: .leading, spacing: 6) {
-                if easyOnly {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { sportLine.lineLimit(1).fixedSize(); Spacer(minLength: 0); easyTag }
-                        VStack(alignment: .leading, spacing: 4) { sportLine; easyTag }
-                    }
-                } else { sportLine }
-                Text(workout.title)
+                sportLine
+                // 2.56: the sport is said once, in the line above; a title "Mobility: …" shows without it.
+                Text(CardWords256.title(workout.title, sport: workout.discipline.label))
                     .font(standsOut ? .title3.weight(.bold) : .headline)
                     .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)
                     .lineLimit(standsOut ? 5 : 3)
-                if showsWhy { SessionWhyLine(workout: workout) }
+                if showsWhy { SessionWhyLine(workout: workout, sport: workout.discipline.label) }
                 FlowRow(spacing: 6) {
-                    if showDay { Pill(text: Dates.short(workout.dayKey)) }
-                    if let seconds = Plan.plannedSeconds(workout, mapping), seconds > 0 {
-                        Pill(text: formatDuration(seconds))
-                    }
-                    // A rest day's "—" says nothing: no empty pill.
-                    if !workout.planned.intensity.isEmpty, workout.discipline.id != "rest",
-                       !["—", "–", "-"].contains(workout.planned.intensity.trimmingCharacters(in: .whitespaces)) {
-                        Pill(text: workout.planned.intensity)
+                    // 2.56 (his ask): the day, the time and how hard are plain facts in one line, not pills that
+                    // look like buttons. A rest day's "—" says nothing.
+                    if let facts = CardWords256.facts(day: showDay ? Dates.short(workout.dayKey) : nil,
+                                                      seconds: Plan.plannedSeconds(workout, mapping),
+                                                      intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
+                        Text(facts).font(.subheadline).foregroundStyle(Theme.secondary)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("session-facts")
                     }
                     if shown == .missed { Pill(text: "Missed", tint: Theme.missed) }
                     if shown == .onBreak { Pill(text: BreakDays253.word(), tint: Theme.missed) }
@@ -155,7 +149,6 @@ struct SessionCard: View {
             .font(.caption.weight(.bold)).tracking(0.6)
             .foregroundStyle(standsOut ? Theme.todayInk(workout.discipline.id) : Theme.sportInk(workout.discipline.id))
     }
-    private var easyTag: some View { EasyOnlyTag().background(Capsule().fill(Theme.surface)) }
 
     private var border: Color {
         switch shown {

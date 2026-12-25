@@ -16,12 +16,12 @@ final class Today254Tests: XCTestCase {
     func testTheCardSaysTheLineOnTwoLines() {
         // Wed 9 Sep 2026 is in the sixth week: the second week of Base 2.
         let now = Phases253.now(weeks: weeks(), raceDay: "2026-10-11", today: "2026-09-09")
-        let head = Phases253.todayHead(now), rest = Phases253.todayRest(now, pause: .wayBack)
+        let head = Phases253.todayHead(now), rest = Phases253.todayRest(now, pause: .ill)
         XCTAssertEqual(head, "Base 2 \u{00B7} Aerobic development")
-        XCTAssertEqual(rest?.hasPrefix("on your way back"), true)
+        XCTAssertEqual(rest?.hasPrefix("sick, training paused"), true)
         XCTAssertEqual(rest?.contains("race in"), true)
         // The two lines together say exactly what the one line said.
-        XCTAssertEqual([head, rest].compactMap { $0 }.joined(separator: " \u{00B7} "), Phases253.todayLine(now, pause: .wayBack))
+        XCTAssertEqual([head, rest].compactMap { $0 }.joined(separator: " \u{00B7} "), Phases253.todayLine(now, pause: .ill))
         XCTAssertEqual([head, Phases253.todayRest(now)].compactMap { $0 }.joined(separator: " \u{00B7} "), Phases253.todayLine(now))
     }
 
@@ -38,10 +38,11 @@ final class Today254Tests: XCTestCase {
         XCTAssertNil(Phases253.todayHead(none))
     }
 
-    func testTheKeyOnTodayNamesTheWayBackAndNoFaces() {
+    func testTheKeyOnTodayNamesSickAndNoFaces() {
         let marks = KeyTable253.marks(on: .today)
-        XCTAssertTrue(marks.contains(.wayBack))
-        XCTAssertEqual(KeyMark.wayBack.name(on: .today), "Pink, three rising bars")
+        XCTAssertTrue(marks.contains(.resting))
+        XCTAssertEqual(KeyMark.resting.name(on: .today), "Coral card")
+        XCTAssertFalse(marks.map { $0.name(on: .today) }.contains("Pink, three rising bars"))
         XCTAssertFalse(marks.map { $0.name(on: .today) }.contains("Six faces"))
     }
 }

@@ -193,13 +193,11 @@ extension RuleBook {
         return nil
     }
 
-    // L10 · 48 hours after fever: nothing but section 5.
+    // L10 · while he is sick (2.56: a sick break covers today): no change that asks him to train.
     static func l10AfterFever(_ c: LimitCase) -> LimitFailure? {
         guard c.trigger != .section5 else { return nil }
-        switch ladderStep(c.input).step {
-        case .rest, .paused: return LimitFailure(.l10, "Rest until you have felt completely well for 2 full days.")
-        default: return nil
-        }
+        guard ladderStep(c.input).step != .none else { return nil }
+        return LimitFailure(.l10, RuleBookWords.sickWords)
     }
 
     // L11 · calm: one open card, one a day, two a week, none in race week, and a taken change is left alone a week.

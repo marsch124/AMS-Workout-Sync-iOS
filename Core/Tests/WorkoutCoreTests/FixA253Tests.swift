@@ -23,67 +23,6 @@ final class FixA253Tests: XCTestCase {
         return (f, today)
     }
 
-    func testDaysAwayComeFirstOnAStepOfTheWayBack() throws {
-        // With day 8 as the well day: "Half and all easy" has waited since day 13 — nothing was done on it.
-        let (f, today) = away(wellDay: PlanView.addDays(d(2, 1), 7))
-        let input = f.input(today)
-        XCTAssertEqual(RuleBook.ladderStep(input).step, .week1)
-        XCTAssertEqual(BackPlan253.returned(input)?.gapDays, 8)
-        let set = try XCTUnwrap(BackPlan253.due(input, facts: BackFacts253()))
-        XCTAssertEqual(set.kind, .away)
-        XCTAssertEqual(set.key, "away|" + f.session(f.id(3, "Long run")).day)
-        XCTAssertEqual(set.title, "Lighter days after 8 days away")
-        XCTAssertEqual(set.to, PlanView.addDays(today, 7))
-        // Every day that lies on "Half and all easy" is at half length — also days 5 to 7 of the eight, which the
-        // days-away rule alone would put at three quarters with a hard session.
-        let step = try XCTUnwrap(RuleBook.wayBack(f.health, f.settings).first { $0.step == .week1 })
-        XCTAssertEqual(step.to, PlanView.addDays(today, 6))
-        for s in input.sessions where s.day >= today && s.day <= step.to && s.counts {
-            let l = RuleBook.labels(s)
-            if l.key || l.brick || l.test {
-                XCTAssertTrue(set.moves.contains(.drop(session: s.id)), s.title)
-            } else if !set.moves.contains(.drop(session: s.id)) {
-                XCTAssertTrue(set.moves.contains(.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 50))), s.title)
-            }
-        }
-        // The eighth day lies on "Three quarters": three quarters there.
-        let swim = try XCTUnwrap(input.sessions.first { $0.day == PlanView.addDays(today, 7) && $0.sport == .swim })
-        XCTAssertTrue(set.moves.contains(.shorten(session: swim.id, minutes: RuleBook.percent(swim.plannedMin, 75))))
-        // One session a day at first: no day of the first two keeps more than one.
-        let gone = Set(set.moves.compactMap { m -> String? in if case .drop(let s) = m { return s } else { return nil } })
-        for day in [today, PlanView.addDays(today, 1)] {
-            XCTAssertLessThanOrEqual(input.sessions.filter { $0.day == day && $0.counts && !gone.contains($0.id) }.count, 1, day)
-        }
-
-        // Once it is made, the step's own set follows — and cuts no session a second time.
-        var facts = BackFacts253()
-        facts.applied = [set.key]
-        facts.lightened = Set(set.moves.compactMap(BackPlan253.sessionOf))
-        let next = try XCTUnwrap(BackPlan253.due(input, facts: facts))
-        XCTAssertEqual(next.kind, .illness)
-        for m in next.moves {
-            if case .drop = m { continue }
-            XCTAssertFalse(facts.lightened.contains(BackPlan253.sessionOf(m) ?? ""), "\(m)")
-        }
-
-        // The well day as it was kept (day 7): by the calendar he stands on "Three quarters, one hard session".
-        // The days away still come first: half length and all easy for the first four days.
-        let (g, _) = away(wellDay: PlanView.addDays(d(2, 1), 6))
-        let early = g.input(today)
-        XCTAssertEqual(RuleBook.ladderStep(early).step, .week2)
-        let first = try XCTUnwrap(BackPlan253.due(early, facts: BackFacts253()))
-        XCTAssertEqual(first.kind, .away)
-        for s in early.sessions where s.day >= today && s.day <= PlanView.addDays(today, 3) && s.counts {
-            XCTAssertFalse(first.moves.contains(.shorten(session: s.id, minutes: RuleBook.percent(s.plannedMin, 75))), s.title)
-            XCTAssertTrue(first.moves.contains { BackPlan253.sessionOf($0) == s.id }, s.title)
-        }
-
-        // An ordinary way back with nothing done before it at all: no "days away", the step's own set as before.
-        var plain = Fixture.standard()
-        plain.health = RBHealthTaps(illSince: d(3, 0), illness: .belowNeck, symptomFreeSince: d(4, 2))
-        XCTAssertEqual(BackPlan253.due(plain.input(d(5, 0)), facts: BackFacts253())?.kind, .illness)
-    }
-
     // MARK: e — a test that is also the race day does not stop the whole set
 
     func testAProtectedTestIsLeftOutAndTheSetIsStillMade() throws {
@@ -128,17 +67,6 @@ final class FixA253Tests: XCTestCase {
         XCTAssertTrue(BackPlan253.doneDays(f.input(today)).contains(d(3, 0)))
         f.done(f.id(3, "Strength A"))
         XCTAssertEqual(BackPlan253.returned(f.input(today))?.firstBack, d(3, 0))
-
-        // A step of the way back is not moved on by a stretch either: it still waits.
-        var w = Fixture.standard()
-        w.health = RBHealthTaps(illSince: d(1, 0), illness: .belowNeck, symptomFreeSince: d(1, 3))
-        let easy = try XCTUnwrap(RuleBook.wayBack(w.health, w.settings).first { $0.step == .easyDays })
-        w.sessions.append(RBSession(id: "stretch", day: easy.from, sport: .other, title: "Morning mobility", plannedMin: 10,
-                                    intensity: "", originalWeek: 1, status: .done))
-        w.extras = [RBExtra(day: easy.to, activity: "hike", minutes: 45, countsAsTraining: false)]
-        let late = PlanView.addDays(easy.to, 2)
-        w.health.done = RBDoneDays(days: BackPlan253.doneDays(w.input(late)), asOf: late)
-        XCTAssertEqual(RuleBook.waitingStep(w.health, w.settings, today: late)?.step, .easyDays)
     }
 
     // MARK: 4, 12 — the running illness wins its name; an earlier one always has an end; the same list on every device
@@ -148,13 +76,13 @@ final class FixA253Tests: XCTestCase {
         let today = "2031-03-28"
         // He was ill from 5 March and well again; on a way back he falls ill again on the 17th (fever).
         let first = RBHealthTaps(illSince: "2031-03-05", illness: .belowNeck, symptomFreeSince: "2031-03-11")
-        let again = RuleBook.fallIll(first, kind: .belowNeck, today: "2031-03-17", settings: s)
-        XCTAssertEqual(again.wayBackFrom, "2031-03-05")
+        let again = RBHealthTaps(illSince: "2031-03-17", illness: .belowNeck, wayBackFrom: "2031-03-05")   // as 2.55 wrote it
+        _ = s
         // This device kept the first one as "past"; another device never did. Both list ONE break that still runs.
         let here = Breaks253.list(health: again, past: [first], today: today)
         let there = Breaks253.list(health: again, today: today)
         XCTAssertEqual(here, there)
-        XCTAssertEqual(here.map { $0.label(today: today) }, ["Ill \u{00B7} since 5 Mar"])
+        XCTAssertEqual(here.map { $0.label(today: today) }, ["Sick \u{00B7} since 5 Mar"])
         XCTAssertTrue(Breaks253.breakDays(here, today: today).contains("2031-03-20"))
         // Nothing is kept apart for an illness the running one covers.
         XCTAssertTrue(Breaks253.records(past: [first], health: again).isEmpty)
@@ -164,7 +92,7 @@ final class FixA253Tests: XCTestCase {
         let now = RBHealthTaps(illSince: "2031-03-20", illness: .aboveNeck, symptomFreeSince: "2031-03-23")
         let list = Breaks253.list(health: now, past: [open], today: today)
         // (Two breaks of one kind that touch read as one: he never said he was well in between.)
-        XCTAssertEqual(list.map { $0.label(today: today) }, ["Ill \u{00B7} 10 Jan\u{2013}22 Mar"])
+        XCTAssertEqual(list.map { $0.label(today: today) }, ["Sick \u{00B7} 10 Jan\u{2013}22 Mar"])
         XCTAssertFalse(Breaks253.breakDays(list, today: today).contains("2031-03-25"), "no break without an end")
         XCTAssertFalse(list.contains { $0.isRunning(today: today) })
 

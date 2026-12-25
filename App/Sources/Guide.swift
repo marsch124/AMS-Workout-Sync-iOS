@@ -83,6 +83,29 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.56 (146)", date: "25 December 2026", headline: "Not well asks only which days you are sick, and a tidier Today", items: [
+            "Not well \u{B7} All new (your ask). Before: six buttons, a question about the kind of illness, and steps back that depended on the answer. Now: the app never asks what is wrong. It asks two things only: your first sick day and your last sick day.",
+            "Not well \u{B7} First sick day: New. Three buttons: Today, Yesterday, Pick a day. Today is chosen at first.",
+            "Not well \u{B7} Last sick day: New. Three buttons: Today, I don\u{2019}t know yet, Pick a day. I don\u{2019}t know yet is chosen at first, so one tap on Save means: sick from today, until you say you are back.",
+            "Not well \u{B7} The coral button at the foot says what Save will do, for example Save: sick from today, or Save: sick 24\u{2013}26 Dec.",
+            "Today \u{B7} While you are sick: New. A coral card says Sick since and the day, and Training is paused. Nothing counts as missed. Two buttons: I am back, in green, and Change days.",
+            "Today \u{B7} I am back: New. One tap ends the sick days yesterday. The page says Welcome back. Your plan goes on from today. Your plan goes on in full: nothing is made lighter.",
+            "Today \u{B7} The Today tab carries a small coral mark with the word Sick while you are sick.",
+            "Removed (your ask) \u{B7} The pink band Back from illness with its five steps, and everything it changed in your plan. A way back that was running ends with this version, and lighter days it made are put back from today on.",
+            "Removed (your ask) \u{B7} Rest today, I am ill with its kinds of illness, The illness is back, Just not right yet, I said it too early, and When to see a doctor, everywhere in the app.",
+            "Removed \u{B7} After sick days the app no longer offers Welcome back with lighter days, and no longer asks what the days were. After other breaks it works as before.",
+            "Words \u{B7} A sick day\u{2019}s sessions and your breaks now say Sick. Before: Ill.",
+            "Today \u{B7} Morning numbers: Changed (your ask). Before: one grey line under the workout card. Now: their own card at the top of Today, with HRV, Sleep, Pulse and Battery side by side in big figures.",
+            "Today \u{B7} The phase card: Changed (your ask). Before: the word Phases with a small arrow. Now: a small orange pill with an arrow in the card\u{2019}s corner. It opens Phases.",
+            "Today \u{B7} A workout\u{2019}s card says its sport once: Changed (your ask). Before: Mobility three times (TODAY \u{B7} MOBILITY, Mobility: hips\u{2026}, Why: mobility \u{2014}). Now: the title and the Why line leave the sport out.",
+            "Workout cards \u{B7} Time and effort: Changed (your ask). Before: two grey pills, 30m and Easy, which looked like buttons. Now: plain words, 30m \u{B7} Easy. Only Mark done looks like a button.",
+            "Today \u{B7} The (i) at the top is a little smaller (your ask).",
+            "Today \u{B7} This week: Changed (your ask). The + Extra workout button is larger and sits in the card\u{2019}s top right corner, with less empty room around it.",
+            "Today \u{B7} Removed (your ask): the line that said how many sessions passed while you were away.",
+            "Look \u{B7} The page background is a little darker by day, so the white cards stand out more (your ask).",
+            "Fixed \u{B7} A sport the app does not know had a teal round badge. Now it is grey.",
+            "How this works \u{B7} Not well is rewritten, the parts about the way back are gone, and Signs in this app has the coral card, the green I am back and the orange pill. The pictures are retaken after 31 December.",
+        ]),
         Release(version: "2.55 (145)", date: "25 December 2026", headline: "Today\u{2019}s workouts stand out, clearer buttons under Not well, and a quicker Phases page", items: [
             "Today \u{B7} Today\u{2019}s workouts: Changed (your pick). Before: the same white card as every other day. Now: while a workout is to do, its card has the sport\u{2019}s pale colour, a frame, a bigger title and the words TODAY and the sport. Done, it is white with a green frame and a tick, as before.",
             "Today \u{B7} Back from illness: Changed (your ask). Before: the title was cut off (step 4 o\u{2026}). Now: it has the full width and is never cut.",

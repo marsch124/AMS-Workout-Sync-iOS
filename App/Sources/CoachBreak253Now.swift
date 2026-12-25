@@ -24,27 +24,20 @@ enum CoachBreak253Now {
     static func coachLines() -> [String] {
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return [] }
-        return CoachBreak253.lines(health: keeper.keep.health, settings: keeper.keep.settings, breaks: breaks(),
-                                   entered: keeper.keep.breaks, today: keeper.today)
+        return CoachBreak253.lines(breaks: breaks(), entered: keeper.sickEntered, today: keeper.today)
     }
 
     /* The app's own doctor line belongs under the Coach's answer now, whatever his sentence says. */
     static func needsDoctorLine() -> Bool {
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return false }
-        return CoachBreak253.needsDoctorLine(health: keeper.keep.health, settings: keeper.keep.settings, breaks: breaks(),
-                                             entered: keeper.keep.breaks, today: keeper.today)
+        return CoachBreak253.needsDoctorLine(entered: keeper.sickEntered, today: keeper.today)
     }
 
-    /* The input a Coach card is judged by: an illness he entered as a break counts as resting while it runs, and as coming back for 7 days after. */
+    /* The input a Coach card is judged by: while a sick break covers today he counts as resting. */
     static func input(_ moment: RBMoment) -> RuleBookInput? {
-        let keeper = SuggestionKeeper.shared
-        let list = breaks()
-        return keeper.input(moment).map {
-            // Fix round 2: an illness he entered that ended in the last 7 days counts as coming back (lighter only).
-            CoachBreak253.judged($0, illBreak: CoachBreak253.enteredIll(entered: keeper.keep.breaks, breaks: list, today: keeper.today),
-                                 back: CoachBreak253.comingBack(entered: keeper.keep.breaks, breaks: list, today: keeper.today))
-        }
+        // 2.56: the keeper's own input already says "sick" while a sick break covers today; nothing is lighter after it.
+        SuggestionKeeper.shared.input(moment)
     }
 
     /* A break covers today: no reminder is laid. */
@@ -52,12 +45,11 @@ enum CoachBreak253Now {
         Reminders.breakRuns(breaks(), today: SuggestionKeeper.shared.today)
     }
 
-    /* Days the morning-after question never asks about: inside a break, or a rest day of an illness. */
+    /* Days the morning-after question never asks about: inside a break (sick days are breaks). */
     static func quietDays() -> Set<String> {
         let keeper = SuggestionKeeper.shared
         guard keeper.readable else { return [] }
         let today = keeper.today
         return Breaks253.breakDays(breaks(), today: today)
-            .union(ReturnLadder.restDays(health: keeper.keep.health, settings: keeper.keep.settings, today: today, past: keeper.keep.pastIllness))
     }
 }

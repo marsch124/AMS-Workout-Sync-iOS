@@ -53,9 +53,8 @@ enum SeasonNow253 {
     }
 
     /*
-     * THE SEAM to lane `back` (read only, nothing is changed here): is a break or
-     * a way back running? Today this reads the illness state the app already has
-     * (`IllnessNow`). When lane `back`'s named breaks (`Breaks253`) are merged, a
+     * THE SEAM to lane `back` (read only, nothing is changed here): is a break
+     * running? 2.56: sick is a break of kind Ill (`keeper.sick`). When lane `back`'s named breaks (`Breaks253`) are merged, a
      * running Travel or Other break belongs here too: return `.other("away")` or
      * `.other("on a break")` for it.
      */
@@ -63,11 +62,10 @@ enum SeasonNow253 {
         #if DEBUG
         switch ProcessInfo.processInfo.environment["AMSWS_PHASES"] {
         case "ill": return .ill
-        case "back": return .wayBack
         default: break
         }
         #endif
-        if let (status, _) = IllnessNow.status(keeper) { return status.resting ? .ill : .wayBack }
+        if keeper.sick != nil { return .ill }
         // Joined at the merge: a named break that runs today (lane back, Breaks253).
         guard let running = Breaks253.breakOn(keeper.today, in: BreaksNow.list, today: keeper.today) else { return nil }
         switch running.kind {
@@ -79,11 +77,11 @@ enum SeasonNow253 {
 
     /*
      * THE SEAM to lane `back`, for the Sunday recap: the days of his breaks and
-     * what a break was. Today: the rest days of an illness (`IllnessNow.restDays`).
+     * what a break was. The days of his breaks (sick days are breaks of kind Ill).
      * When `Breaks253.breakDays` is merged, return its days here (and the break's
      * own word: "ill", "away", or nil for "on a break").
      */
-    @MainActor static func breakDays(_ keeper: SuggestionKeeper) -> Set<String> { IllnessNow.restDays(keeper).union(BreaksNow.days) }
+    @MainActor static func breakDays(_ keeper: SuggestionKeeper) -> Set<String> { BreaksNow.days }
     @MainActor static func breakWord(_ keeper: SuggestionKeeper, monday: String) -> String? {
         // Joined at the merge: the word of the named break that touches this week; an illness's rest days stay "ill".
         let sunday = PlanView.addDays(monday, 6)
@@ -134,18 +132,19 @@ struct PhaseLine253: View {
         if let line = Phases253.todayLine(now, pause: pause) {
             Button { open = true } label: {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .center, spacing: 8) {
+                        // 2.56 (his ask): the heading in one line.
                         Text(Phases253.todayHead(now) ?? line)
                             .font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
                             .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(1).minimumScaleFactor(0.75)
                         Spacer(minLength: 4)
-                        HStack(spacing: 3) {
-                            Text("Phases").font(.subheadline.weight(.semibold))
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                        }
-                        .foregroundStyle(Theme.season)
-                        .fixedSize()
+                        // 2.56 (his ask): a small filled pill with a white arrow in place of the words "Phases ›".
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                            .frame(width: 44, height: 22)
+                            .background(Capsule().fill(Theme.seasonFill))
+                            .accessibilityHidden(true)
+                            .padding(.trailing, -6).padding(.top, -2)
                     }
                     if now.phases.count > 1 { SeasonBar254(now: now) }
                     if Phases253.todayHead(now) != nil, let rest = Phases253.todayRest(now, pause: pause) {
@@ -154,7 +153,7 @@ struct PhaseLine253: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(.horizontal, 14).padding(.vertical, 10)
+                .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
                 .contentShape(Rectangle())

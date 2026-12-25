@@ -1,0 +1,18 @@
+2.56: Not well asks only which days you are sick, and a tidier Today.
+Update every device first.
+
+On the iPhone
+1. Today: the pink band Back from illness is gone. Your plan is back in full.
+2. The morning numbers (HRV, Sleep, Pulse, Battery) are a card at the top of Today.
+3. Tap Not well and only look: First sick day and Last sick day, three buttons each. I don't know yet is chosen. Tap Cancel.
+4. The workout card says its sport once, and 30m and Easy are plain words, not pills.
+5. The phase card has a small orange pill with an arrow. Tap it: Phases opens.
+6. This week: + Extra workout is larger and sits in the corner.
+7. The line about sessions that passed while you were away is gone.
+
+When you are sick one day
+1. Tap Not well, then Save. Today shows a coral card: Sick since, with I am back and Change days.
+2. Tap I am back when you are. Today says Welcome back, and your plan goes on in full.
+
+On the iPad or Mac
+1. The same Today page and the same Not well page.

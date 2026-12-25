@@ -69,7 +69,7 @@ struct WeekRecapCard253: View {
         if WeekRecaps253.inWindow(), hiddenWeek != monday,
            let src = WeekRecaps253.source(store, diary: diary, keeper: keeper),
            let first = src.firstDay, PlanView.addDays(monday, 6) >= first {
-            let resting = IllnessNow.status(keeper)?.0.resting == true
+            let resting = SickNow.resting(keeper)
             let recap = WeekRecaps253.make(src, monday: monday, keeper: keeper, resting: resting)
             VStack(alignment: .leading, spacing: 6) {
                 Text(recap.title).font(.headline).foregroundStyle(Theme.text)
