@@ -55,6 +55,7 @@ final class GarminActivityReader: ObservableObject {
         details = [:]
         RoutesReader.shared.forget()
         GarminRecent.shared.forget()
+        WatchExtraReader.shared.forget()   // 2.54
         zones = nil
         zoneFile = nil
         zonesFailed = false
