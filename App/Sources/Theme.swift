@@ -217,14 +217,15 @@ struct SportBadge: View {
 struct Pill: View {
     let text: String
     var tint: Color = Theme.secondary
+    @Environment(\.onSportFill) private var onFill
     var body: some View {
         Text(text)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(tint)
+            .foregroundStyle(onFill ? .white : tint)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Capsule().fill(Theme.surface2))
+            .background(Capsule().fill(onFill ? Color.white.opacity(0.2) : Theme.surface2))
     }
 }
 

@@ -221,6 +221,7 @@
 		A315F72F28229903408C522B /* Photo253UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA25D9B56AFEF1F060D7DA32 /* Photo253UITests.swift */; };
 		A3976542545F2CD73CF78FEE /* ConnectionPages250.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3A2E659FD6482817F5199F /* ConnectionPages250.swift */; };
 		A724A259915B71F128F57123 /* SyncStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D0CBE37000D5FCA89C190E2 /* SyncStatus.swift */; };
+		A7FF9B28E9A1823156F4DA43 /* TodayLook255.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6443210BB8EFDFA14CE6D7 /* TodayLook255.swift */; };
 		A89FAC644B427582DCAC5B22 /* GarminReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6DE788768DC0B5B5E635B8 /* GarminReader.swift */; };
 		A8D54A1892111BFD679F82AF /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874D363C030B897E786F6F58 /* Guide.swift */; };
 		A9794BE68EFF98EA381A3333 /* RaceplanReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6990E1D4622FF5126B0654A /* RaceplanReader.swift */; };
@@ -454,6 +455,7 @@
 		5BC18B5906D72D7DC74C5920 /* guide-body-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-body-day.jpg"; sourceTree = "<group>"; };
 		5C20C294BEA9F6076C092542 /* BodyMonthWorkouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMonthWorkouts.swift; sourceTree = "<group>"; };
 		5D2BD8A70242934CFF875BDF /* AwayViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayViews.swift; sourceTree = "<group>"; };
+		5D6443210BB8EFDFA14CE6D7 /* TodayLook255.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayLook255.swift; sourceTree = "<group>"; };
 		5E029A020B794AB3CDB66BA9 /* GarminTick217UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminTick217UITests.swift; sourceTree = "<group>"; };
 		5F484F3C1B78321B17F6E474 /* CoachDrillCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachDrillCards.swift; sourceTree = "<group>"; };
 		5F5E4336B0943D9252631B11 /* MenuWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuWords.swift; sourceTree = "<group>"; };
@@ -1027,6 +1029,7 @@
 				D6E3DEEE01504BE66D135FE3 /* Theme.swift */,
 				1BD8121B19D6DB8746ADFD84 /* Today250.swift */,
 				B33556ADC991C16279B33860 /* TodayActionLine.swift */,
+				5D6443210BB8EFDFA14CE6D7 /* TodayLook255.swift */,
 				FD80208B1FE18E2D0BA25612 /* TodayNote.swift */,
 				5419017E5E37523852FF0B4F /* TodayView.swift */,
 				6E9EECF821F9A0C789D085EC /* TodayWeather.swift */,
@@ -1400,6 +1403,7 @@
 				626D40FACA01AA7EC4D55970 /* Theme.swift in Sources */,
 				07D58434B0A761F960746582 /* Today250.swift in Sources */,
 				CB995EEBE9A11B4C75BF0172 /* TodayActionLine.swift in Sources */,
+				A7FF9B28E9A1823156F4DA43 /* TodayLook255.swift in Sources */,
 				24B17177DC92C39F31BBDEEF /* TodayNote.swift in Sources */,
 				AE4B787B0C3121743BEC221B /* TodayView.swift in Sources */,
 				7CBCB311CBA44A94E4435586 /* TodayWeather.swift in Sources */,

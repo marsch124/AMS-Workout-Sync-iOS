@@ -22,6 +22,8 @@ struct TodayDoneButton250: View {
     let mapping: Mapping
     /* 2.50.1: in the session card's bottom corner, a little smaller, no row of its own. */
     var inCard = false
+    /* 2.55: on a card in the sport's full colour the button is white with the sport's words. */
+    var onFill = false
 
     static func shows(_ store: Store, _ workout: Workout, _ mapping: Mapping) -> Bool {
         guard store.canLog, workout.state == .todo, workout.discipline.id != "rest", !store.isWaiting(workout.key),
@@ -37,10 +39,10 @@ struct TodayDoneButton250: View {
                     // 2.53 lane find: "Mark done · 35m", no tick — a tick before "Done" read as a status ("it is done already").
                     // The planned length stays on it, as on the session's page: nothing is invented.
                     Text("Mark done \u{00B7} \(formatDuration(planned))")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(onFill ? Theme.sportDeep(workout.discipline.id) : .white)
                     .padding(.horizontal, inCard ? 14 : 18)
                     .frame(minHeight: inCard ? 34 : 38)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.today))
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(onFill ? .white : Theme.today))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

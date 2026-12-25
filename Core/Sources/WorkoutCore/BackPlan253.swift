@@ -182,7 +182,15 @@ public enum BackPlan253 {
     public static func sunday(of day: String) -> String { PlanView.addDays(day, 6 - RuleBook.weekday(day)) }
 
     /* "Welcome back. Last session: Wed 16 Dec. Today is day 1." */
-    public static func welcome(_ r: Return253, today: String) -> String {
+    /* 2.55 (his yes, 25 Dec 2026): while a way back after illness runs, its band already counts the days ("day 3 of 7"),
+       so this card names no day number of its own. */
+    public static func welcome(_ r: Return253, today: String, onWayBack: Bool = false) -> String {
+        if onWayBack {
+            if r.firstBack == nil { return "Welcome back. Last session: \(ReturnLadder.dayWords(r.lastBefore))." }
+            let n = r.sessionAfterDays(today: today)
+            if r.firstBack == today { return "Welcome back. First session in \(n) days: done today." }
+            return "Welcome back. Your first session in \(n) days was on \(ReturnLadder.dayWords(r.firstBack ?? today))."
+        }
         if r.firstBack == nil {
             return "Welcome back. Last session: \(ReturnLadder.dayWords(r.lastBefore)). Today is day 1."
         }

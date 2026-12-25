@@ -105,7 +105,7 @@ struct WelcomeBackCard253: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
                 Glyph(name: "icon-plan", size: 24).foregroundStyle(Theme.today)
-                Text(BackPlan253.welcome(r, today: keeper.today))
+                Text(BackPlan253.welcome(r, today: keeper.today, onWayBack: IllnessNow.status(keeper) != nil))
                     .font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("back-welcome-line")

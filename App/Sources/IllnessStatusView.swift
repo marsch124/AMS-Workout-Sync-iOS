@@ -574,17 +574,20 @@ struct IllnessStatusArea<Title: View>: View {
                 HStack(alignment: .center, spacing: 10) {
                     wayBackMark
                     VStack(alignment: .leading, spacing: 1) {
-                        // 2.55 (his ask, 25 Dec 2026): the title has the whole width; "Show steps" stands on the line below it.
-                        // Before, it stood beside all three lines and cut the title to "step 4 o\u{2026}".
-                        Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.wayBack)
+                        // 2.55 (his asks, 25 Dec 2026): the title is never cut (before: "step 4 o\u{2026}"), and "Show steps"
+                        // is a small pill with an arrow, no words, in the title's row. The whole band is the button.
+                        HStack(alignment: .center, spacing: 8) {
+                            Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
-                            Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.wayBack)
-                                .fixedSize()
+                            Image(systemName: open ? "chevron.up" : "chevron.down")
+                                .font(.footnote.weight(.bold)).foregroundStyle(.white)
+                                .padding(.horizontal, 11).frame(minHeight: 20)
+                                .background(Capsule().fill(Theme.wayBackFill))
+                                .accessibilityHidden(true)
                         }
+                        Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.wayBack)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         if let next = s.next {
                             /* 2.49.5: a step can last days; this says when the next one starts, by itself. */
                             Text(next).font(.caption).foregroundStyle(Theme.text.opacity(0.8))
@@ -613,6 +616,7 @@ struct IllnessStatusArea<Title: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityHint(open ? "Hides the steps" : "Shows the steps")
         .accessibilityIdentifier("ill-status-band")
     }
 

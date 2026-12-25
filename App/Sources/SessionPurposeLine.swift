@@ -49,11 +49,12 @@ struct SessionWhyLine: View {
     let workout: Workout
     /* The plan's own purpose words (its "Purpose" or "Why" blocks), when the page folds them in. */
     var purpose: String? = nil
+    @Environment(\.onSportFill) private var onFill
 
     var body: some View {
         if let line = SessionWhy.line(purpose: purpose, reason: store.purposeLine(for: workout)) {
             Text(line)
-                .font(.footnote).foregroundStyle(Theme.secondary)
+                .font(.footnote).foregroundStyle(onFill ? Color.white.opacity(0.92) : Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("session-why")
@@ -61,7 +62,7 @@ struct SessionWhyLine: View {
         // 2.53 (E2): "Last time: Wed 16 Dec \u{00B7} 30 min \u{00B7} effort 2", under the Why line; nothing when there is no last time.
         if let last = store.lastTime(for: workout) {
             Text(LastTimeRule253.line(last))
-                .font(.footnote).foregroundStyle(Theme.secondary)
+                .font(.footnote).foregroundStyle(onFill ? Color.white.opacity(0.92) : Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("session-last-time")
