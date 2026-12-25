@@ -104,6 +104,7 @@
 		48F426EBE5EB49436F5CF356 /* IllnessStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0232086CBA9A3BE7E9C316AF /* IllnessStatusView.swift */; };
 		4A2D4738EA789B44276468E9 /* guide-plansafe-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 70CAAA38EC24331B5B2CD615 /* guide-plansafe-night.jpg */; };
 		4A575EF8582C99D1C6D8627F /* guide-coachcard-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 68E49C992127A516841F4C0A /* guide-coachcard-night.jpg */; };
+		4A93D0FDD00B498793116354 /* MenuWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5E4336B0943D9252631B11 /* MenuWords.swift */; };
 		4AAA8DDCB6744C9CE66D83BD /* CoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126CD22B8B8C392770D51AB3 /* CoachView.swift */; };
 		4B419EE7551F66E569CDFFF0 /* Score30.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0875AEB98723630DC2BF41FC /* Score30.swift */; };
 		4C92AF2407F8B9021267FA3C /* PhotoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B269BF86B5EE7C8461BD45 /* PhotoViews.swift */; };
@@ -452,6 +453,7 @@
 		5D2BD8A70242934CFF875BDF /* AwayViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayViews.swift; sourceTree = "<group>"; };
 		5E029A020B794AB3CDB66BA9 /* GarminTick217UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminTick217UITests.swift; sourceTree = "<group>"; };
 		5F484F3C1B78321B17F6E474 /* CoachDrillCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachDrillCards.swift; sourceTree = "<group>"; };
+		5F5E4336B0943D9252631B11 /* MenuWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuWords.swift; sourceTree = "<group>"; };
 		5FB3EA79897DF5373E89E936 /* Nav250UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nav250UITests.swift; sourceTree = "<group>"; };
 		6090A62F8CCF0EC2AA253E3F /* KeyCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCommands.swift; sourceTree = "<group>"; };
 		6143393D185C1C34B10BB9F0 /* guide-suggest-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-suggest-day.jpg"; sourceTree = "<group>"; };
@@ -945,6 +947,7 @@
 				2581257A8D8AE79F9B5FCD08 /* LogExtrasDebug.swift */,
 				3BFFF43913961BBC438C16AF /* LogFormView.swift */,
 				90334ECE3A6CC78B631B4C7D /* Look253.swift */,
+				5F5E4336B0943D9252631B11 /* MenuWords.swift */,
 				535709AAEDB9EE8CFC8599DF /* MobilityStrengthView.swift */,
 				AD18E54C3FEFA618202370C3 /* MonthGrid.swift */,
 				4BB465B75555C1C3005BC6FA /* MonthReport.swift */,
@@ -1316,6 +1319,7 @@
 				25E1857AA872FE0A7361A134 /* LogExtrasDebug.swift in Sources */,
 				89CDC9463998F4995477427E /* LogFormView.swift in Sources */,
 				871D008BED22E7FE92D4C38B /* Look253.swift in Sources */,
+				4A93D0FDD00B498793116354 /* MenuWords.swift in Sources */,
 				FEEE5E4C357281EF52EEF8FF /* MobilityStrengthView.swift in Sources */,
 				7F51C7606E2B8EEFFBD4ECDE /* MonthGrid.swift in Sources */,
 				2C53F81FAA4B04B0F30075BB /* MonthReport.swift in Sources */,
