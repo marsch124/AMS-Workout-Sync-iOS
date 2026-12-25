@@ -495,7 +495,7 @@ struct SessionView: View {
                 }
             }
             Button { sharing = true } label: {
-                Label { Text("Send it to somebody\u{2026}") } icon: { Glyph(name: "icon-share", size: 18) }
+                MenuWords(words: "Send it to somebody\u{2026}", glyph: "icon-share")
             }
             .accessibilityIdentifier("session-more-send")
         }
@@ -519,7 +519,7 @@ struct SessionView: View {
                 Button {
                     CoachModel.shared.open(focus: AskCoachButton.focus(w, mapping, today: store.today))
                 } label: {
-                    Label { Text("Ask the Coach") } icon: { Glyph(name: "icon-walk", size: 18) }
+                    MenuWords(words: "Ask the Coach", glyph: "icon-walk")
                 }
                 .accessibilityIdentifier("session-ask-coach")
             }

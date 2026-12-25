@@ -56,11 +56,11 @@ struct PhotoStrip: View {
                     Menu {
                         if UIImagePickerController.isSourceTypeAvailable(.camera) {
                             Button { showCamera = true } label: {
-                                Label { Text("Take a photo") } icon: { Glyph(name: "icon-camera", size: 18) }
+                                MenuWords(words: "Take a photo", glyph: "icon-camera")
                             }
                         }
                         Button { choosing = true } label: {
-                            Label { Text("Choose from my photos") } icon: { Glyph(name: "icon-plus", size: 18) }
+                            MenuWords(words: "Choose from my photos", glyph: "icon-plus")
                         }
                     } label: {
                         Label { Text("Add photo") } icon: { Glyph(name: "icon-plus", size: 18) }
