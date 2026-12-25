@@ -425,6 +425,12 @@ final class FixE253Tests: XCTestCase {
         // Not taken back and still standing: nothing more is due for the renamed gap.
         f.tookBack = []; f.standsUntil = ["away|2026-09-09": "2026-09-20"]
         XCTAssertEqual(name("2026-09-10", "2026-09-17", f).key, "away|2026-09-09")
+        // One session back on 23 Sep, the set of the return before made the day after and still standing,
+        // then away again: the new days away are their own, not the older set's.
+        var before = BackFacts253()
+        before.applied = ["away|2026-09-09"]; before.madeOn = ["away|2026-09-09": "2026-09-24"]; before.standsUntil = ["away|2026-09-09": "2026-10-01"]
+        XCTAssertEqual(name("2026-09-23", "2026-09-28", before).key, "away|2026-09-23")
+        XCTAssertFalse(name("2026-09-23", "2026-09-28", before).offered)
         // A set of an older gap altogether (made before this gap began) has no say.
         var old = BackFacts253()
         old.applied = ["away|2026-08-01"]; old.madeOn = ["away|2026-08-01": "2026-08-08"]; old.tookBack = ["away|2026-08-01"]

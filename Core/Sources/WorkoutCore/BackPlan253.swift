@@ -554,7 +554,10 @@ public enum BackPlan253 {
             // still stands → nothing is due.
             let kin = facts.applied.filter { $0.hasPrefix("away|") && (facts.madeOn[$0] ?? "") > r.lastBefore }
             if kin.contains(where: { facts.takenBack($0, today: today) }) { return (base, true) }
-            if let stands = kin.filter({ (facts.standsUntil[$0] ?? "") >= today }).sorted().last { return (stands, false) }
+            // (Not a set made the day after this gap's last session: that one belongs to the return before
+            // it — one session back, then away again — and the new days away get their own.)
+            let later = PlanView.addDays(r.lastBefore, 1)
+            if let stands = kin.filter({ (facts.madeOn[$0] ?? "") > later && (facts.standsUntil[$0] ?? "") >= today }).sorted().last { return (stands, false) }
             return (base, false)
         }
         // Fix round 3 (third reviewer, findings 1 and 2). ONE rule, three cases:

@@ -756,7 +756,11 @@ final class SuggestionKeeper: ObservableObject {
         // themselves (what he trained while away may still be unmarked); the card says so, with his own button.
         // Fix round 2: only while a Garmin key is saved here, and only until a look is answered (silentForBack).
         let garminSilent = GarminStrengthTick.settledForBack && GarminStrengthTick.silentForBack
-        let wayBackRuns = RuleBook.testFree(keep.health, keep.settings).map { $0.to.isEmpty || input.today <= $0.to } ?? false
+        // The way back runs: still ill, or up to a week after its last step — and for a gap that began inside
+        // that time, to the gap's end (fix round 6: held for three days, then made by itself the next morning).
+        let wayBackRuns = RuleBook.testFree(keep.health, keep.settings).map { f in
+            f.to.isEmpty || input.today <= f.to || (r.map { $0.lastBefore <= f.to } ?? false)
+        } ?? false
         if keep.isOn, let set = BackPlan253.due(input, facts: BackPlan253.facts(book), seen: seen) {
             if set.moves.isEmpty {
                 // Nothing to change: remembered, so the same days are not looked at again tomorrow.
@@ -834,7 +838,10 @@ final class SuggestionKeeper: ObservableObject {
             result = BackPlan253.undo(sets, in: &book, from: store.today)
             return result.undone > 0
         }
-        if result.undone > 0, ladder.step != .none, let stop = BackPlan253.stopKey(keep.health) { say(stop) }
+        // Fix round 6: his Undo is also kept in the week after a cold or a short fever, when no step shows
+        // any more but the way back still runs (before: not kept there, and lighter days came the next day).
+        let runs = RuleBook.testFree(keep.health, keep.settings).map { $0.to.isEmpty || store.today <= $0.to } ?? false
+        if result.undone > 0, ladder.step != .none || runs, let stop = BackPlan253.stopKey(keep.health) { say(stop) }
         backNotice = result.undone + result.kept > 0 ? BackPlan253.undoLine(undone: result.undone, kept: result.kept)
             : "Nothing could be taken back. Your plan is unchanged."
         refreshBack()
