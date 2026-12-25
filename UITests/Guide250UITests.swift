@@ -20,7 +20,9 @@ final class Guide250UITests: XCTestCase {
     }
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<40 where !(element.exists && element.isHittable) { app.swipeUp() }
+        // 2.56: 90 swipes (was 40). The guide grew, and on GitHub's slower runner each swipe moves a shorter way,
+        // so 40 ran out before the row was reached (both tests red on 538f001, green here).
+        for _ in 0..<90 where !(element.exists && element.isHittable) { app.swipeUp() }
     }
 
     func testSixBasicsShowAndEverythingElseOpensInPlace() {
