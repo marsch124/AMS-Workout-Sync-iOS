@@ -350,11 +350,11 @@ struct NotWellPlate: View {
         @ViewBuilder var picture: some View {
             switch self {
             case .rest: Glyph(name: "icon-rest", size: 24)
-            case .ill: Image(systemName: "thermometer.medium").font(.title3.weight(.semibold))
+            case .ill: Image(systemName: "thermometer.medium").font(.system(size: 20, weight: .semibold))   // drawn, like the others: the round does not grow
             case .back: AppMarkView(.restart, size: 24, lineWidth: 1.9)
             case .notYet: AppMarkView(.hourglass, size: 24, lineWidth: 1.9)
             case .early: AppMarkView(.undo, size: 24, lineWidth: 1.9)
-            case .doctor: Image(systemName: "stethoscope").font(.title3.weight(.semibold))
+            case .doctor: Image(systemName: "stethoscope").font(.system(size: 20, weight: .semibold))
             }
         }
     }

@@ -150,8 +150,12 @@ enum Theme {
         default: return settings
         }
     }
+    private static func todayKnows(_ id: String) -> Bool { ["swim", "bike", "brick", "run", "strength", "rowing", "mobility", "race"].contains(id) }
+    /* The pale ground of that card; a sport the app does not know is grey, as its frame. */
+    static func todayGround(_ id: String) -> Color { (todayKnows(id) ? sport(id) : settings).opacity(0.16) }
     /* The small words on that card: the sport's ink by day, the brighter frame colour by night. */
     static func todayInk(_ id: String) -> Color {
+        guard todayKnows(id) else { return text }
         let day = UIColor(sportInk(id)), night = UIColor(todayFrame(id))
         return Color(UIColor { ($0.userInterfaceStyle == .dark ? night : day).resolvedColor(with: $0) })
     }

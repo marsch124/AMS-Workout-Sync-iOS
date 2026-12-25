@@ -81,6 +81,8 @@ struct SessionCard: View {
     var cornerHeight: CGFloat = 0
     /* 2.55: Today's own card; it stands out (pale sport colour, frame, bigger title) while it is still to do. */
     var isToday = false
+    /* The tag "Easy only" on a way back: beside the sport's name, or under it when the words are too big for one line. */
+    var easyOnly = false
     private var standsOut: Bool { isToday && shown == .toDo && workout.discipline.id != "rest" }
 
     /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
@@ -90,14 +92,17 @@ struct SessionCard: View {
         HStack(alignment: .top, spacing: 14) {
             SportBadge(discipline: workout.discipline)
             VStack(alignment: .leading, spacing: 6) {
-                Text((standsOut ? "TODAY \u{00B7} " : "") + workout.discipline.label.uppercased())
-                    .font(.caption.weight(.bold)).tracking(0.6)
-                    .foregroundStyle(standsOut ? Theme.todayInk(workout.discipline.id) : Theme.sportInk(workout.discipline.id))
+                if easyOnly {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { sportLine.lineLimit(1).fixedSize(); Spacer(minLength: 0); easyTag }
+                        VStack(alignment: .leading, spacing: 4) { sportLine; easyTag }
+                    }
+                } else { sportLine }
                 Text(workout.title)
                     .font(standsOut ? .title3.weight(.bold) : .headline)
                     .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(3)
+                    .lineLimit(standsOut ? 5 : 3)
                 if showsWhy { SessionWhyLine(workout: workout) }
                 FlowRow(spacing: 6) {
                     if showDay { Pill(text: Dates.short(workout.dayKey)) }
@@ -129,7 +134,7 @@ struct SessionCard: View {
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface)
                 .overlay {
-                    if standsOut { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.sport(workout.discipline.id).opacity(0.16)) }
+                    if standsOut { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.todayGround(workout.discipline.id)) }
                 }
         )
         // Only a session that is done or missed says so with a frame; one
@@ -144,6 +149,13 @@ struct SessionCard: View {
             }
         }
     }
+
+    private var sportLine: some View {
+        Text((standsOut ? "TODAY \u{00B7} " : "") + workout.discipline.label.uppercased())
+            .font(.caption.weight(.bold)).tracking(0.6)
+            .foregroundStyle(standsOut ? Theme.todayInk(workout.discipline.id) : Theme.sportInk(workout.discipline.id))
+    }
+    private var easyTag: some View { EasyOnlyTag().background(Capsule().fill(Theme.surface)) }
 
     private var border: Color {
         switch shown {

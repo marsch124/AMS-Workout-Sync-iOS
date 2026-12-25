@@ -132,10 +132,7 @@ struct TodayView: View {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
                                         cornerRoom: doneInCard ? 150 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
-                                        cornerHeight: doneInCard ? 34 : 0, isToday: true)
-                                .overlay(alignment: .topTrailing) {
-                                    if ill?.easyOnly == true { EasyOnlyTag().background(Capsule().fill(Theme.surface)).padding(10) }
-                                }
+                                        cornerHeight: doneInCard ? 34 : 0, isToday: true, easyOnly: ill?.easyOnly == true)
                         }
                         .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
                         .buttonStyle(.plain)

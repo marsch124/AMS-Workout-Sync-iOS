@@ -5338,7 +5338,7 @@ His pick "Offer it on Today". Before: since 2.53 the watch marked a run, ride or
 What he said while he was led through 2.54 on his iPhone, step by step. Everything in this section wins over older sections where they differ.
 
 ### Today's workouts (`SessionCard`, `isToday`)
-- **Before:** the same white card as on any day. **Now (his pick "Look 1: pale colour with a frame, and the workouts stay where they are now"):** a session of today that is still to do and is not rest (`standsOut`) has the line "TODAY · SPORT" (`Theme.todayInk`), its title in title-3 bold, a ground of the sport's colour at 0.16 over the surface and a frame of 2.5 points (`Theme.todayFrame`). Done, missed and rest cards of today look as before. Only the cards on the page Today; the order of the page is unchanged. The tag "Easy only" has a surface ground so that it reads on the colour.
+- **Before:** the same white card as on any day. **Now (his pick "Look 1: pale colour with a frame, and the workouts stay where they are now"):** a session of today that is still to do and is not rest (`standsOut`) has the line "TODAY · SPORT" (`Theme.todayInk`), its title in title-3 bold, a ground of the sport's colour at 0.16 over the surface and a frame of 2.5 points (`Theme.todayFrame`); a sport the app does not know is grey. The run's frame is a lighter green than Done's; Done has the tick and no pale ground. The title may take 5 lines. Done, missed and rest cards of today look as before. Only the cards on the page Today; the order of the page is unchanged. The tag "Easy only" stands in the sport's line inside the card, on a surface ground, and goes under it when the words are too big for one line (before: laid over the corner).
 
 ### Back from illness (`IllnessStatusView`, `ReturnLadderCard`)
 - The band's title has the full width and wraps; before it was cut beside "Show steps".
@@ -5351,7 +5351,7 @@ What he said while he was led through 2.54 on his iPhone, step by step. Everythi
 
 ### Not well (`NotWellPlate`)
 - Opens at full height (`.large` only); before at half height, where "When to see a doctor" was cut.
-- Each choice is a framed button with a white sign on a filled round of 42 points: Rest today = moon, blue; I am ill / Illness = thermometer, orange; The illness (cold) is back = circling arrow, orange; Just not right yet = hourglass, pink; I said it too early = arrow bent back, pink; When to see a doctor = stethoscope, red. A chevron at the right = opens a page (Illness, doctor); none = the tap acts at once. What each choice does, its words and its identifiers are unchanged.
+- Each choice is a framed button with a white sign on a filled round of 42 points: Rest today = moon, blue; I am ill / Illness = thermometer, the illness coral (`Theme.illInk`, round `C4502A`); The illness (cold) is back = circling arrow, the same coral; Just not right yet = hourglass, pink; I said it too early = arrow bent back, pink; When to see a doctor = stethoscope, red. A chevron at the right = opens a page (Illness, doctor); none = the tap acts at once. What each choice does, its words and its identifiers are unchanged.
 
 ### Speed (`QuickDay` in `Xlsx.swift`)
 - `parseDayKey`, `dayKey`, `PlanView.addDays` and `PlanView.weekStart` read a plain key ("2026-12-25", years 1600 to 9999) with whole-number sums instead of a pattern search and the calendar. Anything else goes the old way, so what is accepted and refused has not changed. `SeasonNow253.weeks` walks the plan once instead of once per week.
