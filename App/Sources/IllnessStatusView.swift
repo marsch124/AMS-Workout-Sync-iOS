@@ -34,7 +34,7 @@ enum IllnessNow {
     }
 
     #if DEBUG
-    /* Invented taps for pictures: AMSWS_LADDER = rest | well | long | notright | relapse | anything else (step 2). */
+    /* Invented taps for pictures: AMSWS_LADDER = rest | well | long | notright | week2 | relapse | anything else (step 2). */
     static func debugTaps(_ flag: String, today: String) -> RBHealthTaps {
         switch flag {
         case "rest": return RBHealthTaps(illSince: PlanView.addDays(today, -6), illness: .belowNeck)
@@ -44,6 +44,9 @@ enum IllnessNow {
         // 2.49: week 2, and "Just not right yet" tapped today.
         case "notright": return RBHealthTaps(illSince: PlanView.addDays(today, -19), illness: .belowNeck,
                                              symptomFreeSince: PlanView.addDays(today, -14), stillNotRight: [today])
+        // 2.54: week 2 ("Three quarters"), nothing else tapped.
+        case "week2": return RBHealthTaps(illSince: PlanView.addDays(today, -19), illness: .belowNeck,
+                                          symptomFreeSince: PlanView.addDays(today, -14))
         // 2.49: "The illness is back" tapped today.
         case "relapse": return RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck, illBack: [today])
         default: return RBHealthTaps(illSince: PlanView.addDays(today, -9), illness: .belowNeck,
@@ -439,6 +442,17 @@ struct IllnessStatusArea<Title: View>: View {
             .accessibilityIdentifier("ill-step-icon")
     }
 
+    /*
+     * 2.54 (his ask): the band's own sign — the three growing bars, white on a round ground in the
+     * way back's colour, the same on every step (the steps keep their own pictures in the list).
+     */
+    private var wayBackMark: some View {
+        Glyph(name: "icon-progress", size: 22).foregroundStyle(.white)
+            .frame(width: 38, height: 38)
+            .background(Circle().fill(Theme.wayBackFill))
+            .accessibilityIdentifier("ill-step-icon")
+    }
+
     /* 2.45: one day only, the day after the last step — words, no button. */
     private var backNote: some View {
         let sum = IllnessNow.summary(keeper)
@@ -557,11 +571,11 @@ struct IllnessStatusArea<Title: View>: View {
         Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 10) {
-                    stepIcon(s, ink: Theme.today)
+                    wayBackMark
                     VStack(alignment: .leading, spacing: 1) {
                         Text(s.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
                             .lineLimit(1).minimumScaleFactor(0.8)
-                        Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
+                        Text(s.line).font(.footnote.weight(.semibold)).foregroundStyle(Theme.wayBack)
                         if let next = s.next {
                             /* 2.49.5: a step can last days; this says when the next one starts, by itself. */
                             Text(next).font(.caption).foregroundStyle(Theme.text.opacity(0.8))
@@ -570,9 +584,9 @@ struct IllnessStatusArea<Title: View>: View {
                         }
                     }
                     Spacer(minLength: 2)
-                    Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.today)
+                    Text(open ? "Hide steps" : "Show steps").font(.caption.weight(.semibold)).foregroundStyle(Theme.wayBack)
                 }
-                steps(stairs, now: Theme.today, ahead: Theme.today)
+                steps(stairs, now: Theme.wayBack, ahead: Theme.wayBack)
                 if let hard = IllnessNow.hardNow(keeper) {
                     /* 2.48: the gentle note while it still helps — the same sign and colour as on the summary. */
                     HStack(alignment: .top, spacing: 6) {
@@ -586,8 +600,8 @@ struct IllnessStatusArea<Title: View>: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.16)))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.today, lineWidth: 1.5))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.wayBack.opacity(0.16)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.wayBack, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -645,12 +659,12 @@ struct IllnessTabMark: View {
                 if s.resting {
                     Text("Rest").font(.system(size: 9, weight: .bold)).lineLimit(1).fixedSize()
                 } else {
-                    Glyph(name: ReturnLadderCard.icon(s.step), size: 11)
+                    Glyph(name: "icon-progress", size: 11)
                 }
             }
                 .foregroundStyle(.white)
                 .padding(.horizontal, s.resting ? 4 : 3).padding(.vertical, s.resting ? 1 : 2)
-                .background(Capsule().fill(s.resting ? Theme.ill : Theme.today))
+                .background(Capsule().fill(s.resting ? Theme.ill : Theme.wayBackFill))
                 .overlay(Capsule().stroke(Theme.bg, lineWidth: 1))
                 .accessibilityIdentifier("ill-tab-mark")
                 .accessibilityLabel(s.resting ? "Resting after illness" : "Back from illness, step \(s.number) of \(s.count)")
@@ -663,9 +677,9 @@ struct EasyOnlyTag: View {
     var body: some View {
         Text("Easy only")
             .font(.caption2.weight(.bold))
-            .foregroundStyle(Theme.today)
+            .foregroundStyle(Theme.wayBack)
             .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(Capsule().fill(Theme.today.opacity(0.16)))
+            .background(Capsule().fill(Theme.wayBack.opacity(0.16)))
             .accessibilityIdentifier("easy-only-tag")
     }
 }

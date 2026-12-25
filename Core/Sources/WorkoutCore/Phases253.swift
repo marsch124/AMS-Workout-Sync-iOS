@@ -246,6 +246,35 @@ public enum Phases253 {
         return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
     }
 
+    /*
+     * 2.54: Today's phase card says what `todayLine` says, on two lines: the phase first
+     * ("Base 2 \u{00B7} Aerobic development"), then the kind of week and the race
+     * ("on your way back \u{00B7} race in 29 weeks"). Either may be nil; both nil when todayLine is.
+     */
+    public static func todayHead(_ now: PhaseNow253) -> String? {
+        if let p = now.phase {
+            return !p.about.isEmpty && p.about.lowercased() != p.short.lowercased() ? p.short + " \u{00B7} " + p.about : p.short
+        }
+        return now.startsOn.map { "Your plan starts " + SystemWords.dayWords($0) }
+    }
+
+    public static func todayRest(_ now: PhaseNow253, pause: PhasePause253? = nil) -> String? {
+        guard todayLine(now, pause: pause) != nil else { return nil }
+        var parts: [String] = []
+        if now.weekNumber != nil || pause != nil { parts.append(weekWords(now.weekKind, pause: pause)) }
+        if let race = raceWords(daysToRace: now.daysToRace) { parts.append(race) }
+        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+    }
+
+    /* Where this week stands in the season, 0 to 1 (the middle of the week), for the mark on the season's bar. Nil outside the plan. */
+    public static func placeInSeason(_ now: PhaseNow253) -> Double? {
+        guard let p = now.phase, let inPhase = now.weekInPhase else { return nil }
+        let total = now.phases.reduce(0) { $0 + $1.weeks }
+        guard total > 0 else { return nil }
+        let before = Double(now.phases.prefix(p.index).reduce(0) { $0 + $1.weeks }) + Double(inPhase) - 0.5
+        return min(max(before / Double(total), 0), 1)
+    }
+
     /* "You are here \u{00B7} week 16 of 48". */
     public static func hereLine(_ now: PhaseNow253) -> String? {
         guard let n = now.weekNumber, now.weekCount > 0 else { return nil }

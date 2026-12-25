@@ -16,11 +16,7 @@ struct TodayView: View {
        let the sheet be built with today's day and yesterday's flag. */
     @State private var addingExtra: ExtraDay?
     @State private var openExtra: ExtraSummary?
-    /* How he felt each morning, kept on the phone. */
-    @ObservedObject private var diary = Diary.shared
     @ObservedObject private var neighbours = Neighbours.shared
-    /* A face was just tapped, or the saved words: the card is whole, with "Anything to add?". */
-    @State private var changingFeel = TodayView.feelNoteSwitch
     /* 2.50.1: at the largest text sizes Done keeps its own row under the card (reviewer). */
     @Environment(\.dynamicTypeSize) private var typeSize
     /* The "Not well?" plate and its pages, opened by the Unwell face (2.35). */
@@ -33,15 +29,6 @@ struct TodayView: View {
     @State private var wayBackOpen = false
     #endif
     @State private var heldOpen = false
-
-    /* DEBUG only: AMSWS_FEEL_NOTE=1 opens the card in its comment step (see Diary). */
-    private static var feelNoteSwitch: Bool {
-        #if DEBUG
-        return ProcessInfo.processInfo.environment["AMSWS_FEEL_NOTE"] != nil
-        #else
-        return false
-        #endif
-    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -188,48 +175,13 @@ struct TodayView: View {
             Record253TodayArea()   // 2.53: "Marked from Garmin · Undo", then "How hard was it?" once
             WeekRecapCard253()   // 2.53 (E3, lane season): "Your week", Sunday 17:00 to Monday night
 
-            // 2.50 (T1): then the night's figures, the morning question, and the week.
-            // The night's numbers on one line. His own answer is not said there any more (2.36):
-            // the framed face in the card below says it. Another app's answer keeps its own line.
-            let answer = diary.feel.answer(on: today)
-            let feelFrom = neighbours.feelSource(today: today, answer: answer)
+            // 2.50 (T1): then the night's figures and the week.
             // 2.51: one morning strip — the weather of today's first outdoor session, then the night's figures.
-            MorningLine(today: today, feel: changingFeel || feelFrom == nil ? nil : answer,
-                        feelFrom: changingFeel ? nil : feelFrom,
+            // 2.54 (his pick, 25 Dec 2026: "Remove the question"): Today no longer asks "How do you feel?" and
+            // shows no answer; Not well beside the title is the one health button. Answers of earlier days stay.
+            MorningLine(today: today,
                         weather: resting ? nil : sessions.first(where: { OutdoorSession.isOutdoor(disciplineId: $0.discipline.id, text: $0.title + " " + $0.planned.description) }),
-                        mapping: view.mapping,
-                        unwell: store.planLivesHere ? { diary.setFeel(.unwell, on: today) } : nil)
-            // The morning question stays all day (2.36): whole until it is answered and while a few
-            // words are added, then one slim row of small faces. Nothing else on this screen reacts
-            // to the answer. A face saves at once; the card then stays whole for "Anything to add?".
-            let question = MorningQuestion.look(answered: answer != nil, answerFromNeighbour: feelFrom != nil,
-                                                neighbourWaiting: neighbours.hasFeel(today: today),
-                                                noting: changingFeel)
-            if question != .hidden {
-                FeelCard(current: answer, note: diary.feelNote(on: today) ?? "",
-                         showsUnwell: store.planLivesHere,
-                         slim: question == .slim,
-                         pick: { f in
-                             diary.setFeel(f, on: today)
-                             withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true }
-                             // 2.53 (his pick "One button, one sheet"): the red face only records how he feels.
-                             // Rest, illness and the doctor list are behind the ONE Not well button beside the title.
-                         },
-                         saveNote: { text in
-                             diary.setFeelNote(text, on: today)
-                             withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false }
-                         },
-                         skip: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = false } },
-                         editNote: { withAnimation(.easeInOut(duration: 0.15)) { changingFeel = true } })
-            }
-
-            if answer == .unwell, store.planLivesHere, ill == nil {
-                Text(NotWellWords.faceOnlyRecords)
-                    .font(.footnote).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 2).padding(.top, -6)
-                    .accessibilityIdentifier("feel-unwell-line")
-            }
+                        mapping: view.mapping)
 
             // 2.19, his ask: the Extra workout pill on its own line, right above the week
             // (2.50: the week so far is inside the one week card).

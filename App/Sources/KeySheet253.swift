@@ -17,9 +17,13 @@ struct KeyButton253: View {
     @Environment(\.pageDoor253) private var door
 
     var body: some View {
-        Button("Key") { open = true }
-            .font(.footnote.weight(.semibold))
-            .buttonStyle(.bordered).controlSize(.small).tint(tint)
+        // 2.54 (his ask, 25 Dec 2026): an (i) in place of the word "Key"; VoiceOver still says Key.
+        Button { open = true } label: {
+            Image(systemName: "info.circle").font(.title2).foregroundStyle(tint)
+                .frame(minWidth: 32, minHeight: 32).contentShape(Rectangle())
+        }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Key")
             .accessibilityIdentifier("key-open-" + page.rawValue)
             .accessibilityHint("What the marks and colours on this page mean")
             .sheet(isPresented: $open) { KeySheet253(page: page, tint: tint) }

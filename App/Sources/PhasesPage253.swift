@@ -113,32 +113,52 @@ enum SeasonNow253 {
     #endif
 }
 
-/* The one row under Today's title. One hook line in TodayView draws it. */
+/*
+ * The phase card under Today's title. One hook line in TodayView draws it.
+ * 2.54 (his ask, 25 Dec 2026: "the phases link could be more visualised"): a card, not a grey line —
+ * the phase in bold, the season as one small bar in the phases' own colours with the dark line for
+ * this week (the same bar and the same line as on the Phases page), then the kind of week and the race.
+ */
 struct PhaseLine253: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @State private var open = false
 
     var body: some View {
-        if let line = Phases253.todayLine(SeasonNow253.now(store), pause: SeasonNow253.pause(keeper)) {
+        let now = SeasonNow253.now(store)
+        let pause = SeasonNow253.pause(keeper)
+        if let line = Phases253.todayLine(now, pause: pause) {
             Button { open = true } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(line)
-                        .font(.subheadline).foregroundStyle(Theme.secondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    HStack(spacing: 3) {
-                        Text("Phases").font(.subheadline.weight(.semibold))
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(Phases253.todayHead(now) ?? line)
+                            .font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        HStack(spacing: 3) {
+                            Text("Phases").font(.subheadline.weight(.semibold))
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                        }
+                        .foregroundStyle(Theme.season)
+                        .fixedSize()
                     }
-                    .foregroundStyle(Theme.season)
-                    .fixedSize()
+                    if now.phases.count > 1 { SeasonBar254(now: now) }
+                    if Phases253.todayHead(now) != nil, let rest = Phases253.todayRest(now, pause: pause) {
+                        Text(rest).font(.footnote).foregroundStyle(Theme.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 2).padding(.top, -8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(line + ". Phases")
+            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("today-phase-line")
             .accessibilityHint("Opens the phases of your season")
             .sheet(isPresented: $open) { PhasesPage253().environmentObject(store) }
@@ -146,6 +166,46 @@ struct PhaseLine253: View {
             .task { if ProcessInfo.processInfo.environment["AMSWS_PHASES_OPEN"] != nil { open = true } }
             #endif
         }
+    }
+}
+
+/* The season as one small bar: each phase as wide as its weeks, in its colour; the dark line stands on this week. */
+struct SeasonBar254: View {
+    let now: PhaseNow253
+    private static let height: CGFloat = 10
+
+    var body: some View {
+        let total = max(1, now.phases.reduce(0) { $0 + $1.weeks })
+        let place = Phases253.placeInSeason(now)
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                HStack(spacing: 2) {
+                    ForEach(now.phases) { p in
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(Theme.phase(p.index, of: max(now.phases.count, 2)))
+                            .frame(width: Self.width(full: geo.size.width, bands: now.phases.count, weeks: p.weeks, total: total))
+                    }
+                }
+                .frame(height: Self.height)
+                if let place {
+                    Capsule().fill(Theme.text).frame(width: 3, height: Self.height + 8)
+                        .offset(x: Self.markX(full: geo.size.width, place: place))
+                }
+            }
+            .frame(height: Self.height + 8)
+        }
+        .frame(height: Self.height + 8)
+        .accessibilityHidden(true)
+    }
+
+    private static func width(full: CGFloat, bands: Int, weeks: Int, total: Int) -> CGFloat {
+        let room: CGFloat = full - CGFloat(bands - 1) * 2
+        let share: CGFloat = CGFloat(weeks) / CGFloat(total)
+        return max(2, room * share)
+    }
+    private static func markX(full: CGFloat, place: Double) -> CGFloat {
+        let x: CGFloat = full * CGFloat(place) - 1.5
+        return min(max(0, x), full - 3)
     }
 }
 
