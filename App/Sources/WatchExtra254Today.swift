@@ -210,9 +210,11 @@ struct WatchExtra254TodayArea: View {
     @ObservedObject private var reader = WatchExtraReader.shared
     @State private var listing = false
     @State private var problem: String?
-    /* Not this one was just tapped here: one quiet line until Today is drawn anew. */
+    /* Not this one was just tapped here: one quiet line until he leaves Today or the app, or a new offer appears. */
     @State private var putAwayNote = false
     @Environment(\.scenePhase) private var scenePhase
+    /* Watched, so that the "still open" hint goes and comes with I am ill / I feel well again. */
+    @ObservedObject private var keeper = SuggestionKeeper.shared
     @State private var sampleGone = false
 
     var body: some View {
@@ -223,7 +225,7 @@ struct WatchExtra254TodayArea: View {
                 if now.offers.count == 1, let offer = now.offers.first {
                     WatchExtraOfferLine(text: WatchExtra.offerWords(offer, today: store.today),
                                         // Not while he rests ill: the plan's sessions are skipped then, and the offer comments on nothing.
-                                        hint: IllnessNow.status(SuggestionKeeper.shared)?.0.resting == true ? nil
+                                        hint: IllnessNow.status(keeper)?.0.resting == true ? nil
                                             : WatchExtra.nextDayWords(offer, sessions: store.view?.plan ?? [], today: store.today),
                                         count: { putAwayNote = false; act(WatchExtraNow.count(offer, store: store)) },
                                         away: {
