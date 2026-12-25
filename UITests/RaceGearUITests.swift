@@ -127,8 +127,12 @@ final class GearPick231UITests: XCTestCase {
         app.launch()
         let value = app.staticTexts["gear-row-value"]
         var n = 0
-        while !(value.exists && value.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        // The bar with Save covers the foot of the page, and a row under it still counts as hittable: scroll until it is clear above Save.
+        let save = app.buttons["log-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "the log page did not open")
+        while !(value.exists && value.isHittable && value.frame.maxY < save.frame.minY - 40) && n < 8 { app.swipeUp(); n += 1 }
         XCTAssertTrue(value.waitForExistence(timeout: 10), "no Shoes row on the run's log page")
+        XCTAssertLessThan(value.frame.maxY, save.frame.minY, "the Shoes row stays under the Save bar")
         XCTAssertTrue(value.label.contains("chosen for you"), "the row said \(value.label)")
         app.buttons["gear-row"].tap()
         app.buttons["Red racers"].tap()
