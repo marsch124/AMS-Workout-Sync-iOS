@@ -582,7 +582,7 @@ enum GuideContent {
             .head("On Today"),
             .plain("(i) at the top of a page: the Key, what the marks and colours on that page mean."),
             .plain("The small coloured bar under the phase: your season, one colour for each phase, cool at the start and warm near the race; the dark line is this week."),
-            .plain("Three rising bars mean two things by where they stand: on the pink band and on the Today tab, the way back; in the tab bar and on step 4 of The way back, Progress and Three quarters."),
+            .plain("Three rising bars: white in a pink round mark, on the band and small on the Today tab, they mean the way back; as the Progress tab\u{2019}s own icon, Progress; beside step 4 of The way back, Three quarters."),
             .plain("Pink is the Body tab\u{2019}s colour and, since 2.54, the way back\u{2019}s: both are about your body."),
             .plain("Grey Not well with a thermometer beside the title: the one health button; grey because it is seldom needed."),
             .plain("Green tick: done — on a session card, on a block of the week card, and on the Done button that marks it done."),

@@ -87,10 +87,9 @@ final class WatchExtraReader: ObservableObject {
             if activities != mine { activities = mine }
             failed = false
         } catch {
-            // No internet, Garmin slow, its key refused: no line and no error here. Settings › Connections says why
-            // (GarminRecent keeps that a read failed, as the watch marks do).
+            // No internet, Garmin slow, its key refused: no line and no error here, and the read is tried again
+            // (after 2 minutes). Settings › Connections says what is wrong with Garmin from its own morning read.
             failed = true
-            GarminRecent.shared.failed()
         }
         readFor = today
         lastTried = Date()
@@ -213,6 +212,7 @@ struct WatchExtra254TodayArea: View {
     @State private var problem: String?
     /* Not this one was just tapped here: one quiet line until Today is drawn anew. */
     @State private var putAwayNote = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var sampleGone = false
 
     var body: some View {
@@ -222,7 +222,9 @@ struct WatchExtra254TodayArea: View {
             VStack(alignment: .leading, spacing: 6) {
                 if now.offers.count == 1, let offer = now.offers.first {
                     WatchExtraOfferLine(text: WatchExtra.offerWords(offer, today: store.today),
-                                        hint: WatchExtra.nextDayWords(offer, sessions: store.view?.plan ?? [], today: store.today),
+                                        // Not while he rests ill: the plan's sessions are skipped then, and the offer comments on nothing.
+                                        hint: IllnessNow.status(SuggestionKeeper.shared)?.0.resting == true ? nil
+                                            : WatchExtra.nextDayWords(offer, sessions: store.view?.plan ?? [], today: store.today),
                                         count: { putAwayNote = false; act(WatchExtraNow.count(offer, store: store)) },
                                         away: {
                                             let saved = WatchExtraNow.putAway(offer.id, store: store)
@@ -265,7 +267,13 @@ struct WatchExtra254TodayArea: View {
             }
             // What could not be saved belongs to the lines it was said under: when they change (the other device
             // answered, the day turned), the words go.
-            .onChange(of: now.offers.map(\.id)) { _, _ in problem = nil }
+            // The same for "Put away for good": it speaks of the offer just answered, never of a later one.
+            .onChange(of: now.offers.map(\.id)) { old, new in
+                problem = nil
+                if !Set(new).isSubset(of: Set(old)) { putAwayNote = false }
+            }
+            .onChange(of: scenePhase) { _, phase in if phase != .active { putAwayNote = false } }
+            .onDisappear { putAwayNote = false }
             .onChange(of: now.counted.map(\.id)) { _, _ in problem = nil }
             .sheet(isPresented: $listing) { WatchExtraList().environmentObject(store) }
             #if DEBUG

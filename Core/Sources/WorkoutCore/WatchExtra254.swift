@@ -101,17 +101,12 @@ public enum WatchExtra {
                                        end: start.addingTimeInterval(a.seconds), drain: nil)
             }
             let targets = BodyTap.targets(for: asBody, day: day, sessions: sessions, extras: extras)
-            var taken = Set<String>()
-            for (a, target) in zip(acts, targets) {
-                var outside = target == .facts
-                // One planned session takes ONE workout of its own sport, the first of the day. BodyTap hands a second
-                // run of that day the same session (on Body a tap must open something), but it is outside the plan:
-                // a planned run in the morning and another run in the evening. A Brick or Race keeps all its legs.
-                if case .session(let key) = target, let s = sessions.first(where: { $0.key == key }),
-                   BodyTap.sport(ofGarmin: a.typeKey) == s.discipline.id, !taken.insert(key).inserted {
-                    outside = true
-                }
-                guard outside else { continue }
+            // Known limit, on purpose (reviews of 25 Dec 2026): a day that holds a planned session of a sport takes
+            // EVERY watch workout of that sport, as on Body, so a second run of such a day is not offered. Telling
+            // "the planned one" from "the other one" needs the watch mark's own choice (closest in length, made a
+            // moment later) and would offer the planned run as "not in your plan" in between, or a ride recorded
+            // on two devices twice. He adds such a second workout himself with Extra workout.
+            for (a, target) in zip(acts, targets) where target == .facts {
                 guard let kind = kind(ofGarmin: a.typeKey), a.seconds >= minimumSeconds,
                       !counted.contains(a.id), !putAway.contains(a.id), !used.contains(a.id) else { continue }
                 out.append(Offer(activity: a, kind: kind))
