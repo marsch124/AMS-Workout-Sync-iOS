@@ -296,8 +296,10 @@ private struct ReportPageTwo: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ReportHead(title: MonthReview.name(month), line: first ? "How you felt, and the sessions" : "The sessions, continued")
-            if first && !days.isEmpty {
+            // 2.54: a month without a morning answer has no "How you felt" part (Today no longer asks).
+            let anyFelt = days.contains { $0.feel != nil }
+            ReportHead(title: MonthReview.name(month), line: first ? (anyFelt ? "How you felt, and the sessions" : "The sessions") : "The sessions, continued")
+            if first && anyFelt {
                 SectionTitle("How you felt each morning")
                 let third = (days.count + 2) / 3
                 HStack(alignment: .top, spacing: 12) {

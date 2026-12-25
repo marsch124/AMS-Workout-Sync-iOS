@@ -80,7 +80,8 @@ struct MonthReviewCard: View {
                 // Hours per sport, counted from the same sessions as the tiles above (the break left out; so far only what was due).
                 let bySport = PlanOverview.bySport(LookBack.monthPlan(plan, month: month, today: today, breakDays: breaks.days), mapping, from: from, to: to)
                 if !bySport.isEmpty { sports(bySport) }
-                felt(f)
+                // 2.54: Today no longer asks; a month without a morning answer shows no "How you felt" tile.
+                if f.feelAnswered > 0 { felt(f) }
                 Text(LookBack.monthLine(m, away: away) + ". " + MonthReview.longestWords(f, day: Dates.short))
                     .font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("month-closing")
