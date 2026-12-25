@@ -6,7 +6,7 @@ import WorkoutCore
  *
  * T1 — the Done button under each of today's session cards: the same one tap
  * as "Done · 45m" on the session's page (Store.logAsPlanned), so the same
- * "Marked done … · Undo" line follows it.
+ * tick on the card follows it (2.57: no line of words).
  *
  * T6 — one note at a time. Today's note-like cards keep their own rules for
  * when they show; here only the most important one that IS showing stays

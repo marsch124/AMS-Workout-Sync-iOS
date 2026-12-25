@@ -57,10 +57,10 @@ public enum PlanMakerClaude {
             return WeekShape.weekdayNames[d] + " " + (list.isEmpty ? "nothing" : list.joined(separator: " and "))
         }
         out.append("Week shape: " + days.joined(separator: "; ") + ".")
-        out.append("Long ride on \(WeekShape.weekdayNames[shape.longRide]), long run on \(WeekShape.weekdayNames[shape.longRun]), rest day \(WeekShape.weekdayNames[shape.rest]).")
+        out.append("Long bike on \(WeekShape.weekdayNames[shape.longRide]), long run on \(WeekShape.weekdayNames[shape.longRun]), rest day \(WeekShape.weekdayNames[shape.rest]).")
         let rides = weeks.flatMap(\.sessions).filter { $0.sport == "bike" && $0.title.hasPrefix("Long ride") }.map(\.minutes)
         let runs = weeks.flatMap(\.sessions).filter { $0.sport == "run" && $0.title.hasPrefix("Long run") }.map(\.minutes)
-        if let r = rides.max(), let first = rides.first { out.append("Long ride: \(first) minutes at first, \(r) at most.") }
+        if let r = rides.max(), let first = rides.first { out.append("Long bike: \(first) minutes at first, \(r) at most.") }
         if let r = runs.max(), let first = runs.first { out.append("Long run: \(first) minutes at first, \(r) at most.") }
         return out.joined(separator: "\n")
     }

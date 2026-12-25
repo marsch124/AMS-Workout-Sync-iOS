@@ -215,7 +215,7 @@ struct DoneTablePage: View {
         return HStack(alignment: .top, spacing: 0) {
             cell(Dates.short(r.dayKey), 0)
             cell(r.sport, 1, colour: Theme.sportInk(r.sportId), bold: true)
-            cell(r.title, 2)
+            cell(r.title.bikeWords, 2)
             cell(r.planned, 3, colour: Theme.secondary)
             cell(r.time, 4)
             cell(r.distance, 5)

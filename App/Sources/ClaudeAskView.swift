@@ -203,7 +203,7 @@ struct ClaudeAskView: View {
     }
 
     @ViewBuilder private var asking: some View {
-        TextField("Why is Thursday\u{2019}s ride only 45 minutes?", text: $model.text, axis: .vertical)
+        TextField("Why is Thursday\u{2019}s bike only 45 minutes?", text: $model.text, axis: .vertical)
             .lineLimit(2...4)
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
@@ -241,7 +241,7 @@ struct ClaudeAskView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("YOU ASKED").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.plan)
                     Text(item.question).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                    Text(item.answer).font(.subheadline).foregroundStyle(Theme.text)
+                    Text(item.answer.bikeWords).font(.subheadline).foregroundStyle(Theme.text)
                         .accessibilityIdentifier(i == 0 ? "claude-ask-answer" : "claude-ask-answer-\(i + 1)")
                     if item.local {
                         Text("Answered by the app. Nothing was sent.").font(.caption).foregroundStyle(Theme.secondary)

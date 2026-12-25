@@ -23,7 +23,7 @@ final class WatchExtra254UITests: XCTestCase {
         let app = launch("1")
         let offer = app.staticTexts["watch-extra-offer"]
         XCTAssertTrue(offer.waitForExistence(timeout: 20), "Today does not offer the watch's ride")
-        XCTAssertEqual(offer.label, "Your watch recorded a ride, 45m. It is not in your plan.")
+        XCTAssertEqual(offer.label, "Your watch recorded a bike session, 45m. It is not in your plan.")
         XCTAssertTrue(app.buttons["watch-extra-not"].exists, "no Not this one beside Count it")
         XCTAssertTrue(app.buttons["watch-extra-count"].isEnabled, "the main button must never be grey")
 

@@ -44,6 +44,7 @@ struct LogFormView: View {
     @State private var nothing: String?
     /* A photograph added here is already kept; Save has nothing to write. */
     @State private var addedPhoto = false
+    @State private var photosLoading = false
     @ObservedObject private var health = HealthImport.shared
     /* Round 28: the four extra notes (shelf), saved with the log. */
     @State private var extras = LogExtrasDraft()
@@ -89,7 +90,7 @@ struct LogFormView: View {
                     Text(workout.discipline.label.uppercased() + " · " + Dates.short(workout.dayKey))
                         .font(.caption.weight(.bold)).tracking(0.6)
                         .foregroundStyle(Theme.sportInk(workout.discipline.id))
-                    Text(workout.title).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
+                    Text(workout.title.bikeWords).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
 
                     if let fromGarmin {
                         Text(Self.garminLine(fromGarmin, sport: workout.discipline.id))
@@ -113,6 +114,9 @@ struct LogFormView: View {
 
                     picks
 
+                    // 2.57: the landing spot, right after the figures (his ask: in the same flow as the data).
+                    PhotoStrip(owner: PhotoOwner(workout), canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } })
+
                     ForEach(shown.filter { !Self.picked.contains($0.id) }) { field in
                         FieldBox(field: field,
                                  text: binding(field.id),
@@ -120,10 +124,6 @@ struct LogFormView: View {
                                  unitPicker: nil,
                                  problem: checked && changes[field.id] != nil ? LogPick.problem(field, values[field.id] ?? "") : nil)
                     }
-
-                    // The same for a session: its pictures are added here, behind
-                    // the pen, rather than sitting on the session screen at rest.
-                    PhotoStrip(owner: PhotoOwner(workout), canAdd: true, onAdded: { addedPhoto = true })
 
                     LogExtrasSection(workout: workout, draft: $extras,
                                      seconds: parseDuration(values["actualDuration"]) ?? Plan.plannedSeconds(workout, mapping),
@@ -437,6 +437,7 @@ struct LogFormView: View {
     private func save() {
         guard !saved else { return }
         problem = nil; nothing = nil
+        guard !photosLoading else { problem = PhotoStrip.waitLine; return }
         // A typed box that is not a number is never saved, and never silently dropped: the box says so and the page stays.
         // Only a box he changed is checked: an old value he did not touch is not written and never stops Save.
         if let bad = fields.all.first(where: { changes[$0.id] != nil && LogPick.problem($0, values[$0.id] ?? "") != nil }) {
@@ -482,7 +483,7 @@ struct LogFormView: View {
                     entry.tickedFrom = source
                 }
             }
-            // 2.49: a session logged with details for the first time is "Marked done" on Today, with Undo;
+            // 2.49: a session logged with details for the first time is recorded for Today's list (no line since 2.57);
             // a correction of one already done is not a new action. Saved with the watch's numbers it is
             // "Marked from Garmin" there instead (one line for one thing, with its own Undo).
             if entry.tickedFrom == nil, !workout.logged || workout.missed {

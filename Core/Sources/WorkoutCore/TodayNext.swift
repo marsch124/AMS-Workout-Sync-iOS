@@ -27,8 +27,6 @@ public enum TodayNext {
         return "Next: the card closes \(when) if you do not answer; your plan then stays as it is."
     }
 
-    /* "Changed": the Undo on Today lasts until the day ends; the change itself stays in the list of changes. */
-    public static let changed = "Next: Undo stays here until midnight; after that you find it in Settings \u{203A} Changes to the plan."
 
     /* The days Today keeps a past, unrecorded session in its list. */
     public static let earlierDays = 7

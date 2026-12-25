@@ -2,7 +2,7 @@ import Foundation
 
 /*
  * "My week shape" (round 30, pick 5): he says once which sports fit which
- * weekday, the long ride day, the long run day and the rest day — and every
+ * weekday, the long bike day, the long run day and the rest day — and every
  * future week can be laid out that way, and the plan maker uses it.
  *
  * Kept on the shelf under "weekshape". Weekdays are 0 (Monday) … 6 (Sunday).
@@ -82,8 +82,8 @@ public struct WeekShape: Codable, Equatable, Sendable {
     /* What stops the shape from being saved, in plain words; empty when it can be saved. */
     public var problems: [String] {
         var out: [String] = []
-        if longRide == longRun { out.append("The long ride and the long run are on the same day.") }
-        if rest == longRide { out.append("The rest day is the long ride day.") }
+        if longRide == longRun { out.append("The long bike and the long run are on the same day.") }
+        if rest == longRide { out.append("The rest day is the long bike day.") }
         if rest == longRun { out.append("The rest day is the long run day.") }
         for sport in ["swim", "bike", "run"] where !(0...6).contains(where: { days[$0].contains(sport) && $0 != rest }) {
             out.append("No day for a \(WeekShape.word(sport)).")
@@ -94,7 +94,7 @@ public struct WeekShape: Codable, Equatable, Sendable {
     public static func word(_ sport: String) -> String {
         switch sport {
         case "swim": return "swim"
-        case "bike": return "ride"
+        case "bike": return "bike"
         case "run": return "run"
         case "strength": return "strength session"
         case "mobility": return "mobility session"
@@ -229,7 +229,7 @@ public enum LayOut {
 
     static func isLong(_ s: Workout, sport: String) -> Bool {
         let t = s.title.trimmingCharacters(in: .whitespaces).lowercased()
-        let words = sport == "bike" ? ["long ride", "reduced long ride"] : ["long run", "reduced long run"]
+        let words = sport == "bike" ? ["long ride", "reduced long ride", "long bike", "reduced long bike"] : ["long run", "reduced long run"]
         return words.contains { t.hasPrefix($0) }
     }
 

@@ -35,6 +35,15 @@ struct ExtraFormView: View {
     /* A photograph was added while this was open. It is already kept — the
        workbook has nothing to write — so Save just closes (2026-09-30). */
     @State private var addedPhoto = false
+    /* 2.57: a new extra takes photos too. They wait as PhotoOwner.draft until Save. */
+    @ObservedObject private var photos = PhotoStore.shared
+    @State private var photosLoading = false
+    private var draftPhotos: Bool { editing == nil && (photosLoading || photos.count(for: .draft) > 0) }
+    @State private var askingDrop = false
+    private func leave() {
+        photos.draftLeft()
+        dismiss()
+    }
     /* What the boxes held when the form opened. Only what differs from this is written. */
     @State private var openedWith: [String: String] = [:]
     /* The day's workouts from Apple Health — what Garmin sent — offered as for a session. */
@@ -148,9 +157,12 @@ struct ExtraFormView: View {
                         }
                         .pickerStyle(.segmented)
                     }
-                    // Photographs belong with the pen: this form is what it opens.
+                    // The landing spot, for a new extra as well (his ask, 25 December 2026: in the same flow as the data).
                     if let editing {
-                        PhotoStrip(owner: PhotoOwner(extra: editing), canAdd: true, onAdded: { addedPhoto = true })
+                        PhotoStrip(owner: PhotoOwner(extra: editing), canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } })
+                    } else {
+                        PhotoStrip(owner: .draft, canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } },
+                                   keptWords: "Kept when you press Save, on this \(Device.word) only.")
                     }
                     labelled("Notes") {
                         TextField("Anything worth remembering", text: $notes, axis: .vertical)
@@ -163,7 +175,20 @@ struct ExtraFormView: View {
             .task(id: (dayKey(date) ?? "") + (health.inUse ? " on" : " off")) { await loadHealth() }
             .navigationTitle(editing == nil ? "Extra workout" : "Adjust logged data")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction) } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        if draftPhotos { askingDrop = true } else { dismiss() }
+                    }
+                    .keyboardShortcut(.cancelAction)
+                    .confirmationDialog("Leave without saving? The photos you added here are removed from this app.",
+                                        isPresented: $askingDrop, titleVisibility: .visible) {
+                        Button("Leave", role: .destructive) { leave() }
+                        Button("Stay", role: .cancel) {}
+                    }
+                }
+            }
+            .interactiveDismissDisabled(draftPhotos || photosLoading)
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
@@ -238,6 +263,8 @@ struct ExtraFormView: View {
 
     private func save() {
         guard let key = dayKey(date) else { return }
+        // Else a photo still on its way would miss the workout it belongs to.
+        guard !photosLoading else { problem = PhotoStrip.waitLine; return }
         if let original = editing {
             let fields = changes
             guard !fields.isEmpty else {
@@ -253,7 +280,8 @@ struct ExtraFormView: View {
             return
         }
         guard canSave else { problem = "Give it at least a duration — \"35\", or 1:15 — or a word about what it was."; return }
-        store.logExtra(entry(on: key, ref: ""))
+        guard store.canLog else { problem = "The plan cannot be changed just now, so nothing was saved. Try again in a moment."; return }
+        store.logExtra(entry(on: key, ref: ""), takesDraftPhotos: true)
         dismiss()
     }
 

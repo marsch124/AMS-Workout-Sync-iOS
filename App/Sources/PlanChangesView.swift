@@ -85,15 +85,15 @@ struct PlanChangesView: View {
                         .accessibilityIdentifier("change-older-\(index)")
                 }
             }
-            Text(c.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+            Text(c.title.bikeWords).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
             if !c.why.isEmpty {
-                Text(c.why).font(.footnote).foregroundStyle(Theme.secondary)
+                Text(c.why.bikeWords).font(.footnote).foregroundStyle(Theme.secondary)
             }
             if !c.before.isEmpty {
-                Text("Before: " + c.before).font(.footnote).foregroundStyle(Theme.secondary)
+                Text("Before: " + c.before.bikeWords).font(.footnote).foregroundStyle(Theme.secondary)
             }
             if !c.after.isEmpty {
-                Text("Now: " + c.after).font(.footnote).foregroundStyle(Theme.secondary)
+                Text("Now: " + c.after.bikeWords).font(.footnote).foregroundStyle(Theme.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

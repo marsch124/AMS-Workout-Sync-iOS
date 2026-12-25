@@ -49,7 +49,7 @@ struct FuelNotesPage: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(Dates.short(e.day).uppercased()).font(.caption2.weight(.bold)).tracking(0.6).foregroundStyle(Theme.plan)
-                            Text(e.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                            Text(e.title.bikeWords).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(e.note.answer?.word ?? "—").font(.title3.weight(.bold)).foregroundStyle(Theme.text)

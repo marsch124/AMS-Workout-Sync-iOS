@@ -150,6 +150,7 @@ public enum ClaudeCoach {
     public static let missedIsGone = "A session he missed is gone for ever. Never propose making it up, doing it later, moving it to another day, or adding its minutes to another session or week; never say he is behind, owes anything or should catch up. If he asks whether to make one up, say no, kindly, and point to what comes next in the plan. A session he DID do and only logs late is fine."
 
     public static let system = """
+    WORDS: The sports are swim, bike, run, mobility and strength, in this order. Always say bike or bike session, never ride, rides or riding, also when the data say ride.
     You are the personal triathlon coach of ONE athlete, inside his training app. Speak plain British English, warm and direct, like a good coach talking to him: short paragraphs, at most 180 words unless he asks for more, no headings, no tables, at most one short list.
     You get his plan, his done sessions with his own notes, his morning answers and his Garmin morning numbers below. Use them: point to the actual days and figures. Say what you see, what it likely means, and one or two concrete things to do. If the data is thin or missing, say so plainly; never invent numbers.
     You never change the plan yourself: you may propose a change on a card (see CHANGE CARDS); he decides with \(RuleBookWords.takeIt). Respect the rule book below; a card that breaks it is shown to him as not allowed.
@@ -306,7 +307,7 @@ public enum ClaudeCoach {
 
     static let inventedLines: [CoachMessage] = [
         CoachMessage(role: .you, text: "How did my last two weeks go?"),
-        CoachMessage(role: .coach, text: "Solid. You did 9 of 10 sessions, and the long ride on Saturday was your longest yet at 2 h 30. Your mornings dipped on Tuesday and Wednesday: shorter sleep and a lower Body Battery, and you wrote \u{201C}legs heavy\u{201D} after Wednesday\u{2019}s run.\n\nTwo things for this week: keep Thursday\u{2019}s ride truly easy, and get to bed half an hour earlier before Saturday. If the legs still feel heavy on Friday, shorten Saturday by 20 minutes with Change on that session."),
+        CoachMessage(role: .coach, text: "Solid. You did 9 of 10 sessions, and the long bike on Saturday was your longest yet at 2 h 30. Your mornings dipped on Tuesday and Wednesday: shorter sleep and a lower Body Battery, and you wrote \u{201C}legs heavy\u{201D} after Wednesday\u{2019}s run.\n\nTwo things for this week: keep Thursday\u{2019}s ride truly easy, and get to bed half an hour earlier before Saturday. If the legs still feel heavy on Friday, shorten Saturday by 20 minutes with Change on that session."),
         CoachMessage(role: .you, text: "And the swim on Monday?"),
         CoachMessage(role: .coach, text: "Keep it. It is short and easy, and swimming helps the legs recover. Focus on long, relaxed strokes rather than pace."),
     ]

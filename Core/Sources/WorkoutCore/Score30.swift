@@ -191,7 +191,7 @@ public enum SamePulse {
 
     /* The calm line: first and last month that have a figure. Slower is said just as plainly. */
     public static func line(sport: String, months: [SamePulseMonth]) -> String? {
-        let name = sport == "run" ? "Run" : "Ride"
+        let name = sport == "run" ? "Run" : "Bike"
         func text(_ v: Double) -> String { sport == "run" ? paceText(v) : speedText(v) }
         let have = months.filter { $0.speedMps != nil }
         guard let first = have.first, let last = have.last, let a = first.speedMps, let b = last.speedMps else { return nil }

@@ -50,7 +50,7 @@ final class WatchExtra254Tests: XCTestCase {
         let tomorrow = "2026-09-17"
         let ride = WatchExtra.Offer(activity: watch(7, "indoor_cycling"), kind: "bike")
         XCTAssertEqual(WatchExtra.nextDayWords(ride, sessions: [session("t", "bike", on: tomorrow)], today: today),
-                       "Tomorrow\u{2019}s ride is still open in your plan.")
+                       "Tomorrow\u{2019}s bike session is still open in your plan.")
         XCTAssertNil(WatchExtra.nextDayWords(ride, sessions: [session("t", "run", on: tomorrow)], today: today))
         XCTAssertNil(WatchExtra.nextDayWords(ride, sessions: [session("t", "bike", on: "2026-09-18")], today: today))
         var done = session("t", "bike", on: tomorrow); done.logged = true
@@ -128,7 +128,7 @@ final class WatchExtra254Tests: XCTestCase {
         let offers = WatchExtra.offers(activities: acts, sessions: [], extras: [], putAway: [], today: today)
         XCTAssertEqual(offers.map(\.id), [811, 812])
         XCTAssertEqual(WatchExtra.offerWords(offers[0], today: today), "Your watch recorded a swim yesterday, 45m. It is not in your plan.")
-        XCTAssertEqual(WatchExtra.offerWords(offers[1], today: today), "Your watch recorded a ride, 45m. It is not in your plan.")
+        XCTAssertEqual(WatchExtra.offerWords(offers[1], today: today), "Your watch recorded a bike session, 45m. It is not in your plan.")
         XCTAssertEqual(WatchExtra.offerWords(count: 2), "Your watch recorded 2 workouts that are not in your plan.")
     }
 

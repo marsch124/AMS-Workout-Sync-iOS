@@ -29,7 +29,7 @@ final class Today250UITests: XCTestCase {
         for _ in 0..<6 where !(e.exists && e.isHittable) { app.swipeUp() }
     }
 
-    /* The session card stands above the week card; Done marks it done and leaves the "Marked done · Undo" line. */
+    /* The session card stands above the week card; Done marks it done and no line of words follows (2.57). */
     func testTodaysSessionComesFirstWithItsOwnDone() {
         let app = launch()
         let session = app.buttons["today-session-2026-09-16-run"]
@@ -42,9 +42,8 @@ final class Today250UITests: XCTestCase {
         XCTAssertTrue(done.exists, "today's session has no Done button")
         XCTAssertLessThan(done.frame.minY, week.frame.minY, "Done is not with the session")
         done.tap()
-        XCTAssertTrue(any(app, "today-action-0").waitForExistence(timeout: 5), "no Marked done line")
-        XCTAssertTrue(app.buttons["today-action-undo-0"].exists, "no Undo on the line")
-        XCTAssertFalse(done.exists, "Done stayed on a session that is done")
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5), "Done stayed on a session that is done")
+        XCTAssertFalse(any(app, "today-action-0").exists, "a Marked done line is back on Today")
     }
 
     /* 2.50.1: no row for one button — Done inside the session card, Not well on the title row, Extra workout in the week card's title row. */

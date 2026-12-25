@@ -21,59 +21,6 @@ enum FavouritesShelf {
     }
 }
 
-/*
- * On a session's page, under its title: "Save as favourite" (it becomes
- * "In your favourites" once saved) and, on a session still in the plan, "Repeat…".
- */
-struct SessionFavouriteRow: View {
-    @EnvironmentObject var store: Store
-    @ObservedObject private var shelf = ShelfStore.shared
-    let key: String
-    @State private var repeating = false
-    @State private var full = false
-
-    var body: some View {
-        if let d = store.draft(of: key) {
-            let isFavourite = Favourites.isFavourite(sport: d.sport, title: d.title, in: FavouritesShelf.list)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    if isFavourite {
-                        Text("In your favourites").font(.caption.weight(.semibold)).foregroundStyle(Theme.plan)
-                            .accessibilityIdentifier("favourite-save")
-                    } else {
-                        Button("Save as favourite") { save(d) }
-                            .settingsButton(tint: Theme.plan)
-                            .accessibilityIdentifier("favourite-save")
-                    }
-                    if store.canChangePlan {
-                        Button("Repeat\u{2026}") { repeating = true }
-                            .settingsButton(tint: Theme.plan)
-                            .accessibilityIdentifier("session-repeat")
-                    }
-                    Spacer(minLength: 0)
-                }
-                if full {
-                    Text("Your favourites are full (\(Favourites.limit)). Remove one in Settings first.")
-                        .font(.footnote).foregroundStyle(Theme.danger)
-                        .accessibilityIdentifier("favourite-full")
-                }
-            }
-            .sheet(isPresented: $repeating) {
-                RepeatSheet(key: key).environmentObject(store)
-            }
-        }
-    }
-
-    private func save(_ d: SessionDraft) {
-        var list = FavouritesShelf.list
-        guard Favourites.add(Favourites.template(from: d), to: &list), FavouritesShelf.save(list) else {
-            full = list.count >= Favourites.limit
-            return
-        }
-        full = false
-    }
-}
-
 /* On the add-session page, at the top: each favourite as a small tile; a tap fills the form. */
 struct FavouritesBlock: View {
     @ObservedObject private var shelf = ShelfStore.shared
@@ -107,7 +54,7 @@ struct FavouritesBlock: View {
         return HStack(spacing: 8) {
             Glyph(name: Theme.icon(d), size: 18).foregroundStyle(Theme.sportInk(d.id))
             VStack(alignment: .leading, spacing: 1) {
-                Text(f.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(f.title.bikeWords).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
                 Text(f.minutes.map { formatDuration($0 * 60) } ?? d.label)
                     .font(.caption).foregroundStyle(Theme.secondary)
             }

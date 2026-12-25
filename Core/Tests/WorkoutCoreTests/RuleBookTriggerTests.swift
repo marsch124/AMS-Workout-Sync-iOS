@@ -150,7 +150,7 @@ final class RuleBookTriggerTests: XCTestCase {
         XCTAssertEqual(card?.trigger, .t4)
         XCTAssertEqual(card?.moves, [.shorten(session: f.id(7, "Long ride"), minutes: 95)])
         XCTAssertEqual(card?.headline, "Sun bike: 120 → 95 min")
-        XCTAssertEqual(card?.why, "Why: your longest ride in the last 3 weeks was 85 min; long rides grow a step at a time.")
+        XCTAssertEqual(card?.why, "Why: your longest bike in the last 3 weeks was 85 min; long bike sessions grow a step at a time.")
         // Q4 off: the plan's numbers stand.
         f.settings.longSessionsGrowSlowly = false
         XCTAssertNil(f.suggest(d(7, 5)))

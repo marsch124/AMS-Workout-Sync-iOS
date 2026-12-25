@@ -347,7 +347,6 @@ final class WorkoutSyncUITests: XCTestCase {
         run.tap()
 
         XCTAssertTrue(app.buttons["session-missed"].waitForExistence(timeout: 5), "a session to do offers Missed")
-        XCTAssertTrue(app.buttons["session-more"].exists, "a session to do offers More")
         XCTAssertFalse(app.buttons["session-adjust"].exists, "Adjust is for a session already logged")
 
         app.buttons["session-done-as-planned"].tap()

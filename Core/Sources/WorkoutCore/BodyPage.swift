@@ -51,7 +51,7 @@ public enum BodyPage {
         let t = type.lowercased()
         if t.contains("swim") { return "Swim" }
         if t.contains("run") { return "Run" }
-        if t.contains("cycl") || t.contains("bik") || t.contains("ride") { return "Ride" }
+        if t.contains("cycl") || t.contains("bik") || t.contains("ride") { return "Bike" }
         if t.contains("strength") { return "Strength" }
         if t.contains("hik") { return "Hike" }
         if t.contains("walk") { return "Walk" }

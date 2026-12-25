@@ -53,7 +53,7 @@ public enum ClaudeAsk {
     public static let longestAnswer = 900
     public static let kept = 5
 
-    public static let examples = ["Why is Thursday\u{2019}s ride only 45 minutes?",
+    public static let examples = ["Why is Thursday\u{2019}s bike only 45 minutes?",
                                   "What does this week\u{2019}s easy week change?",
                                   "Can I move Saturday\u{2019}s long run to Sunday?"]
 
@@ -80,6 +80,7 @@ public enum ClaudeAsk {
     public static let coachIllNote = "He speaks of being ill or having been ill. Answer as his coach about training only: how to come back, and what the app's own record says. No diagnosis, no medicine. The app adds the doctor line under your answer."
 
     public static let system = """
+    Always say bike, never ride.
     You explain ONE athlete's training plan and the app's rule book, in plain British English, in at most 120 words. Answer only from the plan and rules you are given, inside them. You never change the plan.
     If he wants a change, say what the rule book allows and point to the app's own buttons: Move or Change on a session, or the suggestion card on Today. Never offer a button or a step of your own.
     No medical advice: for illness or pain say only "That is a question for a doctor". Never promise or guess race times. Say "Zone 2", never heart rate, pulse or HRV. Never mention sleep.
@@ -125,7 +126,7 @@ public enum ClaudeAsk {
     private static let beforeColdWeather: Set<String> = ["too", "very", "so", "is", "was", "are", "were", "get", "gets", "getting", "got", "feel", "feels", "felt",
                                                          "how", "when", "it's", "be", "stay", "keep", "freezing", "bitterly"]
     private static let coldThings: Set<String> = ["water", "weather", "morning", "mornings", "day", "days", "evening", "night", "nights", "shower", "showers", "pool", "lake", "sea",
-                                                  "air", "wind", "outside", "conditions", "rain", "swim", "swims", "ride", "rides", "run", "runs", "start", "bath", "plunge",
+                                                  "air", "wind", "outside", "conditions", "rain", "swim", "swims", "ride", "rides", "bike", "bikes", "run", "runs", "start", "bath", "plunge",
                                                   "temperatures", "feet", "hands", "fingers", "toes", "legs", "muscles", "season", "months", "winter"]
     private static let worseWords: Set<String> = ["worse", "worsening"]
 
@@ -338,7 +339,7 @@ public enum ClaudeAsk {
             "A change never makes two hard days in a row (the plan\u{2019}s own pairs are left alone).",
             "A week never goes over the planned minutes it first had.",
             "A week may grow only up to \(ramp) per cent above the average of the last \(s.rampWeeks) weeks.",
-            "A long ride or long run grows a step at a time: about \(step) per cent, at least \(s.longStepMinRide) minutes for a ride and \(s.longStepMinRun) for a run, from the longest of the last \(s.lookBackDays) days.",
+            "A long bike or long run grows a step at a time: about \(step) per cent, at least \(s.longStepMinRide) minutes for a bike and \(s.longStepMinRun) for a run, from the longest of the last \(s.lookBackDays) days.",
             "Protected sessions (the starred main sessions, easy weeks and the taper) are never cut, shortened, made easier or moved by a suggestion; easy weeks and the taper only get easier.",
             "A suggestion never makes anything harder or longer and never adds a session.",
             "A missed session is gone for ever: nothing is made up, done later or added elsewhere.",
@@ -414,8 +415,8 @@ public enum ClaudeAsk {
     }
 
     /* DEBUG pictures and the fake switch. */
-    public static let inventedQuestion = "Why is Thursday\u{2019}s ride only 45 minutes?"
-    public static let inventedAnswer = "Thursday is the lighter day between the Wednesday run and the long ride on Saturday, so the plan keeps it short and easy. The rule book does not let a suggestion make a session longer. If you want it different, use Move or Change on that session; the app will show one grey line if it breaks a rule, and you can still go on."
+    public static let inventedQuestion = "Why is Thursday\u{2019}s bike only 45 minutes?"
+    public static let inventedAnswer = "Thursday is the lighter day between the Wednesday run and the long bike on Saturday, so the plan keeps it short and easy. The rule book does not let a suggestion make a session longer. If you want it different, use Move or Change on that session; the app will show one grey line if it breaks a rule, and you can still go on."
 
     // MARK: the plan as text
 

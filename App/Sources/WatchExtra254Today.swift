@@ -101,7 +101,7 @@ final class WatchExtraReader: ObservableObject {
     /* Invented, for pictures and the screen test: an indoor ride of 45 minutes today; with "2" or "list" a run yesterday too. */
     static func invented(_ sample: String, today: String) -> [GarminActivitySummary] {
         guard sample != "counted" else { return [] }
-        var out = [GarminActivitySummary(id: sampleRide, name: "Indoor ride", typeKey: "indoor_cycling", day: today,
+        var out = [GarminActivitySummary(id: sampleRide, name: "Indoor bike", typeKey: "indoor_cycling", day: today,
                                          startGMT: Date(timeIntervalSince1970: 1_800_000_000), seconds: 45 * 60, metres: 18_200, avgHr: 124)]
         if sample == "2" || sample == "list" {
             out.insert(GarminActivitySummary(id: sampleRide + 1, name: "Evening run", typeKey: "running", day: PlanView.addDays(today, -1),

@@ -149,7 +149,10 @@ public enum PlanOverview {
             out[w.discipline.id] = entry
         }
         return out.values.filter { $0.hours.planned > 0 || $0.hours.done > 0 }
-            .sorted { $0.hours.planned != $1.hours.planned ? $0.hours.planned > $1.hours.planned : $0.sport < $1.sport }
+            .sorted { a, b in
+                let ia = Disciplines.order(a.sport), ib = Disciplines.order(b.sport)   // 2.57: his order, no longer the longest first
+                return ia != ib ? ia < ib : a.sport < b.sport
+            }
     }
 
     public struct Followed: Equatable {

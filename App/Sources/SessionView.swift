@@ -15,17 +15,14 @@ struct SessionView: View {
     /* The day's workouts in Apple Health that could be this session. */
     @State private var healthMatches: [HealthWorkout] = []
     @State private var zoneAsk: ZoneAsk?
-    @State private var sharing = false
-    @State private var payload: SharePayload?
     /* 2.50 (T7): what the More menu opens. */
     @State private var moreSheet: MoreSheet?
     @State private var poolOpen = false
-    @State private var favouriteFull = false
     @ObservedObject private var shelf = ShelfStore.shared
-    @ObservedObject private var coachClient = ClaudeClient.shared
     /* Round 28 safety: the Space key on "Done" only while no sheet, alert or dialog of this page is up. */
-    private var spaceLogs: Bool { door.isQuiet && !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil && !sharing && payload == nil
-        && moreSheet == nil && !poolOpen }
+    private var spaceLogs: Bool { door.isQuiet && !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil
+        && moreSheet == nil && !poolOpen && !photosCovered }
+    @State private var photosCovered = false
     @ObservedObject private var neighbours = Neighbours.shared
     /* 2.53: this page's Change sheet, and whether its Key is open. */
     @StateObject private var door = PageDoor253()
@@ -53,17 +50,22 @@ struct SessionView: View {
                         if w.state == .done { DoneTick() }
                     }
 
-                    // 2.50 (T7): "Change" moved into More, with the page's other actions.
-                    Text(w.title).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
-                        .accessibilityIdentifier("session-title")
+                    // 2.57: a pen changes what it stands beside. Here the workout itself (day, sport, words, length, zone,
+                    // purpose, out of the plan); the one beside What you did changes what he logged.
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(w.title.bikeWords).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("session-title")
+                        Spacer(minLength: 0)
+                        if store.canChangePlan {
+                            Button { changing = true } label: { Glyph(name: "icon-pen", size: 14) }
+                                .settingsButton(tint: Theme.secondary)
+                                .accessibilityIdentifier("session-change")
+                                .accessibilityLabel("Edit the session")
+                        }
+                    }
                     // 2.50 (T15): ONE "Why:" line — the plan's own purpose joined with the app's reason.
                     SessionWhyLine(workout: w, purpose: Self.purposeText(w))
-                    if favouriteFull {
-                        Text("Your favourites are full (\(Favourites.limit)). Remove one in Settings first.")
-                            .font(.footnote).foregroundStyle(Theme.danger)
-                            .accessibilityIdentifier("favourite-full")
-                    }
-
                     FlowRow(spacing: 6) {
                         if let s = Plan.plannedSeconds(w, mapping), s > 0 {
                             Pill(text: formatDuration(s)).accessibilityIdentifier("session-length")
@@ -82,7 +84,22 @@ struct SessionView: View {
                             }
                         }
                         RunPowerPill(workout: w)
-                        if !w.phase.isEmpty { Pill(text: w.phase) }
+                        // 2.57 (his ask): "This block" left More. The block's name is the pill; a tap says what it is for.
+                        if w.discipline.id != "rest", let block = CoachBlocks.block(store, on: w.dayKey) {
+                            Button { moreSheet = .block(block) } label: {
+                                HStack(spacing: 5) {
+                                    Text(block.name)
+                                    Image(systemName: "chevron.right").imageScale(.small)
+                                }
+                                .font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(Capsule().fill(Theme.seasonFill))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("session-block-intro")
+                            .accessibilityLabel("This block: \(block.name), what it is for")
+                            if !w.phase.isEmpty, w.phase.caseInsensitiveCompare(block.name) != .orderedSame { Pill(text: w.phase) }
+                        } else if !w.phase.isEmpty { Pill(text: w.phase) }
                         AwayChip(workout: w)
                     }
 
@@ -104,9 +121,9 @@ struct SessionView: View {
                     // The plan's "Purpose" block is in the Why line above (T15), so it is not said twice.
                     ForEach(Array(w.sections.filter { !SessionWhy.isWhyHeading($0.label) }.enumerated()), id: \.offset) { _, section in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(section.label.uppercased()).font(.caption.weight(.bold)).tracking(0.6)
+                            Text(section.label.bikeWords.uppercased()).font(.caption.weight(.bold)).tracking(0.6)
                                 .foregroundStyle(Theme.secondary)
-                            Text(section.text).font(.body).foregroundStyle(Theme.text)
+                            Text(section.text.bikeWords).font(.body).foregroundStyle(Theme.text)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
@@ -216,9 +233,11 @@ struct SessionView: View {
                                         .accessibilityIdentifier("session-missed")
                                     }
                                 }
-                                HStack(spacing: 6) {
-                                    ChangeButton253(workout: w, style: .half)
-                                    moreMenu(w, mapping, wide: true)
+                                if store.offersChange(w) || hasMore(w) {
+                                    HStack(spacing: 6) {
+                                        ChangeButton253(workout: w, style: .half)
+                                        moreMenu(w, mapping, wide: true)
+                                    }
                                 }
                             }
                             .lineLimit(1)
@@ -226,7 +245,7 @@ struct SessionView: View {
                         }
                     } else {
                         // A rest day, or a plan that cannot be logged from here: More alone.
-                        HStack { Spacer(minLength: 0); moreMenu(w, mapping) }
+                        if hasMore(w) { HStack { Spacer(minLength: 0); moreMenu(w, mapping) } }
                     }
                     #if DEBUG
                     // Picture: AMSWS_SESSION_MORE=1 lays More's entries out on the page (a menu cannot be opened by a switch).
@@ -297,9 +316,11 @@ struct SessionView: View {
                             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
                     }
 
+                    // 2.57: Add photo and Change order are on the page itself, right under what he did and wrote.
+                    PhotoStrip(owner: PhotoOwner(w), canAdd: w.discipline.id != "rest", onCovered: { photosCovered = $0 })
+
                     if w.state == .done, w.discipline.id != "rest" { SessionNotesBlock(workout: w, mapping: mapping).id("notes-block") }
                     if w.state == .done, w.discipline.id != "rest" { DoneSessionGarmin(workout: w, mapping: mapping) }
-                    PhotoStrip(owner: PhotoOwner(w))
                     SessionLadderLabel(showsState: w.dayKey >= store.today)
                     Color.clear.frame(height: 1).id("page-end")
                 }
@@ -323,22 +344,9 @@ struct SessionView: View {
         .sheet(item: $moreSheet) { sheet in moreSheetView(sheet) }
         .fullScreenCover(isPresented: $poolOpen) {
             if let w = store.workout(key) {
-                PoolCardView(title: w.title, set: w.swimSet, close: { poolOpen = false })
+                PoolCardView(title: w.title.bikeWords, set: w.swimSet, close: { poolOpen = false })
             }
         }
-        .confirmationDialog("Send it to somebody", isPresented: $sharing, titleVisibility: .visible) {
-            if let w = store.workout(key), let mapping = store.mapping {
-                if w.state == .done {
-                    Button("Send what you did") {
-                        payload = SharePayload(items: [ShareText.done(w, mapping, today: store.today)] + ShareText.photos(w))
-                    }
-                }
-                Button("Send the whole session") {
-                    payload = SharePayload(items: [ShareText.session(w, mapping)] + ShareText.photos(w))
-                }
-            }
-        }
-        .sheet(item: $payload) { p in ActivitySheet(items: p.items) }
         .sheet(item: $zoneAsk) { ask in ZoneSheet(ask: ask).environmentObject(store) }
         .task(id: key) {
             guard let w = store.workout(key),
@@ -395,7 +403,6 @@ struct SessionView: View {
             if ProcessInfo.processInfo.environment["AMSWS_MOVE"] != nil { moving = true }
             if ProcessInfo.processInfo.environment["AMSWS_EDIT"] == "1" { changing = true }
             if ProcessInfo.processInfo.environment["AMSWS_ZONE"] != nil, let w = store.workout(key) { zoneAsk = ZoneAsk(intensity: w.planned.intensity, sport: w.discipline.id) }
-            if ProcessInfo.processInfo.environment["AMSWS_SHARE"] != nil { sharing = true }
             // Was NoGymEntry's own switch; the entry now lives in More unless away without a gym.
             if ProcessInfo.processInfo.environment["AMSWS_NOGYM"] != nil, let w = store.workout(key), w.discipline.id == "strength",
                !noGymFirstChoice(w) { moreSheet = .noGym }
@@ -407,10 +414,9 @@ struct SessionView: View {
 
     /* What an entry of More opens as a sheet. */
     enum MoreSheet: Identifiable {
-        case repeatIt, drills([DrillCard]), drillsAll, swimCheck, block(BlockSpan), noGym
+        case drills([DrillCard]), drillsAll, swimCheck, block(BlockSpan), noGym
         var id: String {
             switch self {
-            case .repeatIt: return "repeat"
             case .drills: return "drills"
             case .drillsAll: return "drills-all"
             case .swimCheck: return "swim-check"
@@ -440,10 +446,21 @@ struct SessionView: View {
         return Int(((Plan.plannedSeconds(w, mapping) ?? 0) / 60).rounded())
     }
 
+    /* 2.57: More shows only when it holds something (a plain run or ride still to do has nothing in it). */
+    private func hasMore(_ w: Workout) -> Bool {
+        let sport = w.discipline.id
+        if sport == "swim" || (store.canLog && sport != "rest" && w.state == .done) { return true }
+        if sport == "strength", !noGymFirstChoice(w) || neighbours.workoutsInstalled { return true }
+        return !DrillCards.matches(in: Self.drillText(w), discipline: sport).isEmpty
+    }
+    private static func drillText(_ w: Workout) -> String { ([w.title] + w.sections.map(\.text)).joined(separator: " \n ") }
+
     /* ONE button with a word: every action of the page that is not Done, Log details or Missed. */
     private func moreMenu(_ w: Workout, _ mapping: Mapping, wide: Bool = false) -> some View {
         Group {
-            if wide {
+            if !hasMore(w) {
+                EmptyView()
+            } else if wide {
                 // 2.53: an equal half of the row it shares with Change.
                 Menu {
                     moreEntries(w, mapping)
@@ -470,30 +487,8 @@ struct SessionView: View {
      */
     @ViewBuilder private func moreEntries(_ w: Workout, _ mapping: Mapping) -> some View {
         let sport = w.discipline.id
-        Section {
-            // 2.53: Move left More: it is in the one "Change" button beside it (Move · Swap · Shorten · Rest day),
-            // and only for a session of today or later. "Change" here was the edit page; it says so now.
-            if store.canChangePlan {
-                Button("Edit the session\u{2026}") { changing = true }
-                    .accessibilityIdentifier("session-change")
-                Button("Repeat\u{2026}") { moreSheet = .repeatIt }
-                    .accessibilityIdentifier("session-repeat")
-            }
-            if let d = store.draft(of: key) {
-                if Favourites.isFavourite(sport: d.sport, title: d.title, in: FavouritesShelf.list) {
-                    Button("In your favourites") {}
-                        .disabled(true)
-                        .accessibilityIdentifier("favourite-save")
-                } else {
-                    Button("Save as favourite") { saveFavourite(d) }
-                        .accessibilityIdentifier("favourite-save")
-                }
-            }
-            Button { sharing = true } label: {
-                MenuWords(words: "Send it to somebody\u{2026}", glyph: "icon-share")
-            }
-            .accessibilityIdentifier("session-more-send")
-        }
+        // 2.57 (his ask, 25 December 2026): Edit the session is the pen beside the title, This block is the pill with its
+        // name; Repeat, Save as favourite, Send it to somebody and Ask the Coach are gone from this page.
         Section {
             if sport == "swim" {
                 Button("Pool card") { poolOpen = true }
@@ -510,14 +505,6 @@ struct SessionView: View {
                         .accessibilityIdentifier("open-workouts")
                 }
             }
-            if sport != "rest", coachClient.isOn || ClaudeKey.isFake {
-                Button {
-                    CoachModel.shared.open(focus: AskCoachButton.focus(w, mapping, today: store.today))
-                } label: {
-                    MenuWords(words: "Ask the Coach", glyph: "icon-walk")
-                }
-                .accessibilityIdentifier("session-ask-coach")
-            }
         }
         if store.canLog, sport != "rest", w.state == .done {
             Section {
@@ -530,7 +517,7 @@ struct SessionView: View {
     /* The drill cards its words name, the swim video check, and the block it belongs to (were CoachSessionRows). */
     @ViewBuilder private func coachEntries(_ w: Workout) -> some View {
         let sport = w.discipline.id
-        let text = ([w.title] + w.sections.map(\.text)).joined(separator: " \n ")
+        let text = Self.drillText(w)
         let found = DrillCards.matches(in: text, discipline: sport)
         if !found.isEmpty {
             Button(DrillCards.rowWords(found)) { moreSheet = .drills(found) }
@@ -543,15 +530,10 @@ struct SessionView: View {
             Button("Swim video check") { moreSheet = .swimCheck }
                 .accessibilityIdentifier("session-swim-check")
         }
-        if sport != "rest", let block = CoachBlocks.block(store, on: w.dayKey) {
-            Button("This block: " + block.name + " \u{2014} what it is for") { moreSheet = .block(block) }
-                .accessibilityIdentifier("session-block-intro")
-        }
     }
 
     @ViewBuilder private func moreSheetView(_ sheet: MoreSheet) -> some View {
         switch sheet {
-        case .repeatIt: RepeatSheet(key: key).environmentObject(store)
         case .drills(let cards): DrillCardsSheet(cards: cards)
         case .drillsAll: DrillCardsSheet(cards: DrillCards.cards(of: .swim))
         case .swimCheck: NavigationStack { SwimCheckPage(inSheet: true) }.environmentObject(store)
@@ -561,16 +543,6 @@ struct SessionView: View {
                 NoGymCard(minutes: noGymMinutes(w, mapping))
             }
         }
-    }
-
-    /* As the favourites row did: add it, or say the shelf is full. */
-    private func saveFavourite(_ d: SessionDraft) {
-        var list = FavouritesShelf.list
-        guard Favourites.add(Favourites.template(from: d), to: &list), FavouritesShelf.save(list) else {
-            favouriteFull = list.count >= Favourites.limit
-            return
-        }
-        favouriteFull = false
     }
 
     /* The pen: one button, wherever it is shown. */

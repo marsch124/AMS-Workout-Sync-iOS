@@ -363,8 +363,6 @@ struct TunedChangedView: View {
             ForEach(Array(answer.lines.enumerated()), id: \.offset) { _, line in
                 Text(line).font(.footnote).foregroundStyle(Theme.secondary)
             }
-            // 2.49: how long the Undo stays here, and where it is afterwards.
-            NextLine(text: TodayNext.changed, id: "tuned-changed-next")
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)

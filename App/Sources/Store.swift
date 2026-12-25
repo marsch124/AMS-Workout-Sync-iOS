@@ -21,7 +21,7 @@ final class Store: ObservableObject {
     enum Phase: Equatable { case empty, loading, ready, failed(String) }
 
     @Published private(set) var phase: Phase = .empty
-    @Published private(set) var plan: [Workout] = []
+    @Published private(set) var plan: [Workout] = [] { didSet { tellPhotos() } }
     @Published private(set) var mapping: Mapping?
     @Published private(set) var fileName: String = ""
     @Published private(set) var readAt: Date?
@@ -43,7 +43,12 @@ final class Store: ObservableObject {
      * no longer read or written.
      */
     enum Home: String { case excel, app }
-    @Published private(set) var home: Home = .excel
+    @Published private(set) var home: Home = .excel { didSet { tellPhotos() } }
+    /* 2.57: which sessions the plan holds, so a photo stays with its own session after a swap (PhotoStore.belongsTo). */
+    private func tellPhotos() {
+        PhotoStore.shared.namesAreForGood = home == .app
+        PhotoStore.shared.inPlan = home == .app ? Set(plan.map { $0.key + "|" + $0.discipline.id }) : []
+    }
     @Published private(set) var book: PlanBook?
     /* The workbook taken in and counted, waiting for his tap. Nothing is saved until then. */
     @Published private(set) var incoming: PlanImport?
@@ -117,10 +122,12 @@ final class Store: ObservableObject {
                             notes: x.notes, ref: x.ref)
     }
 
-    func logExtra(_ entry: ExtraEntry) {
+    /* `takesDraftPhotos`: those added in the form while the extra was still new; they go to it now (2.57). */
+    func logExtra(_ entry: ExtraEntry, takesDraftPhotos: Bool = false) {
         guard canLog else { return }
         queue.append(QueuedEntry(extra: entry))
         saveQueue()
+        if takesDraftPhotos { PhotoStore.shared.draftSaved(as: PhotoOwner(extra: Store.summary(id: "", of: entry, pending: true))) }
         syncNow()
     }
 

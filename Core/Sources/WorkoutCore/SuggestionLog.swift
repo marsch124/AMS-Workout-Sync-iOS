@@ -524,11 +524,11 @@ public enum SuggestionApply {
 
     /* A card whose changes are already in the plan (taken before, on this device or another): never twice. */
     public static func alreadyInPlan(_ entry: SuggestionEntry, headline: String, book: PlanBook) -> Bool {
-        let line = why(headline)
+        let line = why(headline).bikeWords   // 2.57: an older version wrote "long ride" for the same card
         let since = parseDayKey(entry.record.day).map { $0.addingTimeInterval(-86_400) } ?? .distantPast
         let keys = Set(entry.before.flatMap { $0.map(\.id) })
         if !entry.changeIDs.isEmpty, book.changes.contains(where: { entry.changeIDs.contains($0.id) && !$0.undone }) { return true }
-        return book.changes.contains { $0.why == line && !$0.undone && $0.at >= since && keys.contains($0.key) }
+        return book.changes.contains { $0.why.bikeWords == line && !$0.undone && $0.at >= since && keys.contains($0.key) }
     }
 
     /* Of a taken card's changes, those still in the plan and not undone. */

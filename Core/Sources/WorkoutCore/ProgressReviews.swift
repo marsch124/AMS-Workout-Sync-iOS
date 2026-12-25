@@ -98,7 +98,7 @@ public enum PersonalBests {
         case ride, run, swim, week
         public var title: String {
             switch self {
-            case .ride: return "Longest ride"
+            case .ride: return "Longest bike"
             case .run: return "Longest run"
             case .swim: return "Longest swim"
             case .week: return "Biggest week"
@@ -127,7 +127,7 @@ public enum PersonalBests {
     /* Only from logged sessions, never missed ones. The earliest wins a tie. */
     public static func all(_ plan: [Workout], _ mapping: Mapping, today: String) -> [Best] {
         var out: [Best] = []
-        for (kind, sport) in [(Kind.ride, "bike"), (.run, "run"), (.swim, "swim")] {
+        for (kind, sport) in [(Kind.swim, "swim"), (.ride, "bike"), (.run, "run")] {
             let mine = plan.filter { $0.discipline.id == sport && MonthReview.isDone($0) }
                 .sorted { $0.dayKey != $1.dayKey ? $0.dayKey < $1.dayKey : $0.key < $1.key }
             var longest: (w: Workout, s: Double)?

@@ -1,0 +1,18 @@
+2.57: photos have a landing spot, right where you enter your workout.
+
+On the iPhone
+1. Open a workout, tap Log details: the dashed Photos area is right after your numbers.
+2. In Photos, hold a photo until it lifts and keep that finger down. With another finger, change to this app. Let go over the dashed area.
+3. Or tap Add photo in the same area.
+4. With two photos: Change order, drag by the handle, Save.
+5. Tap a photo, then Remove. It asks first.
+6. + Extra workout: the same area is there while you enter it.
+7. Open an older workout that had photos: they are still there.
+8. The pen beside a workout's title changes the workout. More is short now, or gone.
+9. The orange pill under the title says what this block is for.
+10. Today, This week: tap the button with the five sport icons. It opens and closes each sport's time.
+11. Sports always come as swim, bike, run, mobility, strength. The sport is called bike, never ride.
+12. Today, Tomorrow: only Morning, Midday and Evening, no lines of text under them.
+
+On the iPad or Mac
+1. Put Photos beside the app and drag photos into the dashed area. Photos stay on the device they were added on.

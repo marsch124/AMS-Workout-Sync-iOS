@@ -244,7 +244,7 @@ extension RuleBookWords {
     /* "easy run", "easy ride", "easy swim", "easy session" */
     static func easyWords(_ s: RBSession) -> String {
         switch s.sport {
-        case .bike: return "easy ride"
+        case .bike: return "easy bike"
         case .run: return "easy run"
         case .swim: return "easy swim"
         case .strength: return "easy strength"

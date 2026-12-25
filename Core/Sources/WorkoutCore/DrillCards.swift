@@ -16,7 +16,7 @@ import Foundation
  */
 
 public enum DrillKind: String, Codable, Sendable, CaseIterable {
-    case swim, strength, mobility
+    case swim, mobility, strength
 }
 
 public struct DrillArt: Equatable, Sendable {
@@ -176,7 +176,7 @@ public enum DrillCards {
                   steps: ["Lie on your back with your knees bent and feet flat.",
                           "Press through your heels and lift your hips.",
                           "Pause at the top, then lower slowly."],
-                  trains: "Glutes and hamstrings, the engine of the run and the ride.",
+                  trains: "Glutes and hamstrings, the engine of the run and the bike.",
                   keys: ["glute bridge", "bridge", "hip bridge"],
                   art: ground + "; C 3.5 21 1.9; L 7 21.5 16 14 25 10 27 22.5; L 7 22 14 22"),
         DrillCard(id: "plank", name: "Plank", kind: .strength,
@@ -233,14 +233,14 @@ public enum DrillCards {
                   steps: ["Kneel on one knee with the other foot in front.",
                           "Tuck your tailbone and press your hips gently forward.",
                           "Hold for 30 seconds, then swap."],
-                  trains: "Open hips, after long rides.",
+                  trains: "Open hips, after long bike sessions.",
                   keys: ["hip flexor", "hip flexors", "hip", "hips", "hip opener"],
                   art: ground + "; C 16 4 2; L 16 6.5 16 14; L 16 14 23 14.5 23 22.5; L 16 14 14 22.5 6 22.5"),
         DrillCard(id: "hip-hinge", name: "Hip hinge", kind: .strength,
                   steps: ["Stand tall with your feet hip-width apart and soft knees.",
                           "Push your hips back and tip forward with a flat back.",
                           "Squeeze your glutes to stand tall again."],
-                  trains: "The movement behind strong, safe lifting and riding.",
+                  trains: "The movement behind strong, safe lifting and biking.",
                   keys: ["hip hinge", "hinge", "deadlift", "good morning"],
                   art: ground + "; L 12 12 14.5 17.5 15 22.5; L 12 12 24 9.5; C 27.5 9 2.2; L 24 10 24 18; C 24 19.4 1.4"),
         DrillCard(id: "row", name: "Row", kind: .strength,

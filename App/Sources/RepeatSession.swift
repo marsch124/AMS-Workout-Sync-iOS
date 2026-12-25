@@ -172,7 +172,7 @@ struct RepeatSheet: View {
             ScrollView {
                 if let base {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("\(base.title) \u{00B7} \(Dates.short(base.dayKey))")
+                        Text("\(base.title.bikeWords) \u{00B7} \(Dates.short(base.dayKey))")
                             .font(.headline).foregroundStyle(Theme.text)
                         RepeatSection(base: base, until: $until)
                         if failed {
@@ -248,8 +248,8 @@ struct RepeatChangeRow: View {
                         .accessibilityIdentifier("change-older-\(index)")
                 }
             }
-            Text("\(changes.count) sessions: \(lead.title)").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-            Text(RepeatRule.shownWhy(lead.why)).font(.footnote).foregroundStyle(Theme.secondary)
+            Text("\(changes.count) sessions: \(lead.title.bikeWords)").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+            Text(RepeatRule.shownWhy(lead.why).bikeWords).font(.footnote).foregroundStyle(Theme.secondary)
             if !days.isEmpty {
                 Text(days.map { Dates.short($0) }.joined(separator: ", ")).font(.footnote).foregroundStyle(Theme.secondary)
             }

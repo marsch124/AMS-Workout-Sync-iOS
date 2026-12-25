@@ -75,17 +75,6 @@ struct TomorrowWhenRow253: View {
                             .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
-                    if let chosen, let line = TomorrowWhen253.tomorrowLine(chosen, sessions: TomorrowWhenStore253.words(training, mapping)) {
-                        Text(line + ".")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("tomorrow-when-line")
-                    }
-                    Text(chosen == nil
-                         ? "A note for yourself, on all your devices. It changes nothing in the plan."
-                         : "Tomorrow Today starts with this line. \(Device.isMac ? "Click" : "Tap") your choice again to take it back.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .accessibilityElement(children: .contain)

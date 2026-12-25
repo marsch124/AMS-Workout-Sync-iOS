@@ -542,7 +542,7 @@ struct RoadCard: View {
 
 struct TrendsCard: View {
     let trends: [Stats.Trend]
-    private static let label = ["swim": "Swims", "bike": "Rides", "run": "Runs"]
+    private static let label = ["swim": "Swims", "bike": "Bike sessions", "run": "Runs"]
 
     /*
      * 2.53 (D5): like against like. Only easy sessions are compared (his effort 1–5, or a plan that asked for
@@ -589,7 +589,7 @@ struct TrendsCard: View {
                     if !still.isEmpty {
                         Text("Not enough yet for " + still.joined(separator: ", ") + ".").font(.caption).foregroundStyle(Theme.secondary)
                     }
-                    Text("Only easy sessions with a distance, a time and an average pulse are compared, \(LookBack.trendPerHalf) or more on each side. Rides on a trainer and rides slower than \(Int(LookBack.slowestRoadRide)) km/h are left out: there the kilometres say nothing. Days in a break are left out. Pulse answers to heat, sleep, coffee and stress as well as to training, so read this over months, not weeks.")
+                    Text("Only easy sessions with a distance, a time and an average pulse are compared, \(LookBack.trendPerHalf) or more on each side. Bike sessions on a trainer and bike sessions slower than \(Int(LookBack.slowestRoadRide)) km/h are left out: there the kilometres say nothing. Days in a break are left out. Pulse answers to heat, sleep, coffee and stress as well as to training, so read this over months, not weeks.")
                         .font(.caption).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

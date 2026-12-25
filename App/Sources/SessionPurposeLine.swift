@@ -54,7 +54,7 @@ struct SessionWhyLine: View {
 
     var body: some View {
         if let line = SessionWhy.line(purpose: purpose, reason: store.purposeLine(for: workout)) {
-            Text(sport.map { CardWords256.why(line, sport: $0) } ?? line)
+            Text((sport.map { CardWords256.why(line, sport: $0) } ?? line).bikeWords)
                 .font(.footnote).foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

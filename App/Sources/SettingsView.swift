@@ -262,7 +262,7 @@ struct SettingsView: View {
             .accessibilityIdentifier("plan-mobility-strength")
         }
         NavigationLink { DrillCardsPage() } label: {
-            SettingsRow(title: "Drill cards", sub: "\(DrillCards.all.count) swim, strength and mobility cards \u{2014} a drawing and three steps each", chevron: true)
+            SettingsRow(title: "Drill cards", sub: "\(DrillCards.all.count) swim, mobility and strength cards \u{2014} a drawing and three steps each", chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-drill-cards")

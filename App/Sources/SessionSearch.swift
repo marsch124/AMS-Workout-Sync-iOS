@@ -26,8 +26,8 @@ extension Store {
             let letters = doneText.filter(\.isLetter).count
             let logged = letters >= 5 && !["done", "completed", "missed"].contains(normalise(doneText)) ? doneText : ""
             out.append(SearchEntry(id: "s:" + w.key, kind: .session, dayKey: w.dayKey, group: group,
-                                   sportId: w.discipline.id, sportLabel: w.discipline.label, title: w.title,
-                                   description: description.joined(separator: "\n"),
+                                   sportId: w.discipline.id, sportLabel: w.discipline.label, title: w.title.bikeWords,
+                                   description: description.joined(separator: "\n").bikeWords,
                                    notes: notes.joined(separator: "\n"), logged: logged))
         }
         for x in view.extras {

@@ -178,7 +178,7 @@ public enum PlanTweak: Codable, Equatable, Hashable, Sendable {
 
     public var words: String {
         switch self {
-        case .longRideDay(let d): return "Move the long ride to " + WeekShape.weekdayNames[min(max(d, 0), 6)]
+        case .longRideDay(let d): return "Move the long bike to " + WeekShape.weekdayNames[min(max(d, 0), 6)]
         case .longRunDay(let d): return "Move the long run to " + WeekShape.weekdayNames[min(max(d, 0), 6)]
         case .volume(let b, let up): return "\(b.title): 10 % \(up ? "more" : "less") time each week"
         }

@@ -54,7 +54,7 @@ final class ProgressReviewsTests: XCTestCase {
         XCTAssertEqual(bests.first { $0.kind == .swim }?.km, 2)
         XCTAssertEqual(bests.first { $0.kind == .week }?.dayKey, "2026-09-07")  // 60 + 150 minutes
         // 2.53: no "longest row of weeks" any more (no streaks).
-        XCTAssertEqual(bests.map(\.kind), [.ride, .run, .swim, .week])
+        XCTAssertEqual(bests.map(\.kind), [.swim, .ride, .run, .week])
     }
 
     func testTestHistoryShowsEqualAsEqualAndNeverJudges() {

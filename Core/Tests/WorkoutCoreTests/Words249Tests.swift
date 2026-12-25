@@ -70,7 +70,6 @@ final class Words249Tests: XCTestCase {
         XCTAssertEqual(RuleBookWords.keepMyPlan, "Train as planned")
         XCTAssertTrue(ClaudeCoach.neverChanges.contains("Change my plan"))
         XCTAssertTrue(CoachChange.instructions.contains("Train as planned and Change my plan"))
-        XCTAssertTrue(TodayNext.changed.contains("Changes to the plan"))
     }
 
     // MARK: C — the way back's steps are named by what they are

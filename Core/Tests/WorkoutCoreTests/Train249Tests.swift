@@ -218,12 +218,12 @@ final class Train249Tests: XCTestCase {
         XCTAssertEqual(note(PlanView.addDays(day84, 14), "brick"), "Your bike zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it.")
         XCTAssertNil(note(PlanView.addDays(day84, 14), "strength"))
         XCTAssertEqual(ZonesAge.pageNotes(tests: tests, illnesses: [], today: PlanView.addDays(day84, 14)),
-                       ["Your run, bike and swim zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it."])
+                       ["Your swim, bike and run zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it."])
 
         // A newer swim test: only run and bike are old.
         let more = tests + [TestResult(name: "Test 2", dates: "01 Apr 2030", css: 108)]
         XCTAssertEqual(ZonesAge.pageNotes(tests: more, illnesses: [], today: "2030-04-20"),
-                       ["Your run and bike zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it."])
+                       ["Your bike and run zones are from a test 14 weeks ago. Go by feel on easy days; a new test is worth it."])
         // No day kept with the test: nothing is said.
         XCTAssertTrue(ZonesAge.pageNotes(tests: [TestResult(name: "Test 1", lthr: 158)], illnesses: [], today: "2031-01-01").isEmpty)
     }

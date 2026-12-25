@@ -245,7 +245,7 @@ public enum LookBack {
     }
 
     /* The sports named first, in his own order; the others follow by time. */
-    static let builtOrder = ["run", "bike", "swim"]
+    static let builtOrder = Disciplines.five.map(\.id)
 
     public static func built(_ plan: [Workout], extras: [ExtraSummary], mapping: Mapping, today: String,
                              breakDays: Set<String>) -> Built {
@@ -321,7 +321,7 @@ public enum LookBack {
      */
     public static func grew(_ plan: [Workout], _ mapping: Mapping, today: String, breakDays: Set<String>, last: Int = 6) -> [Grew] {
         var out: [Grew] = []
-        for (kind, sport) in [(PersonalBests.Kind.run, "run"), (.ride, "bike"), (.swim, "swim")] {
+        for (kind, sport) in [(PersonalBests.Kind.swim, "swim"), (.ride, "bike"), (.run, "run")] {
             var best: [String: (w: Workout, s: Double)] = [:]
             let mine = plan.filter { isDone($0) && $0.discipline.id == sport && $0.dayKey <= today }
                 .sorted { $0.dayKey != $1.dayKey ? $0.dayKey < $1.dayKey : $0.key < $1.key }

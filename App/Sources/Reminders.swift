@@ -202,8 +202,8 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
                 var d = utc.dateComponents([.year, .month, .day], from: day)
                 d.hour = r.minutes / 60; d.minute = r.minutes % 60
                 let content = UNMutableNotificationContent()
-                content.title = r.title
-                content.body = r.body
+                content.title = r.title.bikeWords
+                content.body = r.body.bikeWords
                 content.sound = r.kind == .last ? nil : .default   // the last one is quiet
                 content.userInfo = ["kind": r.kind.rawValue, "key": r.sessionKey ?? ""]
                 // 2.53: Done and Missed only on a question about ONE session; about several, a tap opens Today.

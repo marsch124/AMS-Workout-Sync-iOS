@@ -284,7 +284,7 @@ final class ClaudeClient: ObservableObject {
     func pick(for suggestion: Suggestion, context: ClaudeContext) async -> ClaudeAnswer? {
         #if DEBUG
         if ClaudeKey.isFake {
-            return ClaudeAnswer(pick: 1, why: "Why: a shorter, easier ride suits a week like this.",
+            return ClaudeAnswer(pick: 1, why: "Why: a shorter, easier bike suits a week like this.",
                                 usage: ClaudeUsage(input: 1200, output: 40))
         }
         #endif
@@ -415,7 +415,7 @@ final class ClaudeClient: ObservableObject {
         let menu = ["Tue bike: 60 → 40 min, easy", "Tue bike: rest (your choice)"]
         return [
             ClaudeLogEntry(at: now.addingTimeInterval(-3_600), menu: menu, pick: 1,
-                           why: "Why: two poor mornings, so a shorter easy ride.", inputTokens: 1200, outputTokens: 40, dollars: 0.006),
+                           why: "Why: two poor mornings, so a shorter easy bike.", inputTokens: 1200, outputTokens: 40, dollars: 0.006),
             ClaudeLogEntry(at: now.addingTimeInterval(-90_000), menu: menu, pick: 0,
                            why: "Why: the week looks fine as it is.", inputTokens: 1180, outputTokens: 38, dollars: 0.005),
             ClaudeLogEntry(at: now.addingTimeInterval(-260_000), menu: menu, pick: 2,

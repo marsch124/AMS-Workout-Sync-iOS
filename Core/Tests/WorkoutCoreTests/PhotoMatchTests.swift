@@ -26,6 +26,17 @@ final class PhotoMatchTests: XCTestCase {
                       "a shifted row must not hide the photographs")
     }
 
+    /* 2.57: two runs swapped days. The photo goes with its own run and does not show on the other one too. */
+    func testAfterASwapAPhotoStaysWithItsOwnSessionOnly() {
+        func shown(on key: String, day: String, holds: Bool) -> Bool {
+            PhotoMatch.belongs(photoKey: "A", photoDay: "2026-09-12", photoSport: "run",
+                               ownerKey: key, ownerDay: day, ownerSport: "run", nameHolds: holds)
+        }
+        XCTAssertTrue(shown(on: "A", day: "2026-09-14", holds: true))
+        XCTAssertFalse(shown(on: "B", day: "2026-09-12", holds: true))
+        XCTAssertTrue(shown(on: "B", day: "2026-09-12", holds: false), "its session is gone: the day still finds it")
+    }
+
     /* A row that has become another kind of session is a different session,
        whatever its number says. */
     func testTheSportAlwaysHasToAgree() {

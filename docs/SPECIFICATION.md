@@ -2,7 +2,7 @@
 
 > **Name note.** This app was called **Workout Sync** up to version 1.1 (72). From 1.2 (73) the shown name is **AMS Triathlon Training**. It is the same app: same bundle id `com.schabbauer.AMSWorkoutSync`, same URL scheme `amsworkoutsync://`, same repository. Source file names, the Xcode target and the Swift package still say "WorkoutSync" or "WorkoutCore". Where this document quotes a text the app shows, the quote is what the code says today (version 1.2 (73)); section 12.6 records the texts that were renamed in 1.2 and the places that keep the old word on purpose.
 
-This document describes the app **as the code is today** (2.54 build 144, 25 December 2026; the "New in …" sections are later than sections 1 to 15 and win where they differ, the newest, "New in 2.54 (144)", at the end). Sections 1 to 15 were written for 1.2, where the plan lives in Excel; **from 2.0 the plan may instead live in the app — read the last section, "New in 2.0 (74)", beside every section that speaks of the workbook, Dropbox or waiting to sync.** **From 2.2 the app also runs on iPad and Mac and shares the plan through iCloud; sections 1.2 (iPhone only, portrait only) and 2 (the bottom bar) describe the iPhone, and the last section, "New in 2.2 (76)", describes the rest.** **From 2.3 the app can suggest changes by a fixed rule book, can ask Claude to pick among them (optional, off until a key is typed), and talks to two neighbour apps; the last section, "New in 2.3 (77)", describes them.** Where a code comment and the code disagree, the code wins. Every rule names the file that holds it. All examples are invented.
+This document describes the app **as the code is today** (2.57 build 147, 25 December 2026; the "New in …" sections are later than sections 1 to 15 and win where they differ, the newest, "New in 2.57 (147)", at the end). Sections 1 to 15 were written for 1.2, where the plan lives in Excel; **from 2.0 the plan may instead live in the app — read the last section, "New in 2.0 (74)", beside every section that speaks of the workbook, Dropbox or waiting to sync.** **From 2.2 the app also runs on iPad and Mac and shares the plan through iCloud; sections 1.2 (iPhone only, portrait only) and 2 (the bottom bar) describe the iPhone, and the last section, "New in 2.2 (76)", describes the rest.** **From 2.3 the app can suggest changes by a fixed rule book, can ask Claude to pick among them (optional, off until a key is typed), and talks to two neighbour apps; the last section, "New in 2.3 (77)", describes them.** Where a code comment and the code disagree, the code wins. Every rule names the file that holds it. All examples are invented.
 
 Source layout:
 
@@ -155,7 +155,7 @@ When `canLog` is false (not connected, or connected but no plan chosen):
 
 * Today shows a **Connect Dropbox** / **Choose your plan** button in the header instead of the waiting chip.
 * Hidden: the Extra workout pill; the Done / Log details / Missed / Move row on a session; the pen buttons (on sessions in the list, on a session screen, on extras); "Fill from Garmin"; the **Add** button on Settings → Extra workouts; the Waiting to sync and Dropbox sections show their not-connected forms.
-* Still available: reading everything, Progress, zones, photographs (viewing; adding happens behind the pen, so also hidden), sharing a session, Health and Calendar settings, the guide.
+* Still available: reading everything, Progress, zones, photographs (viewing, and since 2.57 adding on the session's page), sharing a session, Health and Calendar settings, the guide.
 * All the Store's writing methods (`log`, `logAsPlanned`, `logExtra`, `editExtra`, `move`, `swap`) return without doing anything when `canLog` is false.
 
 ### 3.6 Logging methods (all queue first, then send)
@@ -508,7 +508,7 @@ Order, top to bottom:
 8. **"Marked missed"** in red, if missed.
 9. **What you did**: heading "WHAT YOU DID" (with the pen button beside it when `canLog` and done) and a two-column grid of figure cards **taken from the sheet only** (not from the waiting log), in this order, each only if the sheet holds it: Duration (`formatDuration` if numeric, else the text); Distance (text plus the distance unit); **Speed** (bike) / **Pace /100 m** (swim) / **Pace /km** (anything else) from the pace column; Heart rate (bpm); Max heart rate (bpm); Effort ("n / 10"). Average speed, power, cadence, elevation and calories are never shown here.
 10. **Notes**: the sheet's notes text in a card, in full.
-11. **Photograph strip** (7.7), without the add button.
+11. **Photograph strip** (7.7); since 2.57 with Add photo and Change order, above the notes block and the Garmin part.
 
 Toolbar share glyph: a confirmation dialog "Send it to somebody" with **Send what you did** (only if done) and **Send the whole session**; both open the system share sheet with the text and the session's photographs (section 9.12).
 
@@ -606,7 +606,7 @@ Sheet "Move", **Cancel** top-left. Top to bottom:
 ### 7.7 Photograph strip and viewer (`PhotoViews.swift`)
 
 * Heading "PHOTOS" (or "PHOTOS · N") only when there are pictures or adding is allowed. A 3-column grid of 96-point thumbnails.
-* **Add photo** (identifier `photo-add`; only inside forms, behind the pen): a menu with **Take one now** (only if a camera exists) and **From my photos** (library picker, up to 6 at a time). Caption: "Kept as soon as you add one — on this phone only, not in the workbook, not in Dropbox. Save them out from Settings → Photos."
+* **Add photo** (identifier `photo-add`; on a session's and an extra's page since 2.57, and inside the forms): a menu with **Take a photo** (only if a camera exists) and **Choose from my photos** (library picker, up to 12 at a time). Caption: "Kept as soon as you add one — on this phone only, not in the workbook, not in Dropbox. Save them out from Settings → Photos."
 * A photograph is kept the moment it is added; the forms' Save button then reads **Done**.
 * Tapping a thumbnail opens the **viewer**: full screen, black, swipe between the owner's pictures, **Close** at top-left, a share glyph and a red **Remove** at top-right (Delete before 2.51.1). Remove asks "Remove this photo? It is the only copy." with **Remove** and **Keep it**.
 * Picture handling: longest edge 1600 points, JPEG at quality 0.72, honouring the EXIF orientation; if shrinking would not make the file smaller, the original bytes are kept. The camera path hands over JPEG at 0.95 first. File id: `p` + milliseconds in base 36 + a random base-36 number.
@@ -674,7 +674,7 @@ Section 9.4.
 
 ### 8.5 Extra detail
 
-A sheet "Extra workout" with **Close**. The extra card (with the pen when `canLog`), and the photograph strip (view only). The pen opens the correction form; after a correction is saved the detail screen closes itself once the form has closed, so the list behind shows the new reading.
+A sheet "Extra workout" with **Close**. The extra card (with the pen when `canLog`), and the photograph strip (since 2.57 with Add photo and Change order). The pen opens the correction form; after a correction is saved the detail screen closes itself once the form has closed, so the list behind shows the new reading.
 
 ---
 
@@ -5184,7 +5184,7 @@ Rule: Core `WeekRecapRule253`; screens `App/Sources/WeekRecap253.swift`.
 **Now, in the pale Tomorrow card** (always visible, also folded; id `tomorrow-when`):
 - `When?` and three equal buttons **Morning · Midday · Evening** (outlined green; the chosen one full green with white words). A second tap on the chosen one takes it back.
 - Unanswered, small: "A note for yourself, on all your devices. It changes nothing in the plan."
-- Answered: `Tomorrow morning: run 48 min.` (also `Tomorrow at midday: …`, `Tomorrow evening: …`) and small: "Tomorrow Today starts with this line. Tap your choice again to take it back." (Mac: "Click …").
+- Since 2.57 (his ask) nothing stands under the buttons, answered or not; the filled button is the answer. Before: `Tomorrow morning: run 48 min.` (also `Tomorrow at midday: …`, `Tomorrow evening: …`) and small: "Tomorrow Today starts with this line. Tap your choice again to take it back." (Mac: "Click …").
 - Not shown when tomorrow is a rest day, and not while he rests ill.
 
 **On the day**, above today's sessions (id `today-when-line`), green: `This morning: run 48 min` / `At midday: strength 30 min, run 45 min` / `This evening: swim` with a small chevron: a menu with Morning, Midday, Evening and **Remove this note**. Shown only while a session of today is still to do; never while he rests.
@@ -5421,3 +5421,33 @@ His words after the guided try of 2.55: "You shall never ask what's wrong with m
 
 ### Tests
 - `Core/Tests/WorkoutCoreTests/Sick256Tests.swift`, `CardWords256` tests; `UITests/Sick256UITests.swift` (Not well → Save → card → I am back). Removed with their features: WayBack243, IllnessFlow248, Ill249, IllnessGate253, CoachBreak253, Welcome255 tests.
+
+## New in 2.57 (147) — photo buttons on the workout's own page (25 Dec 2026)
+
+- **Why:** he could not find where to add, rearrange or remove photos. From 1.1 (50) to 2.56 `PhotoStrip(canAdd: true)` was only in `LogFormView`, `ExtraFormView` and the race result form; the pages themselves only showed photos.
+- **Session page** (`SessionView`): `PhotoStrip(canAdd:)` is true for every sport but rest, done or not, also when the plan cannot be logged from here (photos are the device's own). It sits under What you did and the notes, above `SessionNotesBlock` and `DoneSessionGarmin`; before, it was the last thing on the page.
+- **Extra workout page** (`ExtraDetailView`): `canAdd: true`. The forms keep their strip.
+- **Hint** `photo-tap-hint`, shown when the strip can add and has a photo: "Tap a photo to see it big, adjust it or remove it."
+- **`PhotoStore.add`** returns nil, and takes the picture back, when `index.json` could not be written; the strip then says the photo was left out or could not be saved.
+- Photos still stay on the device they were added on.
+- **Swap** (`PhotoMatch.belongs(nameHolds:)`): a photo added while the plan lives in the app carries `named = true`. While its session (same name, same sport) is in the plan, the photo is that session's alone; the match by day is not used. Older photos, and photos whose session is gone or changed sport, match as before. Limit: an older photo can still show on both sessions after a swap.
+- **Adding…** on the button while photos are read; the button waits. The Space key does not mark the session done while the camera, picker, viewer or order page is open.
+- When `index.json` could not be read, the strip says so.
+- Test: `Photo253UITests` opens Photo order from the session page, checks Add photo and Change order, and removes one photo.
+- **Landing spot** (`photo-landing`, his ask 25 Dec): wherever `PhotoStrip` can add, its content sits in a dashed frame that is one drop area (`onDrop`: pictures and file addresses are added, at most 12 a drop; films and links are accepted only to say they were left out). Held over: solid thicker edge, green ground, "Let go to add". Reading starts inside the drop (`PhotoDrop.start`); the photos are kept one after the other in the order dropped, through the same path as the picker. A drop while others are still being read is refused with a line.
+- **Log form:** the landing spot is right after the four figures (time, distance, pulse, effort), above the other boxes; before, below them.
+- **New extra:** the form has the landing spot too. Photos wait under `extra:draft` (`PhotoOwner.draft`); `Store.logExtra(_:takesDraftPhotos:)` hands them to the saved extra. Cancel asks first and then removes them; the form cannot be swiped away while photos load or wait. If the app is ended before Save, they are there again in the next new extra's form.
+- **While photos load** Save in a form says "Your photos are still being added. Press Save again in a moment." At most 12 per drop, the rest is said; a photo that does not arrive within two minutes, a video or a link is left out and said. Shrinking runs off the main thread.
+- Known limit (older): two extras of the same day, activity and length share one name, so they share their photos.
+- Debug switch `AMSWS_PHOTO_DROP=1`: two invented pictures arrive as if dropped.
+
+### The workout page's More (his seven points, 25 Dec 2026)
+- **Edit the session** → a round grey pen beside the title (`session-change`, whenever `canChangePlan`), opening `SessionEditView`. The pen beside What you did (`session-adjust`) still opens the log form. One meaning for both: it changes what it stands beside.
+- **This block** → a filled orange pill with the block's name and a chevron in the pills row (`session-block-intro`), opening `BlockIntroSheet`; the plain phase pill shows only when its words differ or there is no block.
+- **Gone from this page:** Repeat…, Save as favourite, Send it to somebody…, Ask the Coach. Favourites already saved stay in Settings and as tiles on New session.
+- **Stays in More:** drill cards, Pool card, Swim video check, No-gym version, Open Workout Companion, Not done after all. With none of these, More is not shown (`hasMore`).
+- **"Marked done" line** (his ask with a screenshot): no longer shown on Today or on the session's page (`TodayActionsArea`, `SessionActionLine` leave `.done` out); the action is still recorded. The way back is Not done after all in More. All other action lines stay; a line with nothing after its words no longer ends in " · ".
+- **Texts removed from Today** (his ask): `TodayNext.changed` ("Next: Undo stays here until midnight…", also on the next-week card), `Sick256.takenBackWords` ("Your plan is back in full…"; the lighter days are still taken back), and every line under When? in the Tomorrow card.
+- **Five-sports button** (his ask): in the week card, "Show sports / Hide sports" with a chevron → a capsule with the marks of `Disciplines.five` (22 pt, 5 apart, each in its sport's colour); open = a green frame. Identifier `week-sports-toggle`; VoiceOver still says Show sports / Hide sports.
+- **Order of sports** (his ask), everywhere they are listed: swim, bike, run, mobility, strength, then the rest (`Disciplines.five`, `Extras.defaultActivities`, `DoneTable.Sport`, `Routes31.sports`, `LookBack253.builtOrder`, `PlanOverview.bySport` — by order, no longer by planned time). `Disciplines.all`, the order words in a plan are matched in, and `WeekShape.sports`, the stored week, keep their old order on purpose.
+- **Bike, never ride** (his ask): all the app's own texts. Names stored in the plan ("Long ride: steady") stay as stored and are shown through `BikeWord.shown` (`String.bikeWords`): ride → bike, rides → bike sessions, riding → biking. The rules read "long ride" and "long bike" alike. The edit form shows bike and saves an untouched name as it was. New plans and the Thursday sessions are still stored with the old words, so older versions on other devices know them.

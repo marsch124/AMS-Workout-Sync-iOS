@@ -189,11 +189,11 @@ public enum WatchExtra {
 
     // MARK: the words on Today
 
-    /* "a ride", "a strength session": the workout in plain words. */
+    /* "a bike session", "a strength session": the workout in plain words. */
     public static func noun(_ kind: String) -> String {
         switch kind {
         case "swim": return "a swim"
-        case "bike": return "a ride"
+        case "bike": return "a bike session"
         case "run": return "a run"
         case "strength": return "a strength session"
         case "rowing": return "a rowing session"
@@ -202,7 +202,7 @@ public enum WatchExtra {
         }
     }
 
-    /* "Your watch recorded a ride, 45m. It is not in your plan." — yesterday's says so. */
+    /* "Your watch recorded a bike session, 45m. It is not in your plan." — yesterday's says so. */
     public static func offerWords(_ offer: Offer, today: String) -> String {
         let when = offer.activity.day == today ? "" : " yesterday"
         return "Your watch recorded \(noun(offer.kind))\(when), \(WeekPace.duration(offer.activity.seconds)). It is not in your plan."
@@ -211,7 +211,7 @@ public enum WatchExtra {
     /*
      * He did the next day's session a day early: the plan holds a session of that sport, still open, on the day
      * after the workout. The offer then says so, so that he does not find it open (and later gone) by surprise.
-     * "Tomorrow\u{2019}s ride is still open in your plan." — for yesterday's workout: "Today\u{2019}s ride …".
+     * "Tomorrow\u{2019}s bike session is still open in your plan." — for yesterday's workout: "Today\u{2019}s bike session …".
      */
     public static func nextDayWords(_ offer: Offer, sessions: [Workout], today: String) -> String? {
         let next = PlanView.addDays(offer.activity.day, 1)

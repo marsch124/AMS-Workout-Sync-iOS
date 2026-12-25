@@ -171,10 +171,11 @@ struct TodayActionLine: View {
 
     var body: some View {
         let undoable = log.canUndo(action, store: store)
+        let instead = TodayActions.instead(action, canUndo: undoable) ?? ""
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                (Text(TodayActions.what(action)).fontWeight(.semibold).foregroundColor(Theme.text)
-                 + Text(" \u{00B7} " + (TodayActions.instead(action, canUndo: undoable) ?? "")).foregroundColor(Theme.secondary))
+                (Text(TodayActions.what(action).bikeWords).fontWeight(.semibold).foregroundColor(Theme.text)
+                 + Text(instead.isEmpty ? "" : " \u{00B7} " + instead.bikeWords).foregroundColor(Theme.secondary))
                     .font(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(TodayActions.sentence(action, canUndo: undoable))
@@ -185,9 +186,6 @@ struct TodayActionLine: View {
                         .accessibilityIdentifier("today-action-undo-\(n)")
                 }
                 Spacer(minLength: 0)
-            }
-            if action.kind == .took, undoable {
-                NextLine(text: TodayNext.changed, id: "today-action-next-\(n)")
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -202,7 +200,8 @@ struct TodayActionsArea: View {
     @ObservedObject private var log = TodayActionLog.shared
 
     var body: some View {
-        let lines = TodayActions.shown(log.actions, today: store.today)
+        // 2.57 (his ask): no line for a done session; its card has the tick and This week the time. More > Not done after all takes it back.
+        let lines = TodayActions.shown(log.actions, today: store.today).filter { $0.kind != .done }
         if lines.isEmpty {
             // Nothing to show: NO view at all (2.51.1). The old empty row with a top padding of −14 still
             // took two of the page's 14-point gaps, so Today had about 28 points of nothing under the session card.
@@ -229,7 +228,7 @@ struct SessionActionLine: View {
     let key: String
 
     var body: some View {
-        if let a = TodayActions.line(forSession: key, in: log.actions, today: store.today) {
+        if let a = TodayActions.line(forSession: key, in: log.actions, today: store.today), a.kind != .done {
             TodayActionLine(action: a, n: 0)
         }
     }

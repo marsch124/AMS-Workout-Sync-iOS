@@ -130,7 +130,7 @@ final class RuleBookExampleTests: XCTestCase {
         let card = season().cards(from: d(11, 5), to: d(11, 5)).first
         XCTAssertEqual(card?.trigger, .t4)
         XCTAssertEqual(card?.headline, "Sun bike: 125 → 95 min")
-        XCTAssertEqual(card?.why, "Why: your longest ride in the last 3 weeks was 85 min; long rides grow a step at a time.")
+        XCTAssertEqual(card?.why, "Why: your longest bike in the last 3 weeks was 85 min; long bike sessions grow a step at a time.")
     }
 
     // 10 · Friday swim missed, Saturday key long run not logged: nothing — the week is over, so no slot.

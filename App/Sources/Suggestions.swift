@@ -701,13 +701,13 @@ final class SuggestionKeeper: ObservableObject {
         if holdBack() { shareNotes(); input = self.input(.morning) ?? input }
         // 2.56: lighter days the old way back made, or made after days that ended in sick days, do not stand
         // from today on: the plan's own minutes are put back (the same path as his own Undo). Only with
-        // iCloud caught up, never a set he asked for himself, and said once on Today.
+        // iCloud caught up, never a set he asked for himself.
         if cloudCaughtUp {
             let oldSets = Sick256.setsToTakeBack(standing: BackPlan253.standing(book, today: today), madeOn: BackPlan253.facts(book).madeOn,
                                                  asked: Set(keep.said.keys.filter { $0.hasPrefix("asked|") }),
                                                  sickDays: input.sickDays, today: today)
             if !oldSets.isEmpty, store.changeByTheApp({ book in BackPlan253.undo(oldSets, in: &book, from: today).undone > 0 }) {
-                notice = Notice(day: today, text: Sick256.takenBackWords, id: "sick-taken-back")
+                // 2.57 (his ask): no words about it on Today.
                 return
             }
         }

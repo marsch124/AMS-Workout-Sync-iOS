@@ -16,7 +16,8 @@ import Foundation
  */
 public enum PhotoMatch {
     public static func belongs(photoKey: String, photoDay: String, photoSport: String,
-                               ownerKey: String, ownerDay: String, ownerSport: String) -> Bool {
+                               ownerKey: String, ownerDay: String, ownerSport: String,
+                               nameHolds: Bool = false) -> Bool {
         // An extra is keyed by what it is, not by a row, so it is exact.
         if ownerKey.hasPrefix("extra:") || photoKey.hasPrefix("extra:") {
             return photoKey == ownerKey
@@ -25,6 +26,9 @@ public enum PhotoMatch {
         // session is a different session, whatever its number says.
         guard photoSport == ownerSport else { return false }
         if photoKey == ownerKey { return true }
+        // 2.57: the photo was added while names are for good, and its own session is still in the plan. Then it is
+        // that session's alone: after a swap, the other session on the old day must not show it (and offer Remove).
+        if nameHolds { return false }
         return !photoDay.isEmpty && photoDay == ownerDay
     }
 }

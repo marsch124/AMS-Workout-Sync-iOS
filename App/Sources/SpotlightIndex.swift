@@ -50,8 +50,8 @@ final class SpotlightIndex {
         index.deleteSearchableItems(withDomainIdentifiers: [domain]) { _ in
             let items = entries.map { entry -> CSSearchableItem in
                 let set = CSSearchableItemAttributeSet(contentType: UTType.content)
-                set.title = entry.title
-                set.contentDescription = entry.detail
+                set.title = entry.title.bikeWords
+                set.contentDescription = entry.detail.bikeWords
                 set.keywords = entry.keywords
                 let item = CSSearchableItem(uniqueIdentifier: entry.key, domainIdentifier: domain, attributeSet: set)
                 item.expirationDate = Date().addingTimeInterval(60 * 60 * 24 * 30)

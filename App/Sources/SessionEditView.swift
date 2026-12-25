@@ -37,10 +37,10 @@ struct SessionEditView: View {
         self.initial = draft
         _day = State(initialValue: parseDayKey(draft.dayKey) ?? Date())
         _sport = State(initialValue: draft.sport)
-        _title = State(initialValue: draft.title)
+        _title = State(initialValue: draft.title.bikeWords)
         _minutes = State(initialValue: draft.minutes.map { jsNumberString($0) } ?? "")
         _zone = State(initialValue: draft.intensity)
-        _purpose = State(initialValue: draft.purpose)
+        _purpose = State(initialValue: draft.purpose.bikeWords)
         _isKey = State(initialValue: draft.isKey)
     }
 
@@ -53,11 +53,17 @@ struct SessionEditView: View {
     private var liveDraft: SessionDraft {
         let typed = minutes.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
         return SessionDraft(dayKey: dayKey(day) ?? initial.dayKey, sport: sport,
-                            title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+                            title: Self.kept(title.trimmingCharacters(in: .whitespacesAndNewlines), as: initial.title),
                             minutes: Double(typed) ?? (typed.isEmpty ? nil : initial.minutes),
                             intensity: zone.trimmingCharacters(in: .whitespacesAndNewlines),
-                            purpose: purpose, isKey: isKey)
+                            purpose: Self.kept(purpose, as: initial.purpose), isKey: isKey)
     }
+
+    /* 2.57: the fields show bike where the plan says ride; words he did not change are saved as they were. */
+    private static func kept(_ shown: String, as stored: String) -> String {
+        shown == stored.bikeWords.trimmingCharacters(in: .whitespacesAndNewlines) || shown == stored.bikeWords ? stored : shown
+    }
+
     /* 2.53: a session whose day has passed keeps its day, done or not (Core SessionRules253.dayStays); the reason, or nil. */
     private var dayStays: String? {
         guard let key, let w = store.workout(key) else { return nil }
@@ -111,7 +117,7 @@ struct SessionEditView: View {
                         TextField("What the session is", text: $title, axis: .vertical)
                             .lineLimit(1...2)
                             .focused($focused)
-                            .padding(10).background(box(title != initial.title))
+                            .padding(10).background(box(title != initial.title.bikeWords))
                             .accessibilityIdentifier("edit-title")
                     }
                     HStack(alignment: .top, spacing: 12) {
@@ -134,7 +140,7 @@ struct SessionEditView: View {
                         TextField("What it is for", text: $purpose, axis: .vertical)
                             .lineLimit(2...6)
                             .focused($focused)
-                            .padding(10).background(box(purpose != initial.purpose))
+                            .padding(10).background(box(purpose != initial.purpose.bikeWords))
                             .accessibilityIdentifier("edit-purpose")
                     }
                     Toggle("Main session \u{2605}", isOn: $isKey)
@@ -238,9 +244,9 @@ struct SessionEditView: View {
             problem = "The length must be a number of minutes."
             return
         }
-        let draft = SessionDraft(dayKey: dayKey(day) ?? "", sport: sport, title: words,
+        let draft = SessionDraft(dayKey: dayKey(day) ?? "", sport: sport, title: Self.kept(words, as: initial.title),
                                  minutes: typed.isEmpty ? nil : Double(typed),
-                                 intensity: zone, purpose: purpose, isKey: isKey)
+                                 intensity: zone, purpose: Self.kept(purpose, as: initial.purpose), isKey: isKey)
         // The keyboard goes first: a page closed with it still up left the
         // swipe pages underneath stuck half-way between two tabs.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

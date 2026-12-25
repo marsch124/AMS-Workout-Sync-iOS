@@ -180,11 +180,11 @@ final class TrainingCalendar: ObservableObject {
                     seen.insert(line.lowercased())
                     notes.append(line)
                 }
-                add(w.title)
+                add(w.title.bikeWords)
                 if !w.planned.intensity.isEmpty { add("Intensity: " + w.planned.intensity) }
                 let purpose = w.planned.description
-                if !purpose.isEmpty { add("Purpose: " + purpose) }
-                for s in w.sections where purpose.isEmpty || s.text != purpose { add(s.label + ": " + s.text) }
+                if !purpose.isEmpty { add("Purpose: " + purpose.bikeWords) }
+                for s in w.sections where purpose.isEmpty || s.text != purpose { add((s.label + ": " + s.text).bikeWords) }
 
                 let timed = startMinutes != nil && seconds > 0
                 out.append(Desired(key: w.key, day: day, title: summary, notes: notes.joined(separator: "\n"),

@@ -44,7 +44,7 @@ public enum WalkGlanceMaker {
         if let first = open.first {
             figure = short(first)
             if open.count > 1 { line = "Then " + short(open[1]) }
-            else if !first.title.isEmpty && first.title.lowercased() != first.sportWord.lowercased() { line = cut(first.title, 30) }
+            else if !first.title.isEmpty && first.title.lowercased() != first.sportWord.lowercased() { line = cut(first.title.bikeWords, 30) }
             else { line = cut(note.week, 30) }
         } else if let first = work.first {
             figure = short(first)

@@ -84,7 +84,7 @@ struct PrintSheetData {
         for day in rows.flatMap({ $0 }) where day.dayKey >= from && day.dayKey <= to {
             for item in day.items { seconds += item.seconds; count += 1; per[item.sport, default: 0] += item.seconds }
         }
-        let order = ["Swim", "Bike", "Run", "Strength", "Mobility"]
+        let order = ["Swim", "Bike", "Run", "Mobility", "Strength"]
         let sports = per.keys.sorted {
             let a = order.firstIndex(of: $0) ?? order.count, b = order.firstIndex(of: $1) ?? order.count
             return a != b ? a < b : $0 < $1
@@ -158,7 +158,7 @@ struct PrintPage: View {
                             bar(item, height: 46)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.sport.uppercased()).font(.system(size: 8, weight: .bold)).foregroundStyle(ink)
-                                Text(item.title).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(ink)
+                                Text(item.title.bikeWords).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(ink)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(words(item)).font(.system(size: 8.5)).foregroundStyle(faint)
                             }
@@ -207,7 +207,7 @@ struct PrintPage: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(item.sport + (item.seconds > 0 ? " " + formatDuration(item.seconds) : ""))
                                 .font(.system(size: 7, weight: .bold)).foregroundStyle(ink).lineLimit(1)
-                            Text([item.title, item.zone].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
+                            Text([item.title.bikeWords, item.zone].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
                                 .font(.system(size: 6.5)).foregroundStyle(faint).lineLimit(1)
                         }
                     }
@@ -293,7 +293,7 @@ struct PlanPrintSheet: View {
                 ForEach(PrintKind.allCases) { k in
                     let on = k == kind
                     Button { kind = k } label: {
-                        Text(k.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text(k.title.bikeWords).font(.subheadline.weight(.semibold)).lineLimit(1)
                             .foregroundStyle(on ? Color.white : Theme.plan)
                             .frame(maxWidth: .infinity).padding(.vertical, 7)
                             .background(Capsule().fill(on ? Theme.plan : Theme.plan.opacity(0.12)))

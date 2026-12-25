@@ -440,7 +440,7 @@ struct BoardCard: View {
      * short to say what the session is.
      */
     static func boardTitle(_ raw: String) -> String {
-        var t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        var t = raw.bikeWords.trimmingCharacters(in: .whitespacesAndNewlines)
         for cut in [" \u{2014} ", " \u{2013} ", " - ", " / ", " (", "; "] {
             if let r = t.range(of: cut), t.distance(from: t.startIndex, to: r.lowerBound) >= 3 {
                 t = String(t[..<r.lowerBound])
@@ -525,7 +525,7 @@ struct BoardCard: View {
         .overlay(shape.strokeBorder(look == .missed ? Theme.missed.opacity(0.7) : Theme.border, lineWidth: look == .missed ? 1.5 : 0.5))
         .contentShape(shape)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([workout.title, minutes ?? "", lookWord].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([workout.title.bikeWords, minutes ?? "", lookWord].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 }
 

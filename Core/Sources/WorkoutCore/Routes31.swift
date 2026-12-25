@@ -10,7 +10,7 @@ public enum Routes31 {
     public static let maxPoints = 400
 
     /* The four sports of the map, in the order of the chips. */
-    public static let sports = ["run", "bike", "swim", "hike"]
+    public static let sports = ["swim", "bike", "run", "hike"]
 
     /*
      * "run", "bike", "swim" or "hike" for an outdoor activity with GPS; nil for

@@ -33,7 +33,7 @@ public enum GearKind: String, Codable, CaseIterable, Sendable {
     public func sessionsWord(_ n: Int) -> String {
         switch self {
         case .shoes: return n == 1 ? "1 run" : "\(n) runs"
-        case .bike: return n == 1 ? "1 ride" : "\(n) rides"
+        case .bike: return n == 1 ? "1 bike session" : "\(n) bike sessions"
         case .other: return n == 1 ? "1 session" : "\(n) sessions"
         }
     }

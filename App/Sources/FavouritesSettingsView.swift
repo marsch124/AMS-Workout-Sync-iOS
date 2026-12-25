@@ -27,7 +27,7 @@ struct FavouritesSettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 head(list.count)
                 if list.isEmpty {
-                    Text(HereWords253.here("No favourites yet. Open a session, tap More, then Save as favourite."))
+                    Text("No favourites. Those saved before version 2.57 stand here; new ones can no longer be saved.")
                         .font(.callout).foregroundStyle(Theme.secondary)
                         .accessibilityIdentifier("favourites-empty")
                 } else {
@@ -112,7 +112,7 @@ struct FavouritesSettingsView: View {
                 .accessibilityIdentifier("favourite-handle-\(n)")
             Glyph(name: Theme.icon(d), size: 18).foregroundStyle(Theme.sportInk(d.id)).padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
-                Text(f.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(f.title.bikeWords).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 Text(sub).font(.footnote).foregroundStyle(Theme.secondary)
                 HStack(spacing: 8) {
                     Button("Rename") { newName = f.title; renaming = f }

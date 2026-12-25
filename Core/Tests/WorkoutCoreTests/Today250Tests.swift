@@ -63,4 +63,24 @@ final class Today250Tests: XCTestCase {
         XCTAssertEqual(TodayCard250.moreWords(TodayCard250.waiting([.suggestion]).count), nil)
         XCTAssertEqual(TodayCard250.fewerWords, "Show fewer")
     }
+
+    /* 2.57 (his ask): sports are listed swim, bike, run, mobility, strength; reading the plan's words is unchanged. */
+    func testSportsAreListedInHisOrder() {
+        let his = ["swim", "bike", "run", "mobility", "strength"]
+        XCTAssertEqual(Disciplines.five.map(\.id), his)
+        XCTAssertEqual(Extras.defaultActivities.map(\.id).filter { his.contains($0) }, his)
+        XCTAssertEqual(DoneTable.Sport.allCases.map { $0.rawValue.lowercased() }.filter { his.contains($0) }, his)
+        XCTAssertEqual(Disciplines.all.suffix(5).map(\.id), ["swim", "bike", "run", "strength", "mobility"])
+    }
+
+    /* 2.57 (his ask): shown as bike, never ride; the rules know both words. */
+    func testTheSportIsCalledBike() {
+        XCTAssertEqual("Long ride: steady".bikeWords, "Long bike: steady")
+        XCTAssertEqual("two rides, easy riding".bikeWords, "two bike sessions, easy biking")
+        XCTAssertEqual("Easy spin \u{2014} third ride of the week".bikeWords, "Easy spin \u{2014} third bike session of the week")
+        XCTAssertEqual("Bride Lake run, stride drills".bikeWords, "Bride Lake run, stride drills")
+        for t in ["Long ride: steady", "Long bike: steady"] {
+            XCTAssertTrue(RuleBook.labels(RBSession(id: "a", day: "2026-09-19", sport: .bike, title: t, plannedMin: 90, intensity: "Z2", originalWeek: 1)).long)
+        }
+    }
 }

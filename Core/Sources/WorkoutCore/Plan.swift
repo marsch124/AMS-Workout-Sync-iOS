@@ -15,6 +15,7 @@ public struct Discipline: Equatable, Hashable {
 }
 
 public enum Disciplines {
+    /* His order, everywhere sports are listed (25 December 2026, 2.57): swim, bike, run, mobility, strength. */
     public static let five: [Discipline] = [
         Discipline(id: "swim", label: "Swim",
                    synonyms: ["swim", "swimming", "schwimmen", "schwimmtraining", "pool", "open water",
@@ -25,13 +26,13 @@ public enum Disciplines {
         Discipline(id: "run", label: "Run",
                    synonyms: ["run", "running", "laufen", "lauf", "jog", "jogging", "joggen", "trail",
                               "trailrun", "dauerlauf", "bahn"]),
-        Discipline(id: "strength", label: "Strength",
-                   synonyms: ["strength", "kraft", "krafttraining", "gym", "weights", "lifting", "core",
-                              "rumpf", "stabilisation", "stabi", "athletik"]),
         Discipline(id: "mobility", label: "Mobility",
                    synonyms: ["mobility", "mobilitat", "beweglichkeit", "yoga", "faszien", "foam roll",
                               "faszientraining", "mobi",
-                              "stretch", "stretching", "dehnen", "dehnung", "flexibility", "dehnprogramm"])
+                              "stretch", "stretching", "dehnen", "dehnung", "flexibility", "dehnprogramm"]),
+        Discipline(id: "strength", label: "Strength",
+                   synonyms: ["strength", "kraft", "krafttraining", "gym", "weights", "lifting", "core",
+                              "rumpf", "stabilisation", "stabi", "athletik"])
     ]
 
     public static let compound: [Discipline] = [
@@ -46,7 +47,9 @@ public enum Disciplines {
 
     public static let other = Discipline(id: "other", label: "Other", synonyms: [])
 
-    static let all: [Discipline] = compound + [rest] + five
+    /* The order the plan's words are read in: two words of equal length go to the first. Kept as it always was
+       (strength before mobility), so no session changes its sport because the lists on screen changed theirs. */
+    static let all: [Discipline] = compound + [rest] + ["swim", "bike", "run", "strength", "mobility"].compactMap { id in five.first { $0.id == id } }
     private static let normalised: [(Discipline, [String])] = all.map { ($0, $0.synonyms.map(normalise)) }
 
     public static func classify(_ raw: String) -> Discipline {

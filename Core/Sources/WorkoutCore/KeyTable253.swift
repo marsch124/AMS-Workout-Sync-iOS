@@ -98,7 +98,7 @@ public enum KeyMark: String, CaseIterable, Sendable {
         case .raceDay: return "Race day."
         case .sportColours: return "Each sport has its own colour."
         case .fromApp: return "Marked done by itself, from the app it names."
-        case .pen: return "Correct what you logged."
+        case .pen: return "Change what it stands beside: the workout, or what you logged."
         case .zonePill: return "The zone. Tap it for what it means for you."
         case .watchHeart: return "Your watch has numbers for this session."
         case .mainStar: return "A main session of the week."

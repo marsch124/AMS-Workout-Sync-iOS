@@ -76,6 +76,7 @@ public enum ClaudeReview {
     public static let nothingCame = "No answer came back. Nothing was changed."
 
     public static let system = """
+    WORDS: The sports are swim, bike, run, mobility and strength, in this order. Always say bike or bike session, never ride, rides or riding, also when the data say ride.
     You write a short, calm look back at ONE week of training for an amateur athlete preparing for a half-distance triathlon. You are given only that week's numbers. You change nothing and give no instructions.
     Reply with the JSON only: {"lines": ["...", "...", "...", "...", "..."], "question": "..."}.
     Exactly five lines. Each line is ONE plain sentence in British English, at most 120 characters: a fact or a pattern from the numbers (planned against done, how the mornings were, how hard sessions felt against the plan, what was missed or moved, what comes next week). No praise and no blame, no cheering words, no medical talk. Never mention sleep or say anything was caused by sleep. Use only numbers that appear in the week's numbers; do not add up or work out new ones.
@@ -234,10 +235,10 @@ public enum ClaudeReview {
     public static let invented = ClaudeReviewAnswer(
         lines: ["Most of the planned bike and run minutes were done; the swim was the lightest part.",
                 "Mornings were mixed: two Good, two OK, one Tired and two without an answer.",
-                "The long ride felt harder than its plan said; the other sessions felt as planned.",
+                "The long bike felt harder than its plan said; the other sessions felt as planned.",
                 "One run was missed and one session moved to another day.",
                 "Next week starts with a rest day and keeps the same number of sessions."],
-        question: "What made the long ride feel harder than planned?")
+        question: "What made the long bike feel harder than planned?")
 }
 
 // MARK: - kept on the device

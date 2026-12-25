@@ -20,7 +20,7 @@ final class Session250UITests: XCTestCase {
         return app
     }
 
-    func testAnOpenSessionHasThreeButtonsAndMore() {
+    func testAnOpenSessionHasThreeButtonsAndItsPen() {
         let app = launch(["AMSWS_PLANNED": "run"])
         XCTAssertTrue(app.buttons["session-done-as-planned"].waitForExistence(timeout: 20), "no Done")
         XCTAssertTrue(app.buttons["session-log-details"].exists, "no Log details")
@@ -28,16 +28,12 @@ final class Session250UITests: XCTestCase {
         // Folded away: none of these stands on the page by itself any more.
         XCTAssertFalse(app.buttons["Move to another day"].exists, "Move still stands on the page")
         // 2.53: "Change" (Move · Swap · Shorten · Rest day) stands on the page for a session of today or later only.
-        let more = app.buttons["session-more"]
-        XCTAssertTrue(more.exists, "no More")
-        more.tap()
-        for id in ["Edit the session\u{2026}", "Repeat\u{2026}", "Save as favourite", "Send it to somebody\u{2026}", "Not well"] {
-            // By its words (an entry with an icon is named differently by older systems, see Coach242UITests).
-            let words = id.replacingOccurrences(of: "\u{2026}", with: "")
-            let entry = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR identifier CONTAINS[c] %@", words, words)).firstMatch
-            XCTAssertTrue(entry.waitForExistence(timeout: 5), "More holds no \(id)")
+        // 2.57 (his ask): the pen beside the title edits it; a plain run still to do has nothing for More.
+        XCTAssertTrue(app.buttons["session-change"].exists, "no pen beside the title")
+        XCTAssertFalse(app.buttons["session-more"].exists, "More shows with nothing in it")
+        for words in ["Repeat", "Save as favourite", "Send it to somebody", "Ask the Coach"] {
+            XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch.exists, "\(words) is still on the page")
         }
-        XCTAssertFalse(app.buttons["Move to another day"].exists, "Move is still in More; it belongs to Change now")
         XCTAssertFalse(app.buttons["session-not-done"].exists, "an open session offers Not done after all")
     }
 

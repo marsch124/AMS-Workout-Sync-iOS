@@ -20,18 +20,6 @@ final class Coach242UITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
-    func testASessionPageOffersAskTheCoach() {
-        let app = app(["AMSWS_PLANNED": "run"])
-        // 2.50: Ask the Coach is an entry of the page's More.
-        let more = find(app, "session-more")
-        XCTAssertTrue(more.waitForExistence(timeout: 20), "no More on the session page")
-        more.tap()
-        // By its words, wherever they are read from: an entry with an icon is named differently by older systems
-        // (GitHub's runner, 25 Dec 2026: the plain entries were found, the two with an icon were not).
-        let ask = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR identifier CONTAINS[c] %@", "Ask the Coach", "Ask the Coach")).firstMatch
-        XCTAssertTrue(ask.waitForExistence(timeout: 5), "no Ask the Coach in More")
-    }
-
     func testSessionChipsAskAboutThatSession() {
         let app = app(["AMSWS_TAB": "coach", "AMSWS_COACH_FOCUS": "open"])
         XCTAssertTrue(find(app, "coach-focus").waitForExistence(timeout: 20), "no session strip")

@@ -234,7 +234,6 @@ final class Sick256Tests: XCTestCase {
         // Days away that only BEGAN with sick days: that set stands too.
         XCTAssertTrue(Sick256.setsToTakeBack(standing: ["away|2031-02-01"], madeOn: ["away|2031-02-01": "2031-03-01"],
                                              sickDays: ["2031-02-02"], today: today).isEmpty)
-        XCTAssertFalse(Sick256.takenBackWords.isEmpty)
     }
 
     /* (A) Old "still ill" taps that wait for iCloud read as sick at once; his own tap takes them over. */

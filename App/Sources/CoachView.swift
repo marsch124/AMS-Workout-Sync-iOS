@@ -587,7 +587,7 @@ struct CoachView: View {
                     Text("About " + label).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
                         .accessibilityIdentifier("coach-you-about")
                 }
-                Text(m.text).font(.subheadline)
+                Text(mine ? m.text : m.text.bikeWords).font(.subheadline)
                     .foregroundStyle(mine ? .white : Theme.text)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)

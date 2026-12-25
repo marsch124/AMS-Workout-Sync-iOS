@@ -541,7 +541,7 @@ struct GlanceData {
         race.sims = view.plan.filter { Glance.isSim($0) && $0.discipline.id != "rest" }
             .map { w in
                 let week = weeks.first { $0.monday == Glance.weekStart(w.dayKey) }?.number
-                return w.title + " \u{00B7} " + Dates.short(w.dayKey) + (week.map { " \u{00B7} week \($0)" } ?? "")
+                return w.title.bikeWords + " \u{00B7} " + Dates.short(w.dayKey) + (week.map { " \u{00B7} week \($0)" } ?? "")
             }
         // One line per day: a brick split into two sessions names its day once.
         var seen = Set<String>()

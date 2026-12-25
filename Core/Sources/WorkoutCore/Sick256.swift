@@ -316,7 +316,5 @@ public enum Sick256 {
     /* The name his own tap on "Make the days lighter now" is kept under, for that set. */
     public static func askedKey(_ set: String) -> String { "asked|" + set }
 
-    /* Said once on Today when the app has taken lighter days of an older version back. */
-    public static let takenBackWords = "Your plan is back in full. The lighter days from before are taken back."
     public static let couldNotSave = "Could not save. Try again."
 }

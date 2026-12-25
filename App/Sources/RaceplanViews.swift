@@ -167,7 +167,7 @@ struct RaceplanSection: View {
     private func missingWords(_ f: RaceForecast, _ i: RaceplanInputs) -> String {
         var needs: [String] = []
         if f.leg(.swim) == nil { needs.append("a swim test") }
-        if f.leg(.bike) == nil { needs.append("a few steady rides from Garmin") }
+        if f.leg(.bike) == nil { needs.append("a few steady bike sessions from Garmin") }
         if f.leg(.run) == nil { needs.append("a few steady runs from Garmin") }
         return "Needs " + needs.joined(separator: ", ") + " to work out a likely time."
     }

@@ -113,7 +113,7 @@ public enum CoachCheckin {
     }
 
     /* DEBUG pictures: invented, never his. */
-    public static let inventedText = "A good week: 6 of 7 sessions, and Saturday\u{2019}s long ride was steady all the way. Your sleep was short on Wednesday and Thursday, and Body Battery stayed under 50 for two mornings.\n\nNext week: keep the easy sessions truly easy, and protect Saturday\u{2019}s long run. One small change below gives you a calmer start to the week."
+    public static let inventedText = "A good week: 6 of 7 sessions, and Saturday\u{2019}s long bike was steady all the way. Your sleep was short on Wednesday and Thursday, and Body Battery stayed under 50 for two mornings.\n\nNext week: keep the easy sessions truly easy, and protect Saturday\u{2019}s long run. One small change below gives you a calmer start to the week."
 }
 
 extension Move {

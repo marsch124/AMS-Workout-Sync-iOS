@@ -274,7 +274,7 @@ struct SideList: View {
                         if row == .coach, coach.doc.unreadCheckin != nil { CheckinDot().offset(x: 3, y: -3) }
                     }
                     .accessibilityHidden(true)
-                Text(row.title)
+                Text(row.title.bikeWords)
                     .font(.headline)
                     .foregroundStyle(row.colour)
                     .lineLimit(1)

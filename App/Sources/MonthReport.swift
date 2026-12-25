@@ -332,7 +332,7 @@ private struct ReportPageTwo: View {
                 HStack(spacing: 4) {
                     Text(Dates.short(l.dayKey)).frame(width: 76, alignment: .leading)
                     Text(l.sport).frame(width: 50, alignment: .leading)
-                    Text(l.title.isEmpty ? "—" : l.title).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(l.title.isEmpty ? "—" : l.title.bikeWords).frame(maxWidth: .infinity, alignment: .leading)
                     Text(l.planned.map(formatDuration) ?? "—").frame(width: 56, alignment: .leading)
                     Text(l.missed ? "Missed" : (l.done.map(formatDuration) ?? breakWords[l.key] ?? "—")).frame(width: 56, alignment: .leading)
                     Text(l.hard.map { "\($0)" } ?? "—").frame(width: 56, alignment: .leading)

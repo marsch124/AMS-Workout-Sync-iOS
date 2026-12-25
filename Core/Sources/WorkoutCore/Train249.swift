@@ -272,7 +272,7 @@ public enum ZonesAge {
     public static let longIllnessDays = 14
 
     public enum Sport: String, CaseIterable, Sendable {
-        case run, bike, swim
+        case swim, bike, run
 
         /* A session's sport, as the app names it (a brick goes by its ride). */
         public init?(session: String) {

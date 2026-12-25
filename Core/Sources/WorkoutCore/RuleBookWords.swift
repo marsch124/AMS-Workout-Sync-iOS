@@ -77,8 +77,8 @@ extension RuleBookWords {
     public static func whyBackShort(days: Int) -> String { "Why: welcome back after \(days) days off; ease in for two days." }
     public static let whyBackLong = "Why: welcome back. Your plan\u{2019}s rules: one easy week for each week off."
     public static func whyLong(sport: RBSport, longest: Int) -> String {
-        let word = sport == .bike ? "ride" : "run"
-        return "Why: your longest \(word) in the last 3 weeks was \(longest) min; long \(word)s grow a step at a time."
+        let word = sport == .bike ? "bike" : "run"
+        return "Why: your longest \(word) in the last 3 weeks was \(longest) min; long \(sport == .bike ? "bike sessions" : "runs") grow a step at a time."
     }
     public static func whyBigWeek(ratio: Double, hikes: Bool = true) -> String {
         "Why: last week\(hikes ? ", with the hikes," : "") you trained \(ratioWords(ratio)) your planned time."
@@ -132,7 +132,7 @@ extension RuleBookWords {
     /* "Wed run: 50 min → rest" (M1, M7 on a one-session day) */
     public static func dropLine(_ s: RBSession) -> String {
         let long = RuleBook.labels(s).long
-        let what = long ? " " + (s.sport == .bike ? "long ride" : "long run") : ""
+        let what = long ? " " + (s.sport == .bike ? "long bike" : "long run") : ""
         let label = long ? day(s.day) + " " + (s.sport == .bike ? "bike" : "run") : name(s)
         return "\(label): \(s.plannedMin) min\(what) → rest"
     }
@@ -162,7 +162,7 @@ extension RuleBookWords {
         case .easyRun: return "easy run"
         case .strengthB: return "second strength session"
         case .swim: return "swim"
-        case .thirdRide: return "third ride"
+        case .thirdRide: return "third bike session"
         default: return sport(s)
         }
     }

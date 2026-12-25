@@ -83,6 +83,31 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.57 (147)", date: "25 December 2026", headline: "Photos have a landing spot, and a tidier workout page", items: [
+            "Workout page \u{B7} Edit the session: Changed (your ask). Before: in More. Now: a pen beside the title. It changes the day, sport, words, length, zone and purpose, and takes the workout out of the plan. The pen beside What you did still changes what you logged.",
+            "Workout page \u{B7} This block: Moved (your ask). Before: in More. Now: an orange pill with the block\u{2019}s name, under the title. Tap it to read what the block is for.",
+            "Removed (your ask) \u{B7} From More: Repeat, Save as favourite, Send it to somebody and Ask the Coach. The Coach tab is unchanged, and favourites you already saved are still offered for a new session. New favourites can no longer be saved. Repeat is still there when you make a new session.",
+            "Workout page \u{B7} More shows only when something is in it: drill cards, the swim entries, No-gym version, Workout Companion, or Not done after all.",
+            "Today and the workout\u{2019}s page \u{B7} The line Marked done: Removed (your ask). The tick on the card and the time in This week already say it. To take a Done back: open the workout, More, Not done after all. Moved, swapped, missed and changed workouts keep their line.",
+            "Today \u{B7} Tomorrow: Removed (your ask). The two lines under When?, Tomorrow evening: run 35 min and Tomorrow Today starts with this line. The filled button shows your choice; tap it again to take it back. The grey line A note for yourself, shown before you chose, is gone too.",
+            "Today \u{B7} Removed (your ask): Next: Undo stays here until midnight\u{2026} under a changed plan, and Your plan is back in full\u{2026} under This week. Undo itself is unchanged.",
+            "Today \u{B7} This week: Changed (your ask). Before: a chevron with the words Show sports. Now: a button with the five sports\u{2019} marks. A tap unfolds each sport\u{2019}s time, a second tap folds it.",
+            "Whole app \u{B7} Order of sports: Changed (your ask). Always swim, bike, run, mobility, strength, in lists, filters, keys and choices. Before: strength before mobility, some lists began with run, and This week put the longest first.",
+            "Whole app \u{B7} Bike: Changed (your ask). Before: the sport was called ride in many places (Long ride, 6 rides, Longest ride). Now: always bike. Session names in your plan that say ride are shown as bike too; the plan itself is unchanged.",
+            "Fixed \u{B7} A loose dot stood at the end of the line Changed your plan.",
+            "Photos \u{B7} Landing spot: New (your ask). A framed area with a dashed edge. Drag photos into it from the Photos app on the iPhone, iPad or Mac, one or many. It turns green and says Let go to add.",
+            "Photos \u{B7} On the iPhone: hold a photo in Photos until it lifts, keep that finger down, change to this app with another finger, and let go over the landing spot.",
+            "Photos \u{B7} In the same flow as your numbers (your ask): the landing spot is in Log details right after time, distance, pulse and effort. Before: under all the other boxes.",
+            "Photos \u{B7} A new extra workout takes photos while you enter it: New. Before: only after it was saved. Cancel asks first when you added photos. If the app closes before you save, they are waiting in the next new extra workout.",
+            "Photos \u{B7} Add photo: Changed (your ask). Before: only inside Log details or behind the small pen, so a workout\u{2019}s own page showed photos but had no button. Now: the landing spot, with Add photo in it, is on the page of every workout and every extra workout, done or not (not on rest days). The forms keep it too.",
+            "Photos \u{B7} Change order: Changed. It is on the page too, beside Add photo, as soon as there are two photos. Drag them by the handle, then Save.",
+            "Photos \u{B7} Remove: tap a photo, then Remove. New: a line under the photos says so. Before, nothing did.",
+            "Photos \u{B7} Place: Changed. Before: at the very foot of the page, under the Garmin charts. Now: right under what you did and wrote.",
+            "Photos \u{B7} Add photo says Adding\u{2026} while your photos are read. Before, nothing showed that it was working.",
+            "Fixed \u{B7} With your plan in the app, a photo you add from now on stays with its own workout when you swap two of the same sport. Before, it could show on both, and removing it on one removed it from the other.",
+            "Fixed \u{B7} When a new photo cannot be stored, the page says so. Before, it could look kept and be gone at the next start.",
+            "This version does not change the photos you already have."
+        ]),
         Release(version: "2.56 (146)", date: "25 December 2026", headline: "Not well asks only which days you are sick, and a tidier Today", items: [
             "Not well \u{B7} All new (your ask). Before: six buttons, a question about the kind of illness, and steps back that depended on the answer. Now: the app never asks what is wrong. It asks two things only: your first sick day and your last sick day.",
             "Not well \u{B7} First sick day: New. Three buttons: Today, Yesterday, Pick a day. Today is chosen at first.",

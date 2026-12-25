@@ -179,7 +179,7 @@ struct SundayCardView: View {
                             .frame(width: 34, alignment: .leading)
                         SportBadge(discipline: Disciplines.classify(row.disciplineId), size: 28)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(row.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
+                            Text(row.title.bikeWords).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
                             if let s = row.seconds, s > 0 {
                                 Text(formatDuration(s)).font(.caption).foregroundStyle(Theme.secondary)
                             }

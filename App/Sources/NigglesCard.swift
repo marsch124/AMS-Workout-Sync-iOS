@@ -76,7 +76,7 @@ struct NigglesCard: View {
                         Text(Dates.short(e.day).uppercased()).font(.caption2.weight(.bold)).tracking(0.6).foregroundStyle(Theme.progress)
                         Text(e.note.placeWords.prefix(1).uppercased() + e.note.placeWords.dropFirst() + (e.note.line.isEmpty ? "" : " — " + e.note.line))
                             .font(.footnote).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-                        Text(e.title).font(.caption).foregroundStyle(Theme.secondary).lineLimit(1)
+                        Text(e.title.bikeWords).font(.caption).foregroundStyle(Theme.secondary).lineLimit(1)
                     }
                 }
                 if list.count > shown {

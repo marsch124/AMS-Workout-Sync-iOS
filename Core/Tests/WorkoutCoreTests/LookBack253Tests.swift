@@ -156,7 +156,7 @@ final class LookBack253Tests: XCTestCase {
         XCTAssertEqual(b.extraSeconds, 45 * 60, accuracy: 0.5)      // the extra from before the plan and the meditation are in no total
         XCTAssertEqual([b.extras, b.otherExtras, b.inBreak], [2, 1, 1])
         // Run and bike carry logged kilometres (the run's extra included); strength has none and shows time.
-        XCTAssertEqual(plain(LookBack.builtLine(b)), "8 sessions \u{00B7} 6h 55m \u{00B7} run 29 km \u{00B7} bike 61 km \u{00B7} swim 1.2 km \u{00B7} strength 55m")
+        XCTAssertEqual(plain(LookBack.builtLine(b)), "8 sessions \u{00B7} 6h 55m \u{00B7} swim 1.2 km \u{00B7} bike 61 km \u{00B7} run 29 km \u{00B7} strength 55m")
         XCTAssertEqual(plain(LookBack.builtExtrasLine(b) ?? ""), "Done 8 \u{00B7} +2 extras that count as training, 45m, included")
         // The season's hours say the same, and say the extras.
         let s = LookBack.season(plan, extras: extras, mapping: mapping, today: today, breakDays: breakDays)

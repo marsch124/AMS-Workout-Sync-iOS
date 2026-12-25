@@ -152,9 +152,9 @@ enum PlanMakerWords {
             ?? (id == "rest" ? Disciplines.rest : Disciplines.other)
     }
 
-    /* "Swim 2 · Bike 3 · Run 3 · Strength 2 · Mobility 3". */
+    /* "Swim 2 · Bike 3 · Run 3 · Mobility 3 · Strength 2". */
     static func counts(_ w: MadeWeek) -> String {
-        WeekShape.sports.compactMap { s in
+        Disciplines.five.map(\.id).compactMap { s in
             let n = w.count(s) + (s == "bike" ? w.count("brick") : 0)
             return n > 0 ? "\(discipline(s).label) \(n)" : nil
         }.joined(separator: " \u{00B7} ")
@@ -815,7 +815,7 @@ struct PlanDraftWeekPage: View {
         HStack(alignment: .top, spacing: 10) {
             SportBadge(discipline: PlanMakerWords.discipline(m.sport), size: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text(m.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(m.title.bikeWords).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                 if m.sport != "rest" {
                     Text(formatDuration(Double(m.minutes) * 60) + (m.zone.isEmpty ? "" : " \u{00B7} " + m.zone))

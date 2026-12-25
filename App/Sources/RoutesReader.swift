@@ -105,7 +105,7 @@ final class RoutesReader: ObservableObject {
         let plan: [(String, String, Double, Double, Double, Double)] = [
             // sport, name, centre lat offset, lon offset, size, kilometres
             ("run", "Morning run", 0.000, 0.000, 1.0, 8.2), ("run", "Easy run", 0.004, -0.010, 0.8, 6.1),
-            ("bike", "Ride out", 0.010, 0.020, 3.0, 54.0), ("bike", "Long ride", -0.015, 0.012, 4.0, 82.5),
+            ("bike", "Bike out", 0.010, 0.020, 3.0, 54.0), ("bike", "Long bike", -0.015, 0.012, 4.0, 82.5),
             ("run", "Intervals", 0.002, 0.004, 0.6, 5.4), ("swim", "Open water", -0.006, -0.018, 0.5, 1.9),
             ("hike", "Hill walk", 0.018, -0.016, 1.6, 11.3)]
         return plan.enumerated().map { i, p in

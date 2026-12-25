@@ -49,7 +49,7 @@ extension RuleBook {
         l.test = t.hasPrefix("test —") || t.hasPrefix("test -") || t.hasPrefix("test:")
         l.sim = t.hasPrefix("race sim")
         l.race = s.sport == .race || normalise(s.intensity) == "race day"
-        l.long = ["long run", "long ride", "reduced long run", "reduced long ride"].contains { t.hasPrefix($0) }
+        l.long = ["long run", "long ride", "long bike", "reduced long run", "reduced long ride", "reduced long bike"].contains { t.hasPrefix($0) }
         l.brick = t.hasPrefix("brick run") || s.sport == .brick
         l.key = s.star || l.test || l.sim || l.race
         return l

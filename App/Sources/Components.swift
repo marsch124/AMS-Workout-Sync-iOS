@@ -92,7 +92,7 @@ struct SessionCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 sportLine
                 // 2.56: the sport is said once, in the line above; a title "Mobility: …" shows without it.
-                Text(CardWords256.title(workout.title, sport: workout.discipline.label))
+                Text(CardWords256.title(workout.title.bikeWords, sport: workout.discipline.label))
                     .font(standsOut ? .title3.weight(.bold) : .headline)
                     .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)

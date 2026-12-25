@@ -77,7 +77,7 @@ final class See249Tests: XCTestCase {
                        "Next: open each one and tap Done if you did it, Missed if not; left alone, the oldest leaves this list on Fri 18 Sep.")
         XCTAssertTrue(TodayNext.weekBehind(today: today).hasSuffix("a new week starts on Mon 21 Sep."))
         XCTAssertTrue(TodayNext.sundayCard(monday: "2026-09-21").contains("on Mon 21 Sep at 08:00"))
-        for line in [TodayNext.changed, TodayNext.nextWeekOffers(monday: "2026-09-21"), TodayNext.weekBehind(today: today)] {
+        for line in [TodayNext.nextWeekOffers(monday: "2026-09-21"), TodayNext.weekBehind(today: today)] {
             XCTAssertTrue(line.hasPrefix("Next: ") && line.hasSuffix("."))
         }
     }

@@ -71,9 +71,10 @@ final class Season253UITests: XCTestCase {
         XCTAssertTrue(morning.waitForExistence(timeout: 20), "the Tomorrow line does not ask When")
         XCTAssertTrue(app.buttons["tomorrow-when-midday"].exists && app.buttons["tomorrow-when-evening"].exists)
         morning.tap()
-        XCTAssertTrue(any["tomorrow-when-line"].waitForExistence(timeout: 5), "no line after the answer")
+        XCTAssertTrue(morning.isSelected, "the answer is not shown on its button")
+        XCTAssertFalse(any["tomorrow-when-line"].exists, "words under the buttons are back")
         morning.tap()
-        XCTAssertFalse(any["tomorrow-when-line"].waitForExistence(timeout: 3), "a second tap did not take the answer back")
+        XCTAssertFalse(morning.isSelected, "a second tap did not take the answer back")
     }
 
     /* E4: the next morning Today starts with the line. */

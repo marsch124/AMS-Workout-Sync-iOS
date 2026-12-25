@@ -290,7 +290,7 @@ struct PlanSwitch: View {
             ForEach(PlanMode.allCases, id: \.self) { m in
                 let on = m == mode
                 Button { mode = m } label: {
-                    Text(m.title)
+                    Text(m.title.bikeWords)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(on ? Color.white : Theme.plan)
                         .lineLimit(1).fixedSize()

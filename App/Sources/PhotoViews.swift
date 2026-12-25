@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UIKit
+import UniformTypeIdentifiers
 import WorkoutCore
 
 /*
@@ -13,11 +14,18 @@ import WorkoutCore
 struct PhotoStrip: View {
     @ObservedObject private var photos = PhotoStore.shared
     let owner: PhotoOwner
-    /* Adding belongs to the pen: at rest a screen shows the pictures it has
-       and nothing to press (his ask, 2026-09-30). */
+    /* 2.57: a session's and an extra's own page can add too (his ask, 25 December 2026: "Where are they??").
+       From 1.1 (50) to 2.56 only the forms behind the pen could. False: the pictures and nothing to press. */
     var canAdd = false
     /* Told when one is added, so a form knows the screen was not idle. */
     var onAdded: (() -> Void)?
+    /* Told when the camera, the picker, the viewer or the order page is over the page (Space must not mark the session done then). */
+    var onCovered: ((Bool) -> Void)?
+    /* Told while chosen or dropped photos are being read: a form then waits with Save. */
+    var onLoading: ((Bool) -> Void)?
+    static let waitLine = "Your photos are still being added. Press Save again in a moment."
+    /* A new extra's photos are only kept with its Save, and say so. */
+    var keptWords: String?
     @State private var picked: [PhotosPickerItem] = []
     @State private var showCamera = false
     @State private var choosing = false
@@ -25,6 +33,11 @@ struct PhotoStrip: View {
     @State private var ordering = false
     /* One plain line when a photo could not be read or kept. */
     @State private var problem: String?
+    /* Reading the chosen photos: a big one may first have to come from iCloud. */
+    @State private var adding = false
+    /* Something is held over the landing spot. */
+    @State private var over = false
+    private var covered: Bool { showCamera || choosing || ordering || viewing != nil }
 
     /* 2.53: as many as he may choose in one go (6 before). */
     static let mostAtOnce = 12
@@ -36,81 +49,29 @@ struct PhotoStrip: View {
             if !mine.isEmpty || canAdd {
                 SectionHeading(text: mine.isEmpty ? "Photos" : "Photos · \(mine.count)")
             }
-            if !mine.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    ForEach(Array(mine.enumerated()), id: \.element.id) { n, photo in
-                        Button { viewing = photo } label: {
-                            Thumb(id: photo.id)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Photo \(n + 1) of \(mine.count)")
-                        .accessibilityIdentifier("photo-thumb-\(n + 1)")
-                    }
-                }
-            }
             if canAdd {
-                let two = mine.count >= 2
-                HStack(spacing: 8) {
-                    // One button, not two: the camera is a choice inside it rather
-                    // than a button of its own (his ask, 2026-09-30).
-                    Menu {
-                        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                            Button { showCamera = true } label: {
-                                MenuWords(words: "Take a photo", glyph: "icon-camera")
-                            }
-                        }
-                        Button { choosing = true } label: {
-                            MenuWords(words: "Choose from my photos", glyph: "icon-plus")
-                        }
-                    } label: {
-                        Label { Text("Add photo") } icon: { Glyph(name: "icon-plus", size: 18) }
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: two ? .infinity : nil)
-                    }
-                    .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
-                    .accessibilityIdentifier("photo-add")
-                    .photosPicker(isPresented: $choosing, selection: $picked, maxSelectionCount: Self.mostAtOnce,
-                                  selectionBehavior: .ordered, matching: .images)
-                    // Side by side and equally wide, once there is an order to change.
-                    if two {
-                        Button { ordering = true } label: {
-                            Text("Change order")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
-                        .accessibilityIdentifier("photo-change-order")
-                    }
-                }
-                if let problem {
-                    Text(problem)
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("photo-add-problem")
-                }
-                Text("Kept as soon as you add one, on this \(Device.word) only. Save them all in Settings › Photos.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 10) { content }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(over ? Theme.today.opacity(0.22) : Theme.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Theme.today, style: StrokeStyle(lineWidth: over ? 3 : 1.5, dash: over ? [] : [7, 5])))
+                    .contentShape(Rectangle())
+                    .onDrop(of: [.image, .fileURL, .movie, .url], isTargeted: $over) { drop($0) }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("photo-landing")
+            } else {
+                content
             }
         }
         .onChange(of: picked) { _, items in
             guard !items.isEmpty else { return }
-            problem = nil
-            Task {
-                // One after the other, so they are kept in the order he chose them.
-                var leftOut = 0
-                for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self),
-                       UIImage(data: data) != nil, photos.add(data, to: owner) != nil {
-                        onAdded?()
-                    } else {
-                        leftOut += 1
-                    }
-                }
-                if leftOut > 0 { problem = Self.leftOutLine(leftOut) }
-                picked = []
-            }
+            picked = []
+            keep(items.count) { try? await items[$0].loadTransferable(type: Data.self) }
         }
+        .onChange(of: adding) { _, now in onLoading?(now) }
+        .onChange(of: covered) { _, now in onCovered?(now) }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in
                 guard let data else { return }   // he closed the camera without a photo
@@ -134,9 +95,128 @@ struct PhotoStrip: View {
         #endif
     }
 
-    /* "1 photo could not be read and was left out." */
+    /* What is inside the landing spot (2.57), or bare where nothing can be added. */
+    @ViewBuilder private var content: some View {
+        if !mine.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                ForEach(Array(mine.enumerated()), id: \.element.id) { n, photo in
+                    Button { viewing = photo } label: {
+                        Thumb(id: photo.id)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Photo \(n + 1) of \(mine.count)")
+                    .accessibilityIdentifier("photo-thumb-\(n + 1)")
+                }
+            }
+        }
+        if canAdd {
+            HStack(spacing: 10) {
+                Glyph(name: "icon-camera", size: 26).foregroundStyle(Theme.today)
+                Text(over ? "Let go to add" : "Drag photos here from the Photos app")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: mine.isEmpty ? 64 : 32)
+            .accessibilityIdentifier("photo-drop-words")
+            // Removing sits behind a tap on the photo, so the screen says so.
+            if !mine.isEmpty {
+                Text(HereWords253.here("Tap a photo to see it big, adjust it or remove it."))
+                    .font(.caption).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("photo-tap-hint")
+            }
+            let two = mine.count >= 2
+            HStack(spacing: 8) {
+                // One button, not two: the camera is a choice inside it rather
+                // than a button of its own (his ask, 2026-09-30).
+                Menu {
+                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                        Button { showCamera = true } label: {
+                            MenuWords(words: "Take a photo", glyph: "icon-camera")
+                        }
+                    }
+                    Button { choosing = true } label: {
+                        MenuWords(words: "Choose from my photos", glyph: "icon-plus")
+                    }
+                } label: {
+                    Label { Text(adding ? "Adding\u{2026}" : "Add photo") } icon: { Glyph(name: "icon-plus", size: 18) }
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: two ? .infinity : nil)
+                }
+                .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
+                .disabled(adding)
+                .accessibilityIdentifier("photo-add")
+                .photosPicker(isPresented: $choosing, selection: $picked, maxSelectionCount: Self.mostAtOnce,
+                              selectionBehavior: .ordered, matching: .images)
+                // Side by side and equally wide, once there is an order to change.
+                if two {
+                    Button { ordering = true } label: {
+                        Text("Change order")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
+                    .accessibilityIdentifier("photo-change-order")
+                }
+            }
+            if photos.unread {
+                Text("The list of your photos could not be read just now. The photos are still on this \(Device.word). Close the app and open it again before you add new ones.")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let problem {
+                Text(problem)
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("photo-add-problem")
+            }
+            Text(keptWords ?? "Kept as soon as you add one, on this \(Device.word) only. Save them all in Settings › Photos.")
+                .font(.caption).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /* One after the other, so they are kept in the order he chose or dropped them. */
+    private func keep(_ count: Int, tooMany: Int = 0, _ load: @escaping (Int) async -> Data?) {
+        problem = nil
+        adding = true
+        let round = photos.draftRound
+        Task { @MainActor in
+            var leftOut = 0
+            for n in 0..<count {
+                if let data = await load(n), await photos.addInBackground(data, to: owner, round: round) != nil {
+                    onAdded?()
+                } else {
+                    leftOut += 1
+                }
+            }
+            var lines: [String] = []
+            if leftOut > 0 { lines.append(Self.leftOutLine(leftOut)) }
+            if tooMany > 0 { lines.append("Only \(Self.mostAtOnce) at a time: \(tooMany) not added. Drop those again.") }
+            problem = lines.isEmpty ? nil : lines.joined(separator: " ")
+            adding = false
+        }
+    }
+
+    /* 2.57: photos dropped on the landing spot, from Photos, Files or the Finder. */
+    private func drop(_ providers: [NSItemProvider]) -> Bool {
+        guard !providers.isEmpty else { return false }
+        guard !adding else {
+            problem = "Still adding the last ones. Drop these again in a moment."
+            return false
+        }
+        // The reading starts here, inside the drop: later the other app may no longer hand them over.
+        let coming = providers.prefix(Self.mostAtOnce).map(PhotoDrop.start)
+        keep(coming.count, tooMany: providers.count - coming.count) { n in
+            for await data in coming[n] { return data }
+            return nil
+        }
+        return true
+    }
+
+    /* "1 photo could not be read or saved and was left out." */
     static func leftOutLine(_ n: Int) -> String {
-        n == 1 ? "1 photo could not be read and was left out." : "\(n) photos could not be read and were left out."
+        n == 1 ? "1 photo could not be read or saved and was left out." : "\(n) photos could not be read or saved and were left out."
     }
 
     #if DEBUG
@@ -147,13 +227,27 @@ struct PhotoStrip: View {
      * A moment is waited first, so a page that is itself still opening is not in the way.
      */
     private func debugOpen() {
-        let order = PhotoStore.debugWantsOrder && canAdd
+        // AMSWS_PHOTO_DROP=1: two invented pictures arrive as if dropped (the hand's own drag cannot be played by a switch).
+        if ProcessInfo.processInfo.environment["AMSWS_PHOTO_DROP"] != nil, canAdd, !PhotoStore.debugDropped {
+            PhotoStore.debugDropped = true
+            let things = [UIColor.systemOrange, .systemPurple].map { colour -> NSItemProvider in
+                let data = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { c in
+                    colour.setFill(); c.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+                }.jpegData(compressionQuality: 0.9)!
+                let p = NSItemProvider()
+                p.registerDataRepresentation(forTypeIdentifier: UTType.jpeg.identifier, visibility: .all) { $0(data, nil); return nil }
+                return p
+            }
+            _ = drop(things)
+        }
+        let order = PhotoStore.debugWantsOrder && canAdd && !PhotoStore.debugOrderOpened
         let adjust = PhotoStore.debugWantsAdjust && !PhotoStore.debugAdjustOpened
         guard order || adjust else { return }
         if mine.count < 2 { photos.debugSeed(owner, count: 4) }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 800_000_000)
-            if order, mine.count >= 2 {
+            if order, !PhotoStore.debugOrderOpened, mine.count >= 2 {
+                PhotoStore.debugOrderOpened = true
                 ordering = true
             } else if adjust, !PhotoStore.debugAdjustOpened, let first = mine.first {
                 PhotoStore.debugAdjustOpened = true
@@ -163,6 +257,43 @@ struct PhotoStrip: View {
         }
     }
     #endif
+}
+
+/*
+ * 2.57: the picture behind one dropped thing. A picture comes as a file set aside (twelve big ones never stand in
+ * memory together), or as its bytes; a file from the Finder as its address. Anything else, or nothing
+ * within two minutes, is nil: the strip then says it was left out.
+ */
+enum PhotoDrop {
+    static func start(_ provider: NSItemProvider) -> AsyncStream<Data?> {
+        AsyncStream { out in
+            func done(_ data: Data?) { out.yield(data); out.finish() }
+            func address() {
+                // A film is never read: it can be gigabytes, and it is not a photo.
+                guard !provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) else { return done(nil) }
+                guard provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) else { return done(nil) }
+                _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                    guard let url, url.isFileURL else { return done(nil) }
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    done(try? Data(contentsOf: url, options: .mappedIfSafe))
+                }
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 120) { done(nil) }
+            guard let picture = provider.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) == true }) else { return address() }
+            _ = provider.loadFileRepresentation(forTypeIdentifier: picture) { file, _ in
+                let aside = FileManager.default.temporaryDirectory.appendingPathComponent("drop-" + UUID().uuidString)
+                if let file, (try? FileManager.default.copyItem(at: file, to: aside)) != nil,
+                   let data = try? Data(contentsOf: aside, options: .alwaysMapped) {
+                    try? FileManager.default.removeItem(at: aside)   // the mapped bytes stay readable
+                    return done(data)
+                }
+                _ = provider.loadDataRepresentation(forTypeIdentifier: picture) { data, _ in
+                    if let data { done(data) } else { address() }
+                }
+            }
+        }
+    }
 }
 
 /* 2.53: both thumbnails follow the store, so a photo that was cropped or turned shows its new picture at once. */
@@ -376,7 +507,7 @@ struct ExtraDetailView: View {
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.today)
                             .accessibilityIdentifier("extra-effort-saved")
                     }
-                    PhotoStrip(owner: PhotoOwner(extra: extra))
+                    PhotoStrip(owner: PhotoOwner(extra: extra), canAdd: true)
                 }
                 .padding(16)
             }

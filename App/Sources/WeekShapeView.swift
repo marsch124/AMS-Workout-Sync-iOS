@@ -46,7 +46,7 @@ enum WeekShapeShelf {
     #endif
 
     static func summary(_ s: WeekShape) -> String {
-        "Long ride \(WeekShape.weekdayShort[s.longRide]) \u{00B7} long run \(WeekShape.weekdayShort[s.longRun]) \u{00B7} rest \(WeekShape.weekdayShort[s.rest])"
+        "Long bike \(WeekShape.weekdayShort[s.longRide]) \u{00B7} long run \(WeekShape.weekdayShort[s.longRun]) \u{00B7} rest \(WeekShape.weekdayShort[s.rest])"
     }
 }
 
@@ -172,23 +172,26 @@ struct WeekShapePage: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(hue.tile))
     }
 
+    /* As they are shown; WeekShape.sports keeps the order the week is stored in. */
+    private static let shownSports = Disciplines.five.map(\.id)
+
     private func dayRow(_ d: Int, hue: LaneHue) -> some View {
         let isRest = d == shape.rest
-        let chips = ForEach(WeekShape.sports, id: \.self) { sport in
+        let chips = ForEach(Self.shownSports, id: \.self) { sport in
             chip(d, sport, hue: hue, off: isRest && sport != "mobility")
         }
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Text(WeekShape.weekdayNames[d]).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 if isRest { Text("rest day").font(.caption).foregroundStyle(Theme.secondary) }
-                if d == shape.longRide { Text("long ride").font(.caption).foregroundStyle(Theme.secondary) }
+                if d == shape.longRide { Text("long bike").font(.caption).foregroundStyle(Theme.secondary) }
                 if d == shape.longRun { Text("long run").font(.caption).foregroundStyle(Theme.secondary) }
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 5) { chips }
                 VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 5) { ForEach(WeekShape.sports.prefix(3), id: \.self) { chip(d, $0, hue: hue, off: isRest && $0 != "mobility") } }
-                    HStack(spacing: 5) { ForEach(WeekShape.sports.suffix(2), id: \.self) { chip(d, $0, hue: hue, off: isRest && $0 != "mobility") } }
+                    HStack(spacing: 5) { ForEach(Self.shownSports.prefix(3), id: \.self) { chip(d, $0, hue: hue, off: isRest && $0 != "mobility") } }
+                    HStack(spacing: 5) { ForEach(Self.shownSports.suffix(2), id: \.self) { chip(d, $0, hue: hue, off: isRest && $0 != "mobility") } }
                 }
             }
         }
@@ -223,7 +226,7 @@ struct WeekShapePage: View {
         let hue = LaneHue.gold
         return VStack(alignment: .leading, spacing: 6) {
             Text("THE LONG DAYS AND THE REST DAY").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(hue.accent)
-            dayPicker("Long ride", value: $shape.longRide, id: "ws-long-ride", hue: hue)
+            dayPicker("Long bike", value: $shape.longRide, id: "ws-long-ride", hue: hue)
             dayPicker("Long run", value: $shape.longRun, id: "ws-long-run", hue: hue)
             dayPicker("Rest day", value: $shape.rest, id: "ws-rest", hue: hue)
         }

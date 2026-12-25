@@ -233,7 +233,7 @@ final class SamePulseReader: ObservableObject {
         } catch {
             // 2.20.1: which failure, in words without the key, so the next look at his Mac knows why.
             file.lastError = (error as? GarminFailure).map { "\($0)" } ?? "\(type(of: error))" + (Task.isCancelled ? " (cancelled)" : "")
-            // 2.20: said on the card, instead of "Not enough steady runs or rides" (his Mac, 27 Nov 2026).
+            // 2.20: said on the card, instead of "Not enough steady bike sessions or runs" (his Mac, 27 Nov 2026).
             file.failed = true
         }
         failed = file.failed ?? false
@@ -304,7 +304,7 @@ private struct MonthBars: View {
                         Text(SamePulse.shortMonth(m.month)).font(.footnote.weight(.bold)).foregroundStyle(ink).frame(width: 32, alignment: .leading)
                         Text(figure(m)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(ink)
                         if !m.enough {
-                            Text("too few steady \(sport == "run" ? "runs" : "rides")").font(.caption).foregroundStyle(ink.opacity(0.75))
+                            Text("too few steady \(sport == "run" ? "runs" : "bike sessions")").font(.caption).foregroundStyle(ink.opacity(0.75))
                         }
                         Spacer(minLength: 0)
                     }
@@ -328,7 +328,7 @@ struct FitterCard: View {
     @ObservedObject private var reader = SamePulseReader.shared
     @State private var open = false
 
-    /* 2.50 (T12): true while the card would only say that there are not enough steady runs or rides yet (or no zones). */
+    /* 2.50 (T12): true while the card would only say that there are not enough steady bike sessions or runs yet (or no zones). */
     @MainActor static func waiting(store: Store) -> Bool {
         let reader = SamePulseReader.shared
         guard GarminKey.isSaved else { return false }
@@ -362,28 +362,28 @@ struct FitterCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("FITTER AT THE SAME PULSE").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
             if let data, data.any {
-                if let l = SamePulse.line(sport: "run", months: data.run) {
-                    Text(l).font(.subheadline.weight(.semibold)).foregroundStyle(.white).accessibilityIdentifier("fitter-line-run")
-                }
                 if let l = SamePulse.line(sport: "bike", months: data.ride) {
                     Text(l).font(.subheadline.weight(.semibold)).foregroundStyle(.white).accessibilityIdentifier("fitter-line-ride")
+                }
+                if let l = SamePulse.line(sport: "run", months: data.run) {
+                    Text(l).font(.subheadline.weight(.semibold)).foregroundStyle(.white).accessibilityIdentifier("fitter-line-run")
                 }
                 MonthBars(months: data.run.contains { $0.enough } ? data.run : data.ride, sport: data.run.contains { $0.enough } ? "run" : "bike",
                           id: data.run.contains { $0.enough } ? "run" : "ride", ink: .white, track: .white.opacity(0.25), bar: .white)
                     .padding(.top, 4)
             } else if reader.reading && reader.list.isEmpty && !GarminKey.isFake {
-                Text("Reading your runs and rides…").font(.subheadline).foregroundStyle(.white)
+                Text("Reading your bike sessions and runs…").font(.subheadline).foregroundStyle(.white)
                     .accessibilityIdentifier("fitter-reading")
             } else if notAnswered {
                 Text("Garmin did not answer just now. \(Device.isMac ? "Click" : "Tap") to try again.").font(.subheadline).foregroundStyle(.white)
                     .accessibilityIdentifier("fitter-failed")
             } else {
                 Text(data == nil ? "Your pace at the same pulse shows once your zones are in the plan."
-                                 : "Not enough steady runs or rides at your zone 2 pulse yet.")
+                                 : "Not enough steady bike sessions or runs at your zone 2 pulse yet.")
                     .font(.subheadline).foregroundStyle(.white)
             }
             if !notAnswered {
-                Text((Device.isMac ? "Click" : "Tap") + " for run and ride side by side").font(.caption).foregroundStyle(.white.opacity(0.85))
+                Text((Device.isMac ? "Click" : "Tap") + " for bike and run side by side").font(.caption).foregroundStyle(.white.opacity(0.85))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -404,13 +404,13 @@ private struct FitterPage: View {
                     .accessibilityIdentifier("fitter-title")
                 if let data, data.any {
                     HStack(alignment: .top, spacing: 12) {
+                        tile("BIKE", months: data.ride, sport: "bike", id: "ride")
                         tile("RUN", months: data.run, sport: "run", id: "run")
-                        tile("RIDE", months: data.ride, sport: "bike", id: "ride")
                     }
                 } else {
-                    Text("Not enough steady runs or rides at your zone 2 pulse yet.").font(.subheadline).foregroundStyle(Theme.secondary)
+                    Text("Not enough steady bike sessions or runs at your zone 2 pulse yet.").font(.subheadline).foregroundStyle(Theme.secondary)
                 }
-                Text("How it is worked out: from Garmin's summary of each run or ride of 20 minutes or more whose average pulse sits inside your zone 2 pulse band. For each month, the middle value of those. A month with fewer than two of them shows a dash. Nothing here changes your plan.")
+                Text("How it is worked out: from Garmin's summary of each bike session or run of 20 minutes or more whose average pulse sits inside your zone 2 pulse band. For each month, the middle value of those. A month with fewer than two of them shows a dash. Nothing here changes your plan.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("fitter-how")

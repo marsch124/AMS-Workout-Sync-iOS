@@ -35,11 +35,11 @@ private enum RoutesLook {
         return "No outdoor sessions this month yet."
     }
 
-    /* "12 routes · 5 runs · 6 rides · 1 hike" */
+    /* "12 routes · 6 rides · 5 runs · 1 hike" */
     static func countLine(_ routes: [RouteItem]) -> String {
         func n(_ sport: String) -> Int { routes.filter { $0.sport == sport }.count }
         var parts = ["\(routes.count) route\(routes.count == 1 ? "" : "s")"]
-        for (sport, one, many) in [("run", "run", "runs"), ("bike", "ride", "rides"), ("swim", "swim", "swims"), ("hike", "hike", "hikes")] where n(sport) > 0 {
+        for (sport, one, many) in [("swim", "swim", "swims"), ("bike", "bike", "bike sessions"), ("run", "run", "runs"), ("hike", "hike", "hikes")] where n(sport) > 0 {
             parts.append("\(n(sport)) \(n(sport) == 1 ? one : many)")
         }
         return parts.joined(separator: " · ")

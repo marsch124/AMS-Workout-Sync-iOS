@@ -192,7 +192,7 @@ struct WelcomeBackCard253: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("back-tests-question")
             ForEach(offer.places, id: \.test) { p in
-                Text("\(Breaks253.dayWords(p.day)): \(p.title), in place of \(p.insteadTitle)")
+                Text("\(Breaks253.dayWords(p.day)): \(p.title.bikeWords), in place of \(p.insteadTitle.bikeWords)")
                     .font(.footnote).foregroundStyle(Theme.text.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -299,7 +299,7 @@ struct BackPage253: View {
                         Text(Breaks253.dayWords(day)).font(.footnote.weight(.bold)).foregroundStyle(Theme.today)
                         ForEach(rows) { row in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(row.title).font(.subheadline).foregroundStyle(Theme.text)
+                                Text(row.title.bikeWords).font(.subheadline).foregroundStyle(Theme.text)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Text("\(row.before) \u{2192} \(row.after)")
                                     .font(.subheadline.weight(.semibold).monospacedDigit())

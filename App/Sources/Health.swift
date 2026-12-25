@@ -318,7 +318,7 @@ final class HealthImport: ObservableObject {
     static func name(of type: HKWorkoutActivityType) -> String {
         switch type {
         case .swimming: return "Swim"
-        case .cycling: return "Ride"
+        case .cycling: return "Bike"
         case .running: return "Run"
         case .walking: return "Walk"
         case .hiking: return "Hike"
@@ -469,7 +469,7 @@ final class HealthImport: ObservableObject {
     static func fakes(_ dayKey: String) -> [HealthWorkout] {
         let day = parseDayKey(dayKey) ?? Date()
         return [
-            HealthWorkout(id: UUID(), sport: "bike", typeName: "Ride", start: day.addingTimeInterval(7 * 3600), seconds: 4210,
+            HealthWorkout(id: UUID(), sport: "bike", typeName: "Bike", start: day.addingTimeInterval(7 * 3600), seconds: 4210,
                           metres: 32_450, avgHr: 148, source: "Garmin Connect"),
             HealthWorkout(id: UUID(), sport: "walk", typeName: "Walk", start: day.addingTimeInterval(12 * 3600), seconds: 2100,
                           metres: 2_900, avgHr: 92, source: "Garmin Connect"),

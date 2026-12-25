@@ -46,6 +46,8 @@ struct PhotoMeta: Codable, Identifiable, Equatable {
      */
     var order: Int? = nil
     var adjusted: Bool? = nil
+    /* 2.57: added while the plan lives in the app, where a session keeps its name for good (no Excel rows that shift). Older photos have none. */
+    var named: Bool? = nil
 }
 
 /* What a photograph can hang on: a session or an extra. */
@@ -69,8 +71,8 @@ struct PhotoOwner {
 @MainActor
 final class PhotoStore: ObservableObject {
     static let shared = PhotoStore()
-    static let maxEdge: CGFloat = 1600
-    static let quality: CGFloat = 0.72
+    nonisolated static let maxEdge: CGFloat = 1600
+    nonisolated static let quality: CGFloat = 0.72
 
     @Published private(set) var index: [PhotoMeta] = []
 
@@ -81,7 +83,7 @@ final class PhotoStore: ObservableObject {
     }
     private var indexURL: URL { folder.appendingPathComponent("index.json") }
     /* 2.48: the list was there at the start but could not be read. It is put aside before anything is written (KeptFile). */
-    private var unread = false
+    @Published private(set) var unread = false
 
     init() {
         if let data = try? Data(contentsOf: indexURL), let saved = try? JSONDecoder().decode([PhotoMeta].self, from: data) {
@@ -90,6 +92,8 @@ final class PhotoStore: ObservableObject {
             unread = true
         }
         #if DEBUG
+        // A picture or screen test of the photo pages starts with none, so its own four are made each time.
+        if ProcessInfo.processInfo.environment["AMSWS_RESET"] != nil, Self.debugWantsNone { removeAll() }
         if let key = ProcessInfo.processInfo.environment["AMSWS_FAKE_PHOTOS"], index.isEmpty {
             let owner = PhotoOwner(key: key, disciplineId: ProcessInfo.processInfo.environment["AMSWS_FAKE_SPORT"] ?? "run",
                                    dayKey: "2026-09-12", title: "Long run", sheet: "Weekly Schedules")
@@ -106,6 +110,9 @@ final class PhotoStore: ObservableObject {
     static var debugWantsFour: Bool { debugWantsOrder || debugWantsAdjust }
     /* The Adjust page is opened once in a run, by the first strip that shows; "pending" hands it on to the viewer. */
     static var debugAdjustOpened = false
+    static var debugOrderOpened = false
+    static var debugDropped = false
+    static var debugWantsNone: Bool { debugWantsFour || ProcessInfo.processInfo.environment["AMSWS_PHOTO_DROP"] != nil }
     static var debugAdjustPending = false
 
     /* Invented pictures: a plain ground and a white disc; with four, one to four dots in a corner tell them apart and show a turn. */
@@ -155,9 +162,14 @@ final class PhotoStore: ObservableObject {
      * pictures that cannot be found at all, and the row match keeps them
      * apart in every other case.
      */
+    /* 2.57: "name|sport" of every session in the plan, kept by Store. */
+    var inPlan: Set<String> = []
+    var namesAreForGood = false
+
     func belongsTo(_ photo: PhotoMeta, _ owner: PhotoOwner) -> Bool {
         PhotoMatch.belongs(photoKey: photo.workoutKey, photoDay: photo.dayKey, photoSport: photo.disciplineId,
-                           ownerKey: owner.key, ownerDay: owner.dayKey, ownerSport: owner.disciplineId)
+                           ownerKey: owner.key, ownerDay: owner.dayKey, ownerSport: owner.disciplineId,
+                           nameHolds: photo.named == true && inPlan.contains(photo.workoutKey + "|" + photo.disciplineId))
     }
 
     /* 2.53: in his order — the ones he placed first, then the rest as added (PhotoRules253.inOrder). The first is the one the cards show. */
@@ -255,7 +267,7 @@ final class PhotoStore: ObservableObject {
     func image(_ id: String) -> UIImage? { data(id).flatMap(UIImage.init(data:)) }
 
     /* Shrunk, or kept as it came if shrinking would not make it smaller. */
-    static func shrink(_ original: Data) -> (data: Data, width: Int, height: Int) {
+    nonisolated static func shrink(_ original: Data) -> (data: Data, width: Int, height: Int) {
         guard let image = UIImage(data: original) else { return (original, 0, 0) }
         let size = image.size
         let scale = min(1, maxEdge / max(size.width, size.height))
@@ -272,15 +284,33 @@ final class PhotoStore: ObservableObject {
     }
 
     @discardableResult
-    func add(_ original: Data, to owner: PhotoOwner) -> PhotoMeta? {
-        let shrunk = Self.shrink(original)
+    func add(_ original: Data, to owner: PhotoOwner) -> PhotoMeta? { keep(Self.shrink(original), to: owner) }
+
+    /* 2.57: the same, with the reading and shrinking off the main thread, so a page never freezes on big photos. nil = not a picture, or not kept. */
+    func addInBackground(_ original: Data, to owner: PhotoOwner, round: Int) async -> PhotoMeta? {
+        // `round`: draftRound when the whole batch began; a form left or saved since then takes no more of it.
+        let made = await Task.detached(priority: .userInitiated) { () -> (data: Data, width: Int, height: Int)? in
+            guard UIImage(data: original) != nil else { return nil }
+            return PhotoStore.shrink(original)
+        }.value
+        guard let made, owner.key != PhotoOwner.draft.key || round == draftRound else { return nil }
+        return keep(made, to: owner)
+    }
+
+    private func keep(_ shrunk: (data: Data, width: Int, height: Int), to owner: PhotoOwner) -> PhotoMeta? {
         let id = "p" + String(Int(Date().timeIntervalSince1970 * 1000), radix: 36) + String(Int.random(in: 0..<1_679_616), radix: 36)
         do { try shrunk.data.write(to: url(id), options: .atomic) } catch { return nil }
         let meta = PhotoMeta(id: id, workoutKey: owner.key, disciplineId: owner.disciplineId, dayKey: owner.dayKey,
                              title: owner.title, sheet: owner.sheet, kind: owner.key.hasPrefix("extra:") ? "extra" : "session",
-                             addedAt: Date(), bytes: shrunk.data.count, type: "image/jpeg", width: shrunk.width, height: shrunk.height)
+                             addedAt: Date(), bytes: shrunk.data.count, type: "image/jpeg", width: shrunk.width, height: shrunk.height,
+                             named: namesAreForGood ? true : nil)
         index.append(meta)
-        saveIndex()
+        // 2.57: a photo the list could not take is not said to be kept.
+        guard saveIndex() else {
+            index.removeAll { $0.id == id }
+            try? FileManager.default.removeItem(at: url(id))
+            return nil
+        }
         return meta
     }
 
@@ -293,6 +323,17 @@ final class PhotoStore: ObservableObject {
      * are not lost when that happens (orphans are counted and exported), but
      * "shown nowhere" is not good enough for a picture of the walk you took.
      */
+    /* 2.57: a new extra's form was saved (its photos go to the extra) or left (they go). A photo still being read for that form is then not kept. */
+    private(set) var draftRound = 0
+    func draftSaved(as saved: PhotoOwner) {
+        draftRound += 1
+        reassign(from: .draft, to: saved)
+    }
+    func draftLeft() {
+        draftRound += 1
+        for photo in photos(for: .draft) { remove(photo.id) }
+    }
+
     func reassign(from: PhotoOwner, to: PhotoOwner) {
         guard !from.key.isEmpty, !to.key.isEmpty, from.key != to.key else { return }
         var moved = false
@@ -302,7 +343,7 @@ final class PhotoStore: ObservableObject {
             return PhotoMeta(id: photo.id, workoutKey: to.key, disciplineId: to.disciplineId, dayKey: to.dayKey,
                              title: to.title, sheet: to.sheet, kind: photo.kind, addedAt: photo.addedAt,
                              bytes: photo.bytes, type: photo.type, width: photo.width, height: photo.height,
-                             order: photo.order, adjusted: photo.adjusted)
+                             order: photo.order, adjusted: photo.adjusted, named: photo.named)
         }
         if moved { saveIndex() }
     }
@@ -394,6 +435,10 @@ final class PhotoStore: ObservableObject {
 }
 
 extension PhotoOwner {
+    /* 2.57: a new extra that is not saved yet. "extra:" makes the match exact; Save hands its photos to the real one.
+       One name for good: if the app is ended before Save, the photos are there again in the next new extra's form. */
+    static let draft = PhotoOwner(key: "extra:draft", disciplineId: "", dayKey: "", title: "New extra workout", sheet: "")
+
     init(key: String, disciplineId: String, dayKey: String, title: String, sheet: String) {
         self.key = key; self.disciplineId = disciplineId; self.dayKey = dayKey; self.title = title; self.sheet = sheet
     }

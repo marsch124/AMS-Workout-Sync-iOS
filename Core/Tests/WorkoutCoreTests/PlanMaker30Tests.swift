@@ -38,7 +38,7 @@ final class PlanMaker30Tests: XCTestCase {
         XCTAssertTrue(shape.fits("rest", on: 4) && !shape.fits("swim", on: 4))
 
         shape.longRun = 5
-        XCTAssertEqual(shape.problems, ["The long ride and the long run are on the same day."])
+        XCTAssertEqual(shape.problems, ["The long bike and the long run are on the same day."])
         let noSwim = WeekShape(days: Array(repeating: ["bike", "run"], count: 7), longRide: 5, longRun: 6, rest: 4).normalised
         XCTAssertEqual(noSwim.problems, ["No day for a swim."])
 
@@ -99,8 +99,8 @@ final class PlanMaker30Tests: XCTestCase {
         let c = LayOut.plan(sessions: b.sessions, weeks: b.weeks, shape: .standard, mapping: b.mapping, today: "2030-01-13")
         XCTAssertEqual(c.weeks.count, 1, "the easy week keeps its own structure")
         let words = Set(c.moves.map(\.words))
-        XCTAssertEqual(words, ["Tue swim \u{2192} Mon", "Wed rest day \u{2192} Fri", "Fri ride \u{2192} Tue",
-                               "Sat run \u{2192} Sun", "Sun ride \u{2192} Sat"])
+        XCTAssertEqual(words, ["Tue swim \u{2192} Mon", "Wed rest day \u{2192} Fri", "Fri bike \u{2192} Tue",
+                               "Sat run \u{2192} Sun", "Sun bike \u{2192} Sat"])
         XCTAssertTrue(c.moves.allSatisfy { PlanView.weekStart($0.from) == PlanView.weekStart($0.to) }, "a session stays in its own week")
         XCTAssertFalse(c.moves.contains { $0.from == "2030-01-14" || $0.from == "2030-01-17" }, "logged and test sessions stay")
 

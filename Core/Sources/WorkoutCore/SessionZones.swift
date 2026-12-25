@@ -309,7 +309,7 @@ public enum SessionZones {
 
     /* "Tue 3 Nov run · Sat 14 Nov ride" — at most three. */
     public static func sourcesLine(_ sessions: [Sample], dayText: (String) -> String) -> String {
-        let word = ["run": "run", "bike": "ride", "swim": "swim"]
+        let word = ["run": "run", "bike": "bike", "swim": "swim"]
         let shown = sessions.prefix(3).map { dayText($0.day) + " " + (word[$0.sport] ?? $0.sport) }
         let more = sessions.count > 3 ? " and \(sessions.count - 3) more" : ""
         return "From " + shown.joined(separator: " \u{00B7} ") + more

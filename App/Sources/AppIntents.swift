@@ -19,10 +19,10 @@ enum DayChoice: String, AppEnum {
 }
 
 enum SportChoice: String, AppEnum {
-    case swim, bike, run, strength, mobility
+    case swim, bike, run, mobility, strength
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Sport")
     static var caseDisplayRepresentations: [SportChoice: DisplayRepresentation] = [
-        .swim: "Swim", .bike: "Bike", .run: "Run", .strength: "Strength", .mobility: "Mobility"
+        .swim: "Swim", .bike: "Bike", .run: "Run", .mobility: "Mobility", .strength: "Strength"
     ]
 }
 

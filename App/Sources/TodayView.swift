@@ -134,7 +134,7 @@ struct TodayView: View {
                     }
                 }
             }
-            // 2.49: what he did today, one line each, with Undo where one exists ("Marked done … · Undo").
+            // 2.49: what he did today, one line each, with Undo where one exists; not for Done (2.57).
             TodayActionsArea()
             Record253TodayArea()   // 2.53: "Marked from Garmin · Undo", then "How hard was it?" once
             WatchExtra254TodayArea()   // 2.54: a watch workout that is not in the plan, offered as an extra workout
@@ -330,7 +330,7 @@ struct RestCard: View {
     var body: some View {
         HStack(spacing: 14) {
             SportBadge(discipline: Disciplines.rest)
-            Text(text).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
+            Text(text.bikeWords).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
             Spacer()
         }
         .padding(14)
@@ -483,17 +483,20 @@ struct WeekCard: View {
                 }
             }
             if hasMore {
-                // A tap unfolds the sports, and the card says so: a chevron and a word.
+                // 2.57 (his ask): a button of the five sports' own marks, close together. Open: a frame around it.
                 Button { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: unfolded ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
-                        Text(WeekLine250.foldWord(open: unfolded)).font(.footnote.weight(.semibold))
-                        Spacer(minLength: 0)
+                        ForEach(Disciplines.five.map(\.id), id: \.self) { id in
+                            Glyph(name: "icon-" + id, size: 22).foregroundStyle(Theme.sportInk(id))
+                        }
                     }
-                    .foregroundStyle(Theme.today)
-                    .contentShape(Rectangle())
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(Capsule().fill(Theme.surface2))
+                    .overlay(Capsule().strokeBorder(unfolded ? Theme.today : Color.clear, lineWidth: 1.5))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(WeekLine250.foldWord(open: unfolded))
                 .accessibilityIdentifier("week-sports-toggle")
             }
             if keyOpen { WeekKey(days: days) }
@@ -530,7 +533,7 @@ struct WeekKey: View {
             Text("Under \u{201C}This week\u{201D}: the time done of the time planned, and whether that is less than planned so far, as planned, or more. A session planned for today counts only once you have marked it done, or from tomorrow.")
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             // 2.51.1: the key says what the card really shows (before: "+1h extra (amber)").
-            Text("Show sports unfolds the card; an amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
+            Text("The button with the five sports unfolds the card; an amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(sports, id: \.0) { id, label in
@@ -654,7 +657,7 @@ struct TomorrowLine251: View {
                     // 2.56: tomorrow is a sick day he has set: the line says so (the cards under it are grey, "Sick").
                     Text(sickTomorrow ? Sick256.tomorrowWords
                          : TomorrowWords251.summary(training.map { (sport: $0.discipline.label, seconds: Plan.plannedSeconds($0, mapping)) },
-                                                    restTitle: tomorrow.first?.title ?? ""))
+                                                    restTitle: (tomorrow.first?.title ?? "").bikeWords))
                         .font(.subheadline).foregroundStyle(Theme.secondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)

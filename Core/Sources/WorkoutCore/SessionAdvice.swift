@@ -110,7 +110,7 @@ public enum SessionAdvice {
             let r = m.range(at: i)
             return r.location == NSNotFound ? nil : ns.substring(with: r).trimmingCharacters(in: .whitespaces)
         }
-        let easyWord = sport == "run" ? "easy running" : "easy riding"
+        let easyWord = sport == "run" ? "easy running" : "easy biking"
 
         var warm: Int?
         var reps = 0

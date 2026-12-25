@@ -79,9 +79,9 @@ public enum SinceYesterday {
             guard let at = input.arrived[c.id], at > since else { continue }
             let what: String
             switch c.kind {
-            case "add": what = "added \(c.title)" + (c.after.isEmpty ? "" : " (\(c.after))")
-            case "remove": what = "took out \(c.title)"
-            default: what = "\(c.title): \(c.before) \u{2192} \(c.after)"
+            case "add": what = "added \(c.title.bikeWords)" + (c.after.isEmpty ? "" : " (\(c.after))")
+            case "remove": what = "took out \(c.title.bikeWords)"
+            default: what = "\(c.title): \(c.before) \u{2192} \(c.after)".bikeWords
             }
             out.append(Line(id: "change|" + c.id, text: "Your plan was changed on another device: \(what).", at: at))
         }

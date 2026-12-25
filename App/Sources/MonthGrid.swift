@@ -324,7 +324,7 @@ struct MonthChip: View {
         .overlay(shape.strokeBorder(look == .missed ? Theme.missed.opacity(0.7) : Theme.border, lineWidth: look == .missed ? 1.2 : 0.5))
         .contentShape(shape)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([workout.title, minutes ?? "",
+        .accessibilityLabel([workout.title.bikeWords, minutes ?? "",
                              look == .done ? "Done" : (look == .missed ? "Missed" : (look == .onBreak ? breakWord : ""))]
             .filter { !$0.isEmpty }.joined(separator: ", "))
     }

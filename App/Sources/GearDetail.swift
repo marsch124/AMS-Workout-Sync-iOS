@@ -83,7 +83,7 @@ struct GearDetailPage: View {
 
     private func page(_ item: GearItem, _ items: [GearItem], _ sessions: [GearSession]) -> some View {
         let s = GearStats.make(item, sessions, today: store.today)
-        let word = item.kind == .shoes ? "run" : item.kind == .bike ? "ride" : "session"
+        let word = item.kind == .shoes ? "run" : "session"
         return VStack(alignment: .leading, spacing: 10) {
             GearPhotoView(item: item, height: 200)
             VStack(alignment: .leading, spacing: 2) {

@@ -41,8 +41,8 @@ public enum DoneTable {
 
     /* The sport filter, like Excel's filter arrow on the Sport column. */
     public enum Sport: String, CaseIterable {
-        case all = "All sports", swim = "Swim", bike = "Bike", run = "Run", strength = "Strength"
-        case mobility = "Mobility", other = "Other", extras = "Extras"
+        case all = "All sports", swim = "Swim", bike = "Bike", run = "Run", mobility = "Mobility"
+        case strength = "Strength", other = "Other", extras = "Extras"
         func holds(_ r: Row) -> Bool {
             let main = ["swim", "bike", "run", "strength", "mobility"]
             switch self {

@@ -169,7 +169,7 @@ public enum WeekRecapRule253 {
     static func name(_ s: RecapSession253) -> String {
         let t = s.title.trimmingCharacters(in: .whitespaces).lowercased()
         if s.sport == "race" { return "race" }
-        for long in ["long run", "long ride"] where t.hasPrefix(long) || t.hasPrefix("reduced " + long) { return long }
+        for long in ["long run", "long ride", "long bike"] where t.hasPrefix(long) || t.hasPrefix("reduced " + long) { return long.bikeWords }
         if t.hasPrefix("test") { return s.label.lowercased() + " test" }
         if t.hasPrefix("race sim") { return "race rehearsal" }
         if s.sport == "brick" || t.hasPrefix("brick") { return "brick" }

@@ -33,7 +33,7 @@ public enum HomeActions {
             switch s.state {
             case "done": sub = "Done"
             case "missed": sub = "Missed"
-            default: sub = [s.length, s.title].filter { !$0.isEmpty }.joined(separator: " · ")
+            default: sub = [s.length, s.title.bikeWords].filter { !$0.isEmpty }.joined(separator: " · ")
             }
             out.append(HomeAction(kind: "today", title: "Today's \(word)", subtitle: sub.isEmpty ? nil : sub,
                                   icon: sportIcons.contains(s.sport) ? "qa-\(s.sport)" : "qa-today", url: s.open))

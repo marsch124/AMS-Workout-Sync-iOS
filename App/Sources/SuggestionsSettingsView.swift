@@ -56,7 +56,7 @@ struct SuggestionsSettingsView: View {
                 switchRow("An easy week brought forward leaves the later one easy too",
                           settings.laterEasyWeekStaysEasy ? "Both weeks stay easy." : "The later easy week becomes a normal week.",
                           $settings.laterEasyWeekStaysEasy, id: "suggest-q3")
-                switchRow("Long rides and runs grow a step at a time",
+                switchRow("Long bike sessions and runs grow a step at a time",
                           settings.longSessionsGrowSlowly ? "A step is about a tenth of your longest one in the last 3 weeks."
                               : "The plan\u{2019}s own numbers stand.",
                           $settings.longSessionsGrowSlowly, id: "suggest-q4")
@@ -70,8 +70,8 @@ struct SuggestionsSettingsView: View {
                 ForEach(entries) { e in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Dates.short(e.record.day)).font(.caption).foregroundStyle(Theme.secondary)
-                        Text(e.headline).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                        Text(e.why).font(.footnote).foregroundStyle(Theme.secondary)
+                        Text(e.headline.bikeWords).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                        Text(e.why.bikeWords).font(.footnote).foregroundStyle(Theme.secondary)
                         if e.claudePicked {
                             Text("Picked by Claude from the rule book\u{2019}s choices")
                                 .font(.caption).foregroundStyle(Theme.secondary)

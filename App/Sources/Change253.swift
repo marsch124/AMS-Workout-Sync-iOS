@@ -319,7 +319,7 @@ struct ChangeSheet253: View {
                         HStack(spacing: 12) {
                             SportBadge(discipline: c.workout.discipline, size: 36)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(c.workout.title).font(.subheadline.weight(.semibold))
+                                Text(c.workout.title.bikeWords).font(.subheadline.weight(.semibold))
                                     .foregroundStyle(Theme.text).lineLimit(2).multilineTextAlignment(.leading)
                                 Text(Dates.short(c.workout.dayKey) + " \u{00B7} " + gapText(c.gap))
                                     .font(.footnote).foregroundStyle(Theme.secondary)
