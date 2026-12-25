@@ -66,6 +66,8 @@ enum GarminStrengthTick {
     }
 
     static func run(store: Store) async {
+        // 2.54: today's and yesterday's watch workouts for "Offer it on Today" — beside this, never waited for.
+        Task { await WatchExtraReader.shared.readIfDue(today: store.today) }
         guard !running, GarminKey.isSaved, store.book != nil else { return }
         // Whatever the outcome, the coming-back card looks again: settled or still waiting for the watch.
         defer { SuggestionKeeper.shared.refreshBack() }
@@ -105,12 +107,12 @@ enum GarminStrengthTick {
         }
         // Read again after the wait: something may have been logged meanwhile.
         guard store.canLog else { lastSettled = Date(); return }
-        let marks = GarminMark.marks(open: open(store), activities: list, used: NeighbourRules.garminIdsUsed(store.displayed), today: store.today)
+        let marks = GarminMark.marks(open: open(store), activities: list, used: used(store), today: store.today)
         for mark in marks {
             // One at a time, with a breath between them, so many marks after a break never hold Today up.
             await Task.yield()
             guard store.canLog, let w = store.workout(mark.key), !w.logged, !store.isWaiting(w.key),
-                  !GarminMark.ids(inSource: mark.source).contains(where: NeighbourRules.garminIdsUsed(store.displayed).contains),
+                  !GarminMark.ids(inSource: mark.source).contains(where: used(store).contains),
                   let entry = GarminMark.entry(for: mark, sport: w.discipline.id) else { continue }
             store.log(w, entry)
         }
@@ -119,12 +121,12 @@ enum GarminStrengthTick {
         // the watch's length, and it is marked like any other ("Marked from Garmin … Undo" on Today).
         if store.canChangePlan, let book = store.book {
             let oldest = PlanView.addDays(store.today, -(GarminMark.daysBack - 1))
-            let taken = NeighbourRules.garminIdsUsed(store.displayed).union(marks.flatMap { GarminMark.ids(inSource: $0.source) })
+            let taken = used(store).union(marks.flatMap { GarminMark.ids(inSource: $0.source) })
             let rested = GarminMark.rested(in: book, today: store.today, oldest: oldest).filter { !store.isWaiting($0.key) }
             for mark in GarminMark.marks(open: rested, activities: list, used: taken, today: store.today) {
                 await Task.yield()
                 guard store.canLog, store.canChangePlan,
-                      !GarminMark.ids(inSource: mark.source).contains(where: NeighbourRules.garminIdsUsed(store.displayed).contains),
+                      !GarminMark.ids(inSource: mark.source).contains(where: used(store).contains),
                       store.changeByTheApp({ book in try GarminMark.bringBack(mark, in: &book) != nil }),
                       let w = store.workout(mark.key), GarminMark.sports.contains(w.discipline.id), !w.logged, !store.isWaiting(w.key),
                       let entry = GarminMark.entry(for: mark, sport: w.discipline.id) else { continue }
@@ -133,6 +135,14 @@ enum GarminStrengthTick {
         }
         // Garmin answered and its sessions are marked: the lighter days after a break may be worked out now.
         lastSettled = Date()
+    }
+
+    /*
+     * The activities no mark may take: those a session's log already holds, and (2.54) those he counted as an
+     * extra workout — so a session added to that day later is never marked from the same watch workout.
+     */
+    private static func used(_ store: Store) -> Set<Int> {
+        NeighbourRules.garminIdsUsed(store.displayed).union(WatchExtra.ids(inExtras: store.allExtras))
     }
 
     /* Asked by the coming-back card while it waits for the watch: look now (no more than the usual once in ten minutes). */

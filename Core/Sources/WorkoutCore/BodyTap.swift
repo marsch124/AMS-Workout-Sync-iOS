@@ -58,10 +58,16 @@ public enum BodyTap {
     public static func targets(for workouts: [BodyDay.Workout], day: String,
                                sessions: [Workout], extras: [ExtraSummary]) -> [Target] {
         let planned = sessions.filter { $0.dayKey == day && $0.discipline.id != "rest" }
-        let outside = extras.filter { $0.dayKey == day }
+        // 2.54: an extra counted from the watch ("garmin-<id>", WatchExtra) belongs to that one workout and to no
+        // other: the workout opens exactly it, and a second ride of the day is not taken for the first one's extra.
+        let own = Dictionary(extras.filter { $0.dayKey == day }.compactMap { x in
+            WatchExtra.activityId(ofRef: x.ref).map { (String($0), x.id) }
+        }, uniquingKeysWith: { first, _ in first })
+        let outside = extras.filter { $0.dayKey == day && WatchExtra.activityId(ofRef: $0.ref) == nil }
         var seen: [String: Int] = [:]
         var out = Array(repeating: Target.facts, count: workouts.count)
         for i in workouts.indices.sorted(by: { workouts[$0].start < workouts[$1].start }) {
+            if let mine = own[workouts[i].id] { out[i] = .extra(mine); continue }
             let sport = sport(ofGarmin: workouts[i].type)
             let nth = seen[sport, default: 0]
             seen[sport] = nth + 1
