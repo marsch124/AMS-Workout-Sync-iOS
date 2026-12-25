@@ -1,7 +1,7 @@
 import XCTest
 
 /*
- * 2.55: the pink band's title is never cut ("Show steps" stands below it), and the week card's
+ * 2.55: the pink band's title is never cut (the arrow pill shares its row), and the week card's
  * bar key opens behind an (i). Invented data; found by identifier only.
  */
 final class Band255UITests: XCTestCase {

@@ -134,6 +134,28 @@ enum Theme {
         return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light) })
     }
 
+    /*
+     * 2.55 (his pick "Look 1", 25 Dec 2026): today's session while it is still to do stands on its sport's
+     * pale colour inside a frame of that sport. The run's frame is a lighter green than Done's, and Done has its tick.
+     */
+    static func todayFrame(_ id: String) -> Color {
+        switch id {
+        case "swim": return .dynamic(light: 0x2459C9, dark: 0x6FA0FF)
+        case "bike", "brick": return .dynamic(light: 0xC79A00, dark: 0xFFD60A)
+        case "run": return .dynamic(light: 0x6DB650, dark: 0x85CE6C)
+        case "strength": return .dynamic(light: 0xD96A00, dark: 0xFF9A3D)
+        case "rowing": return .dynamic(light: 0x855738, dark: 0xC49676)
+        case "mobility": return .dynamic(light: 0x6D3BE0, dark: 0xA98BFF)
+        case "race": return .dynamic(light: 0xC92A2A, dark: 0xFF7B7B)
+        default: return settings
+        }
+    }
+    /* The small words on that card: the sport's ink by day, the brighter frame colour by night. */
+    static func todayInk(_ id: String) -> Color {
+        let day = UIColor(sportInk(id)), night = UIColor(todayFrame(id))
+        return Color(UIColor { ($0.userInterfaceStyle == .dark ? night : day).resolvedColor(with: $0) })
+    }
+
     static func icon(_ discipline: Discipline) -> String {
         switch discipline.id {
         case "swim", "bike", "run", "strength", "mobility": return "icon-" + discipline.id
@@ -217,15 +239,14 @@ struct SportBadge: View {
 struct Pill: View {
     let text: String
     var tint: Color = Theme.secondary
-    @Environment(\.onSportFill) private var onFill
     var body: some View {
         Text(text)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(onFill ? .white : tint)
+            .foregroundStyle(tint)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Capsule().fill(onFill ? Color.white.opacity(0.2) : Theme.surface2))
+            .background(Capsule().fill(Theme.surface2))
     }
 }
 

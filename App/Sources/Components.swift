@@ -79,27 +79,23 @@ struct SessionCard: View {
     var cornerRoom: CGFloat = 0
     /* How tall the thing in the corner is (Today's "Mark done" button), so the row of pills keeps that room and no line of words runs under it. */
     var cornerHeight: CGFloat = 0
-    /* 2.55: today's own card stands out while it is still to do. */
-    var look: TodayLook255 = .plain
-    private var full: Bool { (look == .full || look == .fullFirst) && shown == .toDo && workout.discipline.id != "rest" }
-    private var framed: Bool { look == .frame && shown == .toDo && workout.discipline.id != "rest" }
+    /* 2.55: Today's own card; it stands out (pale sport colour, frame, bigger title) while it is still to do. */
+    var isToday = false
+    private var standsOut: Bool { isToday && shown == .toDo && workout.discipline.id != "rest" }
 
     /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
     private var shown: SessionLook { workout.look(store) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            if full {
-                Glyph(name: Theme.icon(workout.discipline), size: 26).foregroundStyle(Theme.sportDeep(workout.discipline.id))
-                    .frame(width: 44, height: 44).background(Circle().fill(.white))
-            } else { SportBadge(discipline: workout.discipline) }
+            SportBadge(discipline: workout.discipline)
             VStack(alignment: .leading, spacing: 6) {
-                Text((look == .plain || shown != .toDo ? "" : "TODAY \u{00B7} ") + workout.discipline.label.uppercased())
+                Text((standsOut ? "TODAY \u{00B7} " : "") + workout.discipline.label.uppercased())
                     .font(.caption.weight(.bold)).tracking(0.6)
-                    .foregroundStyle(full ? .white : Theme.sportInk(workout.discipline.id))
+                    .foregroundStyle(standsOut ? Theme.todayInk(workout.discipline.id) : Theme.sportInk(workout.discipline.id))
                 Text(workout.title)
-                    .font(full || framed ? .title3.weight(.bold) : .headline)
-                    .foregroundStyle(full ? .white : Theme.text)
+                    .font(standsOut ? .title3.weight(.bold) : .headline)
+                    .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)
                     .lineLimit(3)
                 if showsWhy { SessionWhyLine(workout: workout) }
@@ -131,19 +127,20 @@ struct SessionCard: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(full ? Theme.sportDeep(workout.discipline.id) : Theme.surface)
-                .overlay { if framed { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.sport(workout.discipline.id).opacity(0.16)) } }
+            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface)
+                .overlay {
+                    if standsOut { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.sport(workout.discipline.id).opacity(0.16)) }
+                }
         )
-        .environment(\.onSportFill, full)
         // Only a session that is done or missed says so with a frame; one
         // still ahead is plain (his picture, 2026-09-30).
         .overlay {
             if shown != .toDo {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(border, lineWidth: 2)
-            } else if framed {
+            } else if standsOut {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Theme.sportDeep(workout.discipline.id), lineWidth: 2.5)
+                    .strokeBorder(Theme.todayFrame(workout.discipline.id), lineWidth: 2.5)
             }
         }
     }

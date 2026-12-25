@@ -64,13 +64,6 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private var seasonAndWelcome: some View {
-        PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
-        // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
-        if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
-    }
-
-    @ViewBuilder
     private func content(_ view: PlanView) -> some View {
         let today = store.today
         let sessions = view.forDay(today)
@@ -88,8 +81,9 @@ struct TodayView: View {
             // Health first, by its own rules (2.44): the illness card or the way-back band, never folded.
             // 2.50.1: the area draws the title row too, so "Not well after all" sits beside the title, not on a row of its own.
             IllnessStatusArea(open: $wayBackOpen) { header(view, today) }
-            let look = TodayLook255.now
-            if look != .fullFirst { seasonAndWelcome }
+            PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
+            // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
+            if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 
@@ -138,7 +132,7 @@ struct TodayView: View {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
                                         cornerRoom: doneInCard ? 150 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
-                                        cornerHeight: doneInCard ? 34 : 0, look: look)
+                                        cornerHeight: doneInCard ? 34 : 0, isToday: true)
                                 .overlay(alignment: .topTrailing) {
                                     if ill?.easyOnly == true { EasyOnlyTag().background(Capsule().fill(Theme.surface)).padding(10) }
                                 }
@@ -150,15 +144,13 @@ struct TodayView: View {
                                 .padding(14)
                                 .allowsHitTesting(false)
                         }
-                        if doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping, inCard: true, onFill: look == .full || look == .fullFirst).padding(12) }
+                        if doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping, inCard: true).padding(12) }
                     }
                     // 2.50 (T1): its own Done, the same one tap as on the session's page (under the card only when photos fill its corner).
                     if !resting && !doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping) }
                     if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
                 }
             }
-
-            if look == .fullFirst { seasonAndWelcome }
 
             let todaysExtras = view.extras(on: today)
             if !todaysExtras.isEmpty {
