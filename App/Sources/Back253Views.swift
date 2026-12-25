@@ -43,7 +43,7 @@ private struct EditedBreak253: Identifiable {
 }
 
 /* Two or three buttons side by side, all the same width; the main one in full colour. */
-private struct BackButton253: View {
+struct BackButton253: View {   // 2.54: also the two buttons of the watch-workout line
     let title: String
     let id: String
     var filled = false

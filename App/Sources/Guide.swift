@@ -94,7 +94,12 @@ struct WhatsNewView: View {
             "Progress \u{00B7} Month review: a month without a morning answer no longer shows the tile How you felt, and its report leaves that part out.",
             "AMS Walk Through: the Triathlon tile no longer lights up for an unanswered How do you feel?.",
             "Key \u{00B7} Today: the row Six faces is gone. New row: Pink, three rising bars: back from illness, lighter days, not yet full training.",
-//WATCH254
+            "Recording \u{00B7} A watch workout outside your plan: New (your pick). Before: a ride your plan did not hold showed only under Body until you added an extra workout by hand. Now: Today says Your watch recorded a ride, 45m. It is not in your plan., with Count it as an extra and Not this one.",
+            "Recording \u{00B7} Count it as an extra: it becomes an extra workout of that day with the watch\u{2019}s minutes, distance and pulse. Today then says Counted as an extra workout, with Undo, for the rest of that day. The week card and Load count it like any extra.",
+            "Recording \u{00B7} Not this one: the offer goes away for that workout, on every device, and does not come back. Undo does the same.",
+            "Recording \u{00B7} What is offered: a swim, ride, run, strength, rowing, mobility or yoga of at least 10 minutes, from today or yesterday. Walks and hikes are not offered: Load already takes them from Health.",
+            "Recording \u{00B7} Never twice: a workout that marked a planned session, or a day and sport you already added as an extra, is not offered. Two devices that count the same workout end with one extra.",
+            "Recording \u{00B7} Several at once: two or more are one line, Your watch recorded 2 workouts that are not in your plan., with Show them and a list where each has its own buttons.",
             "Fixed \u{00B7} VoiceOver on iPhones before iOS 27: Send it to somebody\u{2026} and Ask the Coach in a session\u{2019}s More, and Take a photo and Choose from my photos under Add photo, could not be reached. The words showed and a tap worked. Now VoiceOver reaches them.",
             "How this works \u{00B7} Signs in this app: updated for the pink band, the (i), the grey Not well and the removed faces. The pictures still show 2.52 (retaken after 31 December).",
         ]),

@@ -290,12 +290,10 @@ private struct WatchExtraButtons: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Button(action: count) { Text(WatchExtra.countButton).frame(maxWidth: .infinity) }
-                .settingsButton(tint: Theme.mainButton, filled: true)
-                .accessibilityIdentifier("watch-extra-count" + (n.map { "-\($0)" } ?? ""))
-            Button(action: away) { Text(WatchExtra.awayButton).frame(maxWidth: .infinity) }
-                .settingsButton(tint: Theme.today)
-                .accessibilityIdentifier("watch-extra-not" + (n.map { "-\($0)" } ?? ""))
+            // The main button in full colour, the other outlined, equally wide (the Welcome back card's buttons).
+            BackButton253(title: WatchExtra.countButton, id: "watch-extra-count" + (n.map { "-\($0)" } ?? ""),
+                          filled: true, tint: Theme.mainButton, action: count)
+            BackButton253(title: WatchExtra.awayButton, id: "watch-extra-not" + (n.map { "-\($0)" } ?? ""), action: away)
         }
     }
 }
