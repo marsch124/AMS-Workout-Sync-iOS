@@ -5,7 +5,7 @@ final class ICloudNight227UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
     override func tearDown() { XCUIDevice.shared.appearance = .light }
 
-    func testICloudPageFollowsTheNightLook() {
+    func testICloudPageFollowsTheNightLook() throws {
         XCUIDevice.shared.appearance = .light
         let app = XCUIApplication()
         let plan = Bundle(for: Self.self).url(forResource: "plan", withExtension: "xlsx")!
@@ -29,6 +29,22 @@ final class ICloudNight227UITests: XCTestCase {
         // (in the failed run the status bar and the tab bar were still light too). Wait for it, up to 20 seconds.
         settle(app) { $0 < 0.3 }
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "icloud-night"; shot.lifetime = .keepAlways; add(shot)
+        // 25 Dec 2026: a freshly made simulator can refuse the night look altogether (it says "dark", and every
+        // app, Apple's own too, stays light until it is restarted). Seen here and on GitHub's runner with the very
+        // same figure. Then this test can say nothing about the app: Apple's Settings is asked, and if that is
+        // light too the test is skipped with these words instead of blaming the page.
+        if brightness(app) >= 0.3 {
+            let apple = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+            apple.launch()
+            Thread.sleep(forTimeInterval: 3)
+            let appleIsLight = brightness(apple) > 0.5
+            apple.terminate()
+            XCUIDevice.shared.appearance = .light
+            if appleIsLight { throw XCTSkip("this simulator did not turn to night at all (Apple's Settings stayed light too)") }
+            app.activate()
+            XCUIDevice.shared.appearance = .dark
+            settle(app) { $0 < 0.3 }
+        }
         XCTAssertLessThan(brightness(app), 0.3, "at night the page is dark")
         XCUIDevice.shared.appearance = .light
         settle(app) { $0 > 0.8 }

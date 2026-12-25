@@ -26,7 +26,10 @@ final class Coach242UITests: XCTestCase {
         let more = find(app, "session-more")
         XCTAssertTrue(more.waitForExistence(timeout: 20), "no More on the session page")
         more.tap()
-        XCTAssertTrue(find(app, "Ask the Coach").waitForExistence(timeout: 5), "no Ask the Coach in More")
+        // By its words, wherever they are read from: an entry with an icon is named differently by older systems
+        // (GitHub's runner, 25 Dec 2026: the plain entries were found, the two with an icon were not).
+        let ask = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR identifier CONTAINS[c] %@", "Ask the Coach", "Ask the Coach")).firstMatch
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "no Ask the Coach in More")
     }
 
     func testSessionChipsAskAboutThatSession() {

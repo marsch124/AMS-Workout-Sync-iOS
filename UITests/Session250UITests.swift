@@ -32,7 +32,10 @@ final class Session250UITests: XCTestCase {
         XCTAssertTrue(more.exists, "no More")
         more.tap()
         for id in ["Edit the session\u{2026}", "Repeat\u{2026}", "Save as favourite", "Send it to somebody\u{2026}", "Not well"] {
-            XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 5), "More holds no \(id)")
+            // By its words (an entry with an icon is named differently by older systems, see Coach242UITests).
+            let words = id.replacingOccurrences(of: "\u{2026}", with: "")
+            let entry = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR identifier CONTAINS[c] %@", words, words)).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 5), "More holds no \(id)")
         }
         XCTAssertFalse(app.buttons["Move to another day"].exists, "Move is still in More; it belongs to Change now")
         XCTAssertFalse(app.buttons["session-not-done"].exists, "an open session offers Not done after all")
