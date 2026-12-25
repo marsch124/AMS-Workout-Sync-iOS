@@ -23,7 +23,7 @@ struct ReturnLadderCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("THE WAY BACK")
                     .font(.caption.weight(.bold)).tracking(0.8)
-                    .foregroundStyle(Theme.today)
+                    .foregroundStyle(Theme.wayBack)
                 Text(ReturnLadder.intro(stairs))
                     .font(.footnote).foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -40,8 +40,8 @@ struct ReturnLadderCard: View {
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-            // 2.43: a green rim so the card stands out from the page at night.
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.today.opacity(0.55), lineWidth: 1))
+            // 2.43: a rim so the card stands out from the page at night.
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.wayBack.opacity(0.55), lineWidth: 1))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("return-ladder")
         }
@@ -79,32 +79,33 @@ struct ReturnLadderCard: View {
         }
     }
 
-    /* 2.43: numbered steps, no staircase shift. Now = filled green, done = tick, still to come = green ring. */
+    /* 2.43: numbered steps, no staircase shift. Now = filled, done = tick, still to come = a ring (2.54: all in the way back's colour). */
     private func row(_ s: ReturnLadder.Stair) -> some View {
         let isNow = s.state == .current
-        // On the filled step: white by day, dark ink by night (white on the bright night green was hard to read).
-        let onGreen = Color.dynamic(light: 0xffffff, dark: 0x062319)
+        // 2.54: the way back's own colour (Theme.wayBack), not Today's green. On the filled step the words are white,
+        // by day and by night: the filled ground (Theme.wayBackFill) is dark enough for it in both.
+        let onGreen = Color.white
         let ink = isNow ? onGreen : Theme.text
         let sub = isNow ? onGreen : Theme.text.opacity(0.8)
         return HStack(alignment: .top, spacing: 10) {
             ZStack {
                 switch s.state {
                 case .done:
-                    Circle().fill(Theme.today)
+                    Circle().fill(Theme.wayBackFill)
                     Glyph(name: "icon-check", size: 11).foregroundStyle(Color.white)
                 case .current:
                     Circle().fill(onGreen)
-                    Text("\(s.number)").font(.caption.weight(.bold)).foregroundStyle(Theme.today)
+                    Text("\(s.number)").font(.caption.weight(.bold)).foregroundStyle(Theme.wayBack)
                 case .ahead:
-                    Circle().strokeBorder(Theme.today, lineWidth: 1.5)
-                    Text("\(s.number)").font(.caption.weight(.bold)).foregroundStyle(Theme.today)
+                    Circle().strokeBorder(Theme.wayBack, lineWidth: 1.5)
+                    Text("\(s.number)").font(.caption.weight(.bold)).foregroundStyle(Theme.wayBack)
                 }
             }
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .center, spacing: 6) {
                     /* 2.44.1 (his idea): a small picture of each step beside its number. */
-                    Glyph(name: Self.icon(s.step), size: 18).foregroundStyle(isNow ? onGreen : Theme.today)
+                    Glyph(name: Self.icon(s.step), size: 18).foregroundStyle(isNow ? onGreen : Theme.wayBack)
                         .accessibilityHidden(true)
                     Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(ink)
                     Spacer(minLength: 4)
@@ -117,7 +118,7 @@ struct ReturnLadderCard: View {
         .padding(.horizontal, 10).padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(isNow ? Theme.today : Theme.today.opacity(s.state == .done ? 0.20 : 0.13)))
+            .fill(isNow ? Theme.wayBackFill : Theme.wayBack.opacity(s.state == .done ? 0.20 : 0.13)))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("return-step-\(s.number)")
     }

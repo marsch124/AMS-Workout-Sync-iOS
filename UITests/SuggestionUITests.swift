@@ -57,19 +57,16 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["today-action-0"].waitForExistence(timeout: 2), "Undo left the Changed line")
     }
 
-    /* 2.53 (his pick "One button, one sheet"): the ONE Not well button beside Today's title opens the one sheet;
-       the red face only records. "When to see a doctor" opens the Stop sign page with its fixed heading;
+    /* 2.53 (his pick "One button, one sheet"): the ONE Not well button beside Today's title opens the one sheet
+       (2.54: the faces are gone from Today). "When to see a doctor" opens the Stop sign page with its fixed heading;
        2.49: only its button pauses, "I tapped this by mistake" takes it back. */
     func testStopSignPageOpens() {
         let app = launch(suggest: nil)
-        let face = app.buttons["feel-0"]
-        XCTAssertTrue(face.waitForExistence(timeout: 15), "no Not well face in How do you feel?")
-        XCTAssertTrue(app.buttons["feel-5"].exists, "six faces: Great is the last")
-        XCTAssertFalse(app.buttons["not-well"].exists, "Today has one place for it: no Not well? pill")
-        face.tap()
-        XCTAssertFalse(app.buttons["stop-sign"].waitForExistence(timeout: 2), "the red face only records: no sheet")
         let pill = app.buttons["ill-not-well"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "no Not well button beside the title")
+        XCTAssertTrue(pill.waitForExistence(timeout: 15), "no Not well button beside the title")
+        // 2.54: no faces on Today any more; the one Not well button is the only health control.
+        XCTAssertFalse(app.buttons["feel-0"].exists, "Today still shows the faces")
+        XCTAssertFalse(app.buttons["not-well"].exists, "Today has one place for it: no Not well? pill")
         pill.tap()
         XCTAssertTrue(app.buttons["not-well-rest"].waitForExistence(timeout: 5), "no Rest today on the sheet")
         let stop = app.buttons["stop-sign"]

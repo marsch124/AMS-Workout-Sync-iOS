@@ -172,10 +172,10 @@ struct KeyDrawing253: View {
             }
         case .extraTime:
             Text("+31m").font(.footnote.weight(.semibold)).foregroundStyle(Theme.extraHour)
-        case .feelFaces:
-            HStack(spacing: 2) {
-                ForEach(Feel.allCases) { f in Circle().fill(Theme.feel(f)).frame(width: 8, height: 8) }
-            }
+        case .wayBack:
+            Glyph(name: "icon-progress", size: 14).foregroundStyle(.white)
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(Theme.wayBackFill))
         case .resting:
             Text("Rest").font(.footnote.weight(.bold)).foregroundStyle(Theme.illInk)
                 .padding(.horizontal, 8).padding(.vertical, 3)

@@ -366,23 +366,10 @@ final class WorkoutSyncUITests: XCTestCase {
     func testTheTwoQuestionsTakeOneTapEachAndLoadCounts() {
         let app = launch(canLog: true, garmin: true)
 
-        // The morning question: one tap answers it; since 2.36 the faces stay, small, with the answer chosen.
-        let question = app.staticTexts["feel-question"]
-        XCTAssertTrue(question.waitForExistence(timeout: 15), "Today does not ask how he feels")
-        app.buttons["feel-4"].tap()
-        // Since 2.10 the face is saved at once but the card stays for a few words; Skip closes it.
-        let skip = app.buttons["feel-note-skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: 5), "no Skip on the card after the face")
-        skip.tap()
-        XCTAssertTrue(skip.waitForNonExistence(timeout: 5), "the few words stay open after Skip")
-        // 2.49.5: answered, the card is one folded line; Change opens the small faces again.
-        let folded = app.buttons["feel-folded"]
-        XCTAssertTrue(folded.waitForExistence(timeout: 5), "the answered card does not fold")
-        folded.tap()
-        XCTAssertTrue(question.waitForExistence(timeout: 5), "the faces do not open from the folded line")
-        XCTAssertTrue(app.buttons["feel-4"].isSelected, "the small Good face is not the chosen one")
-        // Unwell is not offered here: this test's plan lives in Dropbox, not in the app (SuggestionUITests covers it).
-        XCTAssertTrue(app.buttons["feel-5"].exists, "the other small faces are not there after the answer")
+        // 2.54 (his pick "Remove the question"): Today does not ask how he feels and shows no answer.
+        XCTAssertTrue(app.buttons["today-session-2026-09-16-run"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["feel-question"].exists, "Today still asks how he feels")
+        XCTAssertFalse(app.buttons["feel-folded"].exists, "Today still shows a feeling row")
 
         // After Done: how hard, one tap, and the question does not come back.
         app.buttons["today-session-2026-09-16-run"].tap()

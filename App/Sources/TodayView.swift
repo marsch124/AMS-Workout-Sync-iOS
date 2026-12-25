@@ -255,15 +255,9 @@ struct TodayView: View {
         @ObservedObject private var weatherModel = TodayWeatherModel.shared
         @AppStorage(WeatherSwitch.key) private var weatherOn = true
         let today: String
-        /* This morning's answer, only when another app gave it (his own stands framed in the card). */
-        var feel: Feel? = nil
-        /* "Magic Morning" when that app gave the answer: then it has a line of its own. */
-        var feelFrom: String? = nil
         /* 2.51: today's first outdoor session: its weather is the strip's first line. */
         var weather: Workout? = nil
         var mapping: Mapping? = nil
-        /* Another app gave today's answer, so the faces are not shown: Unwell stays one tap away, here. */
-        var unwell: (() -> Void)? = nil
         var body: some View {
             // On the iPad and the Mac the numbers may be the iPhone's: then they say so, and when.
             let shown = health.shownMorning(today: today)
@@ -272,7 +266,7 @@ struct TodayView: View {
             let healthLine = !m.isEmpty
             let wantsWeather = weather != nil && weatherOn
             let weatherReady = wantsWeather && weatherModel.snapshot?.day == today
-            if healthLine || garmin.shown != nil || feelFrom != nil || weatherReady {
+            if healthLine || garmin.shown != nil || weatherReady {
                 VStack(alignment: .leading, spacing: 2) {
                 if weatherReady, let weather, let mapping { TodayWeatherLine(workout: weather, mapping: mapping, inStrip: true) }
                 if healthLine {
@@ -296,32 +290,7 @@ struct TodayView: View {
                             .accessibilityIdentifier("morning-from-iphone")
                     }
                 }
-                // An answer given in another app: "Feeling good — from Magic Morning", a line of its own.
-                if let feel, let source = feelFrom {
-                    (name("Feeling ") + value(feel == .ok ? "OK" : feel.word.lowercased()) + name(" — from " + source))
-                        .font(.footnote)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 2)
-                                                .accessibilityElement(children: .ignore)
-                        .accessibilityIdentifier("feel-from-neighbour")
-                        .accessibilityLabel(feel.spoken + " — from " + source)
-                    // Not his answer to change here: the app that wrote it is the one to change it.
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("Answered in " + source + " — change it there.")
-                            .font(.caption).foregroundStyle(Theme.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("feel-from-neighbour-note")
-                        if let unwell {
-                            Button(NotWellWords.door) { unwell() }
-                                .font(.caption)
-                                .buttonStyle(.bordered).controlSize(.mini).tint(Theme.secondary)
-                                .accessibilityIdentifier("feel-unwell-here")
-                        }
-                    }
-                    .padding(.horizontal, 2)
-                }
-                GarminMorningRow(today: today, alone: !weatherReady && !healthLine && (feel == nil || feelFrom == nil))
+                GarminMorningRow(today: today, alone: !weatherReady && !healthLine)
                 // 2.50: "Garmin not read since …" is one of Today's notes now (TodayNotes250).
                 }
                 .task { await health.readMorning() }

@@ -20,8 +20,9 @@ enum WalkGlanceWriter {
         let today = store.today
         let minutes = WalkGlanceMaker.minutesByDay(store.displayed, mapping, extras: store.allExtras,
                                                    from: PlanView.addDays(today, -6), to: today)
-        let neighbours = Neighbours.shared
-        let feelWaits = Diary.shared.feel.answer(on: today) == nil && !neighbours.hasFeel(today: today)
+        // 2.54 (his pick, 25 Dec 2026): Today no longer asks "How do you feel?", so nothing waits for him here
+        // and the tile on Walk Through's Board never lights up for it.
+        let feelWaits = false
         let file = WalkGlanceMaker.make(note: note, minutesByDay: minutes, feelWaits: feelWaits)
         if let last, WalkGlanceMaker.sameContent(last, file) { return }
         guard let data = WalkGlanceMaker.encoded(file) else { return }

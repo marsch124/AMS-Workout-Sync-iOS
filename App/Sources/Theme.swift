@@ -59,21 +59,12 @@ enum Theme {
     /* 2.44: resting after illness, coral (one meaning: resting while ill). Ink for words on the pale card. */
     /*
      * 2.54 (his ask, 25 Dec 2026): the way back from illness has a colour of its own, not Today's green —
-     * "still not full training". Words, lines and the outline take `wayBack`; what is filled and carries
+     * "still not full training". His pick from the picture of 25 Dec: pink, the Body tab's colour.
+     * Words, lines and the outline take `wayBack`; what is filled and carries
      * white (the round mark, the tab's mark) takes `wayBackFill`.
      */
-    static var wayBack: Color {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["AMSWS_BAND"] == "amber" { return Color.dynamic(light: 0xA86400, dark: 0xFFB833) }
-        #endif
-        return body
-    }
-    static var wayBackFill: Color {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["AMSWS_BAND"] == "amber" { return Color.dynamic(light: 0xC27A00, dark: 0xB87400) }
-        #endif
-        return bodyFill
-    }
+    static var wayBack: Color { body }
+    static var wayBackFill: Color { bodyFill }
     static let ill = Color.dynamic(light: 0xC4502A, dark: 0xD85A30)
     static let illInk = Color.dynamic(light: 0x993C1D, dark: 0xF5C4B3)
     static let illSurface = Color.dynamic(light: 0xFAECE7, dark: 0x4A2A24)

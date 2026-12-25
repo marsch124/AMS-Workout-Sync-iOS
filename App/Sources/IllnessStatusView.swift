@@ -408,16 +408,17 @@ struct IllnessStatusArea<Title: View>: View {
         return keeper.notWellChoices
     }
 
-    /* 2.49: "Not well after all" — asks first, then the card says what changed. Pale coral: it is about being ill. */
+    /* 2.49: "Not well after all" — asks first, then the card says what changed. (Pale coral until 2.53.) */
     private func notWellButton(minHeight: CGFloat, small: Bool = false) -> some View {
         Button { notWellPage = .plate } label: {
             /* 2.49.5: a thermometer says "feeling ill" at a glance. 2.53: the words are "Not well" on every day. */
             Label(NotWellWords.door, systemImage: "thermometer.medium")
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.illInk)
+                // 2.54 (his ask, 25 Dec 2026): quiet, in the gear's colour — "I don't want the Not well button to pop".
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.settings)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, small ? 14 : 0)
                 .frame(maxWidth: small ? nil : .infinity, minHeight: minHeight)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ill.opacity(0.14)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.settings.opacity(0.14)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -547,7 +548,7 @@ struct IllnessStatusArea<Title: View>: View {
             }
             Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                    steps(stairs, now: Theme.ill, ahead: Theme.today)
+                    steps(stairs, now: Theme.ill, ahead: Theme.wayBack)
                     HStack {
                         Text(open ? "Hide the steps back" : "Show the steps back")
                             .font(.footnote.weight(.semibold)).foregroundStyle(Theme.illInk)

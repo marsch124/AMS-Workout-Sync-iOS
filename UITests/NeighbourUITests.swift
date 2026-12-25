@@ -21,12 +21,12 @@ final class NeighbourUITests: XCTestCase {
         return app
     }
 
-    func testTheMorningQuestionIsNotAskedAndTheLineSaysWhereTheAnswerCame() {
+    /* 2.54: Today says nothing about the morning answer, also when another app gave it (it still reaches the Coach and Your week). */
+    func testTodaySaysNothingAboutTheMorningAnswer() {
         let app = launch()
-        let line = app.descendants(matching: .any)["feel-from-neighbour"]
-        XCTAssertTrue(line.waitForExistence(timeout: 15))
-        XCTAssertEqual(line.label, "Feeling good — from Magic Morning")
-        XCTAssertFalse(app.staticTexts["feel-question"].exists, "the question was asked although the answer was in the notes")
+        XCTAssertTrue(app.staticTexts["neighbour-done"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertFalse(app.descendants(matching: .any)["feel-from-neighbour"].exists, "Today still shows another app's answer")
+        XCTAssertFalse(app.staticTexts["feel-question"].exists, "Today asks how he feels")
     }
 
     /* 2.16: a finished Workout Companion workout ticks today's strength session by itself — no Log it. */
