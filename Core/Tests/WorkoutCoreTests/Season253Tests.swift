@@ -216,7 +216,7 @@ final class TomorrowWhen253Tests: XCTestCase {
     }
 
     func testWordsAndANewerBuildsValueIsLeftAlone() throws {
-        XCTAssertEqual(TomorrowWhen253.todayLine(.morning, sessions: [(sport: "Run", seconds: 48 * 60)]), "This morning: run 48 min")
+        XCTAssertEqual(TomorrowWhen253.todayLine(.morning, sessions: [(sport: "Run", seconds: 48.0 * 60)]), "This morning: run 48 min")
         XCTAssertEqual(TomorrowWhen253.todayLine(.midday, sessions: [(sport: "Strength", seconds: 1800), (sport: "Run", seconds: 2700)]),
                        "At midday: strength 30 min and run 45 min")
         XCTAssertEqual(TomorrowWhen253.tomorrowLine(.evening, sessions: [(sport: "Swim", seconds: nil)]), "Tomorrow evening: swim")
