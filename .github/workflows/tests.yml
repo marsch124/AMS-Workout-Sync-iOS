@@ -12,7 +12,7 @@ on:
 jobs:
   tests:
     runs-on: macos-15
-    timeout-minutes: 70
+    timeout-minutes: 110
 
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +75,8 @@ jobs:
         # A runner whose simulator never starts used to hang until the job's 30 minutes ran out (25 Nov 2026).
         # 26 Nov 2026: 2.8 has 78 screen tests; with the build they need about 45 minutes on the runner. At 20 the step was
         # stopped while every test so far had passed (30 of 78). No single test hangs: the longest took 54 seconds.
-        timeout-minutes: 55
+        # 25 Dec 2026: 185 screen tests need 55 minutes on a good runner (54:43) and more on a slow one: stopped at 137 passed, 0 failed.
+        timeout-minutes: 95
         run: |
           xcodebuild test \
             -project AMSWorkoutSync.xcodeproj \
