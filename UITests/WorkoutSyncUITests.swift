@@ -327,16 +327,10 @@ final class WorkoutSyncUITests: XCTestCase {
         let gone = expectation(for: NSPredicate(format: "exists == false"),
                                evaluatedWith: app.buttons["today-session-2026-09-16-run"])
         wait(for: [gone], timeout: 10)              // it is no longer today's session
-        // Since 2.51 Tomorrow is one folded line at the foot of Today: it names the sport, and a tap unfolds the card.
-        let line = app.buttons["tomorrow-line"]
-        var down = 0
-        while !(line.exists && line.isHittable) && down < 8 { app.swipeUp(); down += 1 }
-        XCTAssertTrue(line.exists && line.isHittable, "no Tomorrow line on Today after the move")
-        XCTAssertTrue(line.label.contains("Run"), "the Tomorrow line does not name the moved run: \(line.label)")
+        // 2.62: the Tomorrow card at the foot of Today shows its sessions at once.
         let moved = app.buttons["today-session-2026-09-17-run"]
-        if !moved.exists { line.tap() }             // the fold is remembered on the device
-        down = 0
-        while !moved.exists && down < 4 { app.swipeUp(); down += 1 }
+        var down = 0
+        while !moved.exists && down < 8 { app.swipeUp(); down += 1 }
         XCTAssertTrue(moved.waitForExistence(timeout: 10), "the session did not land on tomorrow")
     }
 

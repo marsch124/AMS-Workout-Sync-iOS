@@ -32,6 +32,7 @@ final class TodayRound28UITests: XCTestCase {
         XCTAssertTrue(any(app, "today-daylight").exists, "no daylight column")
         XCTAssertEqual(any(app, "today-rain").label, "Rain likely, hour 15 to 16")
         XCTAssertLessThan(any(app, "today-weather").frame.maxX, any(app, "today-wind").frame.minX, "Air and Wind are not side by side")
+        XCTAssertLessThan(any(app, "today-weather-card").frame.height, 60, "2.62: the weather is one line")
         XCTAssertFalse(any(app, "return-ladder").exists, "2.56: the way back's staircase is gone")
     }
 

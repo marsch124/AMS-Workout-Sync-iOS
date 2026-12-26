@@ -1,9 +1,9 @@
 import XCTest
 
 /*
- * 2.53, lane "record": "Marked from Garmin · Undo" and "How hard was it?" on Today, and the log form
+ * 2.53, lane "record": "Marked from Garmin · Undo" on the workout's page (2.62), "How hard was it?" on Today, and the log form
  * on one page with picks instead of typing. Invented plan and invented samples only
- * (AMSWS_GARMIN_MARKS, AMSWS_EFFORT_ASK, AMSWS_FAKE_GARMIN, AMSWS_PLANNED + AMSWS_LOGFORM).
+ * (AMSWS_EFFORT_ASK, AMSWS_FAKE_GARMIN, AMSWS_PLANNED + AMSWS_LOGFORM).
  */
 final class Record253UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
@@ -20,35 +20,22 @@ final class Record253UITests: XCTestCase {
         return app
     }
 
-    func testOneLineSaysWhatTheWatchMarked() {
-        let app = launch(["AMSWS_GARMIN_MARKS": "1"])
-        let line = app.staticTexts["garmin-marked-0"]
-        XCTAssertTrue(line.waitForExistence(timeout: 20), "no Marked from Garmin line on Today")
-        XCTAssertTrue(line.label.hasPrefix("Marked from Garmin: "), line.label)
-    }
-
-    func testManyMarksAreOneLineWithAListBehindIt() {
-        let app = launch(["AMSWS_GARMIN_MARKS": "9"])
-        let line = app.staticTexts["garmin-marked-all"]
-        XCTAssertTrue(line.waitForExistence(timeout: 20))
-        XCTAssertEqual(line.label, "Marked from Garmin: 9 sessions.")
-        app.buttons["garmin-marked-look"].tap()
-        XCTAssertTrue(app.buttons["garmin-marked-list-done"].waitForExistence(timeout: 5), "the list did not open")
-        app.buttons["garmin-marked-list-done"].tap()
-    }
-
-    func testARealMarkCanBeUndone() {
-        // An invented Garmin activity for each of today's open sessions marks them; each mark has its Undo.
+    /* 2.62: what the watch marked is said on the workout's page, with Undo; Today has no line of its own for it. */
+    func testARealMarkIsUndoneOnTheWorkoutsPage() {
+        // An invented Garmin activity for each of today's open sessions marks them.
         let app = launch(["AMSWS_FAKE_GARMIN": "1", "AMSWS_FAKE_GARMIN_MARK": "1", "AMSWS_TODAY": "2026-09-13"])
-        let one = app.staticTexts["garmin-marked-0"], many = app.staticTexts["garmin-marked-all"]
-        let deadline = Date().addingTimeInterval(25)
-        while !one.exists && !many.exists && Date() < deadline { usleep(300_000) }
-        XCTAssertTrue(one.exists || many.exists, "nothing was marked from the invented activities")
-        if one.exists {
-            XCTAssertTrue(app.buttons["garmin-marked-undo-0"].exists, "a mark without its Undo")
-        } else {
-            XCTAssertTrue(app.buttons["garmin-marked-look"].exists, "many marks without the way to look at them")
-        }
+        let card = app.buttons["today-session-2026-09-13-strength"]
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no strength card today")
+        let marked = expectation(for: NSPredicate(format: "label CONTAINS 'Garmin'"), evaluatedWith: card)
+        wait(for: [marked], timeout: 25)
+        XCTAssertFalse(app.staticTexts["garmin-marked-0"].exists || app.staticTexts["garmin-marked-all"].exists, "the line is back on Today")
+        card.tap()
+        let undo = app.buttons["session-garmin-undo"]
+        for _ in 0..<4 where !(undo.exists && undo.isHittable) { app.swipeUp() }
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "no Undo on the workout's page")
+        undo.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Undo did nothing")
+        XCTAssertTrue(app.buttons["session-log-details"].waitForExistence(timeout: 5), "the session is not open again")
     }
 
     func testTodayAsksHowHardInFiveStepsOrSkip() {

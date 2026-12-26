@@ -89,7 +89,8 @@ struct SinceYesterdayCard: View {
         var input = SinceYesterday.Inputs()
         if let book = store.book, let mapping = store.mapping {
             input.ticks = book.sessions.compactMap { w in
-                guard w.logged, !w.missed, let from = NeighbourRules.tickedFrom(w), let at = book.stamps["log:" + w.key] else { return nil }
+                // 2.62: a session of today says it on its own card.
+                guard w.dayKey != store.today, w.logged, !w.missed, let from = NeighbourRules.tickedFrom(w), let at = book.stamps["log:" + w.key] else { return nil }
                 let seconds = Stats.actualSeconds(w, mapping) ?? Plan.plannedSeconds(w, mapping)
                 return SinceYesterday.Tick(key: w.key, name: TodayActions.name(day: w.dayKey, sport: w.discipline.label),
                                            minutes: seconds.map { Int(($0 / 60).rounded()) }, from: from, at: at)

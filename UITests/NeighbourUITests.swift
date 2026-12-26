@@ -21,10 +21,17 @@ final class NeighbourUITests: XCTestCase {
         return app
     }
 
+    /* 2.62: the card's own pill names the app the mark came from; no line under the card. */
+    private func waitForMark(_ app: XCUIApplication) {
+        let card = app.buttons["today-session-2026-09-13-strength"]
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "no strength card today")
+        wait(for: [expectation(for: NSPredicate(format: "label CONTAINS 'Workout Companion'"), evaluatedWith: card)], timeout: 20)
+    }
+
     /* 2.54: Today says nothing about the morning answer, also when another app gave it (it still reaches the Coach and Your week). */
     func testTodaySaysNothingAboutTheMorningAnswer() {
         let app = launch()
-        XCTAssertTrue(app.staticTexts["neighbour-done"].firstMatch.waitForExistence(timeout: 15))
+        waitForMark(app)
         XCTAssertFalse(app.descendants(matching: .any)["feel-from-neighbour"].exists, "Today still shows another app's answer")
         XCTAssertFalse(app.staticTexts["feel-question"].exists, "Today asks how he feels")
     }
@@ -32,9 +39,8 @@ final class NeighbourUITests: XCTestCase {
     /* 2.16: a finished Workout Companion workout ticks today's strength session by itself — no Log it. */
     func testStrengthDoneInWorkoutCompanionTicksItself() {
         let app = launch()
-        let done = app.staticTexts["neighbour-done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 15), "no line on today's strength card")
-        XCTAssertEqual(done.label, "Marked from Workout Companion")
+        waitForMark(app)
+        XCTAssertFalse(app.staticTexts["neighbour-done"].exists, "2.62: Today says it twice")
         XCTAssertFalse(app.buttons["neighbour-log"].exists, "Log it is offered although the session ticked itself")
 
         let strength = app.buttons["today-session-2026-09-13-strength"]

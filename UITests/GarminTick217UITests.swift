@@ -26,9 +26,12 @@ final class GarminTick217UITests: XCTestCase {
 
     func testAGarminStrengthActivityTicksTodaysStrength() {
         let app = launch()
-        let line = app.staticTexts["neighbour-done"].firstMatch
-        XCTAssertTrue(line.waitForExistence(timeout: 20), "no line on today's strength card")
-        XCTAssertEqual(line.label, "Marked from Garmin")
+        // 2.62: the card's own pill says where the mark came from; no second line under it.
+        let card = app.buttons["today-session-2026-09-13-strength"]
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no strength card today")
+        let marked = expectation(for: NSPredicate(format: "label CONTAINS 'Garmin'"), evaluatedWith: card)
+        wait(for: [marked], timeout: 20)
+        XCTAssertFalse(app.staticTexts["neighbour-done"].exists, "the same thing is said twice")
         XCTAssertFalse(app.buttons["neighbour-log"].exists)
     }
 

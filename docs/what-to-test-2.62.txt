@@ -1,0 +1,6 @@
+2.62: your findings on Today.
+
+1. HRV, Pulse and Battery stand in the top row, beside Today. A tap still opens the morning numbers.
+2. Weather is one line: icon and figure side by side, no words. The (i) at the top says what the four icons are.
+3. "Marked from Garmin" is gone from Today. Open the workout: Undo is there, until the end of the day.
+4. Tomorrow is a new card: each workout shows at once with its time and zone. Tap one to open it. When? is under it.

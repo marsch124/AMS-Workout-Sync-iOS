@@ -150,6 +150,7 @@
 		6951774C8A2ED04539AE4CAC /* plan.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 727F13AC6FACE0F75894E10A /* plan.xlsx */; };
 		69A73EA86C0D305CA6B13922 /* KeysUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF5556F94335C0EF4AA3EF2 /* KeysUITests.swift */; };
 		6B030A4A4F0DA9F15B94423B /* LogExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF131A1DDD962D0D72A5038 /* LogExtras.swift */; };
+		6B1099C1276320D4E3783404 /* TomorrowCard262.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5621591EF364E3F416FF9E8 /* TomorrowCard262.swift */; };
 		6B268DB1BF0B122D0F776B24 /* ConnectionsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6729FED8BCF92C80094274 /* ConnectionsPage.swift */; };
 		6D2A31B2638080C9D69FBFE6 /* ClaudeSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 698543645804785D12272ACB /* ClaudeSettingsView.swift */; };
 		6D2D8136CF05C0724679989D /* GarminStrengthTick.swift in Sources */ = {isa = PBXBuildFile; fileRef = 027895096FE128DA39ABE57A /* GarminStrengthTick.swift */; };
@@ -638,6 +639,7 @@
 		E3FFCF1DC05E464FB2ED3970 /* GarminSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminSettingsView.swift; sourceTree = "<group>"; };
 		E4673C7D692452D69755906B /* RaceGearUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceGearUITests.swift; sourceTree = "<group>"; };
 		E538584C50859DE2E1568D9E /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
+		E5621591EF364E3F416FF9E8 /* TomorrowCard262.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TomorrowCard262.swift; sourceTree = "<group>"; };
 		E614B6132D6E5A5C235A1434 /* CoachSwimCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachSwimCheck.swift; sourceTree = "<group>"; };
 		E7A03855A2195F5FD77B7F7C /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
 		E88E3B5CD5E5F62C5458235B /* SessionSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionSearch.swift; sourceTree = "<group>"; };
@@ -1048,6 +1050,7 @@
 				FD80208B1FE18E2D0BA25612 /* TodayNote.swift */,
 				5419017E5E37523852FF0B4F /* TodayView.swift */,
 				6E9EECF821F9A0C789D085EC /* TodayWeather.swift */,
+				E5621591EF364E3F416FF9E8 /* TomorrowCard262.swift */,
 				CA29F44480781749BEF51107 /* TomorrowWhen253.swift */,
 				C4FB3C1994AAF846DA01D9FA /* Train249Views.swift */,
 				4ACD6E6525EB6220C8644394 /* TrainingCalendar.swift */,
@@ -1423,6 +1426,7 @@
 				24B17177DC92C39F31BBDEEF /* TodayNote.swift in Sources */,
 				AE4B787B0C3121743BEC221B /* TodayView.swift in Sources */,
 				7CBCB311CBA44A94E4435586 /* TodayWeather.swift in Sources */,
+				6B1099C1276320D4E3783404 /* TomorrowCard262.swift in Sources */,
 				93FB70CF362ADB3F4DD6035C /* TomorrowWhen253.swift in Sources */,
 				E6DCD5C0F0C8AB64D61FEA8F /* Train249Views.swift in Sources */,
 				9B5D2417943ED124065919BD /* TrainingCalendar.swift in Sources */,
@@ -1562,7 +1566,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 152;
+				CURRENT_PROJECT_VERSION = 153;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1576,7 +1580,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.61;
+				MARKETING_VERSION = 2.62;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1622,7 +1626,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 152;
+				CURRENT_PROJECT_VERSION = 153;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1642,7 +1646,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.61;
+				MARKETING_VERSION = 2.62;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

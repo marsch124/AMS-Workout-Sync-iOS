@@ -87,6 +87,12 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.62 (153)", date: "26 December 2026", headline: "Today: numbers on top, a new Tomorrow", items: [
+            "Today \u{B7} Morning numbers: Moved (your ask). Before: HRV, Pulse and Battery had a card of their own under the title. Now: they stand in the top row, between Today and the (i). A tap still opens the morning numbers. A small line under the row comes only when the numbers are old or your normal is not known yet. With large text they keep their card.",
+            "Today \u{B7} Weather: Smaller (your ask). Before: icon, figure and a word under each other, three lines high. Now: one line, each icon with its figure beside it. The words Air, Wind, Rain and Sunset are gone, and so is Feels. The (i) at the top says what the icons are.",
+            "Today \u{B7} Marked from Garmin: Moved (your ask). Before: a line on Today with the same figures as the workout card, and Undo. Now: Undo is on the workout\u{2019}s page, until the end of the day it was marked; after that it is under More, Not done after all. The small grey line under a strength or mobility card is gone too: the green pill on the card already says where the mark came from. Since yesterday no longer repeats today\u{2019}s workouts.",
+            "Today \u{B7} Tomorrow: New look (your ask). Before: one line that unfolded into large cards. Now: a card that shows each workout at once, with its sport, title, time and zone. Tap one to open it. When? Morning, Midday or Evening stands under them.",
+        ]),
         Release(version: "2.61 (152)", date: "26 December 2026", headline: "Your eight picks: results first, buttons in reach", items: [
             "Workout page \u{B7} Mark done, Log details, Missed: Moved (your pick). Before: under the plan's text, so on a long workout you had to scroll. Now: they stay at the foot of the screen. Change and More stay under the text.",
             "Workout page \u{B7} Missed: One tap (your pick). Before: a question with a box for the reason, and no way back but logging it. Now: marked at once, and the line on the page has Undo until midnight. Undo makes the workout to do again on all your devices. A note from before stays.",

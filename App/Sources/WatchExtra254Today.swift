@@ -2,7 +2,7 @@ import SwiftUI
 import WorkoutCore
 
 /*
- * 2.54 "Offer it on Today" (his pick, 25 Dec 2026), right under "Marked from Garmin":
+ * 2.54 "Offer it on Today" (his pick, 25 Dec 2026):
  *
  *   "Your watch recorded a ride, 45m. It is not in your plan."   [Count it as an extra]  [Not this one]
  *

@@ -179,12 +179,12 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
  * 2.60 (his list, 26 Dec 2026: "now it looks like AI slop"): the weather of today's outdoor session as a
  * card built like the morning numbers — Air, Wind, Rain and Sunset in equal columns, aligned left, each
  * with its own coloured icon. Before: one grey line of words. Nothing at all when there is nothing to say.
+ * 2.62 (his ask): one line, icon and figure side by side, the words gone; VoiceOver still says them and the (i) lists the icons.
  * The air's thermometer has a sun; the plain thermometer belongs to Not well.
  */
 struct TodayWeatherCard: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var model = TodayWeatherModel.shared
-    @Environment(\.dynamicTypeSize) private var typeSize
     let workout: Workout
     let mapping: Mapping
 
@@ -193,28 +193,22 @@ struct TodayWeatherCard: View {
         let icon: String
         let colour: Color
         let figure: String
-        let name: String
         let spoken: String
     }
 
     var body: some View {
         let items = self.items()
         if !items.isEmpty {
-            // Four beside each other; at the largest text sizes two by two.
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .topLeading), count: typeSize.isAccessibilitySize ? 2 : 4)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-                ForEach(items) { i in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Image(systemName: i.icon).font(.title3.weight(.medium)).foregroundStyle(i.colour)
-                            .frame(height: 26, alignment: .leading)
-                        Text(i.figure).font(.title3.weight(.bold)).foregroundStyle(Theme.text)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(i.name).font(.subheadline).foregroundStyle(Theme.secondary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+            // 2.62 (his ask): icon and figure on one line, no words under them. Where one line is too narrow, two by two.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { n, i in
+                        if n > 0 { Spacer(minLength: 10) }
+                        cell(i).fixedSize()
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(i.spoken)
-                    .accessibilityIdentifier(i.id)
+                }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .leading), count: 2), alignment: .leading, spacing: 8) {
+                    ForEach(items) { cell($0) }
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
@@ -223,6 +217,17 @@ struct TodayWeatherCard: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("today-weather-card")
         }
+    }
+
+    private func cell(_ i: Item) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: i.icon).font(.title3.weight(.medium)).foregroundStyle(i.colour)
+            Text(i.figure).font(.headline).foregroundStyle(Theme.text)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(i.spoken)
+        .accessibilityIdentifier(i.id)
     }
 
     private func items() -> [Item] {
@@ -244,11 +249,10 @@ struct TodayWeatherCard: View {
         var out: [Item] = []
         if let f = WeatherLine.facts(s.hours, from: from, to: to) {
             out.append(Item(id: "today-weather", icon: "thermometer.sun", colour: Self.air, figure: "\(f.temp)\u{00B0}",
-                            name: f.feels.map { "Feels \($0)\u{00B0}" } ?? "Air",
                             spoken: "\(f.temp) degrees" + (f.feels.map { ", feels like \($0)" } ?? "")))
-            out.append(Item(id: "today-wind", icon: "wind", colour: Self.wind, figure: "\(f.wind)\u{00A0}m/s", name: "Wind",
+            out.append(Item(id: "today-wind", icon: "wind", colour: Self.wind, figure: "\(f.wind)\u{00A0}m/s",
                             spoken: "Wind \(f.wind) metres per second, \(WeatherLine.windWord(f.windExact))"))
-            out.append(Item(id: "today-rain", icon: "drop", colour: Self.rain, figure: f.rain.map { $0.contains("\u{2013}") ? $0 + "\u{00A0}h" : $0 + ":00" } ?? "Dry", name: "Rain",
+            out.append(Item(id: "today-rain", icon: "drop", colour: Self.rain, figure: f.rain.map { $0.contains("\u{2013}") ? $0 + "\u{00A0}h" : $0 + ":00" } ?? "Dry",
                             spoken: f.rain.map { "Rain likely, hour " + $0.replacingOccurrences(of: "\u{2013}", with: " to ") } ?? "Dry"))
         }
         if let sun {
@@ -259,14 +263,17 @@ struct TodayWeatherCard: View {
             #endif
             if now < sun.sunrise {
                 let t = clock.string(from: sun.sunrise)
-                out.append(Item(id: "today-daylight", icon: "sunrise", colour: Self.sun, figure: t, name: "Sunrise", spoken: "Light from \(t)"))
+                out.append(Item(id: "today-daylight", icon: "sunrise", colour: Self.sun, figure: t, spoken: "Light from \(t)"))
             } else if now < sun.sunset {
                 let t = clock.string(from: sun.sunset)
-                out.append(Item(id: "today-daylight", icon: "sunset", colour: Self.sun, figure: t, name: "Sunset", spoken: "Light until \(t)"))
+                out.append(Item(id: "today-daylight", icon: "sunset", colour: Self.sun, figure: t, spoken: "Light until \(t)"))
             }
         }
         return out
     }
+
+    /* The four icons in their order, for the Key. */
+    static let signs: [(String, Color)] = [("thermometer.sun", air), ("wind", wind), ("drop", rain), ("sunset", sun)]
 
     private static let air = Color.dynamic(light: 0xB8520A, dark: 0xFF9D57)
     private static let wind = Color.dynamic(light: 0x6A3FD0, dark: 0xB79BFF)

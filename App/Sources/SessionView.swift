@@ -84,7 +84,7 @@ struct SessionView: View {
                     // 2.50 (T14): the watch's line in minutes and zones ("Pulse: 32 of 45 min in zone 2"), never "hard".
                     if w.state == .done { SessionPulseLine(workout: w, mapping: mapping) }
                     // Strength done in Workouts: one line, and one button that logs it.
-                    if let s = neighbours.strength(for: w, among: store.view?.forDay(w.dayKey) ?? []) {
+                    if !GarminMarkLine262.shows(w, store: store), let s = neighbours.strength(for: w, among: store.view?.forDay(w.dayKey) ?? []) {
                         NeighbourDoneLine(workout: w, state: s)
                     }
                     if w.discipline.id == "strength" {
@@ -176,6 +176,7 @@ struct SessionView: View {
 
                     // 2.49: what he did to this session today, and its Undo (the same line as on Today).
                     SessionActionLine(key: key).id("session-action")
+                    GarminMarkLine262(workout: w)   // 2.62: was on Today
 
                     // "How hard was it?" — where the Done button was, until it
                     // is answered. One tap writes the plan's own Effort column;

@@ -14,6 +14,7 @@ final class GarminMorningUITests: XCTestCase {
         app.launchEnvironment["AMSWS_FILE"] = plan.path
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_HOME"] = "app"
         for (k, v) in extra { app.launchEnvironment[k] = v }
         app.launch()
         return app
@@ -32,6 +33,7 @@ final class GarminMorningUITests: XCTestCase {
         // 2.51: this morning's numbers need no dot and no "read 07:12" line; only older numbers get one.
         XCTAssertFalse(any(app, "morning-dot").exists, "a dot line on this morning's numbers")
 
+        let key = app.buttons["key-open-today"]
         line.tap()
         XCTAssertTrue(any(app, "morning-plate").waitForExistence(timeout: 5), "the plate did not open")
         for name in ["hrv", "sleep", "resting", "bodybattery", "stress"] {
@@ -39,6 +41,9 @@ final class GarminMorningUITests: XCTestCase {
         }
         app.buttons["morning-plate-done"].tap()
         XCTAssertTrue(line.waitForExistence(timeout: 5))
+        // 2.62: the numbers stand in the title row, left of the (i).
+        XCTAssertLessThan(abs(line.frame.midY - key.frame.midY), 20, "the morning numbers are not in the title row")
+        XCTAssertLessThan(line.frame.maxX, key.frame.minX, "the morning numbers run under the (i)")
     }
 
     /* Without a key nothing new shows on Today. */

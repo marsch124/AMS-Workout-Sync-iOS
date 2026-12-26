@@ -69,6 +69,9 @@ final class Season253UITests: XCTestCase {
         let any = app.descendants(matching: .any)
         let morning = app.buttons["tomorrow-when-morning"]
         XCTAssertTrue(morning.waitForExistence(timeout: 20), "the Tomorrow line does not ask When")
+        // Clear of the bottom bar, or the tap lands on a tab.
+        let bar = app.buttons["tab-today"]
+        for _ in 0..<12 where !(morning.isHittable && morning.frame.maxY <= bar.frame.minY) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(app.buttons["tomorrow-when-midday"].exists && app.buttons["tomorrow-when-evening"].exists)
         morning.tap()
         XCTAssertTrue(morning.isSelected, "the answer is not shown on its button")

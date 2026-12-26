@@ -33,7 +33,7 @@ enum TomorrowWhenStore253 {
     }
 }
 
-/* Inside the Tomorrow line's pale blue card. One hook line in TomorrowLine251 draws it. */
+/* At the foot of the Tomorrow card (TomorrowCard262). */
 struct TomorrowWhenRow253: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var shelf = ShelfStore.shared

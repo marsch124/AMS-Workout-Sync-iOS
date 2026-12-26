@@ -26,7 +26,11 @@ final class Today250UITests: XCTestCase {
     }
 
     private func reveal(_ e: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<6 where !(e.exists && e.isHittable) { app.swipeUp() }
+        // Clear of the bottom bar too: half behind it an element still counts as hittable, and the tap lands on a tab
+        // (GitHub's run of 2.60: "2 more notes" at 779–805, the bar from 790).
+        let bar = app.buttons["tab-today"]
+        func clear() -> Bool { e.exists && e.isHittable && (!bar.exists || e.frame.maxY <= bar.frame.minY) }
+        for _ in 0..<12 where !clear() { app.swipeUp(velocity: .slow) }
     }
 
     /* The session card stands above the week card; its facts are on the top line, and Mark done is on its page only (2.60). */
@@ -65,21 +69,15 @@ final class Today250UITests: XCTestCase {
         XCTAssertGreaterThan(notWell.frame.minY, week.frame.maxY, "Not well is not under the week card")
     }
 
-    /* 2.51: Tomorrow is one line at the foot; a tap unfolds its session card, a second tap folds it. */
-    func testTomorrowIsOneLineThatUnfolds() {
+    /* 2.62: Tomorrow shows its session at once, nothing to unfold; a tap on the row opens it. */
+    func testTomorrowShowsItsSessionAndATapOpensIt() {
         let app = launch(["AMSWS_TODAY": "2026-09-15", "AMSWS_NOTES": "1"])
-        let line = app.buttons["tomorrow-line"]
-        reveal(line, in: app)
-        XCTAssertTrue(line.waitForExistence(timeout: 15), "no Tomorrow line")
-        XCTAssertTrue(line.label.contains("Run"), "the Tomorrow line does not name the sport: \(line.label)")
-        let card = app.buttons["today-session-2026-09-16-run"]
-        if card.exists { line.tap() }              // the fold is remembered: start folded
-        XCTAssertFalse(card.exists, "tomorrow's card shows while folded")
-        line.tap()
-        reveal(card, in: app)
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "tomorrow's card did not unfold")
-        line.tap()
-        XCTAssertFalse(card.waitForExistence(timeout: 2), "tomorrow's card did not fold again")
+        let row = app.buttons["today-session-2026-09-16-run"]
+        reveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 15), "tomorrow's run is not on Today")
+        XCTAssertTrue(any(app, "tomorrow-line").exists, "no Tomorrow heading")
+        row.tap()
+        XCTAssertTrue(any(app, "session-title").waitForExistence(timeout: 5), "the row did not open the session")
     }
 
     /* One week card: one line, no per cent; the sports unfold behind "Show sports" and fold again. */

@@ -19,6 +19,7 @@ struct TodayView: View {
     @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped or arriving shows on its card at once
     @ObservedObject private var neighbours = Neighbours.shared
     @ObservedObject private var keeper = SuggestionKeeper.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -68,7 +69,8 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 14) {
             // The title row; under it the morning numbers and the coral card while he is sick (Sick256Views).
             // 2.56 (his pick): the morning numbers stand right under the title, above everything else.
-            SickTitleRow { header(view, today) } under: { MorningCard256(today: today) }
+            // 2.62 (his ask): in the title row itself; under it only what has to be said about them.
+            SickTitleRow { header(view, today) } under: { MorningCard256(today: today, part: morningInTitle ? .lines : .card) }
             PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
             // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
             if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
@@ -111,7 +113,8 @@ struct TodayView: View {
                         }
                     }
                     .takesPhotos(for: w)   // 2.58
-                    if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
+                    // 2.62: only the offer to log it; once marked, the card's own pill says where from.
+                    if let s = neighbours.strength(for: w, among: sessions), s != .logged { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
                 }
             }
 
@@ -138,7 +141,7 @@ struct TodayView: View {
             // 2.60 (his list): "Changed your plan … Undo" stands on the page of the session it changed; here only
             // when there is no such page (every session it touched is gone or a rest day).
             TodayActionsArea()
-            Record253TodayArea()   // 2.53: "Marked from Garmin · Undo", then "How hard was it?" once
+            Record253TodayArea()   // 2.53: "How hard was it?" once (2.62: "Marked from Garmin · Undo" is on the workout's page)
             WatchExtra254TodayArea()   // 2.54: a watch workout that is not in the plan, offered as an extra workout
             WeekRecapCard253()   // 2.53 (E3, lane season): "Your week", Sunday 17:00 to Monday night
 
@@ -178,8 +181,7 @@ struct TodayView: View {
             // week — and on its own pale blue ground, so the eye knows at once
             // that everything below the line is no longer today.
             if !tomorrow.isEmpty {
-                // 2.51: Tomorrow is one line on its pale blue ground; a tap unfolds the cards in place.
-                TomorrowLine251(tomorrow: tomorrow, mapping: view.mapping).padding(.top, 14)
+                TomorrowCard262(tomorrow: tomorrow, mapping: view.mapping).padding(.top, 14)
             }
             // 2.60 (his list): Not well is the last thing on the page (before, beside the title).
             // Its answer (the sick card, or Welcome back) stands at the top: after Save the page goes up to it.
@@ -244,10 +246,14 @@ struct TodayView: View {
     }
 
     /* No date here: it is always today, and he would rather have the room (v1.0 (18)). */
+    private var morningInTitle: Bool { MorningCard256.fitsTheTitleRow(typeSize, planLivesHere: store.planLivesHere) }
+
     private func header(_ view: PlanView, _ today: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: morningInTitle ? .center : .firstTextBaseline) {
             Text("Today").font(.title3.weight(.bold)).foregroundStyle(Theme.today)   // 2.53 (E1, lane season): always "Today"; the phase is the line under it
-            Spacer()
+                .fixedSize()
+            if morningInTitle { MorningCard256(today: today, part: .row).padding(.leading, 10) }
+            Spacer(minLength: 4)
             if store.canLog && !store.planLivesHere { PlanChip(name: store.fileName, syncing: store.syncing, waiting: store.queue.count) }
             else if !store.planLivesHere && !Device.isPhone {
                 // An iPad or Mac does not log into the workbook; it takes the plan from iCloud by itself.
@@ -680,80 +686,5 @@ struct DoneMarkView: View {
         .padding(1.2)
         .background(Circle().fill(Theme.surface))
         .accessibilityHidden(true)
-    }
-}
-
-/*
- * 2.51: Tomorrow in one line — "Tomorrow  Strength 30m · Run 45m" (or the rest day's name),
- * folded by default and remembered on this device; a tap shows the cards as before.
- */
-struct TomorrowLine251: View {
-    let tomorrow: [Workout]
-    let mapping: Mapping
-    @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped here shows at once
-    @ObservedObject private var keeper = SuggestionKeeper.shared
-    @AppStorage("today251.tomorrowOpen") private var open = false
-
-    private var forcedOpen: Bool {
-        #if DEBUG
-        return ProcessInfo.processInfo.environment["AMSWS_TOMORROW_OPEN"] != nil
-        #else
-        return false
-        #endif
-    }
-
-    var body: some View {
-        let shown = open || forcedOpen
-        let training = tomorrow.filter { $0.discipline.id != "rest" }
-        let sickTomorrow = tomorrow.first.map { keeper.sickDaysAhead.contains($0.dayKey) } ?? false
-        VStack(alignment: .leading, spacing: 12) {
-            Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("Tomorrow").font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-                    // 2.56: tomorrow is a sick day he has set: the line says so (the cards under it are grey, "Sick").
-                    Text(sickTomorrow ? Sick256.tomorrowWords
-                         : TomorrowWords251.summary(training.map { (sport: $0.discipline.label, seconds: Plan.plannedSeconds($0, mapping)) },
-                                                    restTitle: (tomorrow.first?.title ?? "").bikeWords))
-                        .font(.subheadline).foregroundStyle(Theme.secondary)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    Spacer(minLength: 4)
-                    Image(systemName: shown ? "chevron.up" : "chevron.down")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.today)
-                        .accessibilityHidden(true)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("tomorrow-line")
-            .accessibilityHint(shown ? "Hides tomorrow's sessions" : "Shows tomorrow's sessions")
-            if !sickTomorrow { TomorrowWhenRow253(tomorrow: tomorrow, mapping: mapping) }   // 2.53 (E4, lane season): "When? Morning · Midday · Evening"
-            if shown {
-                if training.isEmpty {
-                    RestCard(text: tomorrow[0].title)
-                } else {
-                    ForEach(training) { w in
-                        let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                        ZStack(alignment: .bottomTrailing) {
-                            NavigationLink(value: w.key) {
-                                SessionCard(workout: w, mapping: mapping,
-                                            cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
-                                            cornerHeight: shots.isEmpty ? 0 : MicroThumb.side)
-                            }
-                            .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
-                            .buttonStyle(.plain)
-                            if !shots.isEmpty {
-                                HStack(spacing: 6) { ForEach(shots) { MicroThumb(id: $0.id) } }
-                                    .padding(14)
-                                    .allowsHitTesting(false)
-                            }
-                        }
-                        .takesPhotos(for: w)   // 2.58
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tomorrow))
     }
 }
