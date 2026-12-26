@@ -257,6 +257,8 @@ final class Store: ObservableObject {
 
     init() {
         open()
+        SaveTrouble264.shared.logAgain = { [weak self] in self?.saveAgain() }
+        SaveTrouble264.shared.keepTrying()
         // iCloud is looked for once the plan here is open; never before, never instead.
         Diary.shared.onChange = { [weak self] in self?.cloud.localChanged() }
         ShelfStore.shared.onChange = { [weak self] in self?.cloud.localChanged() }
@@ -316,14 +318,17 @@ final class Store: ObservableObject {
             home = .app
             let raw = readPlanFile()
             // 2.64: a plan that is there but cannot be READ just now is not a broken plan: nothing is moved, nothing is written.
-            if raw == nil, FileManager.default.fileExists(atPath: bookURL.path) {
+            // Still not after 20 seconds with the device unlocked: then the safety copy below, as for a broken file.
+            let since = unreadSince ?? Date()
+            let given = Date().timeIntervalSince(since) > 20 && UIApplication.shared.isProtectedDataAvailable
+            if raw == nil, !given, FileManager.default.fileExists(atPath: bookURL.path) {
+                unreadSince = since
                 let why = HereWords253.here("Your plan could not be read on this phone just now. Nothing was changed. Close the app and open it again.")
                 lastProblem = why
                 phase = .failed(why)
-                planUnread = true
                 return
             }
-            if planUnread { planUnread = false; lastProblem = nil }
+            if unreadSince != nil { unreadSince = nil; lastProblem = nil }
             if var saved = raw.flatMap({ try? PlanBook.decoded($0) }) {
                 // A plan written by 2.1 (format 1) is copied aside untouched, once, before anything saves over it.
                 let untouched = raw.map { (CloudFiles.formatNumber($0) ?? 1) < 2 } ?? false
@@ -358,7 +363,7 @@ final class Store: ObservableObject {
         }
     }
 
-    private var planUnread = false
+    private var unreadSince: Date?
 
     /* The plan file's bytes; a passing read error gets two more tries. Nil: not there, or not readable now. */
     private func readPlanFile() -> Data? {
@@ -415,7 +420,7 @@ final class Store: ObservableObject {
         // The plan lives here: there is nothing elsewhere to read. Coming to
         // the front is a good moment to send a copy that is still owed.
         if home == .app {
-            if planUnread, book == nil { open() }   // 2.64: it could not be read at the start: once more now
+            if unreadSince != nil, book == nil { open() }   // 2.64: it could not be read at the start: once more now
             copyToDropboxNow()
             return
         }
@@ -651,7 +656,9 @@ final class Store: ObservableObject {
         // A session moved twice is one move from where the plan first put it.
         let from = existing?.from ?? workout.dayKey
         // 2.49: back on the day the plan first put it (an Undo of a move): it is not a moved session any more.
-        moves[workout.key] = from == dayKey ? nil : MoveRecord(from: from, to: dayKey, disciplineId: workout.discipline.id, at: at)
+        // 2.64: with the plan in the app the record stays as "moved to its own day" (counted nowhere), so iCloud's older one cannot come back.
+        moves[workout.key] = from == dayKey && (home != .app || existing == nil) ? nil
+            : MoveRecord(from: from, to: dayKey, disciplineId: workout.discipline.id, at: existing.map { max(at, $0.at.addingTimeInterval(0.001)) } ?? at)
         if moves.count > 600 {
             for key in moves.sorted { $0.value.at < $1.value.at }.prefix(moves.count - 600).map(\.key) { moves[key] = nil }
         }

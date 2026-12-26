@@ -65,7 +65,7 @@ public struct GearStats: Equatable, Sendable {
     public func lifeLine(_ kind: GearKind) -> String {
         let months = Int((Double(daysInUse) / 30.44).rounded())
         let span = daysInUse < 45 ? "\(max(1, Int((Double(daysInUse) / 7).rounded()))) weeks" : months == 1 ? "1 month" : "\(months) months"
-        var parts = ["\(Int(totalKm.rounded())) km"]
+        var parts = ["\(SafeNumbers264.whole(totalKm)) km"]
         if kind.sport != nil { parts.append(kind.sessionsWord(sessions)) }
         if daysInUse > 0 { parts.append(span) }
         if let c = costPerKm { parts.append(String(format: "%.2f kr per km", c)) }

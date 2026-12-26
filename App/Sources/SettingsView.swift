@@ -753,8 +753,8 @@ struct CalendarSettings: View {
                 if m != cal.startMinutes { cal.startMinutes = m; store.calendarChanged() }
             }
             Text(cal.allDay
-                 ? "Every session from today to the end of the plan, as an all-day event on its day — the heading carries the sport and its length. The Training calendar is the app’s own: from today onwards it holds the plan and nothing else, and Take them out removes the calendar."
-                 : HereWords253.here("Every session from today to the end of the plan, each as long as it is planned, one after the other on a day with two; a rest day is an all-day event. Six in the morning stays six in the morning wherever the phone is. The Training calendar is the app’s own: from today onwards it holds the plan and nothing else, and Take them out removes the calendar."))
+                 ? "Every session from today to the end of the plan, as an all-day event on its day — the heading carries the sport and its length. The app only touches its own events in the Training calendar, known by headings like Run 45; other events of yours stay. Take them out removes the calendar, or only the app’s events when there are others in it."
+                 : HereWords253.here("Every session from today to the end of the plan, each as long as it is planned, one after the other on a day with two; a rest day is an all-day event. Six in the morning stays six in the morning wherever the phone is. The app only touches its own events in the Training calendar, known by headings like Run 45; other events of yours stay. Take them out removes the calendar, or only the app’s events when there are others in it."))
                 .font(.caption).foregroundStyle(Theme.secondary)
         } else if cal.status == .denied {
             SettingsRow(title: "Not allowed",

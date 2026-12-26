@@ -302,15 +302,27 @@ actor GarminClient {
     }
 
     /* One session's route, pulse and laps: the recorded file, and where it holds no laps Garmin's own split list. */
-    func recording(activityId: Int) async throws -> GarminRecording {
-        var rec = GarminRecording()
-        // 2.64: a download that failed is a failure: kept as "no map", the page never got its map later.
-        if let file = try await getData("/download-service/files/activity/\(activityId)") {
-            rec = GarminFit.recording(fromDownload: file)
+    func recording(activityId: Int) async throws -> GarminRecording { try await wholeRecording(activityId: activityId).recording }
+
+    /*
+     * 2.64: `whole` is false when the file did not come: the laps still show, but nothing is kept on the device as
+     * "no map" for good. No connection, a refused key and a page he left still end the read.
+     */
+    func wholeRecording(activityId: Int) async throws -> (recording: GarminRecording, whole: Bool) {
+        var rec = GarminRecording(), whole = true
+        do {
+            if let file = try await getData("/download-service/files/activity/\(activityId)") {
+                rec = GarminFit.recording(fromDownload: file)
+            }
+        } catch let f as GarminFailure {
+            switch f {
+            case .offline, .noKey: throw f
+            default: whole = false
+            }
         }
         if rec.laps.isEmpty, let detail = try await tolerant("/activity-service/activity/\(activityId)") {
             rec.laps = GarminActivity.laps(detail: detail)
         }
-        return rec
+        return (rec, whole)
     }
 }

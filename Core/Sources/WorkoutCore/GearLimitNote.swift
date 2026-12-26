@@ -42,7 +42,7 @@ public enum GearLimitNote {
         case .bike: what = "Time to look the bike over."
         case .other: what = "Time to look at it again."
         }
-        return "Now at \(Int(km.rounded())) km. " + what
+        return "Now at \(SafeNumbers264.whole(km)) km. " + what
     }
 }
 

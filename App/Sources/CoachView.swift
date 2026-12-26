@@ -115,7 +115,14 @@ final class CoachModel: ObservableObject {
         onChange?()
     }
 
-    func saveAgain() { SaveTrouble264.shared.report("your Coach chat", saved: Self.write(doc)) }
+    func saveAgain() {
+        // 2.64: it reads now (the device was locked at the start): what was said since joins it.
+        if Self.unread, let held = (try? Data(contentsOf: Self.fileURL)).flatMap({ try? CoachDoc.decoded($0) }) {
+            Self.unread = false
+            doc = CoachDoc.merged(doc, held)
+        }
+        SaveTrouble264.shared.report("your Coach chat", saved: Self.write(doc))
+    }
 
     private func put(_ m: CoachMessage) {
         doc.put(m)
@@ -126,7 +133,7 @@ final class CoachModel: ObservableObject {
     func takeFromCloud(_ joined: CoachDoc) {
         guard !inMemory else { return }
         doc = joined
-        Self.write(doc)
+        saveAgain()
     }
 
     // MARK: opening

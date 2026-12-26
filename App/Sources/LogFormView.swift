@@ -442,7 +442,7 @@ struct LogFormView: View {
 
     static func garminLine(_ a: GarminActivitySummary, sport: String) -> String {
         var parts = [WeekPace.duration(a.seconds)]
-        if let m = a.metres, m > 0 { parts.append(sport == "swim" ? "\(Int(m.rounded())) m" : jsNumberString((m / 100).rounded() / 10) + " km") }
+        if let m = a.metres, m > 0 { parts.append(sport == "swim" ? "\(SafeNumbers264.whole(m)) m" : jsNumberString((m / 100).rounded() / 10) + " km") }
         if let hr = a.avgHr, hr > 0 { parts.append("pulse \(Int(hr.rounded()))") }
         return "Filled in from your watch: " + parts.joined(separator: " \u{00B7} ") + "."
     }

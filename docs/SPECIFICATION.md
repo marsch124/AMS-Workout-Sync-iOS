@@ -819,7 +819,7 @@ All figures come from the plan's session rows each time Progress is opened. The 
   * **Notes**: lines, de-duplicated case-insensitively: the title; "Intensity: <text>"; "Purpose: <description>"; each section as "<label>: <text>" (a section equal to the purpose is skipped).
   * **Times**: "At a time" mode puts the first session at the chosen hour (default 06:00, `calendar.start` minutes) and each next session of the same day starts when the previous one ends; a session without a length is all-day and does not move the clock. **All day** mode makes every session an all-day event. Times are **floating** (no time zone: 06:00 stays 06:00 wherever the phone is). All-day events end at 23:59:59.
 * **Keeping in step**: the app remembers which event is which session (key, event id, and an FNV-1a 64-bit hash of title, notes, day, start and length). An unchanged session is not rewritten. A moved session moves its event; a removed session removes its event if its day is today or later; days **behind today are left as they were** (the record). A saved event that has disappeared is rewritten fresh. If anything fails the app starts again from nothing remembered.
-* **Strays**: from today's midnight onwards an event the app made earlier and no longer knows is removed. Since 2.64 only events with the app's own heading (`CalendarTitles264`: "Rest day", "<sport> 35", "<sport> 2h30min", or a sport alone with notes); any other event is his and is never touched. The search window is 2 years back to 3 years ahead.
+* **Strays**: from today's midnight onwards an event the app made earlier and no longer knows is removed. Since 2.64 only events with the app's own heading (`CalendarTitles264`: "Rest day", "<sport> 35", "<sport> 2h30min", or a sport alone with notes); any other event is his and is never touched (one of his own with exactly such a heading is taken for the app's). The search window is 2 years back to 3 years ahead.
 * The app updates the calendar after every read of the plan and every change of the waiting log. Syncs queue: while one runs, the latest request is kept and run next.
 * **Take them out** (`disable`) removes the Training calendar and forgets the events; with an event of his own in it, only the app's events go and the calendar stays (2.64; looked for ten years either way).
 * Needs "Settings → Apps → <app> → Calendars → Full Access" if denied.
@@ -5566,29 +5566,29 @@ His numbered list on a screenshot of 2.58.1; the look approved from a drawing.
 No new feature and no change of look. Found by attacking the app: bad numbers, no internet, iCloud slow or refusing, a full device, two devices at once.
 
 ### Saving
-- `SaveTrouble264` / `SaveTroubleCard264` (`save-trouble`): "Not saved yet" at the top of Today while a log, the diary, breaks and answers, or the Coach chat could not be written; tried again every 20 seconds while Today shows it; gone once written.
-- `Store.open`: a plan file that is there but cannot be read (three tries) leaves everything as it is, phase `.failed`, and is read again at the next `refresh`. The safety copy is put in only when the damaged file has been moved aside.
+- `SaveTrouble264` / `SaveTroubleCard264` (`save-trouble`): "Not saved yet" at the top of Today while a log, the diary, breaks and answers, or the Coach chat could not be written; tried again every 20 seconds while the app is open; gone once written.
+- `Store.open`: a plan file that is there but cannot be read (three tries) leaves everything as it is, phase `.failed`, and is read again at the next `refresh`; still not after 20 seconds with the device unlocked, the safety copy is used. The safety copy is put in only when the damaged file has been moved aside.
 - `makeHome` copies the old plan aside and then replaces it in one step.
 - Gear photos are drawn smaller (900 to 300 px, quality 0.7 to 0.35) until they are at most 44 000 bytes: the shelf takes 64 KB as text.
 
 ### iCloud
 - A test entry taken back is marked "test:<name>" in the plan's `removed` list; the merge leaves it out on every device. Such names are never used again.
 - Undo of a move keeps its move record with `from` == `to`; it counts nowhere and beats iCloud's older record.
-- A write refused for more than three minutes: "iCloud has not taken the last changes from this <device>…".
+- A write that failed four times over more than three minutes: "Your last changes could not be put into iCloud from this <device>…".
 - A file from iCloud that cannot be read is parked once, not at every meeting.
 
 ### Reminders, weather, Garmin, Health, Coach
 - `replan` lays the new reminders over the old by name and removes only those no longer wanted; nothing is removed before the plan is ready. The notification answers are given on the main thread.
-- `PlaceAsker264`: the location is asked on its own thread; 12 seconds for the place, 60 for iOS's question, 75 at most in all. No answer: today's earlier place.
-- Garmin: 429 and 5xx at the sign-in and at file downloads are "busy"; a web page is not a pass; 120 seconds at most per call; an activity whose file failed is not kept. `GarminStrengthTick` runs in its own task; cut off is not "no answer".
+- `PlaceAsker264`: the location is asked on its own thread; 12 seconds for the place, 60 for iOS's question, 75 at most in all. No answer: the last rounded place, kept on the device (`weather.lastPlace`).
+- Garmin: 429 and 5xx at the sign-in and at file downloads are "busy"; a web page is not a pass; 120 seconds at most per call; an activity whose file failed shows its laps and is not kept; outdoor sessions kept without a map before 2.64 are asked for once more. `GarminStrengthTick` runs in its own task; cut off is not "no answer".
 - Health: when a day cannot be read, the shared workouts list stays as it was.
-- Coach: a call cut off after sending is booked at the cautious estimate; background time is asked for.
+- Coach: a call cut off after the whole question was sent is booked at the cautious estimate; background time is asked for.
 - Keys that arrive from another device are looked for when the app comes to the front.
 
 ### Numbers and days
 - `SafeNumbers264`: limits for lengths, minutes and distances; a session's length outside 0 to 2880 minutes is refused with a reason.
 - `PlanView.phoneCalendar`: always our calendar years, whatever calendar the phone is set to.
-- `DayWatch253.evening`: the Sunday cards appear at 17:00 without a tap.
+- `DayWatch253.evening`: the Sunday cards appear at 17:00 and at his own Sunday time without a tap.
 
 ### Tests
 - `Harden264Tests`: numbers, lengths, calendar headings, the entry taken back, the move taken back.

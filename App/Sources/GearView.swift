@@ -273,7 +273,9 @@ struct GearEditView: View {
     @State private var askRetire = false
 
     private var number: (String) -> Double? { { Double($0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) } }
-    private var canSave: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var canSave: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && !tooFar }
+    /* 2.64: more than a million kilometres is a slip of the finger, and such a figure could end the app. */
+    private var tooFar: Bool { [startKm, limit, price].contains { (number($0) ?? 0) > 1_000_000 } }
 
     private func dayKey(_ d: Date) -> String {
         // The picker works in the phone's calendar; the day he sees is the day kept.
@@ -344,6 +346,7 @@ struct GearEditView: View {
                         Text("Other counts no sessions by itself: only the kilometres you give it.")
                             .font(.caption).foregroundStyle(Theme.secondary)
                     }
+                    if tooFar { Text("Kilometres and price can be at most 1 000 000.").font(.footnote).foregroundStyle(Theme.danger) }
                     if failed { Text("Not saved. Try again.").font(.footnote).foregroundStyle(Theme.secondary) }
                     if let item, !item.retired {
                         HStack(spacing: 16) {

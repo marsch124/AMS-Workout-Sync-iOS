@@ -407,6 +407,17 @@ final class ClaudeClient: ObservableObject {
     }
 
     /* One try, no retry, at most 20 seconds: a late answer must not change the card under his finger. nil: nothing came back. */
+    /* Whether the whole question left the device. */
+    private final class Sent: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        private let lock = NSLock()
+        private var done = false
+        var whole: Bool { lock.lock(); defer { lock.unlock() }; return done }
+        func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+            guard totalBytesExpectedToSend > 0, totalBytesSent >= totalBytesExpectedToSend else { return }
+            lock.lock(); done = true; lock.unlock()
+        }
+    }
+
     /* 2.64: sent, then cut off: it may have been answered and paid for, so the month counts it at the cautious guess. */
     private static let cutOff = -1
 
@@ -424,11 +435,12 @@ final class ClaudeClient: ObservableObject {
         var hold = UIBackgroundTaskIdentifier.invalid
         hold = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(hold); hold = .invalid }
         defer { if hold != .invalid { UIApplication.shared.endBackgroundTask(hold) } }
+        let sent = Sent()
         do {
-            let (data, response) = try await use.data(for: request)
+            let (data, response) = try await use.data(for: request, delegate: sent)
             guard let http = response as? HTTPURLResponse else { return nil }
             return (http.statusCode, data)
-        } catch let e as URLError where [.timedOut, .networkConnectionLost, .cancelled].contains(e.code) {
+        } catch where sent.whole {
             return (Self.cutOff, Data())
         } catch {
             return nil

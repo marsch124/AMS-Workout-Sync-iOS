@@ -89,14 +89,14 @@ struct WhatsNewView: View {
     static let releases: [Release] = [
         Release(version: "2.64 (155)", date: "27 December 2026", headline: "Sturdier: saving, iCloud, reminders, weather, Garmin", items: [
             "Not saved yet: if this device is full and something you did cannot be written (a log, the diary, a break, the Coach chat), Today says so in a red-edged card and keeps trying. Before, it looked done and was gone after a restart.",
-            "iCloud: when iCloud keeps refusing your changes, Settings says it after three minutes. Before, it said \"On its way\" for ever.",
+            "iCloud: when your changes cannot be put into iCloud, Settings says it after a few minutes. Before, it said \"On its way\" for ever.",
             "Undo on the zones card holds. Before, iCloud brought the entry back and the app took it out again, over and over.",
             "A move you took back no longer counts as moved in Progress after your devices have met.",
             "Your plan file: when it cannot be read for a moment, nothing is moved or replaced; the app reads it again when you come back.",
             "Photos of your gear are made small enough to be kept. Before, many were refused.",
             "Reminders stay in place until the new ones are ready, and a tap on one can no longer end the app.",
             "Weather: a location that does not answer can no longer hold up the app; it gives up after 12 seconds and uses the last place.",
-            "Training calendar: events of your own in it are never removed. Before, everything the app did not know was cleared out.",
+            "Training calendar: events of your own in it stay, unless one is named just like the app's (Run 45). Before, everything the app did not know was cleared out.",
             "Garmin: a busy Garmin is said as busy, never taken for \"no data\"; a map that failed to load is asked for again; opening a workout no longer cuts a reading off.",
             "Apple Health that cannot be read no longer empties the workouts your iPad and Mac show.",
             "Coach: an answer that was cut off counts in the month's cost, and leaving the app gives it time to finish.",

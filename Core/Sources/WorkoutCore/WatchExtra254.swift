@@ -243,7 +243,7 @@ public enum WatchExtra {
         var parts: [String] = []
         if seconds > 0 { parts.append(WeekPace.duration(seconds)) }
         if let km, km.isFinite, km > 0 {
-            parts.append(swim ? "\(Int((km * 1000).rounded())) m" : jsNumberString((km * 10).rounded() / 10) + " km")
+            parts.append(swim ? "\(SafeNumbers264.whole(km * 1000)) m" : jsNumberString((km * 10).rounded() / 10) + " km")
         }
         if let hr, hr.isFinite, hr > 0 { parts.append("pulse \(Int(hr.rounded()))") }
         return parts.joined(separator: " \u{00B7} ")

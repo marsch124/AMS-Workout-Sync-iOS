@@ -42,6 +42,8 @@ final class SessionZonesKeeper: ObservableObject {
     }
 
     private var file = SamplesFile()
+    /* 2.64: activities whose file did not come in this run; asked for again at the next start. */
+    private var skipped = Set<Int>()
     private var reading = false
     private var cleaning = false
     private weak var store: Store?
@@ -101,14 +103,24 @@ final class SessionZonesKeeper: ObservableObject {
         do {
             let list = try await GarminClient.shared.activities(from: PlanView.addDays(today, -SessionZones.lookBackDays), to: today)
             var fetched = 0
-            for a in list where SessionZones.sport(ofGarmin: a.typeKey) != nil && !file.tried.contains(a.id) {
+            var misses = 0
+            for a in list where SessionZones.sport(ofGarmin: a.typeKey) != nil && !file.tried.contains(a.id) && !skipped.contains(a.id) {
                 let laps: [GarminLap]
                 if let held = Self.heldLaps(a.id) {
                     laps = held
                 } else {
                     guard fetched < Self.perRead else { break }
                     fetched += 1
-                    laps = try await GarminClient.shared.recording(activityId: a.id).laps
+                    let read = try await GarminClient.shared.wholeRecording(activityId: a.id)
+                    if !read.whole, read.recording.laps.isEmpty {
+                        // 2.64: one activity Garmin will not hand over never holds up the others; two in a row: Garmin is busy.
+                        skipped.insert(a.id)
+                        misses += 1
+                        if misses >= 2 { throw GarminFailure.busy }
+                        continue
+                    }
+                    misses = 0
+                    laps = read.recording.laps
                 }
                 file.tried.append(a.id)
                 if let s = SessionZones.sample(activityId: a.id, day: a.day, typeKey: a.typeKey, seconds: a.seconds, laps: laps) {

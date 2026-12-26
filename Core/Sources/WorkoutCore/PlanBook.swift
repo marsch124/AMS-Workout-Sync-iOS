@@ -735,7 +735,7 @@ public struct PlanBook: Codable, Equatable {
                 if let m = moves[change.key], m.at == change.at {
                     // 2.64: back on its first day the record stays ("from" = "to", counted nowhere): taken out here,
                     // iCloud's copy brought it back and Progress counted the session as moved for good.
-                    moves[change.key] = MoveRecord(from: m.from, to: old.dayKey, disciplineId: m.disciplineId, at: now)
+                    moves[change.key] = MoveRecord(from: m.from, to: old.dayKey, disciplineId: m.disciplineId, at: PlanBook.date(ms: max(PlanBook.ms(now), PlanBook.ms(m.at) + 1)))
                 }
             } else {
                 sessions.append(old)

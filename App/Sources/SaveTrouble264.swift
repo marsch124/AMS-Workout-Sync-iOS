@@ -11,8 +11,34 @@ final class SaveTrouble264: ObservableObject {
     static let shared = SaveTrouble264()
     @Published private(set) var open: Set<String> = []
 
+    init() {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_SAVE_TROUBLE"] != nil { open = ["your log"] }   // for the picture and the screen test
+        #endif
+    }
+
+    /* Set by Store: writes the waiting log again. */
+    var logAgain: (() -> Void)?
+    private var trying: Task<Void, Never>?
+
+    /* Every 20 seconds while the app is open, whatever page is on screen, until all is written. */
+    func keepTrying() {
+        guard trying == nil, !open.isEmpty else { return }
+        trying = Task { [weak self] in
+            while let self, !self.open.isEmpty {
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+                if self.open.contains("your log") { self.logAgain?() }
+                if self.open.contains("your diary") { Diary.shared.saveAgain() }
+                if self.open.contains("your breaks and answers") { SuggestionKeeper.shared.saveAgain() }
+                if self.open.contains("your Coach chat") { CoachModel.shared.saveAgain() }
+            }
+            self?.trying = nil
+        }
+    }
+
     func report(_ what: String, saved: Bool) {
         if saved { if open.contains(what) { open.remove(what) } } else if !open.contains(what) { open.insert(what) }
+        keepTrying()
     }
 
     var words: String? {
@@ -22,7 +48,6 @@ final class SaveTrouble264: ObservableObject {
 }
 
 struct SaveTroubleCard264: View {
-    @EnvironmentObject var store: Store
     @ObservedObject private var trouble = SaveTrouble264.shared
 
     var body: some View {
@@ -37,16 +62,6 @@ struct SaveTroubleCard264: View {
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.danger, lineWidth: 2))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("save-trouble")
-            .task {
-                while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 20_000_000_000)
-                    guard !Task.isCancelled else { return }
-                    if trouble.open.contains("your log") { store.saveAgain() }
-                    if trouble.open.contains("your diary") { Diary.shared.saveAgain() }
-                    if trouble.open.contains("your breaks and answers") { SuggestionKeeper.shared.saveAgain() }
-                    if trouble.open.contains("your Coach chat") { CoachModel.shared.saveAgain() }
-                }
-            }
         }
     }
 }

@@ -73,16 +73,25 @@ final class TodayWeatherModel: ObservableObject {
         if refused != placeRefused { placeRefused = refused }
     }
 
+    private static let placeKey = "weather.lastPlace"
+    private static var lastPlace: WeatherPlace? {
+        guard let d = UserDefaults.standard.array(forKey: placeKey) as? [Double], d.count == 2 else { return nil }
+        return WeatherPlace(latitude: d[0], longitude: d[1])
+    }
+
     private func fetch(day: String) async {
         let place: WeatherPlace
         switch await asker.ask() {
-        case .place(let p): place = p; placeRefused = false
+        case .place(let p):
+            place = p; placeRefused = false
+            UserDefaults.standard.set([p.latitude, p.longitude], forKey: Self.placeKey)
         case .refused:
             placeRefused = true
+            UserDefaults.standard.removeObject(forKey: Self.placeKey)
             return
         case .silent:
-            // No answer in time: the place of today's earlier forecast (about 10 km) still does.
-            guard let held = snapshot?.place else { lastFailed = Date(); failed = true; return }
+            // No answer in time: the last rounded place (about 10 km) still does.
+            guard let held = Self.lastPlace else { lastFailed = Date(); failed = true; return }
             place = held
         }
         guard let hours = try? await Self.forecast(place), !hours.isEmpty else {

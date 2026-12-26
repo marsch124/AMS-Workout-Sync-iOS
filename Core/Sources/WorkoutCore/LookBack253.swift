@@ -622,7 +622,7 @@ public enum LookBack {
 
     /* "137 km" from ten kilometres up, "9.4 km" below. */
     public static func kmText(_ km: Double) -> String {
-        km >= 10 ? "\(Int(km.rounded())) km" : jsNumberString((km * 10).rounded() / 10) + " km"
+        km >= 10 ? "\(SafeNumbers264.whole(km)) km" : jsNumberString((km * 10).rounded() / 10) + " km"
     }
 }
 

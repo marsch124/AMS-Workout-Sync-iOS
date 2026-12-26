@@ -76,17 +76,24 @@ final class GarminActivityReader: ObservableObject {
             let file = Self.folder.appendingPathComponent("\(found.id).json")
             if let data = try? Data(contentsOf: file), let cached = try? JSONDecoder().decode(GarminActivityDetail.self, from: data) {
                 details[key] = cached
-                return
+                guard Self.mayLackItsMap(cached, file) else { return }
             }
-            let recording = try await GarminClient.shared.recording(activityId: found.id)
+            let (recording, whole) = try await GarminClient.shared.wholeRecording(activityId: found.id)
             let made = GarminActivityDetail(activityId: found.id, typeKey: found.typeKey, avgHr: found.avgHr, maxHr: found.maxHr, recording: recording)
             // Nothing found in it is not worth keeping: ask again next time.
-            guard !recording.isEmpty || made.avgHr != nil else { return }
+            guard !recording.isEmpty || made.avgHr != nil, whole || details[key] == nil else { return }
             details[key] = made
-            if let data = try? JSONEncoder().encode(made) { try? data.write(to: file, options: .atomic) }
+            if whole, let data = try? JSONEncoder().encode(made) { try? data.write(to: file, options: .atomic) }
         } catch {
             // A shape or a failure we do not know: the section stays out.
         }
+    }
+
+    /* An outdoor session kept without a map before 2.64: its download may have failed, so it is asked for once more. */
+    private static func mayLackItsMap(_ d: GarminActivityDetail, _ file: URL) -> Bool {
+        guard d.recording.track.isEmpty, Routes31.sport(ofGarmin: d.typeKey) != nil,
+              let kept = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date else { return false }
+        return kept < Date(timeIntervalSince1970: 1_798_329_600)   // 27 December 2026, the day of 2.64
     }
 
     // MARK: the week's zones

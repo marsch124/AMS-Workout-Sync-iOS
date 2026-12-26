@@ -106,6 +106,14 @@ final class Diary: ObservableObject {
 
     private func save() {
         // 2.48: never a fresh diary over one that could not be read — that one is kept under a dated name first.
+        // 2.64: it reads now (the device was locked at the start): what was entered since joins it.
+        if unread, let held = (try? Data(contentsOf: fileURL)).flatMap({ try? JSONDecoder().decode(Saved.self, from: $0) }) {
+            unread = false
+            let joined = DiaryDoc.merged(doc, DiaryDoc(feel: held.feel.days, answers: held.answers, stamps: held.stamps, feelFrom: held.feelFrom, notes: held.notes))
+            feel = FeelLog(days: joined.feel); answers = joined.answers; stamps = joined.stamps
+            feelFrom = joined.feelFrom; notes = joined.notes
+            if found.isEmpty { found = held.found }
+        }
         if unread {
             guard KeptFile.putAside(fileURL, readsNow: { (try? JSONDecoder().decode(Saved.self, from: $0)) != nil }) else {
                 SaveTrouble264.shared.report("your diary", saved: false)

@@ -18,9 +18,13 @@ final class DayWatch253: ObservableObject {
     static let shared = DayWatch253()
 
     @Published private(set) var day: String = PlanView.todayKey()
-    /* 2.64: the Sunday cards come at 17:00 also when the app has stood open since before. */
-    @Published private(set) var evening = DayWatch253.isEvening()
-    private static func isEvening(_ now: Date = Date()) -> Bool { Calendar.current.component(.hour, from: now) >= 17 }
+    /* 2.64: the Sunday cards come at 17:00 and at his own Sunday time, also when the app has stood open since before. */
+    @Published private(set) var evening = DayWatch253.passed()
+    private static var moments: [Int] { [17 * 60, ReminderCentre.shared.settings.sundayMinutes] }
+    private static func passed(_ now: Date = Date()) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: now)
+        return moments.filter { $0 <= (c.hour ?? 0) * 60 + (c.minute ?? 0) }.count
+    }
     private var timer: Timer?
     private var bag = Set<AnyCancellable>()
 
@@ -40,7 +44,7 @@ final class DayWatch253: ObservableObject {
         let now = PlanView.todayKey()
         if now != day { day = now }
         GarminReader.shared.lookForKey(); ClaudeClient.shared.lookForKey()
-        let late = Self.isEvening()
+        let late = Self.passed()
         if late != evening { evening = late }
         arm()
     }
@@ -49,7 +53,9 @@ final class DayWatch253: ObservableObject {
         timer?.invalidate()
         let now = Date()
         var wait = DayTurn253.secondsToMidnight(from: now)
-        if let five = Calendar.current.date(bySettingHour: 17, minute: 0, second: 1, of: now), five > now { wait = min(wait, five.timeIntervalSince(now)) }
+        for m in Self.moments {
+            if let at = Calendar.current.date(bySettingHour: m / 60 % 24, minute: m % 60, second: 1, of: now), at > now { wait = min(wait, at.timeIntervalSince(now)) }
+        }
         let t = Timer(timeInterval: wait, repeats: false) { [weak self] _ in Task { @MainActor in self?.look() } }
         t.tolerance = 1
         RunLoop.main.add(t, forMode: .common)

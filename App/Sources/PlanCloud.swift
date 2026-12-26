@@ -664,7 +664,7 @@ final class PlanCloud: ObservableObject {
         // 5. This device's own file.
         await writeDeviceFile(devicesFolder)
 
-        if !missedNow { missedSince = nil } else if missedSince == nil { missedSince = Date() }
+        if !missedNow { missedSince = nil; misses = 0 } else { missedSince = missedSince ?? Date(); misses += 1 }
         missedNow = false
 
         // 6. The photos (2.58): beside the plan's meeting, never inside it, and only with the plan itself in order.
@@ -687,8 +687,8 @@ final class PlanCloud: ObservableObject {
             lastFullMeeting = Date()
             lastMeetingSettled = true
             settle(truth)
-        } else if let since = missedSince, Date().timeIntervalSince(since) > 180 {
-            set(.problem("iCloud has not taken the last changes from this \(Device.word). They are safe here and the app keeps trying. Look whether iCloud is full."))
+        } else if misses >= 4, let since = missedSince, Date().timeIntervalSince(since) > 180 {
+            set(.problem("Your last changes could not be put into iCloud from this \(Device.word). They are safe here and the app keeps trying. Look whether this \(Device.word) is full."))
         } else {
             set(.working)
         }
@@ -696,6 +696,7 @@ final class PlanCloud: ObservableObject {
 
     /* 2.64: a write iCloud refuses again and again is said after three minutes, never "On its way" for ever. */
     private var missedSince: Date?
+    private var misses = 0
     private var missedNow = false
     private func landed(_ written: Date?) -> Bool {
         if written == nil { missedNow = true }

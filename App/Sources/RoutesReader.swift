@@ -73,9 +73,9 @@ final class RoutesReader: ObservableObject {
         let todo = Array(pending.prefix(Self.maxDownloads))
         for (i, a) in todo.enumerated() {
             progress = "Reading \(i + 1) of \(todo.count) routes…"
-            guard let rec = try? await GarminClient.shared.recording(activityId: a.id) else { continue }
+            guard let (rec, whole) = try? await GarminClient.shared.wholeRecording(activityId: a.id) else { continue }
             let made = GarminActivityDetail(activityId: a.id, typeKey: a.typeKey, avgHr: a.avgHr, maxHr: a.maxHr, recording: rec)
-            if !rec.isEmpty || made.avgHr != nil, let data = try? JSONEncoder().encode(made) {
+            if whole, !rec.isEmpty || made.avgHr != nil, let data = try? JSONEncoder().encode(made) {
                 try? data.write(to: GarminActivityReader.cacheURL(activityId: a.id), options: .atomic)
             }
             if rec.track.count >= 2 {

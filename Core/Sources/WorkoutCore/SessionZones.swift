@@ -314,7 +314,8 @@ public enum SessionZones {
         out.tests = removing(names, from: book.tests)
         for n in names where out.removed[removedKey(n)] == nil { out.removed[removedKey(n)] = PlanBook.date(ms: PlanBook.ms(now)) }
         guard out != book else { return nil }
-        out.zones = out.zones?.recalculated(from: out.tests)
+        // Only the mark is new: the zones stay as they are.
+        if out.tests != book.tests { out.zones = out.zones?.recalculated(from: out.tests) }
         return out
     }
 

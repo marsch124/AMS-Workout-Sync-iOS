@@ -57,6 +57,6 @@ struct PersonalBestsCard: View {
 
     /* "62.4 km", and a swim in metres: "2,000 m". */
     static func distance(_ km: Double, swim: Bool) -> String {
-        swim ? "\(Int((km * 1000).rounded()).formatted(.number.locale(Locale(identifier: "en_GB")))) m" : jsNumberString((km * 10).rounded() / 10) + " km"
+        swim ? "\(SafeNumbers264.whole(km * 1000).formatted(.number.locale(Locale(identifier: "en_GB")))) m" : jsNumberString((km * 10).rounded() / 10) + " km"
     }
 }

@@ -127,7 +127,8 @@ final class SuggestionSafetyTests: XCTestCase {
         let ids = try SuggestionApply.take([.moveToDay(session: s.id, day: day)], input: input, to: &book, why: "Suggestion: x", now: now)
         XCTAssertNotNil(book.moves[s.id])
         try SuggestionApply.undo(ids, in: &book, now: now)
-        XCTAssertNil(book.moves[s.id])
+        // 2.64: kept as "moved to its own day", which counts nowhere.
+        XCTAssertEqual(book.moves[s.id]?.from, s.day); XCTAssertEqual(book.moves[s.id]?.to, s.day)
     }
 
     func testCapsFromThePlanAsTakenInPlusHisAddedRides() throws {

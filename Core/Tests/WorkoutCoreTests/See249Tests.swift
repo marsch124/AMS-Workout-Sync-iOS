@@ -225,7 +225,7 @@ final class See249Tests: XCTestCase {
 
     // MARK: 4-logic finding 8 — the move log after an Undo of his own day change
 
-    /* The app now writes the move with the change's own moment; then the Undo takes it out of the move log. */
+    /* The app writes the move with the change's own moment. Since 2.64 the Undo leaves "moved to its own day", which counts nowhere, so iCloud cannot bring the move back. */
     func testUndoOfHisOwnDayChangeLeavesNoMove() throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures/plan", withExtension: "xlsx"))
         var book = try PlanImport.read(try Data(contentsOf: url), fileName: "plan.xlsx", today: today, now: t(0)).book
@@ -236,7 +236,7 @@ final class See249Tests: XCTestCase {
         // What Store.changeSession does since 2.49 (before: a second "now", which never matched).
         book.moves[w.key] = MoveRecord(from: w.dayKey, to: draft.dayKey, disciplineId: w.discipline.id, at: change.at)
         try book.undo(change.id, now: t(20))
-        XCTAssertNil(book.moves[w.key])
+        XCTAssertEqual(book.moves[w.key]?.from, w.dayKey); XCTAssertEqual(book.moves[w.key]?.to, w.dayKey)
         XCTAssertEqual(book.session(w.key)?.dayKey, w.dayKey)
     }
 

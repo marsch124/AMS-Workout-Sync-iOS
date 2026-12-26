@@ -148,7 +148,7 @@ private struct WatchSection: View {
     }
 
     static func distance(_ metres: Double, swim: Bool) -> String {
-        swim ? "\(Int(metres.rounded())) m" : String(format: "%.2f km", metres / 1000)
+        swim ? "\(SafeNumbers264.whole(metres)) m" : String(format: "%.2f km", metres / 1000)
     }
 }
 
