@@ -6,7 +6,7 @@ import WorkoutCore
  * as a card like This week, on its own pale blue ground — the heading with the day beside it, then one row per
  * session on the page's card colour: the sport's mark, its name, the title, and at the right how long and how hard.
  * A tap on a row opens the session. Nothing to unfold any more: before (2.51) it was one line,
- * "Tomorrow  Run 45m", that opened into full cards. At its foot stands When? (TomorrowWhenRow253).
+ * "Tomorrow  Run 45m", that opened into full cards. Beside the heading: when he will train (TomorrowWhenRow253).
  */
 struct TomorrowCard262: View {
     let tomorrow: [Workout]
@@ -18,16 +18,17 @@ struct TomorrowCard262: View {
         let training = tomorrow.filter { $0.discipline.id != "rest" }
         let day = tomorrow.first?.dayKey ?? ""
         let sick = keeper.sickDaysAhead.contains(day)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Tomorrow").font(.headline).foregroundStyle(Theme.text)
-                Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { heading(day); Spacer(minLength: 4); when(sick) }
+                VStack(alignment: .leading, spacing: 4) { heading(day); when(sick) }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("tomorrow-line")
+            if !sick, !training.isEmpty, TomorrowWhenStore253.locked(ShelfStore.shared) {
+                Text("A newer version of the app keeps when you train. Update the app on this \(Device.word) to change it here.")
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("tomorrow-when-newer")
+            }
             // 2.56: a sick day he has set is said in words; its sessions stay below, grey, as on any break.
             if sick {
                 Text(Sick256.tomorrowWords).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
@@ -55,18 +56,33 @@ struct TomorrowCard262: View {
                     .takesPhotos(for: w, corner: 10)   // 2.58
                 }
             }
-            if !sick { TomorrowWhenRow253(tomorrow: tomorrow, mapping: mapping).padding(.top, 2) }   // 2.53 (E4): "When? Morning · Midday · Evening"
         }
-        .padding(12)
+        .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tomorrow))
+    }
+
+    private func heading(_ day: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("Tomorrow").font(.headline).foregroundStyle(Theme.text)
+            Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary)
+        }
+        .lineLimit(1)
+        .padding(.leading, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("tomorrow-line")
+    }
+
+    @ViewBuilder private func when(_ sick: Bool) -> some View {
+        if !sick { TomorrowWhenRow253(tomorrow: tomorrow) }   // 2.53 (E4), icons since 2.63
     }
 }
 
 private struct TomorrowTile262: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, 10).padding(.vertical, 8)
+            .padding(.horizontal, 8).padding(.vertical, 5)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
             .contentShape(Rectangle())

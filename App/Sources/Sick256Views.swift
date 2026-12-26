@@ -57,7 +57,25 @@ struct SickTitleRow<Title: View, Under: View>: View {
     }
 }
 
-/* The last thing on Today: quiet, in the gear's colour, as wide as the page — there when it is needed. */
+private struct TightLabel263: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 4) { configuration.icon; configuration.title } }
+}
+
+enum NotWellColour263 {
+    static var fill: Color {
+        #if DEBUG
+        switch ProcessInfo.processInfo.environment["AMSWS_NOTWELL_COLOUR"] {
+        case "2": return .dynamic(light: 0xB3261E, dark: 0xB3261E)
+        case "3": return .dynamic(light: 0xB45309, dark: 0xB45309)
+        case "4": return .dynamic(light: 0x7A3B69, dark: 0x8A4577)
+        default: break
+        }
+        #endif
+        return Theme.ill
+    }
+}
+
+/* The last thing on Today: a small button at the right (2.63, his ask; 2.60: grey and as wide as the page). */
 struct NotWellFoot: View {
     var saved: () -> Void = {}
     @ObservedObject private var keeper = SuggestionKeeper.shared
@@ -76,17 +94,18 @@ struct NotWellFoot: View {
             if store.planLivesHere, keeper.sick == nil {
                 Button { page = .new } label: {
                     Label(NotWellWords.door, systemImage: "thermometer.medium")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.settings)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.settings.opacity(0.14)))
-                        .contentShape(Rectangle())
+                        .labelStyle(TightLabel263())
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 9).frame(minHeight: 28)
+                        .background(Capsule().fill(NotWellColour263.fill))
+                        .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("not-well")
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, store.planLivesHere && keeper.sick == nil ? 14 : 0)   // hidden: no room taken either
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.top, store.planLivesHere && keeper.sick == nil ? 12 : 0)   // hidden: no room taken either
         .sheet(item: $page) { NotWellPage(start: $0, saved: saved) }
     }
 }

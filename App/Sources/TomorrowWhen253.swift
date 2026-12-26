@@ -33,13 +33,15 @@ enum TomorrowWhenStore253 {
     }
 }
 
-/* At the foot of the Tomorrow card (TomorrowCard262). */
+/*
+ * 2.63 (his ask: "all too large … maybe only icons"): three small icons at the right of the Tomorrow heading;
+ * the chosen one is filled and says its word. Before: three wide word buttons on a row of their own.
+ */
 struct TomorrowWhenRow253: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var keeper = SuggestionKeeper.shared
     let tomorrow: [Workout]
-    let mapping: Mapping
 
     var body: some View {
         let training = tomorrow.filter { $0.discipline.id != "rest" }
@@ -47,38 +49,43 @@ struct TomorrowWhenRow253: View {
         let resting = SickNow.resting(keeper)
         if !resting, let day = training.first?.dayKey, day > store.today {
             let chosen = Self.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: day)
-            VStack(alignment: .leading, spacing: 6) {
-                if TomorrowWhenStore253.locked(shelf) {
-                    Text("A newer version of the app keeps this answer. Update the app on this \(Device.word) to answer here.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("tomorrow-when-newer")
-                } else {
-                    HStack(spacing: 6) {
-                        Text("When?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                        ForEach(DayPart253.allCases, id: \.self) { part in
-                            let on = chosen == part
-                            Button {
-                                TomorrowWhenStore253.set(on ? nil : part, on: day, today: store.today, shelf: shelf)
-                            } label: {
-                                Text(part.word)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(on ? Color.white : Theme.today)
-                                    .lineLimit(1).minimumScaleFactor(0.8)
-                                    .frame(maxWidth: .infinity, minHeight: 32)
-                                    .background(Capsule().fill(on ? Theme.mainButton : Color.clear))
-                                    .overlay(Capsule().strokeBorder(on ? Color.clear : Theme.today.opacity(0.7), lineWidth: 1.2))
-                                    .contentShape(Capsule())
+            if !TomorrowWhenStore253.locked(shelf) {
+                HStack(spacing: 4) {
+                    ForEach(DayPart253.allCases, id: \.self) { part in
+                        let on = chosen == part
+                        Button {
+                            TomorrowWhenStore253.set(on ? nil : part, on: day, today: store.today, shelf: shelf)
+                        } label: {
+                            HStack(spacing: 3) {
+                                Image(systemName: Self.icon(part)).font(.body.weight(.semibold))
+                                if on { Text(part.word).font(.footnote.weight(.semibold)).lineLimit(1).fixedSize() }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("tomorrow-when-" + part.rawValue)
-                            .accessibilityAddTraits(on ? .isSelected : [])
+                            .foregroundStyle(on ? Color.white : Theme.today)
+                            .padding(.horizontal, 6).frame(minWidth: 32, minHeight: 26)
+                            .background(Capsule().fill(on ? Theme.mainButton : Theme.today.opacity(0.14)))
+                            // The finger gets more room than the eye sees.
+                            .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(part.word)
+                        .accessibilityHint("When you will train tomorrow")
+                        .accessibilityIdentifier("tomorrow-when-" + part.rawValue)
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
+                .fixedSize()
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("tomorrow-when")
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("tomorrow-when")
+        }
+    }
+
+    /* Not the weather's sunrise and sunset: those are the times of light. */
+    static func icon(_ part: DayPart253) -> String {
+        switch part {
+        case .morning: return "sun.horizon"
+        case .midday: return "sun.max"
+        case .evening: return "moon"
         }
     }
 

@@ -42,6 +42,7 @@ struct TodayView: View {
             .refreshable { store.refresh() }
             .task { neighbours.cameToFront(today: store.today); neighbours.tickFromNeighbours(store: store); await GarminStrengthTick.run(store: store) }
             .navigationDestination(for: String.self) { key in SessionView(key: key) }
+            .navigationDestination(for: DayRoute263.self) { DayPage263(day: $0.day) }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $addingExtra) { day in ExtraFormView(day: day.key).environmentObject(store) }
             .sheet(item: $openExtra) { x in ExtraDetailView(extra: x).environmentObject(store) }
@@ -170,7 +171,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
             if weekShown {
                 WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil,
-                         open: { path.append($0) }, openExtra: { openExtra = $0 })
+                         openDay: { path.append(DayRoute263(day: $0)) })
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
             // 2.56 (his ask): past sessions without a mark are not said on Today at all; they show under Sessions › Missed.
@@ -368,9 +369,8 @@ struct WeekCard: View {
     let today: String
     /* 2.50.1: "+ Extra workout" at the right of the title row. */
     var extraButton: AnyView? = nil
-    /* 2.61 (his pick): a tap on a day opens its workout. */
-    var open: (String) -> Void = { _ in }
-    var openExtra: (ExtraSummary) -> Void = { _ in }
+    /* 2.63 (his ask): a tap on a day opens that day with all its workouts. */
+    var openDay: (String) -> Void = { _ in }
     /* The Key button: the week explains its own drawing — a shape carries no label. */
     @State private var keyOpen = false
     /* Folded or not, kept on this device. */
@@ -408,13 +408,10 @@ struct WeekCard: View {
         let openToday = planned > 0 ? WeekPace.todayWords(openToday: pace.openToday) : nil
         let hasMore = !sums.isEmpty || openToday != nil || extra > 0
         let unfolded = hasMore && (sportsOpen || forcedOpen)
-        // 2.58: the sports of this week, in their one order; a session on a day of a break is not owed.
-        let owed = days.flatMap(\.training).filter { $0.look(store) != .onBreak }
-        let inWeek = Disciplines.five.map(\.id).filter { id in owed.contains { $0.discipline.id == id || ($0.discipline.id == "brick" && (id == "bike" || id == "run")) } }
-        let marks = (inWeek.isEmpty ? Disciplines.five.map(\.id) : inWeek).map { id in
-            // An open brick is bike and run: neither is all done before it.
-            (sport: id, full: WeekSports258.finished(owed.filter { $0.discipline.id == id || ($0.discipline.id == "brick" && (id == "bike" || id == "run")) }.map { $0.state == .done }))
-        }
+        // 2.63 (his ask): always the five, in their one order; colour on those done this week.
+        let performed = WeekSports258.performed(days.flatMap(\.training).filter { $0.state == .done }.map(\.discipline.id)
+                                                + days.flatMap(\.extras).map(\.activity))
+        let marks = Disciplines.five.map { (sport: $0.id, done: performed.contains($0.id)) }
 
         VStack(alignment: .leading, spacing: 12) {
             // The figure stands right under its name.
@@ -458,8 +455,6 @@ struct WeekCard: View {
                                         let barHeight = max(9, geo.size.height * seconds / tallest - 3)
                                         LookFill(workout: w, store: store)   // 2.53 lane find: a past day without a mark is drawn Missed (Look253.swift)
                                             .frame(height: barHeight)
-                                            .contentShape(Rectangle())
-                                            .onTapGesture { open(w.key) }
                                             .overlay(alignment: .topTrailing) {
                                                 if w.state == .done { DoneMarkView(small: barHeight < 16).padding(2.5) }
                                             }
@@ -468,8 +463,6 @@ struct WeekCard: View {
                                         let barHeight = max(9, geo.size.height * x.seconds / tallest - 3)
                                         DottedFill(colorId: Extras.activity(x.activity).colorId)
                                             .frame(height: barHeight)
-                                            .contentShape(Rectangle())
-                                            .onTapGesture { openExtra(x) }
                                             .overlay(alignment: .topTrailing) {
                                                 DoneMarkView(small: barHeight < 16, washed: true).padding(2.5)
                                             }
@@ -485,7 +478,7 @@ struct WeekCard: View {
                             .frame(width: 24, height: 24)
                             .background(Circle().fill(day.isToday ? Theme.today.opacity(0.18) : .clear))
                     }
-                    .modifier(WeekDayTap261(day: day, open: open, openExtra: openExtra))
+                    .modifier(WeekDayTap263(day: day, open: openDay))
                 }
             }
             if unfolded {
@@ -509,20 +502,19 @@ struct WeekCard: View {
             if hasMore {
                 // 2.57 (his ask): a button of the five sports' own marks, close together. Open: a frame around it.
                 Button { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } label: {
-                    HStack(spacing: 5) {
-                        // 2.58 (his pick): pale until all of the sport is done this week, then full colour. A sport without a session this week is not shown.
+                    HStack(spacing: 6) {
                         ForEach(marks, id: \.sport) { m in
-                            Glyph(name: "icon-" + m.sport, size: 22).foregroundStyle(Theme.sportInk(m.sport)).opacity(m.full ? 1 : 0.35)
+                            Glyph(name: "icon-" + m.sport, size: 22).foregroundStyle(m.done ? Theme.sportInk(m.sport) : Theme.secondary.opacity(0.45))
                         }
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .padding(.horizontal, 9).padding(.vertical, 4)
                     .background(Capsule().fill(Theme.surface2))
                     .overlay(Capsule().strokeBorder(unfolded ? Theme.today : Color.clear, lineWidth: 1.5))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(WeekLine250.foldWord(open: unfolded))
-                .accessibilityValue(marks.filter(\.full).isEmpty ? "" : "All done this week: " + marks.filter(\.full).map { Disciplines.classify($0.sport).label }.joined(separator: ", "))
+                .accessibilityValue(marks.filter(\.done).isEmpty ? "" : "Done this week: " + marks.filter(\.done).map { Disciplines.classify($0.sport).label }.joined(separator: ", "))
                 .accessibilityIdentifier("week-sports-toggle")
             }
             if keyOpen { WeekKey(days: days) }
@@ -534,38 +526,22 @@ struct WeekCard: View {
     }
 }
 
-/* 2.61: anywhere in a day's column opens its (first) workout, or its extra; a bar opens its own. A day with neither does nothing of its own. */
-struct WeekDayTap261: ViewModifier {
+/* 2.63 (his ask): anywhere in a day's column opens that day with all its workouts (2.61: its first workout). */
+struct WeekDayTap263: ViewModifier {
     let day: PlanDay
     let open: (String) -> Void
-    let openExtra: (ExtraSummary) -> Void
 
     func body(content: Content) -> some View {
         let names = day.training.map { $0.title + ($0.missed ? ", missed" : $0.state == .done ? ", done" : "") }
             + day.extras.map { Extras.activity($0.activity).label + ", extra" }
-        if names.isEmpty {
-            content
-        } else {
-            content
-                .contentShape(Rectangle())
-                .onTapGesture { go() }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Dates.long(day.dayKey) + ": " + names.joined(separator: ", ").bikeWords)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { go() }
-                // VoiceOver: a day with more than one offers each by name.
-                .accessibilityActions {
-                    if names.count > 1 {
-                        ForEach(day.training) { w in Button("Open " + w.title.bikeWords) { open(w.key) } }
-                        ForEach(day.extras) { x in Button("Open " + Extras.activity(x.activity).label) { openExtra(x) } }
-                    }
-                }
-                .accessibilityIdentifier("week-day-" + day.dayKey)
-        }
-    }
-
-    private func go() {
-        if let w = day.training.first { open(w.key) } else if let x = day.extras.first { openExtra(x) }
+        content
+            .contentShape(Rectangle())
+            .onTapGesture { open(day.dayKey) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Dates.long(day.dayKey) + ": " + (names.isEmpty ? "nothing planned" : names.joined(separator: ", ").bikeWords))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { open(day.dayKey) }
+            .accessibilityIdentifier("week-day-" + day.dayKey)
     }
 }
 
@@ -591,10 +567,10 @@ struct WeekKey: View {
                 keyItem(RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(height: 3).frame(maxHeight: .infinity), "Rest day")
             }
             // The one line under the name, which the card's shapes cannot say for themselves.
-            Text("Under \u{201C}This week\u{201D}: the time done of the time planned." + (days.isEmpty ? "" : " Tap a day to open its workout."))
+            Text("Under \u{201C}This week\u{201D}: the time done of the time planned." + (days.isEmpty ? "" : " Tap a day to see its workouts."))
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             // 2.51.1: the key says what the card really shows (before: "+1h extra (amber)").
-            Text("The button with the sports unfolds the card. A sport is pale until all of it is done this week, then in full colour. An amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
+            Text("The button with the sports unfolds the card. A sport is grey until you have done it this week, then in its colour. An amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(sports, id: \.0) { id, label in

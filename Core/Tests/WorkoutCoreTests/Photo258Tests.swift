@@ -68,8 +68,11 @@ final class Photo258Tests: XCTestCase {
         XCTAssertFalse(PhotoWindow258.isThere(start.addingTimeInterval(2), among: [start]))
     }
 
-    func testASportIsFullOnlyWhenAllOfItIsDone() {
-        XCTAssertFalse(WeekSports258.finished([])); XCTAssertFalse(WeekSports258.finished([true, false])); XCTAssertTrue(WeekSports258.finished([true, true]))
+    /* 2.63: a sport has its colour once it was done this week. */
+    func testASportHasItsColourOnceItWasDone() {
+        XCTAssertEqual(WeekSports258.performed([]), [])
+        XCTAssertEqual(WeekSports258.performed(["mobility", "run", "run"]), ["mobility", "run"])
+        XCTAssertEqual(WeekSports258.performed(["brick"]), ["bike", "run"])
     }
 
     func testPhotosByMonthNewestFirstInHisOrderWithinADay() {

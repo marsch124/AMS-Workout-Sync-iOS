@@ -36,7 +36,7 @@ public enum KeyPage: String, CaseIterable, Sendable {
 public enum KeyMark: String, CaseIterable, Sendable {
     case done, toDo, missed, onBreak, restDay, extra, today, raceDay, sportColours
     case fromApp, pen, zonePill, watchHeart, mainStar, phaseColours
-    case extraTime, weather, resting, attention   // 2.56: the way back's pink mark left with the way back; coral = sick
+    case extraTime, weather, dayPart, resting, attention   // 2.56: the way back's pink mark left with the way back; coral = sick
     case bodyYesterday, bodyBand, bodyLoadDot
 
     /* What stands beside the drawing: the mark's name, a word or two. */
@@ -59,6 +59,7 @@ public enum KeyMark: String, CaseIterable, Sendable {
         case .phaseColours: return "Blue to warm red"
         case .extraTime: return "Amber line"
         case .weather: return "Thermometer, wind, drop, sun"
+        case .dayPart: return "Low sun, high sun, moon"
         case .resting: return "Coral card"
         case .attention: return "Orange circle with !"
         case .bodyYesterday: return "Thin dark line"
@@ -106,6 +107,7 @@ public enum KeyMark: String, CaseIterable, Sendable {
         case .phaseColours: return "The phase: cool at the start, warm near the race."
         case .extraTime: return "Time of this week\u{2019}s extra workouts."
         case .weather: return "Weather for today\u{2019}s workout: air, wind, rain, sunset or sunrise."
+        case .dayPart: return "When you will train tomorrow: morning, midday or evening."
         case .resting: return "Sick: training is paused. Nothing counts as missed."
         case .attention: return "Have a look: something wants your attention."
         case .bodyYesterday: return "Yesterday\u{2019}s curve."
@@ -121,7 +123,7 @@ public enum KeyTable253 {
         switch page {
         case .today:
             return [.done, .toDo, .missed, .onBreak, .extra, .restDay, .today, .sportColours,
-                    .fromApp, .weather, .extraTime, .phaseColours, .resting, .attention]
+                    .fromApp, .weather, .dayPart, .extraTime, .phaseColours, .resting, .attention]
         case .sessionsList:
             return [.done, .missed, .onBreak, .extra, .sportColours, .fromApp, .pen]
         case .sessionsWeek:

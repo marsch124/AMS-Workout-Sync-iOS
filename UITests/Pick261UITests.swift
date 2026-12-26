@@ -64,7 +64,8 @@ final class Pick261UITests: XCTestCase {
         XCTAssertFalse(facts.label.contains("Z2"), facts.label)
     }
 
-    func testATapOnADayOpensItsWorkout() {
+    /* 2.63: a day opens as a page with all its workouts; a card opens its workout. A rest day opens too. */
+    func testATapOnADayShowsItsWorkouts() {
         let app = launch()
         let line = any(app, "week-line")
         XCTAssertTrue(line.waitForExistence(timeout: 15))
@@ -73,6 +74,16 @@ final class Pick261UITests: XCTestCase {
         XCTAssertTrue(day.waitForExistence(timeout: 5), "Saturday cannot be tapped")
         for _ in 0..<4 where !day.isHittable { app.swipeUp() }
         day.tap()
-        XCTAssertTrue(app.staticTexts["session-title"].waitForExistence(timeout: 5), "the day did not open its workout")
+        let card = app.buttons["day-session-2026-09-19-bike"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "the day did not show its workout")
+        card.tap()
+        XCTAssertTrue(app.staticTexts["session-title"].waitForExistence(timeout: 5), "the card did not open the workout")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        let rest = app.buttons["week-day-2026-09-18"]
+        XCTAssertTrue(rest.waitForExistence(timeout: 5))
+        rest.tap()
+        XCTAssertTrue(any(app, "day-rest").waitForExistence(timeout: 5), "a rest day does not open")
     }
 }
