@@ -24,6 +24,7 @@ final class WorkoutSyncUITests: XCTestCase {
         app.launchEnvironment["AMSWS_FILE"] = plan.path
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_FAKE_WEATHER"] = "1"   // never ask the simulator where it is: its location service can hang and hold the app
         if canLog { app.launchEnvironment["AMSWS_SHOW_BUTTONS"] = "1" }
         // Pretend Health: a ride, a walk, and his pool swim of 21 September —
         // 46.5 minutes in all, 1,275 m, of which 24.7 minutes swimming.

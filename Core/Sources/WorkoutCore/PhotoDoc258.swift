@@ -162,9 +162,23 @@ public enum PhotoWindow258 {
     }
 }
 
-/* 2.58: the five marks under This week. A sport is full colour once none of its sessions of the week is still open. */
+/* 2.58: the five marks under This week. 2.63: a sport has its colour once it was done. */
 public enum WeekSports258 {
-    public static func finished(_ done: [Bool]) -> Bool { !done.isEmpty && done.allSatisfy { $0 } }
+    /*
+     * 2.63 (his ask): all five marks always stand on the week's button; a sport has its colour once it was done this
+     * week, in the plan or as an extra. `done` = sport ids of the week's done sessions and extras; a brick is bike and run,
+     * a race all three, yoga is mobility.
+     */
+    public static func performed(_ done: [String]) -> Set<String> {
+        Set(done.flatMap { id -> [String] in
+            switch id {
+            case "brick": return ["bike", "run"]
+            case "race": return ["swim", "bike", "run"]
+            case "yoga": return ["mobility"]
+            default: return [id]
+            }
+        })
+    }
 }
 
 /* 2.58: all photos, by month, the newest first; within a month the newest day first, and a workout's own photos in his order. */

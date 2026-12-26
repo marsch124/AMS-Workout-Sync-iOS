@@ -16,6 +16,7 @@ final class Season253UITests: XCTestCase {
         app.launchEnvironment["AMSWS_HOME"] = "app"
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_FAKE_WEATHER"] = "1"   // never ask the simulator where it is: its location service can hang and hold the app
         for (k, v) in extra { app.launchEnvironment[k] = v }
         app.launch()
         return app
@@ -75,6 +76,9 @@ final class Season253UITests: XCTestCase {
         XCTAssertTrue(app.buttons["tomorrow-when-midday"].exists && app.buttons["tomorrow-when-evening"].exists)
         morning.tap()
         XCTAssertTrue(morning.isSelected, "the answer is not shown on its button")
+        XCTAssertTrue(any["tomorrow-line"].label.contains("Tomorrow morning"), "the heading does not say it")
+        XCTAssertLessThan(morning.frame.height, 45, "2.63: the buttons are small")
+        XCTAssertLessThan(abs(morning.frame.midY - any["tomorrow-line"].frame.midY), 12, "not beside the heading")
         XCTAssertFalse(any["tomorrow-when-line"].exists, "words under the buttons are back")
         morning.tap()
         XCTAssertFalse(morning.isSelected, "a second tap did not take the answer back")

@@ -57,7 +57,10 @@ struct SickTitleRow<Title: View, Under: View>: View {
     }
 }
 
-/* The last thing on Today: quiet, in the gear's colour, as wide as the page — there when it is needed. */
+/* His pick of 26 Dec 2026 (1 of 4): the sick card's coral, by night as deep as by day so white words read well. */
+enum NotWellColour263 { static let fill = Color.dynamic(light: 0xC4502A, dark: 0xC4502A) }
+
+/* The last thing on Today: a small button at the right (2.63, his ask; 2.60: grey and as wide as the page). */
 struct NotWellFoot: View {
     var saved: () -> Void = {}
     @ObservedObject private var keeper = SuggestionKeeper.shared
@@ -75,18 +78,21 @@ struct NotWellFoot: View {
         VStack(spacing: 0) {
             if store.planLivesHere, keeper.sick == nil {
                 Button { page = .new } label: {
-                    Label(NotWellWords.door, systemImage: "thermometer.medium")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.settings)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.settings.opacity(0.14)))
-                        .contentShape(Rectangle())
+                    // His pick of 26 Dec 2026 (3 of 10): the thermometer alone; the Key says what it is.
+                    Image(systemName: "thermometer.medium")
+                        .font(.body.weight(.semibold)).foregroundStyle(.white)
+                        .frame(minWidth: 38, minHeight: 28)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .background(Capsule().fill(NotWellColour263.fill))
+                        .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(NotWellWords.door)
                 .accessibilityIdentifier("not-well")
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, store.planLivesHere && keeper.sick == nil ? 14 : 0)   // hidden: no room taken either
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.top, store.planLivesHere && keeper.sick == nil ? 12 : 0)   // hidden: no room taken either
         .sheet(item: $page) { NotWellPage(start: $0, saved: saved) }
     }
 }

@@ -81,7 +81,10 @@ struct SessionCard: View {
     var cornerHeight: CGFloat = 0
     /* 2.55: Today's own card; it stands out (pale sport colour, frame, bigger title) while it is still to do. */
     var isToday = false
-    private var doneToday: Bool { isToday && shown == .done && workout.discipline.id != "rest" }
+    /* 2.63: a day's own page: the time and zone, or what he did, on the top line as on Today. */
+    var factsOnTop = false
+    private var top: Bool { isToday || factsOnTop }
+    private var doneToday: Bool { top && shown == .done && workout.discipline.id != "rest" }
     private var standsOut: Bool { isToday && shown == .toDo && workout.discipline.id != "rest" }
 
     /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
@@ -104,7 +107,7 @@ struct SessionCard: View {
                     // 2.56 (his ask): the day, the time and how hard are plain facts in one line, not pills that
                     // look like buttons. A rest day's "—" says nothing.
                     // 2.60 (his list): on Today's own card they stand on the top line instead.
-                    if !isToday, let facts = CardWords256.facts(day: showDay ? Dates.short(workout.dayKey) : nil,
+                    if !top, let facts = CardWords256.facts(day: showDay ? Dates.short(workout.dayKey) : nil,
                                                       seconds: Plan.plannedSeconds(workout, mapping),
                                                       intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
                         Text(facts).font(.subheadline).foregroundStyle(Theme.secondary)
@@ -150,7 +153,7 @@ struct SessionCard: View {
 
     /* 2.60 (his list): "TODAY · RUN" and, on the same line at the right, "35m · Z1–Z2"; under it when they do not fit. */
     @ViewBuilder private var topLine: some View {
-        if isToday, let facts = doneToday ? doneFacts
+        if top, let facts = doneToday ? doneFacts
             : CardWords256.facts(day: nil, seconds: Plan.plannedSeconds(workout, mapping),
                                  intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
             let words = Text(facts).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
