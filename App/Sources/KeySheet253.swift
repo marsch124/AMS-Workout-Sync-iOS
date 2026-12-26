@@ -174,6 +174,9 @@ struct KeyDrawing253: View {
             }
         case .extraTime:
             Text("+31m").font(.footnote.weight(.semibold)).foregroundStyle(Theme.extraHour)
+        case .notWell:
+            Image(systemName: "thermometer.medium").font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                .frame(width: 30, height: 22).background(Capsule().fill(NotWellColour263.fill))
         case .dayPart:
             HStack(spacing: 4) {
                 ForEach(DayPart253.allCases, id: \.self) { Image(systemName: TomorrowWhenRow253.icon($0)).font(.footnote.weight(.semibold)).foregroundStyle(Theme.today) }

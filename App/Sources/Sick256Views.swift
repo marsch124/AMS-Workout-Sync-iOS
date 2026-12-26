@@ -57,10 +57,6 @@ struct SickTitleRow<Title: View, Under: View>: View {
     }
 }
 
-private struct TightLabel263: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 4) { configuration.icon; configuration.title } }
-}
-
 /* His pick of 26 Dec 2026 (1 of 4): the sick card's coral, by night as deep as by day so white words read well. */
 enum NotWellColour263 { static let fill = Color.dynamic(light: 0xC4502A, dark: 0xC4502A) }
 
@@ -82,14 +78,15 @@ struct NotWellFoot: View {
         VStack(spacing: 0) {
             if store.planLivesHere, keeper.sick == nil {
                 Button { page = .new } label: {
-                    Label(NotWellWords.door, systemImage: "thermometer.medium")
-                        .labelStyle(TightLabel263())
-                        .font(.footnote.weight(.semibold)).foregroundStyle(.white)
-                        .padding(.horizontal, 9).frame(minHeight: 28)
+                    // His pick of 26 Dec 2026 (3 of 10): the thermometer alone; the Key says what it is.
+                    Image(systemName: "thermometer.medium")
+                        .font(.body.weight(.semibold)).foregroundStyle(.white)
+                        .frame(minWidth: 38, minHeight: 28)
                         .background(Capsule().fill(NotWellColour263.fill))
                         .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(NotWellWords.door)
                 .accessibilityIdentifier("not-well")
             }
         }
