@@ -417,6 +417,7 @@ struct WeekCard: View {
         let performed = WeekSports258.performed(days.flatMap(\.training).filter { $0.state == .done }.map(\.discipline.id)
                                                 + days.flatMap(\.extras).map(\.activity))
         let marks = Disciplines.five.map { (sport: $0.id, done: performed.contains($0.id)) }
+        let doneWords = "Done this week: " + marks.filter(\.done).map { Disciplines.classify($0.sport).label }.joined(separator: ", ")
 
         VStack(alignment: .leading, spacing: 8) {
             // The figure stands right under its name.
@@ -506,7 +507,9 @@ struct WeekCard: View {
             }
             if !hasMore {
                 // Nothing to unfold (a week of rest): the five marks still stand here, not as a button.
-                sportMarks(marks).accessibilityHidden(true)
+                sportMarks(marks)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(!marks.contains(where: \.done) ? "No sport done yet this week" : doneWords)
             } else {
                 // 2.57 (his ask): a button of the five sports' own marks, close together. Open: a frame around it.
                 Button { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } label: {
@@ -518,12 +521,12 @@ struct WeekCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(WeekLine250.foldWord(open: unfolded))
-                .accessibilityValue(marks.filter(\.done).isEmpty ? "" : "Done this week: " + marks.filter(\.done).map { Disciplines.classify($0.sport).label }.joined(separator: ", "))
+                .accessibilityValue(marks.contains(where: \.done) ? doneWords : "")
                 .accessibilityIdentifier("week-sports-toggle")
             }
             if keyOpen { WeekKey(days: days) }
         }
-        .padding(10)
+        .padding(8)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .contentShape(Rectangle())
         .onTapGesture { if hasMore { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } }
@@ -551,7 +554,7 @@ struct WeekDayTap263: ViewModifier {
             .contentShape(Rectangle())
             .onTapGesture { open(day.dayKey) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Dates.long(day.dayKey) + ": " + (names.isEmpty ? "rest day or nothing planned" : names.joined(separator: ", ").bikeWords))
+            .accessibilityLabel(Dates.long(day.dayKey) + ": " + (names.isEmpty ? (day.isRest ? "rest day" : "nothing planned") : names.joined(separator: ", ").bikeWords))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { open(day.dayKey) }
             .accessibilityIdentifier("week-day-" + day.dayKey)

@@ -25,7 +25,7 @@ struct TomorrowCard262: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { heading(day, part: part, dated: true); Spacer(minLength: 4); when(sick) }
                 HStack(spacing: 8) { heading(day, part: part, dated: false); Spacer(minLength: 4); when(sick) }
-                VStack(alignment: .leading, spacing: 4) { heading(day, part: part, dated: false); when(sick) }
+                VStack(alignment: .leading, spacing: 4) { heading(day, part: part, dated: false, lines: 2); when(sick) }
             }
             if asked, TomorrowWhenStore253.locked(shelf) {
                 Text("A newer version of the app keeps when you train. Update the app on this \(Device.word) to change it here.")
@@ -67,12 +67,17 @@ struct TomorrowCard262: View {
     }
 
     /* "Tomorrow", or once he chose "Tomorrow morning"; the date goes first where there is no room. */
-    private func heading(_ day: String, part: DayPart253?, dated: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(part.map { "Tomorrow " + $0.word.lowercased() } ?? "Tomorrow").font(.headline).foregroundStyle(Theme.text)
-            if dated { Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary) }
+    private func heading(_ day: String, part: DayPart253?, dated: Bool, lines: Int = 1) -> some View {
+        ZStack(alignment: .leading) {
+            // Room for the longest heading from the start, so a tap never sends the icons to another row.
+            if lines == 1 { Text("Tomorrow morning").font(.headline).hidden() }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(part.map { "Tomorrow " + $0.word.lowercased() } ?? "Tomorrow").font(.headline).foregroundStyle(Theme.text)
+                if dated { Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary) }
+            }
         }
-        .lineLimit(1)
+        .lineLimit(lines)
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.leading, 4)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

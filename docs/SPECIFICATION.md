@@ -5454,10 +5454,11 @@ His words after the guided try of 2.55: "You shall never ask what's wrong with m
 
 ## New in 2.63 (154) — his four findings on 2.62 (26 Dec 2026)
 - **A day opens as a page** (`DayPage263`, route `DayRoute263`): a tap anywhere in a day's column of This week (`week-day-<day>`, `WeekDayTap263`, replaces `WeekDayTap261`) pushes `day-page`, titled with the long date: every planned session as a card (`day-session-<day>-<sport>`), then "Extra, outside the plan" with the extras; a tap on a card opens it, photos can be dropped on it. The time and zone (or what he did) stand on the card's top line (`SessionCard.factsOnTop`). A rest day or a day with nothing opens too (`day-rest`). A bar in the column no longer opens its own session.
-- **Sports button** (`week-sports-toggle`): always the five of `Disciplines.five`, 22 pt; grey, or the sport's colour once it was done this week, in the plan or as an extra (`WeekSports258.performed`; a brick is bike and run, a race swim, bike and run, yoga mobility). In a week with nothing to unfold the marks stand there without a button. Padding 9 / 4 pt (was 14 / 9).
+- **Sports button** (`week-sports-toggle`): always the five of `Disciplines.five`, 22 pt; grey, or the sport's colour once it was done this week, in the plan or as an extra (`WeekSports258.performed`; a brick is bike and run, a race swim, bike and run, yoga mobility). In a week with nothing to unfold the marks stand there without a button. Padding 9 / 3 pt (was 14 / 9).
 - **When tomorrow** (`TomorrowWhenRow253`): three icons at the right of the Tomorrow heading, under it where the row is too narrow: cup, sun, lamp (`tomorrow-when-morning/-midday/-evening`), 26 pt high, 34 pt wide, finger room 38 pt. The chosen one is filled and the heading says it ("Tomorrow morning"; the date goes where there is no room), so the icons never move; a second tap takes it back. "When?" is gone in sight; VoiceOver says the words. When a newer version keeps the answer, a line under the heading says so (`tomorrow-when-newer`).
 - **Tomorrow card:** padding 8 (was 12), rows 8 / 5 (was 10 / 8), 6 between.
-- **Not well** (`NotWellFoot`): small capsule at the right, 28 pt high, 9 pt at the sides, white on NOTWELLCOLOUR.
+- **Not well** (`NotWellFoot`): small capsule at the right, 28 pt high, 9 pt at the sides, white on the sick card's coral (C4502A, day and night; his pick, 1 of 4).
+- **This week card:** padding 8 (was 16), parts 8 apart (was 12); + Extra workout 28 pt high, 9 pt at the sides, words as before (`today-add-extra`).
 - **Key of Today:** new mark `dayPart` (cup, sun, lamp).
 - Tests: `Photo258Tests` (performed), `Pick261UITests` (a day's page, a rest day), `Season253UITests` (small, beside the heading).
 

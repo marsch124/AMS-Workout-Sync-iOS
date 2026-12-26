@@ -61,19 +61,8 @@ private struct TightLabel263: LabelStyle {
     func makeBody(configuration: Configuration) -> some View { HStack(spacing: 4) { configuration.icon; configuration.title } }
 }
 
-enum NotWellColour263 {
-    static var fill: Color {
-        #if DEBUG
-        switch ProcessInfo.processInfo.environment["AMSWS_NOTWELL_COLOUR"] {
-        case "2": return .dynamic(light: 0xB3261E, dark: 0xB3261E)
-        case "3": return .dynamic(light: 0xB45309, dark: 0xB45309)
-        case "4": return .dynamic(light: 0x7A3B69, dark: 0x8A4577)
-        default: break
-        }
-        #endif
-        return .dynamic(light: 0xC4502A, dark: 0xC4502A)   // the sick card's coral by day; by night too, so white words read well
-    }
-}
+/* His pick of 26 Dec 2026 (1 of 4): the sick card's coral, by night as deep as by day so white words read well. */
+enum NotWellColour263 { static let fill = Color.dynamic(light: 0xC4502A, dark: 0xC4502A) }
 
 /* The last thing on Today: a small button at the right (2.63, his ask; 2.60: grey and as wide as the page). */
 struct NotWellFoot: View {

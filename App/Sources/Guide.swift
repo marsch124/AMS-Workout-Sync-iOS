@@ -91,7 +91,8 @@ struct WhatsNewView: View {
             "Today \u{B7} This week: Changed (your ask). Before: a tap on a day opened only its first workout, and a rest day did nothing. Now: the day opens as a page with all its workouts, the extra ones too. Tap one to open it. A rest day opens as well.",
             "Today \u{B7} Sports button: Changed (your ask). Before: only the sports of this week, pale until all of a sport was done. Now: always all five; grey until you have done the sport this week, then in its colour. An extra workout counts too. The button is smaller.",
             "Today \u{B7} Tomorrow: Smaller (your ask). Before: When? with three wide buttons, Morning, Midday and Evening, on a row of their own. Now: three small icons beside the heading: a cup, a sun and a lamp. The one you tap is filled and the heading says it, Tomorrow morning; tap it again to take it back. The whole card has less padding.",
-            "Today \u{B7} Not well: Smaller (your ask). Before: a grey button as wide as the page. Now: a small button at the right, NOTWELLCOLOUR.",
+            "Today \u{B7} Not well: Smaller (your ask). Before: a grey button as wide as the page. Now: a small button at the right, in the coral of your sick card (your pick, 1 of 4).",
+            "Today \u{B7} This week: Tighter. Before: 16 points of padding around the card and a wide + Extra workout button. Now: 8 points, and the button is only as wide as its words. The words keep their size.",
             "Today \u{B7} Key: the three icons of the day are explained, and the words about the week follow the changes.",
         ]),
         Release(version: "2.62 (153)", date: "26 December 2026", headline: "Today: numbers on top, a new Tomorrow", items: [
