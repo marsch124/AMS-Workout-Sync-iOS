@@ -199,6 +199,7 @@ struct SeasonLooksBack253: View {
             .sheet(item: $result) { race in NavigationStack { RaceResultPage253(target: race) }.environmentObject(store) }
             #if DEBUG
             .task { if ProcessInfo.processInfo.environment["AMSWS_RECAPS"] != nil { weeksOpen = true } }
+            .task { if ProcessInfo.processInfo.environment["AMSWS_PHOTOS_PAGE"] != nil { photosOpen = true } }
             #endif
         }
     }

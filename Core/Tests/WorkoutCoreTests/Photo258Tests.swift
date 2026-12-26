@@ -64,6 +64,7 @@ final class Photo258Tests: XCTestCase {
         XCTAssertFalse(w.contains(start.addingTimeInterval(4501)))
         XCTAssertEqual(PhotoWindow258.around(start: start, seconds: .nan).upperBound, start.addingTimeInterval(900))
         XCTAssertTrue(PhotoWindow258.isThere(start.addingTimeInterval(0.6), among: [start]))
+        XCTAssertFalse(PhotoWindow258.isThere(start.addingTimeInterval(0.6), among: [start.addingTimeInterval(0.4)]), "two shots of a burst")
         XCTAssertFalse(PhotoWindow258.isThere(start.addingTimeInterval(2), among: [start]))
     }
 

@@ -23,13 +23,13 @@ struct SmallPhoto258: View {
     @State private var shown = ""
 
     private static let kept: NSCache<NSString, UIImage> = {
-        let c = NSCache<NSString, UIImage>(); c.countLimit = 400; return c
+        let c = NSCache<NSString, UIImage>(); c.countLimit = 400; c.totalCostLimit = 60_000_000; return c
     }()
 
     /* A new picture under the same name (cropped, turned, put back, come from another device) has another key. */
     private var key: String {
         let p = photos.index.first { $0.id == id }
-        return "\(id)|\(Int(edge))|\(p?.file ?? "")|\(p?.bytes ?? 0)|\(p?.width ?? 0)"
+        return "\(id)|\(Int(edge))|\(p?.pictureAt ?? 0)|\(p?.bytes ?? 0)|\(p?.width ?? 0)"
     }
 
     var body: some View {
@@ -49,7 +49,7 @@ struct SmallPhoto258: View {
                 return UIImage(cgImage: small)
             }.value
             guard !Task.isCancelled else { return }
-            if let made { Self.kept.setObject(made, forKey: key as NSString) }
+            if let made { Self.kept.setObject(made, forKey: key as NSString, cost: Int(made.size.width * made.size.height * 4)) }
             image = made; shown = key
         }
     }
@@ -209,6 +209,8 @@ struct DragPhoto258: View {
 struct WorkoutMoment258 {
     let day: String
     let window: () async -> ClosedRange<Date>?
+    /* Grows when more is known of the workout's time (Apple Health or Garmin has answered): then it looks again. */
+    var known = 0
 }
 
 struct WorkoutShots258: View {
@@ -230,6 +232,8 @@ struct WorkoutShots258: View {
     @State private var asked = false
     @State private var looked = false
     @State private var refused = false
+    @State private var looking = false
+    @State private var round = 0
     /* "Only some photos": the app may not see them all, so an empty answer says why. */
     @State private var some = false
 
@@ -252,9 +256,9 @@ struct WorkoutShots258: View {
         VStack(alignment: .leading, spacing: 6) {
             if !looked {
                 Button { Task { await ask() } } label: {
-                    Text("Show photos from this workout").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
+                    Text(looking ? "Looking\u{2026}" : "Show photos from this workout").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
+                .buttonStyle(.bordered).controlSize(.small).tint(Theme.today).disabled(looking)
                 .accessibilityIdentifier("shots-show")
                 if refused { toSettings("The app may not see your photos. Allow it in the settings of this \(Device.word), under Photos.") }
             } else if !open.isEmpty {
@@ -282,7 +286,7 @@ struct WorkoutShots258: View {
                     .accessibilityIdentifier("shots-none")
             }
         }
-        .task { if allowed { await look() } }
+        .task(id: moment.known) { if allowed { await look() } }
     }
 
     @ViewBuilder private func toSettings(_ words: String) -> some View {
@@ -305,8 +309,13 @@ struct WorkoutShots258: View {
         #if DEBUG
         if Self.debug { shots = Self.invented(moment.day); during = true; looked = true; return }
         #endif
+        round += 1
+        let mine = round
+        looking = true
         some = PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
         let window = await moment.window()
+        guard mine == round else { return }   // a newer look, which knows more, is under way
+        looking = false
         var found = window.map(Self.assets) ?? []
         during = !found.isEmpty
         // The watch's time is not known, or nothing was taken then: the whole day is offered, and says so.

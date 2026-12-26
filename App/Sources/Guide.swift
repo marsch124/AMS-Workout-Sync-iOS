@@ -87,6 +87,20 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.58 (148)", date: "26 December 2026", headline: "Your training photos on all your devices", items: [
+            "Photos \u{B7} On all your devices: New (your pick). Before: a photo stayed on the device you added it on. Now: your training photos are the same on your iPhone, iPad and Mac, through your own iCloud. Photos you already have come along by themselves. Every device needs this version.",
+            "Photos \u{B7} Order, crop, turn and Remove are the same everywhere too. A photo you remove goes from all your devices, and the question before it says so.",
+            "Photos \u{B7} Drop a photo straight onto a workout: New (your pick). Before: you had to open the workout first. Now: let it go on the workout\u{2019}s card on Today, in the Sessions list, on the week or in the month. The card says Let go to add, then how many were added.",
+            "Log details \u{B7} Photos from this workout: New (your pick). Tap Show photos from this workout: the photos you took from 15 minutes before to 15 minutes after it are there, each with its time. One tap adds one. When the watch does not know the time, you see the photos of that day. Screenshots are left out. The iPhone asks once whether the app may see your photos.",
+            "Progress \u{B7} Photos: New (your pick). A page with all your training photos, month by month, the newest first. A tap on a photo opens its workout. Also under Settings \u{203A} Photos \u{203A} See all.",
+            "Today \u{B7} This week, the button with the sports: Changed (your pick). Before: always the same five marks in full colour. Now: the sports of your week. A sport is pale until all of it is done this week, then in full colour.",
+            "Whole app \u{B7} 77 needless texts: Removed (your picks). Explaining lines that repeated what the screen already shows are gone from Today, Sessions, Progress, Body, Coach, Settings and the forms.",
+            "Photos \u{B7} Small pictures: Fixed. Before: a wide photo could reach over the one beside it. Now: each stays in its own square, and pages with many photos open faster.",
+            "Settings \u{203A} Photos: Changed. The line says the photos are the same on all your devices, and how many are still on their way.",
+            "Settings \u{203A} Photos \u{B7} Bring in a zip: Changed. A photo that is already on the workout is not added twice.",
+            "How this works: Fixed. The page could go empty at its foot on some iPhones.",
+            "Signs in this app: updated for the pale and full sports, the plus on a small photo, and the dot under a photo. The guide\u{2019}s pictures are retaken after 31 December.",
+        ]),
         Release(version: "2.57 (147)", date: "25 December 2026", headline: "Photos have a landing spot, and a tidier workout page", items: [
             "Workout page \u{B7} Edit the session: Changed (your ask). Before: in More. Now: a pen beside the title. It changes the day, sport, words, length, zone and purpose, and takes the workout out of the plan. The pen beside What you did still changes what you logged.",
             "Workout page \u{B7} This block: Moved (your ask). Before: in More. Now: an orange pill with the block\u{2019}s name, under the title. Tap it to read what the block is for.",

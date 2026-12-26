@@ -56,7 +56,6 @@ enum GuideContent {
             .n(1, "+ Extra workout, in the week card's top right corner, adds something you did outside the plan."),
             .n(2, "The button with the sports unfolds the week card: 1h planned today, the amber +1h in extra workouts, outside the plan, and each sport's time done of planned."),
             .plain("A session planned for today counts in the week line once you have marked it done or missed, otherwise from tomorrow."),
-            .plain("When you are 30 minutes or more behind, a Next: line says what to do."),
             .plain("The notes, most important first: Still sore?, a suggestion, the race, Since yesterday, Next week, Your week with Claude, a new block, new zones, Garmin not read, shoes past the limit, Earlier days, not marked."),
             .plain("Earlier days, not marked lists sessions of the last 7 days with no answer; open one and tap Done if you did it, Missed if not."),
             .plain("Garmin not read since Thursday is a note when Garmin was not read for over a day; a tap opens Connections."),

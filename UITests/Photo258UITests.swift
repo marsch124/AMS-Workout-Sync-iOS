@@ -64,6 +64,9 @@ final class Photo258UITests: XCTestCase {
         photo.press(forDuration: 1.2, thenDragTo: card, withVelocity: .slow, thenHoldForDuration: 1)
         let said = any(app, "photo-card-words")
         XCTAssertTrue(said.waitForExistence(timeout: 10), "the card said nothing")
+        // The photo itself shows on the card without leaving the page: the Done button moves out of its corner for it.
+        let grown = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.any(app, "today-done-2026-09-16-run").frame.minY >= card.frame.maxY - 1 }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [grown], timeout: 10), .completed, "the photo does not show on the card")
     }
 
     /* The iPad's week board: a photo goes onto a workout, and a workout still moves when it is let go over another workout. */

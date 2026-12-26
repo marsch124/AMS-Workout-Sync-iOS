@@ -115,7 +115,7 @@ struct LogFormView: View {
 
                     // 2.57: the landing spot, right after the figures (his ask: in the same flow as the data).
                     PhotoStrip(owner: PhotoOwner(workout), canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } },
-                               moment: workout.dayKey <= store.today ? WorkoutMoment258(day: workout.dayKey, window: { await photoWindow() }) : nil)
+                               moment: workout.dayKey <= store.today ? WorkoutMoment258(day: workout.dayKey, window: { await photoWindow() }, known: healthWorkouts.count + (fromGarmin == nil ? 0 : 1000)) : nil)
 
                     ForEach(shown.filter { !Self.picked.contains($0.id) }) { field in
                         FieldBox(field: field,
@@ -424,7 +424,17 @@ struct LogFormView: View {
     private func photoWindow() async -> ClosedRange<Date>? {
         let length = Stats.actualSeconds(workout, mapping) ?? Plan.plannedSeconds(workout, mapping)
         var there = GarminRecent.shared.activities.filter { $0.day == workout.dayKey }
-        if there.isEmpty, GarminKey.isSaved, !GarminKey.isFake { there = (try? await GarminClient.shared.activities(from: workout.dayKey, to: workout.dayKey)) ?? [] }
+        if there.isEmpty, GarminKey.isSaved, !GarminKey.isFake {
+            // Not longer than six seconds: without an answer the photos of the day are offered.
+            let day = workout.dayKey
+            there = await withTaskGroup(of: [GarminActivitySummary].self) { group in
+                group.addTask { (try? await GarminClient.shared.activities(from: day, to: day)) ?? [] }
+                group.addTask { try? await Task.sleep(nanoseconds: 6_000_000_000); return [] }
+                let first = await group.next() ?? []
+                group.cancelAll()
+                return first
+            }
+        }
         if let a = fromGarmin ?? GarminActivity.match(day: workout.dayKey, sport: workout.discipline.id, seconds: length, among: there), let start = a.startGMT {
             return PhotoWindow258.around(start: start, seconds: a.seconds)
         }

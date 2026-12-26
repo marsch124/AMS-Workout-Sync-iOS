@@ -18,6 +18,7 @@ struct PlanTab: View {
     var embedded = false
     @EnvironmentObject var store: Store
     @ObservedObject private var claude = ClaudeClient.shared
+    @ObservedObject private var photos = PhotoStore.shared   // 2.58
     /* The iPhone's view of Sessions, remembered on this device. */
     static let phoneViewKey = "amsws.phonePlanView"
     @AppStorage(PlanTab.phoneViewKey) private var rememberedView = PlanMode.list.rawValue

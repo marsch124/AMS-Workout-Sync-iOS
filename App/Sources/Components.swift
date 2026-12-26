@@ -115,7 +115,7 @@ struct SessionCard: View {
                     SourcePill(workout: workout)
                     if showsWhy { BreakInPill(workout: workout) }
                     if cornerRoom == 0 {
-                        PhotoCountPill(count: PhotoStore.shared.count(for: PhotoOwner(workout)))
+                        PhotoCountPill(owner: PhotoOwner(workout))
                     }
                 }
                 .padding(.trailing, cornerRoom)
@@ -293,7 +293,7 @@ struct ExtraCard: View {
                     }
                     if extra.pending { Pill(text: "Waiting to sync", tint: Theme.secondary) }
                     if cornerRoom == 0 {
-                        PhotoCountPill(count: PhotoStore.shared.count(for: PhotoOwner(extra: extra)))
+                        PhotoCountPill(owner: PhotoOwner(extra: extra))
                     }
                 }
                 .padding(.trailing, cornerRoom)

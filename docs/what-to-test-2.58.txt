@@ -1,0 +1,16 @@
+2.58: your training photos are the same on your iPhone, iPad and Mac.
+
+First: update the app on all your devices and open it once on each.
+
+On the iPhone
+1. Progress, Photos: all your training photos, month by month. Tap one: its workout opens.
+2. Open a done workout, Log details, Show photos from this workout. Say yes to the question. Tap a photo: it is added.
+3. In Photos, hold a photo until it lifts and keep that finger down. With another finger, change to this app. Let go over a workout on Today.
+4. Today, This week: a sport on the button is pale until all of it is done this week, then in full colour.
+5. Settings, Photos: the line says how many photos are still on their way.
+
+On the iPad or Mac
+1. Progress, Photos: the photos you added on the iPhone are there after a while.
+2. Drag a photo from Photos onto a workout in the week.
+3. Drag a workout to another day in the week: it still moves.
+4. Remove a photo: it goes from the iPhone too.

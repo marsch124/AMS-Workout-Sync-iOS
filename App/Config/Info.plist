@@ -56,6 +56,8 @@
 	<string>To show the weather and daylight for today's outdoor session.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To show the photos you took during a workout, so one tap adds them to it. Only the ones you pick are kept.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>

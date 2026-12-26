@@ -300,12 +300,13 @@ enum PhotoDrop {
 struct Thumb: View {
     let id: String
     var body: some View {
-        Group {
-            SmallPhoto258(id: id)
-        }
-        .frame(height: 96)
-        .frame(maxWidth: .infinity)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        // 2.58: the photo fills its square and never reaches into its neighbour's.
+        Color.clear
+            .frame(height: 96)
+            .frame(maxWidth: .infinity)
+            .overlay { SmallPhoto258(id: id) }
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(Rectangle())
     }
 }
 
@@ -314,7 +315,7 @@ struct MicroThumb: View {
     let id: String
     var body: some View {
         Group {
-            SmallPhoto258(id: id)
+            SmallPhoto258(id: id, edge: 120)
         }
         .frame(width: 30, height: 30)
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -447,8 +448,10 @@ struct CameraPicker: UIViewControllerRepresentable {
 
 /* A small camera and a count on a card, when a session or extra has pictures. */
 struct PhotoCountPill: View {
-    let count: Int
+    @ObservedObject private var photos = PhotoStore.shared
+    let owner: PhotoOwner
     var body: some View {
+        let count = photos.count(for: owner)
         if count > 0 {
             HStack(spacing: 4) {
                 Glyph(name: "icon-camera", size: 14)
@@ -577,8 +580,8 @@ struct PhotoSettings: View {
             }
             .sheet(isPresented: $seeing) { PhotosPage258().environmentObject(store) }
             .sheet(item: $exportURL) { url in ShareSheet(items: [url]) }
-            .confirmationDialog(cloud.on ? "Remove every photo from all your devices?" : "Remove every photo? They are the only copies.", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
-                Button("Remove all \(photos.index.count)", role: .destructive) { photos.removeAll() }
+            .confirmationDialog(cloud.met ? "Remove every photo from all your devices?" : "Remove every photo? They are the only copies.", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
+                Button("Remove all \(photos.everywhere)", role: .destructive) { photos.removeAll() }
                 Button("Keep them", role: .cancel) {}
             }
     }

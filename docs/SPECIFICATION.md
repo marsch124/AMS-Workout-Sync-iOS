@@ -606,7 +606,7 @@ Sheet "Move", **Cancel** top-left. Top to bottom:
 ### 7.7 Photograph strip and viewer (`PhotoViews.swift`)
 
 * Heading "PHOTOS" (or "PHOTOS · N") only when there are pictures or adding is allowed. A 3-column grid of 96-point thumbnails.
-* **Add photo** (identifier `photo-add`; on a session's and an extra's page since 2.57, and inside the forms): a menu with **Take a photo** (only if a camera exists) and **Choose from my photos** (library picker, up to 12 at a time). Caption: "Kept as soon as you add one — on this phone only, not in the workbook, not in Dropbox. Save them out from Settings → Photos."
+* **Add photo** (identifier `photo-add`; on a session's and an extra's page since 2.57, and inside the forms): a menu with **Take a photo** (only if a camera exists) and **Choose from my photos** (library picker, up to 12 at a time). (Until 2.57 on this device only; since 2.58 on all his devices, see New in 2.58.)
 * A photograph is kept the moment it is added; the forms' Save button then reads **Done**.
 * Tapping a thumbnail opens the **viewer**: full screen, black, swipe between the owner's pictures, **Close** at top-left, a share glyph and a red **Remove** at top-right (Delete before 2.51.1). Remove asks "Remove this photo? It is the only copy." with **Remove** and **Keep it**.
 * Picture handling: longest edge 1600 points, JPEG at quality 0.72, honouring the EXIF orientation; if shrinking would not make the file smaller, the original bytes are kept. The camera path hands over JPEG at 0.95 first. File id: `p` + milliseconds in base 36 + a random base-36 number.
@@ -5451,3 +5451,42 @@ His words after the guided try of 2.55: "You shall never ask what's wrong with m
 - **Five-sports button** (his ask): in the week card, "Show sports / Hide sports" with a chevron → a capsule with the marks of `Disciplines.five` (22 pt, 5 apart, each in its sport's colour); open = a green frame. Identifier `week-sports-toggle`; VoiceOver still says Show sports / Hide sports.
 - **Order of sports** (his ask), everywhere they are listed: swim, bike, run, mobility, strength, then the rest (`Disciplines.five`, `Extras.defaultActivities`, `DoneTable.Sport`, `Routes31.sports`, `LookBack253.builtOrder`, `PlanOverview.bySport` — by order, no longer by planned time). `Disciplines.all`, the order words in a plan are matched in, and `WeekShape.sports`, the stored week, keep their old order on purpose.
 - **Bike, never ride** (his ask): all the app's own texts. Names stored in the plan ("Long ride: steady") stay as stored and are shown through `BikeWord.shown` (`String.bikeWords`): ride → bike, rides → bike sessions, riding → biking. The rules read "long ride" and "long bike" alike. The edit form shows bike and saves an untouched name as it was. New plans and the Thursday sessions are still stored with the old words, so older versions on other devices know them.
+
+## New in 2.58 (148) — training photos on all his devices (26 Dec 2026)
+
+### Photos in iCloud (`PhotoCloud258.swift`, `PhotoDoc258.swift`, `Photos.swift`)
+- **In the app's iCloud folder:** `Sync/photos.json` (the list) and `Photos/<SHA-256>.jpg` (the pictures, named by their content, never written over). Untouched originals of cropped or turned photos travel too.
+- **Each device keeps every photo in its own folder** (`Application Support/photos/`), as before, plus `shared.json`: what the devices last agreed on, removals included.
+- **A record** has three groups, each with its own time stamp: place (workout), picture, order. Per group the newest wins. A removal wins for good. Merging is commutative, associative and idempotent.
+- **A meeting:** read and join the list (conflict copies included) → send up the pictures iCloud lacks → write the list → take it over here → fetch the pictures this device lacks, newest workouts first → clear away the pictures of removed photos only. A picture is taken only if its SHA-256 is its name.
+- **When:** at the end of each of the plan's meetings (only when this device is a member and the plan has no problem), a second after a photo changed here, when pictures move in iCloud, and when the app goes to the background. It runs beside the plan's sync, never inside it.
+- **Never lost:** a missing list or picture in iCloud is never read as "removed"; it is sent up again. A list from a newer app version is not touched ("Update this app: your photos come from a newer version."). An unreadable list is parked, then written afresh from this device.
+- **Never doubled:** the very same picture on the same workout under two names becomes one (the older stays). Two copies that differ in their bytes stay two.
+- Photos of a new extra not saved yet (`extra:draft`) stay on the device until Save.
+- 2.57 and older ignore the new files; such a device brings its photos along once it is updated.
+- Removing says "It goes from all your devices." while the photos are shared, else "It is the only copy." Remove all names every photo, also those still on their way to this device.
+- iCloud full: the Photos line says so. While something is open it is tried again after 20 s, then ever later, up to 5 minutes.
+
+### A photo onto a workout's card (`takesPhotos`, `PhotoPages258.swift`)
+- Cards on Today (today, extras, tomorrow), the Sessions list, the phone's Week and Month rows, the week board and the month grid take pictures and picture files. At most 12 a drop. Rest days take none. Held over: a green frame and "Let go to add"; then "Adding…", then "N photos added" or what was left out.
+- On the week board and in the month a card also passes a dragged workout on to its day (`CardDrop258`).
+
+### Photos from this workout (`WorkoutShots258`)
+- In Log details, inside the Photos area. "Show photos from this workout" (`shots-show`) asks for the Photos permission; once allowed, the photos show at once.
+- Window: 15 minutes before to 15 minutes after the workout, by Garmin's start and length, else Apple Health's; nothing found or no time known: the whole day, headed "Taken that day". Screenshots are left out. A photo already added (same moment; by the whole second when the time comes from the picture) is not offered. Photos added before 2.58 carry no time, so they are offered again; the very same picture is still kept once.
+- Refused, or only some photos allowed: a line says so, with Open settings.
+- `NSPhotoLibraryUsageDescription` is new.
+
+### All training photos (`PhotosPage258`)
+- From Progress › Photos (`progress-photos`) and Settings › Photos › See all (`photos-see-all`). Months newest first; under each photo the sport's dot, the day and the workout. A tap opens the session, the extra or the race result; a photo whose workout is gone opens by itself, with a grey dot and "No workout".
+- Small pictures are made off the main thread and kept in memory (400 at most).
+
+### This week's sports
+- `week-sports-toggle` shows the sports with a session this week, in the one order. Pale (35 %) until all sessions of the sport this week are done, then full colour. A brick counts for bike and run. Sessions on days of a break do not count. A week without sessions shows all five, pale.
+
+### Needless texts
+- 77 explaining lines he starred are removed; 40 he did not star stay. The week card's "Next:" line (2.51) is among them.
+
+### Tests
+- `Photo258Tests` (9). `Photo258UITests`: two devices through a plain folder, Log details, a real drop on Today's card, and on iPad a photo and a workout dropped on the week board.
+- Debug switches: `AMSWS_PHOTO_NONE`, `AMSWS_WORKOUT_SHOTS`, `AMSWS_DRAG_PHOTO`, `AMSWS_PHOTOS_PAGE`.

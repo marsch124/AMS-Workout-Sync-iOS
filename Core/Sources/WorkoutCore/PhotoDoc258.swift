@@ -68,7 +68,8 @@ public struct PhotoRecord258: Codable, Equatable, Sendable {
         let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return (try? e.encode(v)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
     }
-    private static func newer<T: Encodable>(_ a: T, _ b: T, _ at: (T) -> Int64) -> T {
+    private static func newer<T: Encodable & Equatable>(_ a: T, _ b: T, _ at: (T) -> Int64) -> T {
+        if a == b { return a }   // nearly always: nothing to weigh
         if at(a) != at(b) { return at(a) > at(b) ? a : b }
         return text(a) >= text(b) ? a : b
     }
@@ -152,8 +153,13 @@ public enum PhotoWindow258 {
         let long = seconds.isFinite ? min(max(seconds, 0), 24 * 3600) : 0
         return start.addingTimeInterval(-margin)...start.addingTimeInterval(long + margin)
     }
-    /* Already on the workout: taken within the same second. */
-    public static func isThere(_ taken: Date, among: [Date]) -> Bool { among.contains { abs($0.timeIntervalSince(taken)) < 1 } }
+    /* Already on the workout: taken at the same moment. A time read from the picture itself knows only its whole second; two shots of a burst are two photos. */
+    public static func isThere(_ taken: Date, among: [Date]) -> Bool {
+        among.contains { t in
+            let s = t.timeIntervalSince1970
+            return abs(t.timeIntervalSince(taken)) < 0.002 || (s == s.rounded() && taken.timeIntervalSince1970.rounded(.down) == s)
+        }
+    }
 }
 
 /* 2.58: the five marks under This week. A sport is full colour once none of its sessions of the week is still open. */

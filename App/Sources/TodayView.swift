@@ -16,6 +16,7 @@ struct TodayView: View {
        let the sheet be built with today's day and yesterday's flag. */
     @State private var addingExtra: ExtraDay?
     @State private var openExtra: ExtraSummary?
+    @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped or arriving shows on its card at once
     @ObservedObject private var neighbours = Neighbours.shared
     /* 2.50.1: at the largest text sizes Done keeps its own row under the card (reviewer). */
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -121,7 +122,7 @@ struct TodayView: View {
             if !todaysExtras.isEmpty {
                 SectionHeading(text: "Extra, outside the plan")
                 ForEach(todaysExtras) { x in
-                    let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
+                    let shots = Array(photos.photos(for: PhotoOwner(extra: x)).prefix(3))
                     ZStack(alignment: .bottomTrailing) {
                         Button { openExtra = x } label: {
                             ExtraCard(extra: x, cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
@@ -395,9 +396,10 @@ struct WeekCard: View {
         let unfolded = hasMore && (sportsOpen || forcedOpen)
         // 2.58: the sports of this week, in their one order; a session on a day of a break is not owed.
         let owed = days.flatMap(\.training).filter { $0.look(store) != .onBreak }
-        let inWeek = Disciplines.five.map(\.id).filter { id in owed.contains { $0.discipline.id == id } }
+        let inWeek = Disciplines.five.map(\.id).filter { id in owed.contains { $0.discipline.id == id || ($0.discipline.id == "brick" && (id == "bike" || id == "run")) } }
         let marks = (inWeek.isEmpty ? Disciplines.five.map(\.id) : inWeek).map { id in
-            (sport: id, full: WeekSports258.finished(owed.filter { $0.discipline.id == id }.map { $0.state == .done }))
+            // An open brick is bike and run: neither is all done before it.
+            (sport: id, full: WeekSports258.finished(owed.filter { $0.discipline.id == id || ($0.discipline.id == "brick" && (id == "bike" || id == "run")) }.map { $0.state == .done }))
         }
 
         VStack(alignment: .leading, spacing: 12) {

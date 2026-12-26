@@ -33,6 +33,13 @@ final class PhotoCloud258: ObservableObject {
     @Published private(set) var up = 0
     @Published private(set) var down = 0
     @Published private(set) var needsUpdate = false
+    /* iCloud has no room for them. */
+    @Published private(set) var full = false
+    /* The photos of this device have met iCloud, now or at an earlier start: a removal then goes to all devices, sooner or later. */
+    private static let metKey = "amsws.photosMetICloud"
+    @Published private(set) var met = UserDefaults.standard.bool(forKey: metKey)
+    /* While something is open: 20 s, then ever longer, up to 5 minutes. Afresh when something changes. */
+    private var pause: Double = 20
 
     private var container: URL?
     private var park: ((Data, String) -> Void)?
@@ -41,7 +48,7 @@ final class PhotoCloud258: ObservableObject {
     private var later: Task<Void, Never>?
     private var sent: Set<String> = []
 
-    init() { PhotoStore.shared.onChange = { [weak self] in self?.soon(1) } }
+    init() { PhotoStore.shared.onChange = { [weak self] in self?.pause = 20; self?.soon(1) } }
 
     /* PlanCloud calls this at the end of each of its meetings, once the plan itself is in order. */
     func meet(in container: URL, park: @escaping (Data, String) -> Void) {
@@ -85,7 +92,8 @@ final class PhotoCloud258: ObservableObject {
             await meeting(container)
             running = false
             if again { again = false; soon(0.3) }
-            else if up > 0 || down > 0, UIApplication.shared.applicationState == .active { soon(20) }
+            else if up > 0 || down > 0, UIApplication.shared.applicationState == .active { soon(pause); pause = min(pause * 2, 300) }
+            else if up == 0, down == 0 { pause = 20 }
         }
     }
 
@@ -136,9 +144,12 @@ final class PhotoCloud258: ObservableObject {
         guard self.container == container else { return }
         photos.take(join.doc)
         on = true
+        if !met { met = true; UserDefaults.standard.set(true, forKey: Self.metKey) }
 
         // 4. The pictures this device lacks, the newest workouts first.
-        var open = 0
+        var open = 0, came: [PhotoStore.Arrival] = []
+        // Eight at a time: one write of the list and one redraw for all of them.
+        func keep() { open += came.count - photos.arrived(came); came = [] }
         for (id, picture) in photos.missing() {
             let got = await Task.detached(priority: .utility) { () -> (Data, Data?)? in
                 func fetch(_ name: String) -> Data? {
@@ -152,41 +163,50 @@ final class PhotoCloud258: ObservableObject {
                 return (main, nil)
             }.value
             guard self.container == container else { return }
-            if let got, photos.arrived(id, picture, data: got.0, original: got.1) { continue }
-            open += 1
+            if let got {
+                came.append(.init(id: id, picture: picture, data: got.0, original: got.1))
+                if came.count == 8 { keep() }
+            } else { open += 1 }
         }
+        keep()
         if down != open { down = open }
 
         // 5. Pictures of removed photos go, once the list that says so is written.
         let spare = join.doc.spare.subtracting(photos.forMeeting().needed)
         let known = sent
-        let state = await Task.detached(priority: .utility) { () -> (waiting: Int, sent: Set<String>) in
+        let state = await Task.detached(priority: .utility) { () -> (waiting: Int, sent: Set<String>, full: Bool) in
             let names = Set(CloudFiles.names(in: folder))
             if written {
                 for name in spare where names.contains(name + ".jpg") { CloudFiles.remove(folder.appendingPathComponent(name + ".jpg")) }
             }
             // 6. What iCloud has really taken.
-            var sent = known, waiting = 0
+            var sent = known, waiting = 0, full = false
             for name in needed where names.contains(name + ".jpg") && !sent.contains(name) {
                 var url = folder.appendingPathComponent(name + ".jpg")
                 url.removeAllCachedResourceValues()
-                let v = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemIsUploadedKey])
-                if v?.isUbiquitousItem == true, v?.ubiquitousItemIsUploaded == false { waiting += 1 } else { sent.insert(name) }
+                let v = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemIsUploadedKey, .ubiquitousItemUploadingErrorKey])
+                if v?.isUbiquitousItem == true, v?.ubiquitousItemIsUploaded == false {
+                    waiting += 1
+                    if v?.ubiquitousItemUploadingError?.code == NSUbiquitousFileNotUploadedDueToQuotaError { full = true }
+                } else { sent.insert(name) }
             }
-            return (waiting, sent)
+            return (waiting, sent, full)
         }.value
         sent = state.sent
         if up != state.waiting { up = state.waiting }
+        if full != state.full { full = state.full }
         if !sentAll || !written { soon(30) }
     }
 
     /* Settings \u{203A} Photos, in one line. */
     var words: String {
         if needsUpdate { return "Update this app: your photos come from a newer version." }
+        if full { return "Your iCloud is full: \(up) photo\(up == 1 ? "" : "s") cannot reach your other devices yet. They are safe on this \(Device.word)." }
+        if !on, met { return "The same on all your devices, as soon as iCloud is reached." }
         guard on else { return "On this \(Device.word) only, until it meets your iCloud." }
         let open = up + down
         return "The same on all your devices, through iCloud." + (open > 0 ? " \(open) still on \(open == 1 ? "its" : "their") way." : "")
     }
     /* What a removal takes with it. */
-    var removeWords: String { on ? "It goes from all your devices." : "It is the only copy." }
+    var removeWords: String { met ? "It goes from all your devices." : "It is the only copy." }
 }
