@@ -16,6 +16,7 @@ final class Today250UITests: XCTestCase {
         app.launchEnvironment["AMSWS_HOME"] = "app"
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_FAKE_WEATHER"] = "1"   // never ask the simulator where it is: its location service can hang and hold the app
         for (k, v) in env { app.launchEnvironment[k] = v }
         app.launch()
         return app

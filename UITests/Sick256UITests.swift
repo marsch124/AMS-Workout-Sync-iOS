@@ -14,7 +14,7 @@ final class Sick256UITests: XCTestCase {
     func testNotWellSaveCardIAmBack() {
         let app = XCUIApplication()
         let plan = Bundle(for: Self.self).url(forResource: "plan", withExtension: "xlsx")!
-        app.launchEnvironment = ["AMSWS_FILE": plan.path, "AMSWS_HOME": "app", "AMSWS_TODAY": "2026-09-16", "AMSWS_RESET": "1"]
+        app.launchEnvironment = ["AMSWS_FILE": plan.path, "AMSWS_HOME": "app", "AMSWS_TODAY": "2026-09-16", "AMSWS_RESET": "1", "AMSWS_FAKE_WEATHER": "1"]
         app.launch()
 
         let notWell = app.buttons["not-well"]
