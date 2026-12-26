@@ -70,10 +70,10 @@ public struct BrickLog: Codable, Equatable {
     public static func parseMinutesSeconds(_ text: String) -> Int? {
         let t = text.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: ",", with: ".")
         if t.isEmpty { return nil }
-        if t.hasSuffix("s"), let v = Double(t.dropLast().trimmingCharacters(in: .whitespaces)), v >= 0 { return Int(v.rounded()) }
+        if t.hasSuffix("s"), let v = Double(t.dropLast().trimmingCharacters(in: .whitespaces)), (0...SafeNumbers264.mostSeconds).contains(v) { return Int(v.rounded()) }
         let parts = t.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
-        if parts.count == 2, let m = Int(parts[0]), let s = Int(parts[1]), m >= 0, (0..<60).contains(s) { return m * 60 + s }
-        if parts.count == 1, let m = Double(parts[0]), m >= 0 { return Int((m * 60).rounded()) }
+        if parts.count == 2, let m = Int(parts[0]), let s = Int(parts[1]), (0...60_000).contains(m), (0..<60).contains(s) { return m * 60 + s }
+        if parts.count == 1, let m = Double(parts[0]), (0...SafeNumbers264.mostMinutes).contains(m) { return Int((m * 60).rounded()) }
         return nil
     }
 

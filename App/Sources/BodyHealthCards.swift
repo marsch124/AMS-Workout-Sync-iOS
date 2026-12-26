@@ -71,6 +71,7 @@ final class BodyHealthReader: ObservableObject {
             fresh.lastTried = tried
             // A read that found nothing never replaces what is held.
             if fresh.weight.points.isEmpty { fresh.weight = file.weight }
+            if fresh.day == file.day, fresh.nights.allSatisfy({ $0.sleptMinutes == nil }), file.nights.contains(where: { $0.sleptMinutes != nil }) { fresh.nights = file.nights }
             file = fresh
         } catch {
             file.lastTried = tried

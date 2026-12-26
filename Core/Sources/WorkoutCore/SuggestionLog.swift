@@ -559,7 +559,7 @@ public enum SuggestionApply {
 
     /* A dropped session: rest, on its own day, saying what it was. */
     public static func restDraft(from base: SessionDraft, title: String = restTitle) -> SessionDraft {
-        let length = base.minutes.map { $0 > 0 ? ", \(Int($0.rounded())) min" : "" } ?? ""
+        let length = base.minutes.map { $0 > 0 ? ", \(SafeNumbers264.whole($0)) min" : "" } ?? ""
         return SessionDraft(dayKey: base.dayKey, sport: "rest", title: title, minutes: nil, intensity: "",
                             purpose: "Instead of: \(base.title)\(length).", isKey: false)
     }
@@ -614,7 +614,7 @@ public enum SuggestionApply {
     /* The plan as it would be after his own change of one session (key nil: a new one). */
     public static func edited(_ input: RuleBookInput, key: String?, to d: SessionDraft) -> [RBSession] {
         var out = input.sessions
-        let minutes = Int((d.minutes ?? 0).rounded())
+        let minutes = SafeNumbers264.whole(d.minutes ?? 0)
         if let key, let i = out.firstIndex(where: { $0.id == key }) {
             out[i].day = d.dayKey
             out[i].sport = RBSport(disciplineID: d.sport)

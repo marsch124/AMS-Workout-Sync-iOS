@@ -379,11 +379,11 @@ extension RuleBook {
             let week = w.planWeek ?? planWeek(w.dayKey, start: start)
             var s = RBSession(
                 id: w.key, day: w.dayKey, sport: RBSport(disciplineID: w.discipline.id), title: w.title,
-                plannedMin: Int(((Plan.plannedSeconds(w, book.mapping) ?? 0) / 60).rounded()),
+                plannedMin: SafeNumbers264.whole((Plan.plannedSeconds(w, book.mapping) ?? 0) / 60),
                 intensity: w.planned.intensity, star: w.isKey, phase: w.phase, row: w.row, originalWeek: week,
                 status: w.missed ? .missed : (w.logged ? .done : .open),
-                actualMin: a.minutes > 0 ? Int(a.minutes.rounded()) : nil,
-                rpe: a.rpe >= 1 ? Int(a.rpe.rounded()) : nil)
+                actualMin: a.minutes > 0 ? SafeNumbers264.whole(a.minutes) : nil,
+                rpe: a.rpe >= 1 ? SafeNumbers264.whole(a.rpe) : nil)
             if w.madeInApp && s.sport == .bike { s.slot = .thirdRide }
             if dropped.contains(s.id) { s.dropped = true; s.status = .changed }
             return s
@@ -392,7 +392,7 @@ extension RuleBook {
         var extras = more
         for x in book.extras {
             guard let day = parseDayKey(x.date).flatMap(dayKey), let m = x.minutes, m > 0 else { continue }
-            extras.append(RBExtra(day: day, activity: x.activity, minutes: Int(m.rounded()), countsAsTraining: x.isTraining))
+            extras.append(RBExtra(day: day, activity: x.activity, minutes: SafeNumbers264.whole(m), countsAsTraining: x.isTraining))
         }
         return RuleBookInput(sessions: sessions, weeks: weeks, planStart: start, weekCaps: weekCaps, extras: extras,
                              feel: feel, today: today, moment: moment, log: log, health: health, hurtDays: hurtDays,

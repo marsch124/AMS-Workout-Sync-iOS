@@ -443,6 +443,7 @@ struct ConnectionsPage: View {
         }
         .accessibilityIdentifier("connections-page")
         // Permissions may have changed in the Settings app meanwhile: asked of iOS, no network.
+        .task { await weather.lookAtPermission() }
         .task {
             calendar.refreshStatus()
             await reminders.refreshStatus()

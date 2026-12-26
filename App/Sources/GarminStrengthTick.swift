@@ -88,7 +88,9 @@ enum GarminStrengthTick {
             list = invented(for: open(store).filter { $0.day == day }, day: day,
                             everySport: ProcessInfo.processInfo.environment["AMSWS_FAKE_GARMIN_MARK"] != nil)
         } else {
-            do { list = try await GarminClient.shared.activities(from: first, to: day) } catch {
+            do { list = try await GarminClient.shared.activities(from: first, to: day) } catch is CancellationError {
+                return   // cut off is not "no answer"
+            } catch {
                 GarminRecent.shared.failed()
                 lastSettled = Date()
                 lastLookFailed = true

@@ -297,8 +297,11 @@ struct SeasonView: View {
             let first = data.weeks.first.map { String($0.monday.prefix(4)) } ?? ""
             ZStack(alignment: .topLeading) {
                 Rectangle().fill(Theme.border).frame(width: geo.size.width, height: 1).offset(y: 7)
-                Text(first).font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary)
-                    .padding(.trailing, 4).background(Theme.bg)
+                // 2.64: the new year's own number stands there when 1 January falls in the first bar.
+                if marks.first.map({ $0.x > 34 }) ?? true {
+                    Text(first).font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary)
+                        .padding(.trailing, 4).background(Theme.bg)
+                }
                 ForEach(Array(marks.enumerated()), id: \.offset) { _, m in
                     Rectangle().fill(Theme.text).frame(width: 1.5, height: 14).offset(x: m.x - 0.75)
                     Text(m.year).font(.caption2.weight(.bold)).foregroundStyle(Theme.text)

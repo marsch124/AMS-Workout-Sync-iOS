@@ -243,7 +243,10 @@ public enum BookMerge {
         // 8. Zones, weeks and the test results.
         let testsWinA = a.tests == b.tests || aWins(a.stamps["tests"], b.stamps["tests"], PlanBook.bytes(a.tests), PlanBook.bytes(b.tests))
         let (first, second) = testsWinA ? (a.tests, b.tests) : (b.tests, a.tests)
-        let tests = first + second.filter { t in !first.contains { $0.name == t.name } }
+        // 2.64: an entry he took back stays out ("test:<name>" in `removed`). Before, the copy in iCloud brought it back at
+        // every meeting and the app took it out again, without end.
+        let tests = SessionZones.removing(SessionZones.takenBack(removed),
+                                          from: first + second.filter { t in !first.contains { $0.name == t.name } })
         let zoneStampA = later(a.stamps["zones"], a.stamps["tests"]), zoneStampB = later(b.stamps["zones"], b.stamps["tests"])
         let zonesWinA = a.zones == b.zones || aWins(zoneStampA, zoneStampB, PlanBook.bytes(a.zones), PlanBook.bytes(b.zones))
         var zones = zonesWinA ? a.zones : b.zones

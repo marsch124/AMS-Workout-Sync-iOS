@@ -175,7 +175,7 @@ public enum LogForm {
     public static func rpeNote(_ raw: String) -> String {
         let value = jsParseFloat(firstCommaToDot(raw))
         guard value.isFinite else { return "" }
-        let n = Int(value.rounded(.down))
+        let n = SafeNumbers264.whole(value.rounded(.down))
         guard n >= 1, n <= 10 else { return "" }
         return rpeScale[n]
     }

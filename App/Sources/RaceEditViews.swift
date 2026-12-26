@@ -248,7 +248,7 @@ struct RaceFuelRowEditor: View {
 
     var body: some View {
         EditFrame(title: isNew ? "New fuel row" : "Fuel row", idPrefix: "race-fuel-row", canSave: true, save: {
-            row.carbs = Int(grams.trimmingCharacters(in: .whitespaces)) ?? 0
+            row.carbs = min(max(Int(grams.trimmingCharacters(in: .whitespaces)) ?? 0, 0), RaceFuelRow.mostCarbs)
             onSave(row)
             return true
         }) {

@@ -180,9 +180,8 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         planning = Task { [weak self] in
             guard let self else { return }
             await self.refreshStatus()
-            let pending = await self.center.pendingNotificationRequests()
-            let old = pending.map(\.identifier).filter { $0.hasPrefix(Reminders.idPrefix) && $0 != "reminder-test-now" }
-            self.center.removePendingNotificationRequests(withIdentifiers: old)
+            // 2.64: the waiting reminders stay until the plan is read and the new ones are laid. Before, they were
+            // removed first: the app closed at once, or a plan that would not open, left none.
             guard !Task.isCancelled, let store = self.store, store.phase == .ready,
                   self.status == .authorized || self.status == .provisional || self.status == .ephemeral else { return }
             let now = Date()
@@ -192,6 +191,12 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
                                           settings: self.settings, paused: self.paused,
                                           quietDays: CoachBreak253Now.quietDays(),
                                           device: Device.word)   // the last quiet notice names this device
+            // The same name replaces; only what the plan no longer holds goes, first (iOS keeps 64 at most).
+            let pending = await self.center.pendingNotificationRequests()
+            guard !Task.isCancelled else { return }
+            let wanted = Set(list.map(\.id))
+            let gone = pending.map(\.identifier).filter { $0.hasPrefix(Reminders.idPrefix) && $0 != "reminder-test-now" && !wanted.contains($0) }
+            if !gone.isEmpty { self.center.removePendingNotificationRequests(withIdentifiers: gone) }
             for r in list {
                 // A newer plan of the reminders has started: it lays its own, this one stops (no stale ones left behind).
                 guard !Task.isCancelled else { return }
@@ -267,15 +272,22 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { UIApplication.shared.open(url) }
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
-        -> UNNotificationPresentationOptions { [.banner, .sound] }
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        DispatchQueue.main.async { done([.banner, .sound]) }
+    }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler done: @escaping () -> Void) {
+        // 2.64: iOS wants its answer on the main thread; the async form gave it elsewhere and could end the app at the tap.
         let info = response.notification.request.content.userInfo
         let kind = info["kind"] as? String ?? ""
         let key = info["key"] as? String ?? ""
         let action = response.actionIdentifier
-        await MainActor.run { self.answer(kind: kind, key: key, action: action) }
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { self.answer(kind: kind, key: key, action: action) }
+            done()
+        }
     }
 
     private func answer(kind: String, key: String, action: String) {

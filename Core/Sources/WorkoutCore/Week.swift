@@ -34,7 +34,7 @@ public struct ExtraSummary: Identifiable, Equatable {
                 isTraining: Bool, pending: Bool, distance: String = "", avgHr: String = "", effort: String = "",
                 notes: String = "", ref: String = "") {
         self.id = id; self.dayKey = dayKey; self.activity = activity; self.label = label; self.what = what
-        self.minutes = minutes; self.isTraining = isTraining; self.pending = pending
+        self.minutes = SafeNumbers264.kept(minutes, most: SafeNumbers264.mostMinutes); self.isTraining = isTraining; self.pending = pending
         self.distance = distance; self.avgHr = avgHr; self.effort = effort; self.notes = notes; self.ref = ref
     }
 }
@@ -67,9 +67,16 @@ public struct PlanView {
 
     public func extras(on day: String) -> [ExtraSummary] { extras.filter { $0.dayKey == day } }
 
-    /* Today in the phone's own calendar, keyed the way the sheet's dates are. */
+    /* 2.64: the phone's time zone, always our own year count: a phone set to the Buddhist or Japanese calendar said 2569 or 8. */
+    public static var phoneCalendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .current
+        return c
+    }
+
+    /* Today in the phone's own time zone, keyed the way the sheet's dates are. */
     public static func todayKey(_ now: Date = Date()) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
+        let c = phoneCalendar.dateComponents([.year, .month, .day], from: now)
         return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
     }
 

@@ -49,6 +49,7 @@ actor GarminClient {
         // Nothing kept on disk: no cache, no cookies.
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 20
+        config.timeoutIntervalForResource = 120   // 2.64: an answer that trickles in ends too
         config.urlCache = nil
         config.httpCookieStorage = nil
         session = URLSession(configuration: config)
@@ -73,6 +74,8 @@ actor GarminClient {
         request.setValue("ApiKey " + key, forHTTPHeaderField: "Authorization")
         let (data, status) = try await send(request)
         if status == 401 || status == 403 { throw GarminFailure.keyRefused }
+        // 2.64: Garmin busy is "busy", never "no data".
+        if status == 429 || status >= 500 || status == 0 { throw GarminFailure.busy }
         guard (200..<300).contains(status) else { throw GarminFailure.other }
         var text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         // The answer is the bare token; tolerate a wrapped one.
@@ -80,7 +83,9 @@ actor GarminClient {
            let inner = (obj["access_token"] ?? obj["accessToken"] ?? obj["token"]) as? String {
             text = inner
         }
+        // 2.64: a web page is not a pass.
         guard !text.isEmpty else { throw GarminFailure.other }
+        guard !text.contains(where: { $0.isWhitespace || $0 == "<" || $0 == "{" }) else { throw GarminFailure.busy }
         let expires = GarminMorning.tokenExpiry(text) ?? Date().addingTimeInterval(24 * 3600)
         let made = (text, expires)
         token = made
@@ -276,6 +281,7 @@ actor GarminClient {
                 throw GarminFailure.keyRefused
             }
             if status == 403 { throw GarminFailure.keyRefused }
+            if status == 429 || status >= 500 || status == 0 { throw GarminFailure.busy }
             return (200..<300).contains(status) && !data.isEmpty ? data : nil
         }
         return nil
@@ -298,7 +304,8 @@ actor GarminClient {
     /* One session's route, pulse and laps: the recorded file, and where it holds no laps Garmin's own split list. */
     func recording(activityId: Int) async throws -> GarminRecording {
         var rec = GarminRecording()
-        if let file = try? await getData("/download-service/files/activity/\(activityId)") {
+        // 2.64: a download that failed is a failure: kept as "no map", the page never got its map later.
+        if let file = try await getData("/download-service/files/activity/\(activityId)") {
             rec = GarminFit.recording(fromDownload: file)
         }
         if rec.laps.isEmpty, let detail = try await tolerant("/activity-service/activity/\(activityId)") {

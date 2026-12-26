@@ -140,14 +140,18 @@ final class HealthImport: ObservableObject {
                                                  restingDays: m.restingDays, hrvDays: m.hrvDays)
         }
         var workouts: [WorkoutShare] = []
+        // 2.64: Health that could not be read (the phone locked) never empties the list the iPad and Mac hold.
+        var unread = false
         for back in 0..<14 {
             let day = PlanView.addDays(today, -back)
-            for w in await ownWorkouts(on: day) {
+            let found = await ownWorkouts(on: day)
+            if lastError != nil { unread = true; break }
+            for w in found {
                 workouts.append(WorkoutShare(id: w.id.uuidString, dayKey: day, sport: w.sport, typeName: w.typeName,
                                              start: w.start, seconds: w.seconds, metres: w.metres, avgHr: w.avgHr, source: w.source))
             }
         }
-        share.workouts = workouts
+        share.workouts = unread ? (previous?.workouts ?? []) : workouts
         share.found = Diary.shared.found
         share = share.trimmed(today: today)
         if share.mornings.isEmpty && share.workouts.isEmpty && share.found.isEmpty { return nil }

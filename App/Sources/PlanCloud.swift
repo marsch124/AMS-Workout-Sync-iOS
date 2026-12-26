@@ -630,7 +630,7 @@ final class PlanCloud: ObservableObject {
                         guard let data = try? joined.encoded() else { return nil }
                         return CloudFiles.write(data, to: planURL, resolving: resolving)
                     }.value
-                    if written == nil { settled = false }
+                    if !landed(written) { settled = false }
                 }
             }
             if !originalChecked, problem == nil { await original(root) }
@@ -664,6 +664,9 @@ final class PlanCloud: ObservableObject {
         // 5. This device's own file.
         await writeDeviceFile(devicesFolder)
 
+        if !missedNow { missedSince = nil } else if missedSince == nil { missedSince = Date() }
+        missedNow = false
+
         // 6. The photos (2.58): beside the plan's meeting, never inside it, and only with the plan itself in order.
         if case .member = store.cloudRole, problem == nil, settled {
             PhotoCloud258.shared.meet(in: root.deletingLastPathComponent()) { [weak store] in store?.parkFromICloud($0, name: $1) }
@@ -684,9 +687,19 @@ final class PlanCloud: ObservableObject {
             lastFullMeeting = Date()
             lastMeetingSettled = true
             settle(truth)
+        } else if let since = missedSince, Date().timeIntervalSince(since) > 180 {
+            set(.problem("iCloud has not taken the last changes from this \(Device.word). They are safe here and the app keeps trying. Look whether iCloud is full."))
         } else {
             set(.working)
         }
+    }
+
+    /* 2.64: a write iCloud refuses again and again is said after three minutes, never "On its way" for ever. */
+    private var missedSince: Date?
+    private var missedNow = false
+    private func landed(_ written: Date?) -> Bool {
+        if written == nil { missedNow = true }
+        return written != nil
     }
 
     private enum Adopted { case waiting, problem(String), done }
@@ -839,7 +852,7 @@ final class PlanCloud: ObservableObject {
                 guard let data = try? doc.encoded() else { return nil }
                 return CloudFiles.write(data, to: url, resolving: merged)
             }.value
-            if written == nil { return "" }
+            if !landed(written) { return "" }
         }
         return nil
     }
@@ -870,7 +883,7 @@ final class PlanCloud: ObservableObject {
                 guard let data = try? doc.encoded() else { return nil }
                 return CloudFiles.write(data, to: url, resolving: merged)
             }.value
-            if written == nil { return "" }
+            if !landed(written) { return "" }
         }
         return nil
     }
@@ -914,7 +927,7 @@ final class PlanCloud: ObservableObject {
             guard let data = try? share.encoded() else { return nil }
             return CloudFiles.write(data, to: url, resolving: merged)
         }.value
-        return written != nil
+        return landed(written)
     }
 
     // MARK: the shelf (round 28)
@@ -950,7 +963,7 @@ final class PlanCloud: ObservableObject {
             guard let data = try? doc.encoded() else { return nil }
             return CloudFiles.write(data, to: url, resolving: merged)
         }.value
-        return written != nil
+        return landed(written)
     }
 
     // MARK: Claude's month, one sum for all devices (2.49)
@@ -985,7 +998,7 @@ final class PlanCloud: ObservableObject {
             guard let data = try? doc.encoded() else { return nil }
             return CloudFiles.write(data, to: url, resolving: merged)
         }.value
-        return written != nil
+        return landed(written)
     }
 
     // MARK: Apple Health, from the iPhone

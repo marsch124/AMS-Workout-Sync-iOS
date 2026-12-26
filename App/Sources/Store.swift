@@ -219,13 +219,23 @@ final class Store: ObservableObject {
             : "Part of the waiting log could not be read; \(recovered.count) of it was recovered. The original is kept as queue-unreadable.json."
     }
 
+    /* 2.64: the waiting list is on disk. When neither it nor the plan could be written, Today says so. */
+    private var queueKept = true
+    private func sayWhatWaits() { SaveTrouble264.shared.report("your log", saved: queueKept || queue.isEmpty) }
+
+    /* 2.64: tried again while Today says it is not saved. */
+    func saveAgain() { saveQueue(); if home == .app { writeHere() } }
+
     private func saveQueue() {
+        queueKept = true
         do {
             try FileManager.default.createDirectory(at: queueURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(queue).write(to: queueURL, options: .atomic)
         } catch {
             lastProblem = HereWords253.here("Could not save the waiting log on this phone: \(error.localizedDescription)")
+            queueKept = false
         }
+        sayWhatWaits()
         calendarChanged()
     }
 
@@ -304,7 +314,16 @@ final class Store: ObservableObject {
             // The flag decides. A plan that lives here is never quietly swapped
             // for an old copy of the Excel file: he would log into the wrong plan.
             home = .app
-            let raw = try? Data(contentsOf: bookURL)
+            let raw = readPlanFile()
+            // 2.64: a plan that is there but cannot be READ just now is not a broken plan: nothing is moved, nothing is written.
+            if raw == nil, FileManager.default.fileExists(atPath: bookURL.path) {
+                let why = HereWords253.here("Your plan could not be read on this phone just now. Nothing was changed. Close the app and open it again.")
+                lastProblem = why
+                phase = .failed(why)
+                planUnread = true
+                return
+            }
+            if planUnread { planUnread = false; lastProblem = nil }
             if var saved = raw.flatMap({ try? PlanBook.decoded($0) }) {
                 // A plan written by 2.1 (format 1) is copied aside untouched, once, before anything saves over it.
                 let untouched = raw.map { (CloudFiles.formatNumber($0) ?? 1) < 2 } ?? false
@@ -321,8 +340,10 @@ final class Store: ObservableObject {
             }
             if let rescued = newestSafetyCopy() {
                 let aside = supportURL.appendingPathComponent("plan-unreadable-\(Int(Date().timeIntervalSince1970)).json")
-                try? FileManager.default.moveItem(at: bookURL, to: aside)
-                try? rescued.data.write(to: bookURL, options: .atomic)
+                // 2.64: the safety copy goes in only once the file that would not open is out of the way.
+                let clear = !FileManager.default.fileExists(atPath: bookURL.path)
+                    || (try? FileManager.default.moveItem(at: bookURL, to: aside)) != nil
+                if clear { try? rescued.data.write(to: bookURL, options: .atomic) }
                 publish(rescued.book)
                 lastProblem = "The plan in this app could not be opened, so the safety copy of \(rescued.day) was put back. Anything you changed after that day is missing. The file that would not open is kept."
                 return
@@ -335,6 +356,18 @@ final class Store: ObservableObject {
         if let data = try? Data(contentsOf: cacheURL) {
             parse(data, cached: true)
         }
+    }
+
+    private var planUnread = false
+
+    /* The plan file's bytes; a passing read error gets two more tries. Nil: not there, or not readable now. */
+    private func readPlanFile() -> Data? {
+        guard FileManager.default.fileExists(atPath: bookURL.path) else { return nil }
+        for attempt in 0..<3 {
+            if let data = try? Data(contentsOf: bookURL) { return data }
+            if attempt < 2 { Thread.sleep(forTimeInterval: 0.1) }
+        }
+        return nil
     }
 
     /* plan-format1.json beside the plan: the 2.1 file as it was, kept for good. False only if it could not be written. */
@@ -381,7 +414,11 @@ final class Store: ObservableObject {
         #endif
         // The plan lives here: there is nothing elsewhere to read. Coming to
         // the front is a good moment to send a copy that is still owed.
-        if home == .app { copyToDropboxNow(); return }
+        if home == .app {
+            if planUnread, book == nil { open() }   // 2.64: it could not be read at the start: once more now
+            copyToDropboxNow()
+            return
+        }
         if let path = dropboxPath, Dropbox.shared.isConnected {
             if !queue.isEmpty { syncNow(); return }
             if plan.isEmpty { phase = .loading }
@@ -607,7 +644,7 @@ final class Store: ObservableObject {
               let saved = try? JSONDecoder().decode([String: MoveRecord].self, from: data) else { return [:] }
         return saved
     }()
-    var movesSince: Date? { moves.values.map(\.at).min() }
+    var movesSince: Date? { moves.values.filter { $0.from != $0.to }.map(\.at).min() }
 
     private func rememberMove(_ workout: Workout, to dayKey: String, at: Date = Date()) {
         let existing = moves[workout.key]
@@ -1159,6 +1196,13 @@ final class Store: ObservableObject {
         return save(book)
     }
 
+    /* 2.64: test entries he took back, out for good on every device. True when nothing had to be done, too. */
+    func takeBackTests(_ names: [String]) -> Bool {
+        guard canChangePlan, let book else { return false }
+        guard let next = SessionZones.takingBack(names, in: book) else { return true }
+        return save(next)
+    }
+
     // MARK: putting a safety copy back
 
     /*
@@ -1393,6 +1437,9 @@ final class Store: ObservableObject {
     func parkFromICloud(_ data: Data, name: String) {
         let folder = supportURL.appendingPathComponent("From iCloud unreadable", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // 2.64: the same bytes once, not again at every meeting.
+        let held = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasSuffix(" " + name) }
+        if held.contains(where: { (try? Data(contentsOf: $0)) == data }) { return }
         try? data.write(to: folder.appendingPathComponent("\(Store.stampNow()) \(name)"), options: .atomic)
     }
 
@@ -1503,11 +1550,13 @@ final class Store: ObservableObject {
         let fm = FileManager.default
         do {
             try fm.createDirectory(at: supportURL, withIntermediateDirectories: true)
+            // 2.64: the old plan is copied aside, never moved away: were there no room for the new one, it stays in place.
+            let data = try book.encoded()
             if fm.fileExists(atPath: bookURL.path) {
                 keepSafetyCopy()
-                try? fm.moveItem(at: bookURL, to: supportURL.appendingPathComponent("plan-before-\(Int(Date().timeIntervalSince1970)).json"))
+                try fm.copyItem(at: bookURL, to: supportURL.appendingPathComponent("plan-before-\(Int(Date().timeIntervalSince1970))-\(UUID().uuidString.prefix(4)).json"))
             }
-            try book.encoded().write(to: bookURL, options: .atomic)
+            try data.write(to: bookURL, options: .atomic)
         } catch {
             homeProblem = "The plan from iCloud could not be saved on this \(Device.word): \(error.localizedDescription) Nothing was changed."
             return false

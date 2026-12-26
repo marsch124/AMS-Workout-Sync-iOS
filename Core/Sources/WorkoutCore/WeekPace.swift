@@ -54,7 +54,7 @@ public enum WeekPace {
 
     /* "1h 15m", "30m", "2h" — the card's own way of writing a length. */
     public static func duration(_ seconds: Double) -> String {
-        let m = Int((seconds / 60).rounded())
+        let m = SafeNumbers264.whole(seconds / 60)
         let h = m / 60, r = m % 60
         if h == 0 { return "\(r)m" }
         return r == 0 ? "\(h)h" : "\(h)h \(r)m"

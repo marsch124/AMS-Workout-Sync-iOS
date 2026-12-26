@@ -546,7 +546,7 @@ public struct PlanBook: Codable, Equatable {
         w.discipline = Disciplines.classify(w.disciplineRaw)
         if !title.isEmpty { w.title = title }
         // A length is a number of minutes that is not negative; anything else is no length.
-        w.planned.durationRaw = d.minutes.flatMap { $0.isFinite && $0 >= 0 ? durationToCell($0 * 60, mapping.units.duration) : nil }
+        w.planned.durationRaw = d.minutes.flatMap { $0.isFinite && $0 >= 0 && $0 <= SafeNumbers264.mostMinutes ? durationToCell($0 * 60, mapping.units.duration) : nil }
         w.planned.intensity = d.intensity.trimmingCharacters(in: .whitespacesAndNewlines)
         w.planned.description = d.purpose.trimmingCharacters(in: .whitespacesAndNewlines)
         // One plain block of words under the heading, as a simple plan has it.
@@ -733,8 +733,9 @@ public struct PlanBook: Codable, Equatable {
                 sessions[i] = old
                 // A move this change wrote into the move log goes with it.
                 if let m = moves[change.key], m.at == change.at {
-                    moves[change.key] = m.from == old.dayKey ? nil
-                        : MoveRecord(from: m.from, to: old.dayKey, disciplineId: m.disciplineId, at: now)
+                    // 2.64: back on its first day the record stays ("from" = "to", counted nowhere): taken out here,
+                    // iCloud's copy brought it back and Progress counted the session as moved for good.
+                    moves[change.key] = MoveRecord(from: m.from, to: old.dayKey, disciplineId: m.disciplineId, at: now)
                 }
             } else {
                 sessions.append(old)

@@ -51,10 +51,15 @@ struct SessionEditView: View {
 
     /* The page as it stands, for the grey line; the same draft Save would make. */
     private var liveDraft: SessionDraft {
-        let typed = minutes.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        let length: Double?
+        switch SafeNumbers264.sessionLength(minutes) {
+        case .none: length = nil
+        case .minutes(let m): length = m
+        case .refused: length = initial.minutes
+        }
         return SessionDraft(dayKey: dayKey(day) ?? initial.dayKey, sport: sport,
                             title: Self.kept(title.trimmingCharacters(in: .whitespacesAndNewlines), as: initial.title),
-                            minutes: Double(typed) ?? (typed.isEmpty ? nil : initial.minutes),
+                            minutes: length,
                             intensity: zone.trimmingCharacters(in: .whitespacesAndNewlines),
                             purpose: Self.kept(purpose, as: initial.purpose), isKey: isKey)
     }
@@ -239,13 +244,14 @@ struct SessionEditView: View {
             problem = "Write a few words for the session first."
             return
         }
-        let typed = minutes.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        if !typed.isEmpty, Double(typed) == nil {
-            problem = "The length must be a number of minutes."
-            return
+        var length: Double?
+        switch SafeNumbers264.sessionLength(minutes) {
+        case .none: break
+        case .minutes(let m): length = m
+        case .refused(let why): problem = why; return
         }
         let draft = SessionDraft(dayKey: dayKey(day) ?? "", sport: sport, title: Self.kept(words, as: initial.title),
-                                 minutes: typed.isEmpty ? nil : Double(typed),
+                                 minutes: length,
                                  intensity: zone, purpose: Self.kept(purpose, as: initial.purpose), isKey: isKey)
         // The keyboard goes first: a page closed with it still up left the
         // swipe pages underneath stuck half-way between two tabs.

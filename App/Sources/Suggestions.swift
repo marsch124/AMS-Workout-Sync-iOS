@@ -676,10 +676,13 @@ final class SuggestionKeeper: ObservableObject {
         shareNotes()
     }
 
+    /* 2.64: tried again while Today says it is not saved. */
+    func saveAgain() { SaveTrouble264.shared.report("your breaks and answers", saved: save()) }
+
     func said(_ key: String) -> Bool { keep.said[key] != nil }
 
     private func shareNotes() {
-        save()
+        SaveTrouble264.shared.report("your breaks and answers", saved: save())
         store?.cloud.localChanged()
     }
 

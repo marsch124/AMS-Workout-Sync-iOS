@@ -41,7 +41,7 @@ public enum LogPick {
     /* A distance box as a number ("8,2" is 8.2). Nil when empty or not a number. */
     public static func number(_ text: String) -> Double? {
         let t = firstCommaToDot(text.trimmingCharacters(in: .whitespacesAndNewlines))
-        guard !t.isEmpty, let n = Double(t), n.isFinite, n >= 0 else { return nil }
+        guard !t.isEmpty, let n = Double(t), n.isFinite, n >= 0, n <= 1e7 else { return nil }
         return n
     }
 

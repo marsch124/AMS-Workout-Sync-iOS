@@ -129,6 +129,10 @@ private let pointClock = Pattern("^(\\d)\\.([0-5]\\d)$")
 
 /* 45, 45min, 1:15, 1:15:30, 1.30, 1h20, 1,5h, 90 min -> seconds. */
 public func parseDuration(_ input: String?) -> Double? {
+    SafeNumbers264.kept(parsedLength(input), most: SafeNumbers264.mostSeconds)
+}
+
+private func parsedLength(_ input: String?) -> Double? {
     guard let input else { return nil }
     let text = firstCommaToDot(jsTrim(input).lowercased())
     if text.isEmpty { return nil }

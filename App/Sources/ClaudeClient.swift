@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import WorkoutCore
 
 /* One answer, as kept in the log: never the key, never the plan itself. */
@@ -201,6 +202,11 @@ final class ClaudeClient: ObservableObject {
             note("No answer from Anthropic (timed out or offline)", menu: [], kind: "check")
             return
         }
+        if status == Self.cutOff {
+            book(estimate)
+            note("The answer was cut off; counted at a cautious guess", menu: [], kind: "check")
+            return
+        }
         guard status == 200 else {
             let trouble = ClaudeTrouble.read(status: status, body: data)
             remember(trouble)
@@ -273,6 +279,9 @@ final class ClaudeClient: ObservableObject {
     /* "Of that: this iPhone 2.10, Mac 1.60, iPad 0.50." */
     var monthPartsLine: String { spend.partsLine(own: meter, device: Device.id, kind: Device.word) }
 
+    /* 2.64: a key typed on another device arrives while the app is open. Only an arrival counts: a key that cannot be read for a moment is not a removed one. */
+    func lookForKey() { if !keySaved, ClaudeKey.isSaved { keyChanged() } }
+
     func keyChanged() {
         keySaved = ClaudeKey.isSaved
         setRefused(nil)
@@ -298,6 +307,11 @@ final class ClaudeClient: ObservableObject {
         let menu = [suggestion.choice.headline] + suggestion.otherChoices.map(\.headline)
         guard let (status, data) = await post(body, key: key) else {
             note("No answer from Anthropic (timed out or offline)", menu: menu)
+            return nil
+        }
+        if status == Self.cutOff {
+            book(estimate)
+            note("The answer was cut off; counted at a cautious guess", menu: menu)
             return nil
         }
         guard status == 200 else {
@@ -341,6 +355,11 @@ final class ClaudeClient: ObservableObject {
         defer { reserved = max(0, reserved - estimate.dollars) }
         guard let (status, data) = await post(body, key: key, timeout: timeout) else {
             note("No answer from Anthropic (timed out or offline)", menu: [], kind: kind, detail: detail)
+            return .none
+        }
+        if status == Self.cutOff {
+            book(estimate)
+            note("The answer was cut off; counted at a cautious guess", menu: [], kind: kind, detail: detail)
             return .none
         }
         guard status == 200 else {
@@ -388,6 +407,9 @@ final class ClaudeClient: ObservableObject {
     }
 
     /* One try, no retry, at most 20 seconds: a late answer must not change the card under his finger. nil: nothing came back. */
+    /* 2.64: sent, then cut off: it may have been answered and paid for, so the month counts it at the cautious guess. */
+    private static let cutOff = -1
+
     private func post(_ body: Data, key: String, timeout: TimeInterval = ClaudePick.requestTimeout) async -> (Int, Data)? {
         var request = URLRequest(url: URL(string: ClaudePick.endpoint)!)
         request.httpMethod = "POST"
@@ -398,9 +420,19 @@ final class ClaudeClient: ObservableObject {
         request.setValue(ClaudePick.version, forHTTPHeaderField: "anthropic-version")
         request.setValue(ClaudePick.beta, forHTTPHeaderField: "anthropic-beta")
         let use = timeout > ClaudePick.requestTimeout ? longSession : session
-        guard let (data, response) = try? await use.data(for: request),
-              let http = response as? HTTPURLResponse else { return nil }
-        return (http.statusCode, data)
+        // 2.64: a little time to finish when he leaves the app mid-answer.
+        var hold = UIBackgroundTaskIdentifier.invalid
+        hold = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(hold); hold = .invalid }
+        defer { if hold != .invalid { UIApplication.shared.endBackgroundTask(hold) } }
+        do {
+            let (data, response) = try await use.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return nil }
+            return (http.statusCode, data)
+        } catch let e as URLError where [.timedOut, .networkConnectionLost, .cancelled].contains(e.code) {
+            return (Self.cutOff, Data())
+        } catch {
+            return nil
+        }
     }
 
     private func save<T: Encodable>(_ value: T, to url: URL) {

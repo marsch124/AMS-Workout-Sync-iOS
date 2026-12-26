@@ -102,7 +102,18 @@ final class TrainingCalendar: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "calendar.id")
         Task.detached(priority: .utility) {
             if let id, let cal = store.calendar(withIdentifier: id) {
-                try? store.removeCalendar(cal, commit: true)
+                // 2.64: with events of his own in it, only the app's go and the calendar stays.
+                // EventKit looks four years at a time: ten years back to ten ahead, in steps of two.
+                let year = 366.0 * 86400
+                let all = stride(from: -10.0, to: 10, by: 2).flatMap { y in
+                    store.events(matching: store.predicateForEvents(withStart: Date().addingTimeInterval(y * year), end: Date().addingTimeInterval((y + 2) * year), calendars: [cal]))
+                }
+                if all.allSatisfy(Self.looksLikeOurs) {
+                    try? store.removeCalendar(cal, commit: true)
+                } else {
+                    for ev in all where Self.looksLikeOurs(ev) { try? store.remove(ev, span: .thisEvent, commit: false) }
+                    try? store.commit()
+                }
             }
         }
     }
@@ -260,11 +271,11 @@ final class TrainingCalendar: ObservableObject {
             try store.commit()
             for (key, ev, d) in saved { newMap[key] = Entry(id: ev.eventIdentifier, day: d.day, hash: d.hash) }
 
-            // From today onwards the calendar holds the plan and nothing else.
+            // From today onwards the calendar holds the plan once. 2.64: an event of his own in it is never touched.
             let ours = Set(newMap.values.map(\.id))
             let midnight = Calendar.current.startOfDay(for: now)
             var strays = 0
-            for (id, ev) in existing where !ours.contains(id) && ev.startDate >= midnight {
+            for (id, ev) in existing where !ours.contains(id) && ev.startDate >= midnight && looksLikeOurs(ev) {
                 try store.remove(ev, span: .thisEvent, commit: false)
                 strays += 1
             }
@@ -273,6 +284,11 @@ final class TrainingCalendar: ObservableObject {
         } catch {
             return .failure(error)
         }
+    }
+
+    /* The app's own events by their heading: "Rest day", "Run 35", "Bike 2h30min", or the sport alone with the app's notes. */
+    nonisolated private static func looksLikeOurs(_ ev: EKEvent) -> Bool {
+        CalendarTitles264.isOurs(title: ev.title ?? "", hasNotes: ev.hasNotes)
     }
 
     nonisolated private static func fill(_ ev: EKEvent, _ d: Desired, _ cal: EKCalendar) {

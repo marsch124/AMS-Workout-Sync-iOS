@@ -34,25 +34,19 @@ struct WeatherSnapshot {
 }
 
 @MainActor
-final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDelegate {
+final class TodayWeatherModel: ObservableObject {
     static let shared = TodayWeatherModel()
     @Published private(set) var snapshot: WeatherSnapshot?
 
-    private let manager = CLLocationManager()
-    private var waiting: CheckedContinuation<WeatherPlace?, Never>?
-    private var askedAuthorisation = false
+    /* 2.64: on a thread of its own, made only when weather is wanted (PlaceAsker264). */
+    private let asker = PlaceAsker264()
+    private var running: Task<Void, Never>?
     /* 2.48: when the last fetch failed (this run only). */
     private var lastFailed: Date?
     /* 2.49, for Settings › Connections: when the forecast last came, whether the last try failed, and whether iOS keeps the place from the app. */
     @Published private(set) var lastGood: Date? = UserDefaults.standard.object(forKey: "weather.lastGood") as? Date
     @Published private(set) var failed = false
-    var placeRefused: Bool { manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted }
-
-    override init() {
-        super.init()
-        manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyReduced
-    }
+    @Published private(set) var placeRefused = false
 
     /* Today's forecast, from the cache when it is under an hour old. Never throws, never shows an error. */
     /* 2.49: `now: true` is "Read all again" on Settings › Connections: it does not wait for the hour or the two minutes. */
@@ -64,7 +58,33 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
             // 2.48: after a fetch that failed, the next try comes two minutes later — not at every look, not after an hour.
             if let f = lastFailed, Date() >= f, Date().timeIntervalSince(f) < 120 { return }
         }
-        guard let place = await locate() else { return }
+        // 2.64: a task of its own: a page left mid-read no longer counts as a forecast that failed; one at a time.
+        if let running { await running.value; return }
+        let task = Task { await self.fetch(day: day) }
+        running = task
+        await task.value
+        running = nil
+    }
+
+    /* For Settings › Connections: the permission alone, nothing asked. */
+    func lookAtPermission() async {
+        guard !WeatherSwitch.fake else { return }
+        let refused = await asker.isRefused()
+        if refused != placeRefused { placeRefused = refused }
+    }
+
+    private func fetch(day: String) async {
+        let place: WeatherPlace
+        switch await asker.ask() {
+        case .place(let p): place = p; placeRefused = false
+        case .refused:
+            placeRefused = true
+            return
+        case .silent:
+            // No answer in time: the place of today's earlier forecast (about 10 km) still does.
+            guard let held = snapshot?.place else { lastFailed = Date(); failed = true; return }
+            place = held
+        }
         guard let hours = try? await Self.forecast(place), !hours.isEmpty else {
             // 2.48: the forecast already held for today stays; one from another day goes. The hour is not stamped.
             lastFailed = Date()
@@ -79,56 +99,13 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
         UserDefaults.standard.set(lastGood, forKey: "weather.lastGood")
     }
 
-    // MARK: place
-
-    private func locate() async -> WeatherPlace? {
-        guard waiting == nil else { return nil }
-        switch manager.authorizationStatus {
-        case .denied, .restricted: return nil
-        default: break
-        }
-        return await withCheckedContinuation { c in
-            waiting = c
-            if manager.authorizationStatus == .notDetermined {
-                askedAuthorisation = true
-                manager.requestWhenInUseAuthorization()
-            } else {
-                manager.requestLocation()
-            }
-        }
-    }
-
-    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        Task { @MainActor in
-            guard self.askedAuthorisation, self.waiting != nil else { return }
-            switch manager.authorizationStatus {
-            case .notDetermined: return
-            case .denied, .restricted: self.finish(nil)
-            default: manager.requestLocation()
-            }
-        }
-    }
-
-    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        let c = locations.last?.coordinate
-        Task { @MainActor in
-            // One decimal is all that is kept or sent (about 10 km).
-            self.finish(c.map { WeatherPlace(latitude: ($0.latitude * 10).rounded() / 10, longitude: ($0.longitude * 10).rounded() / 10) })
-        }
-    }
-
-    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.finish(nil) }
-    }
-
-    private func finish(_ place: WeatherPlace?) {
-        askedAuthorisation = false
-        let c = waiting
-        waiting = nil
-        c?.resume(returning: place)
-    }
-
     // MARK: forecast
+
+    private static let session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForResource = 30
+        return URLSession(configuration: c)
+    }()
 
     private static func forecast(_ place: WeatherPlace) async throws -> [WeatherHour] {
         var url = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
@@ -142,7 +119,7 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
         ]
         var request = URLRequest(url: url.url!, timeoutInterval: 10)
         request.httpMethod = "GET"
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Self.session.data(for: request)
         // 2.48: an error answer is a failure, never "a day without weather".
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],

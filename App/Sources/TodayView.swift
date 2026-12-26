@@ -40,7 +40,10 @@ struct TodayView: View {
             }
             .background(Theme.bg.ignoresSafeArea())
             .refreshable { store.refresh() }
-            .task { neighbours.cameToFront(today: store.today); neighbours.tickFromNeighbours(store: store); await GarminStrengthTick.run(store: store) }
+            .task { neighbours.cameToFront(today: store.today); neighbours.tickFromNeighbours(store: store)
+                // 2.64: a task of its own: opening a workout mid-read cut it off and read as "Garmin did not answer".
+                Task { await GarminStrengthTick.run(store: store) }
+            }
             .navigationDestination(for: String.self) { key in SessionView(key: key) }
             .navigationDestination(for: DayRoute263.self) { DayPage263(day: $0.day) }
             .toolbar(.hidden, for: .navigationBar)
@@ -77,6 +80,7 @@ struct TodayView: View {
             if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
+            SaveTroubleCard264()   // 2.64
 
             // 2.50 (T1): today's session comes first, right under the title.
             // 2.56: on a sick day the cards show as on any break (grey, "Ill").

@@ -78,11 +78,9 @@ final class SessionZonesKeeper: ObservableObject {
         guard !cleaning, let store, store.canChangePlan else { return }
         let undone = shelf.value([String].self, for: Self.undoneKey) ?? []
         guard !undone.isEmpty else { return }
-        let kept = SessionZones.removing(undone, from: store.tests)
-        guard kept != store.tests else { return }
         cleaning = true
         defer { cleaning = false }
-        store.replaceTests(kept)
+        _ = store.takeBackTests(undone)   // 2.64: marked as taken back, so iCloud's copy cannot bring it in again
     }
 
     private func save() {
@@ -192,7 +190,8 @@ final class SessionZonesKeeper: ObservableObject {
     func use(_ p: SessionZones.Proposal, store: Store) {
         notice = nil
         let undone = shelf.value([String].self, for: Self.undoneKey) ?? []
-        let entry = SessionZones.entry(p, tests: store.tests, today: store.today, used: undone)
+        let entry = SessionZones.entry(p, tests: store.tests, today: store.today,
+                                       used: undone + SessionZones.takenBack(store.book?.removed ?? [:]))
         if let entry {
             guard store.replaceTests(SessionZones.inserting(entry, into: store.tests)) else {
                 notice = "That could not be saved. Your zones are as they were."
@@ -224,8 +223,7 @@ final class SessionZonesKeeper: ObservableObject {
             var undone = shelf.value([String].self, for: Self.undoneKey) ?? []
             if !undone.contains(name) { undone.append(name) }
             shelf.set(Array(undone.suffix(50)), for: Self.undoneKey)
-            let kept = SessionZones.removing([name], from: store.tests)
-            if kept != store.tests, !store.replaceTests(kept) {
+            if !store.takeBackTests([name]) {
                 notice = "That could not be saved. Your zones are as they were."
                 return
             }

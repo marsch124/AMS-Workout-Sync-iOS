@@ -19,7 +19,7 @@ import Foundation
 /* Words for a length of time, used by the season lane: "48 min", "1h 03m". */
 public enum Words253 {
     public static func length(_ seconds: Double) -> String {
-        let m = max(0, Int((seconds / 60).rounded()))
+        let m = max(0, SafeNumbers264.whole(seconds / 60))
         if m < 60 { return "\(m) min" }
         return "\(m / 60)h " + String(format: "%02dm", m % 60)
     }

@@ -111,9 +111,11 @@ final class CoachModel: ObservableObject {
     var canSend: Bool { !busy && ClaudeCoach.cleanQuestion(text) != nil }
 
     private func keep() {
-        if !inMemory { Self.write(doc) }
+        if !inMemory { saveAgain() }
         onChange?()
     }
+
+    func saveAgain() { SaveTrouble264.shared.report("your Coach chat", saved: Self.write(doc)) }
 
     private func put(_ m: CoachMessage) {
         doc.put(m)

@@ -18,6 +18,9 @@ final class DayWatch253: ObservableObject {
     static let shared = DayWatch253()
 
     @Published private(set) var day: String = PlanView.todayKey()
+    /* 2.64: the Sunday cards come at 17:00 also when the app has stood open since before. */
+    @Published private(set) var evening = DayWatch253.isEvening()
+    private static func isEvening(_ now: Date = Date()) -> Bool { Calendar.current.component(.hour, from: now) >= 17 }
     private var timer: Timer?
     private var bag = Set<AnyCancellable>()
 
@@ -36,12 +39,17 @@ final class DayWatch253: ObservableObject {
     func look() {
         let now = PlanView.todayKey()
         if now != day { day = now }
+        GarminReader.shared.lookForKey(); ClaudeClient.shared.lookForKey()
+        let late = Self.isEvening()
+        if late != evening { evening = late }
         arm()
     }
 
     private func arm() {
         timer?.invalidate()
-        let wait = DayTurn253.secondsToMidnight(from: Date())
+        let now = Date()
+        var wait = DayTurn253.secondsToMidnight(from: now)
+        if let five = Calendar.current.date(bySettingHour: 17, minute: 0, second: 1, of: now), five > now { wait = min(wait, five.timeIntervalSince(now)) }
         let t = Timer(timeInterval: wait, repeats: false) { [weak self] _ in Task { @MainActor in self?.look() } }
         t.tolerance = 1
         RunLoop.main.add(t, forMode: .common)
@@ -56,7 +64,8 @@ private struct FollowsTheDay: ViewModifier {
     let turned: (_ was: String, _ now: String) -> Void
 
     func body(content: Content) -> some View {
-        content.onChange(of: watch.day) { was, now in
+        content.onChange(of: watch.evening) { store.objectWillChange.send() }
+        .onChange(of: watch.day) { was, now in
             store.objectWillChange.send()   // "today" is worked out when a page is drawn: draw them again
             store.refresh()
             ReminderCentre.shared.replan()

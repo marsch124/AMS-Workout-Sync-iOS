@@ -149,7 +149,7 @@ public struct RacePacing: Codable, Equatable, Sendable {
             let parts = t.split(separator: ":", omittingEmptySubsequences: false).map { Int($0.trimmingCharacters(in: .whitespaces)) }
             guard parts.allSatisfy({ $0 != nil }), parts.count <= 3 else { return nil }
             let n = parts.compactMap { $0 }
-            if n.contains(where: { $0 < 0 }) { return nil }
+            if n.contains(where: { $0 < 0 || $0 > 60_000 }) { return nil }
             let total: Int
             switch n.count {
             case 3: total = n[0] * 3600 + n[1] * 60 + n[2]
@@ -190,6 +190,7 @@ public struct RacePacing: Codable, Equatable, Sendable {
         }
         if !flush() { return nil }
         guard any else { return nil }
+        guard total <= SafeNumbers264.mostSeconds else { return nil }
         let r = Int(total.rounded())
         return r > 0 ? r : nil
     }
@@ -250,6 +251,7 @@ public enum RaceFuelLeg: String, Codable, CaseIterable, Sendable {
 }
 
 public struct RaceFuelRow: Codable, Equatable, Identifiable, Sendable {
+    public static let mostCarbs = 10_000
     public var id: String
     public var leg: RaceFuelLeg
     /* "every 20 min" */
@@ -271,7 +273,7 @@ public struct RaceFuelRow: Codable, Equatable, Identifiable, Sendable {
         leg = (try? c.decodeIfPresent(RaceFuelLeg.self, forKey: .leg)) ?? .bike
         when = (try? c.decodeIfPresent(String.self, forKey: .when)) ?? ""
         what = (try? c.decodeIfPresent(String.self, forKey: .what)) ?? ""
-        carbs = max(0, (try? c.decodeIfPresent(Int.self, forKey: .carbs)) ?? 0)
+        carbs = min(max(0, (try? c.decodeIfPresent(Int.self, forKey: .carbs)) ?? 0), RaceFuelRow.mostCarbs)
     }
 }
 

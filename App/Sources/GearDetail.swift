@@ -15,15 +15,27 @@ struct GearPhoto: Codable, Equatable {
 
     static func key(_ id: String) -> String { "gearphoto/" + id }
 
-    /* 900 on the long edge at 0.7: about 80 KB, plenty for a card on any screen. */
+    /* The shelf takes 64 KB as text, and a photo grows by a third on the way there. */
+    static let mostBytes = 44_000
+
+    /* 900 on the long edge; smaller and lighter until it fits (2.64: before, most photos were too heavy and were refused). */
     static func make(_ data: Data) -> GearPhoto? {
         guard let image = UIImage(data: data) else { return nil }
-        let edge: CGFloat = 900
+        for edge in [900, 720, 560, 420, 300] as [CGFloat] {
+            for quality in [0.7, 0.5, 0.35] as [CGFloat] {
+                if let made = drawn(image, edge: edge, quality: quality), made.count <= mostBytes { return GearPhoto(jpeg: made) }
+            }
+        }
+        return nil
+    }
+
+    private static func drawn(_ image: UIImage, edge: CGFloat, quality: CGFloat) -> Data? {
+        guard image.size.width > 0, image.size.height > 0 else { return nil }
         let scale = min(1, edge / max(image.size.width, image.size.height))
         let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
         let format = UIGraphicsImageRendererFormat.default(); format.scale = 1
         let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-        return small.jpegData(compressionQuality: 0.7).map { GearPhoto(jpeg: $0) }
+        return small.jpegData(compressionQuality: quality)
     }
 }
 

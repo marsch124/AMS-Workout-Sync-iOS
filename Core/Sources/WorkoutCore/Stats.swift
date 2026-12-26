@@ -140,8 +140,7 @@ public enum Stats {
     public static func actualsOf(_ w: Workout, _ mapping: Mapping) -> Actuals {
         let units = mapping.units
         func number(_ s: String?) -> Double {
-            let n = jsParseFloat(firstCommaToDot(s ?? ""))
-            return n.isNaN ? 0 : n
+            SafeNumbers264.kept(jsParseFloat(firstCommaToDot(s ?? "")), most: 1e7) ?? 0
         }
         var minutes = 0.0, distance = 0.0, hr = 0.0, rpe = 0.0
         if let typed = w.pending, !typed.missed {
@@ -153,7 +152,7 @@ public enum Stats {
             if (typed.distanceUnit ?? "km") == "m" { distance /= 1000 }
             else if units.distance == "m" && typed.distanceUnit == nil { distance /= 1000 }
         } else {
-            func cell(_ id: String) -> Double { w.results[id]?.number ?? 0 }
+            func cell(_ id: String) -> Double { SafeNumbers264.kept(w.results[id]?.number, most: 1e7) ?? 0 }
             let seconds = cell("actualDuration") != 0 ? (durationFromCell(cell("actualDuration"), units.duration) ?? 0) : 0
             minutes = seconds != 0 ? seconds / 60 : 0
             distance = cell("actualDistance")

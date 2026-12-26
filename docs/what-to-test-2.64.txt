@@ -1,0 +1,8 @@
+2.64: a sturdier app. Nothing looks different.
+
+Use it as always. Worth a look:
+1. Tap a reminder: the app opens as it should.
+2. Move a session, take it back with Undo: it stays back on all devices.
+3. Add a photo to a piece of gear: it is kept.
+4. An event of your own in the Training calendar stays there.
+5. If you ever see "Not saved yet" on Today, tell me.

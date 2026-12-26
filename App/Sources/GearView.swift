@@ -277,7 +277,7 @@ struct GearEditView: View {
 
     private func dayKey(_ d: Date) -> String {
         // The picker works in the phone's calendar; the day he sees is the day kept.
-        let l = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        let l = PlanView.phoneCalendar.dateComponents([.year, .month, .day], from: d)
         return String(format: "%04d-%02d-%02d", l.year ?? 1970, l.month ?? 1, l.day ?? 1)
     }
 
@@ -431,7 +431,7 @@ struct GearEditView: View {
     private static func local(_ d: Date) -> Date {
         let c = utc.dateComponents([.year, .month, .day], from: d)
         var l = DateComponents(); l.year = c.year; l.month = c.month; l.day = c.day; l.hour = 12
-        return Calendar.current.date(from: l) ?? d
+        return PlanView.phoneCalendar.date(from: l) ?? d
     }
 
     private func save() -> Bool {

@@ -261,7 +261,7 @@ struct TuneUpEdit: View {
 
     private var kmValue: Double? { Double(km.replacingOccurrences(of: ",", with: ".")) }
     private var startOK: Bool { start.trimmingCharacters(in: .whitespaces).isEmpty || ClockText.minutes(start) != nil }
-    private var canSave: Bool { startOK && (size != .other || km.isEmpty || (kmValue ?? 0) > 0) }
+    private var canSave: Bool { startOK && (size != .other || km.isEmpty || ((kmValue ?? 0) > 0 && (kmValue ?? 0) <= SafeNumbers264.mostKm)) }
 
     var body: some View {
         SaveFrame(title: tuneUp == nil ? "Add a tune-up race" : "Tune-up race", idPrefix: "tuneup", ground: RaceLook.ground, canSave: canSave, save: save) {
@@ -292,7 +292,7 @@ struct TuneUpEdit: View {
             guard !loaded else { return }
             loaded = true
             if let t = tuneUp {
-                name = t.name; size = t.size; km = t.km.map { $0.rounded() == $0 ? String(Int($0)) : String($0) } ?? ""
+                name = t.name; size = t.size; km = t.km.map { $0.rounded() == $0 ? String(SafeNumbers264.whole($0)) : String($0) } ?? ""
                 place = t.place; start = t.start; date = parseDayKey(t.day) ?? Date()
             } else {
                 date = parseDayKey(PlanView.addDays(today, 42)) ?? Date()

@@ -302,6 +302,22 @@ public enum SessionZones {
         return out
     }
 
+    /* 2.64: the names of entries he took back, as the plan's own list of removed things holds them. */
+    public static func removedKey(_ name: String) -> String { "test:" + name }
+    public static func takenBack(_ removed: [String: Date]) -> [String] {
+        removed.keys.filter { $0.hasPrefix("test:") }.map { String($0.dropFirst(5)) }
+    }
+
+    /* The plan without these entries, each marked as taken back. Nil when there is nothing to do. */
+    public static func takingBack(_ names: [String], in book: PlanBook, now: Date = Date()) -> PlanBook? {
+        var out = book
+        out.tests = removing(names, from: book.tests)
+        for n in names where out.removed[removedKey(n)] == nil { out.removed[removedKey(n)] = PlanBook.date(ms: PlanBook.ms(now)) }
+        guard out != book else { return nil }
+        out.zones = out.zones?.recalculated(from: out.tests)
+        return out
+    }
+
     /* The list without the entries taken back (by name, and only entries marked "From your sessions"). */
     public static func removing(_ names: [String], from tests: [TestResult]) -> [TestResult] {
         tests.filter { !(names.contains($0.name) && $0.notes.hasPrefix(mark)) }

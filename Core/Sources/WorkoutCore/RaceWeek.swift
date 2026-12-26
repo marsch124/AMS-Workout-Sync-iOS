@@ -75,7 +75,7 @@ public struct TuneUp: Codable, Equatable, Identifiable, Sendable {
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? ""
         day = (try? c.decodeIfPresent(String.self, forKey: .day)) ?? ""
         size = (try? c.decodeIfPresent(RaceSize.self, forKey: .size)) ?? .other
-        km = try? c.decodeIfPresent(Double.self, forKey: .km)
+        km = SafeNumbers264.kept(try? c.decodeIfPresent(Double.self, forKey: .km), most: SafeNumbers264.mostKm)
         place = (try? c.decodeIfPresent(String.self, forKey: .place)) ?? ""
         start = (try? c.decodeIfPresent(String.self, forKey: .start)) ?? ""
     }
@@ -84,7 +84,7 @@ public struct TuneUp: Codable, Equatable, Identifiable, Sendable {
     public var distanceWords: String {
         if size == .other, let km, km > 0 {
             let whole = km.rounded() == km
-            return (whole ? String(Int(km)) : String(format: "%.1f", km)) + " km"
+            return (whole ? String(SafeNumbers264.whole(km)) : String(format: "%.1f", km)) + " km"
         }
         return size == .other ? "Own distance" : size.word
     }

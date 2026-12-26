@@ -107,12 +107,18 @@ final class Diary: ObservableObject {
     private func save() {
         // 2.48: never a fresh diary over one that could not be read — that one is kept under a dated name first.
         if unread {
-            guard KeptFile.putAside(fileURL, readsNow: { (try? JSONDecoder().decode(Saved.self, from: $0)) != nil }) else { return }
+            guard KeptFile.putAside(fileURL, readsNow: { (try? JSONDecoder().decode(Saved.self, from: $0)) != nil }) else {
+                SaveTrouble264.shared.report("your diary", saved: false)
+                return
+            }
             unread = false
         }
         let saved = Saved(feel: feel, answers: answers, found: found, stamps: stamps, feelFrom: feelFrom, notes: notes)
-        if let data = try? JSONEncoder().encode(saved) { try? data.write(to: fileURL, options: .atomic) }
+        let written = (try? JSONEncoder().encode(saved)).map { (try? $0.write(to: fileURL, options: .atomic)) != nil } ?? false
+        SaveTrouble264.shared.report("your diary", saved: written)
     }
+
+    func saveAgain() { save() }
 
     /* One tap: this morning's answer. A second tap the same day replaces it. */
     func setFeel(_ value: Feel, on day: String, from: String? = nil, at: Date = Date()) {

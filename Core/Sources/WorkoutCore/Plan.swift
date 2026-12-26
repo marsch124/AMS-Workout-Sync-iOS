@@ -143,18 +143,20 @@ func classifySection(_ raw: String) -> String {
 
 public func durationFromCell(_ value: Double?, _ unit: String) -> Double? {
     guard let value, !value.isNaN else { return nil }
+    let seconds: Double
     switch unit {
-    case "time": return value * 86400
-    case "minutes": return value * 60
-    default: return value * 3600
+    case "time": seconds = value * 86400
+    case "minutes": seconds = value * 60
+    default: seconds = value * 3600
     }
+    return SafeNumbers264.kept(seconds, most: 1e10)   // 2.64: no length at all rather than one that ends the app
 }
 
 /* One way to write a length of time everywhere: "66h 08m", "45m" — never "0s".
  * The space is a non-breaking one, so a figure never splits over two lines. */
 public func formatDuration(_ seconds: Double?) -> String {
     guard let seconds, !seconds.isNaN else { return "" }
-    let total = Int(seconds.rounded())
+    let total = SafeNumbers264.whole(seconds)
     let h = total / 3600
     let m = (total % 3600) / 60
     let s = total % 60

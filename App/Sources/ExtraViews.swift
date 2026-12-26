@@ -263,6 +263,11 @@ struct ExtraFormView: View {
         guard let key = dayKey(date) else { return }
         // Else a photo still on its way would miss the workout it belongs to.
         guard !photosLoading else { problem = PhotoStrip.waitLine; return }
+        // 2.64: a length the app cannot read is said, never left out without a word.
+        if !trimmed(duration).isEmpty, parseDuration(duration) == nil {
+            problem = "The duration cannot be read. Write it as 35 or 1:15."
+            return
+        }
         if let original = editing {
             let fields = changes
             guard !fields.isEmpty else {
@@ -303,7 +308,7 @@ struct ExtraFormView: View {
         let t = text.trimmingCharacters(in: .whitespaces)
         if t.isEmpty { return nil }
         let n = Double(t.replacingOccurrences(of: ",", with: ".")) ?? jsParseFloat(t.replacingOccurrences(of: ",", with: "."))
-        return n.isFinite ? n : nil
+        return SafeNumbers264.kept(n, most: 1e7)
     }
 
     private func labelled<Content: View>(_ label: String, @ViewBuilder _ content: () -> Content) -> some View {

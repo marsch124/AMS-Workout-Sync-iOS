@@ -165,7 +165,7 @@ enum PlanMakerWords {
     static func date(_ key: String) -> Date {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return Date() }
-        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) ?? Date()
+        return PlanView.phoneCalendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) ?? Date()
     }
 }
 
