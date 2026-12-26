@@ -59,7 +59,6 @@ final class Words249Tests: XCTestCase {
         // Less time than planned is said as that, never as "behind": a missed session is gone, nothing is owed.
         XCTAssertEqual(WeekPace.words(done: 3600, dueByToday: 7200), "1h less than planned")
         XCTAssertEqual(WeekPace.words(done: 7200, dueByToday: 3600), "1h more than planned")
-        XCTAssertFalse(TodayNext.weekBehind(today: "2026-09-16").lowercased().contains("catch"))
     }
 
     // MARK: B — one vocabulary for accepting a change

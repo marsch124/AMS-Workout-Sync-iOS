@@ -161,18 +161,18 @@ struct SettingsView: View {
                     SectionHeading(text: "Extra workouts")
                     NavigationLink { ExtrasListView() } label: {
                         SettingsRow(title: "\(store.allExtras.count) logged",
-                                    sub: "Walks, yoga, breathing — everything outside the plan, newest first", chevron: true)
+                                    sub: "", chevron: true)
                     }
                     .buttonStyle(.plain)
 
                     SectionHeading(text: "Race and kit")
                     NavigationLink { RacePage() } label: {
-                        SettingsRow(title: "Race", sub: "Your plan for the day, fuel and kit list", chevron: true)
+                        SettingsRow(title: "Race", sub: "", chevron: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-race")
                     NavigationLink { GearPage() } label: {
-                        SettingsRow(title: "Shoes and bikes", sub: "Kilometres on each, counted from your logged sessions", chevron: true)
+                        SettingsRow(title: "Shoes and bikes", sub: "", chevron: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-gear")
@@ -187,15 +187,13 @@ struct SettingsView: View {
                     SectionHeading(text: "Colours and shapes")
                     VStack(alignment: .leading, spacing: 10) {
                         WeekKey(days: [])
-                        Text("The (i) at the top of a page shows what the marks on that page mean.").font(.caption).foregroundStyle(Theme.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(14)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
 
                     SectionHeading(text: "This app")
                     NavigationLink { GuideView() } label: {
-                        SettingsRow(title: "How this works", sub: "Every part of the app in a picture and a few lines", chevron: true)
+                        SettingsRow(title: "How this works", sub: "", chevron: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-how-it-works")
@@ -262,12 +260,12 @@ struct SettingsView: View {
             .accessibilityIdentifier("plan-mobility-strength")
         }
         NavigationLink { DrillCardsPage() } label: {
-            SettingsRow(title: "Drill cards", sub: "\(DrillCards.all.count) swim, mobility and strength cards \u{2014} a drawing and three steps each", chevron: true)
+            SettingsRow(title: "Drill cards", sub: "", chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-drill-cards")
         NavigationLink { FavouritesSettingsView() } label: {
-            SettingsRow(title: "Favourite sessions", sub: HereWords253.here("\(FavouritesShelf.list.count) saved \u{2014} fill the New session page in one tap"), chevron: true)
+            SettingsRow(title: "Favourite sessions", sub: "\(FavouritesShelf.list.count) saved", chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-favourites")
@@ -431,7 +429,7 @@ struct SettingsRow: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(Theme.text)
-                Text(sub).font(.footnote).foregroundStyle(Theme.secondary)
+                if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(Theme.secondary) }
             }
             Spacer(minLength: 0)
             if let action {

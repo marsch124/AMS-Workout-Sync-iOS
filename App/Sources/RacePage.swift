@@ -170,8 +170,6 @@ struct RacePage: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
                 ForEach(RaceLeg.allCases, id: \.self) { leg in legTile(leg, p, words?[leg]) }
             }
-            Text("Your own times, added up. The app works out no pace and no speed.")
-                .font(.caption).foregroundStyle(Theme.secondary)
             fullButton("Type your times", id: "race-edit-pacing") { editingPacing = true }
         }
     }
@@ -306,7 +304,6 @@ struct RacePage: View {
                 }
             }
             }
-            Text("A tick means packed.").font(.caption).foregroundStyle(Theme.secondary)
             HStack(spacing: 8) {
                 plainButton("Untick all", id: "race-untick-all", danger: true) { askUntick = true }
                     .disabled(list.packedCount == 0)

@@ -176,10 +176,6 @@ private struct GarminMarkedList: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Your watch recorded these, so they are marked done. Undo puts one back to not done.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("garmin-marked-list-says")
                     if marks.isEmpty {
                         Text("Nothing is marked from Garmin today any more.")
                             .font(.subheadline).foregroundStyle(Theme.text)

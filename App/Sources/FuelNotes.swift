@@ -40,8 +40,6 @@ struct FuelNotesPage: View {
                     Text("FUEL NOTES").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
                     Text(list.isEmpty ? "No long sessions noted yet" : FuelTally(list.map(\.note)).headline)
                         .font(.title3.weight(.bold)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                    Text("Your answers to “Stomach OK?” on sessions of 90 minutes or longer, newest first.")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.9))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(14)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.plan))

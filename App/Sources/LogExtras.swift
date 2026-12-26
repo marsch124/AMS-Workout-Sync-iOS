@@ -308,8 +308,6 @@ struct NiggleSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("A note for yourself. Nothing here is advice or a diagnosis.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
                     SectionHeading(text: "Where")
                     VStack(spacing: 0) {
                         ForEach(NiggleNote.places, id: \.self) { p in

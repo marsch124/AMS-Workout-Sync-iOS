@@ -34,9 +34,6 @@ struct FavouritesSettingsView: View {
                     ForEach(Array(list.enumerated()), id: \.element.id) { n, f in
                         row(f, n, list)
                     }
-                    Text("Drag the three lines to put your favourites in order. The first is shown first on the New session page.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
-                        .accessibilityIdentifier("favourites-hint")
                 }
                 if let problem {
                     Text(problem).font(.footnote).foregroundStyle(Theme.danger)
@@ -88,7 +85,6 @@ struct FavouritesSettingsView: View {
     private func head(_ count: Int) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(count == 1 ? "1 favourite" : "\(count) favourites").font(.title2.weight(.bold))
-            Text("Kept for the New session page, and on all your devices.").font(.footnote)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -152,16 +152,6 @@ struct DrillCardsPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Drill cards").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.plan)
                     .accessibilityIdentifier("drill-cards-title")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("A DRAWING AND THREE STEPS").font(.caption.weight(.bold)).tracking(0.8).opacity(0.85)
-                    Text(HereWords253.here("\(DrillCards.all.count) cards: swim drills, mobility and strength. Tap one to open it."))
-                        .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.plan.deepHead))
-
                 NavigationLink { SwimCheckPage() } label: {
                     Text("Swim video check").font(.body.weight(.semibold)).frame(maxWidth: .infinity)
                 }

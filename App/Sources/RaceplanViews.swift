@@ -113,8 +113,6 @@ struct RaceplanSection: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("race-pacing-open")
-            Text("Your bike and run, section by section, with a pulse and power for each.")
-                .font(.caption).foregroundStyle(Theme.secondary)
         }
         .task { await reader.readIfDue(today: store.today, raceDay: race.day) }
         .task(id: f.total?.mid) { keep(f) }
@@ -138,8 +136,6 @@ struct RaceplanSection: View {
                 if let t = f.total {
                     Text(RaceForecastRules.words(t)).font(.title.weight(.bold)).foregroundStyle(.white)
                         .accessibilityIdentifier("race-forecast-total")
-                    Text("Your likely finish time, from your fitness, the course and July weather.")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.9))
                 } else {
                     Text("Not enough yet").font(.title2.weight(.bold)).foregroundStyle(.white)
                         .accessibilityIdentifier("race-forecast-total")
@@ -202,7 +198,6 @@ struct RaceplanSection: View {
                 }
             }
             .frame(height: 56, alignment: .bottom)
-            Text("Oldest on the left. A taller bar is a longer likely time.").font(.caption2).foregroundStyle(Theme.secondary)
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hue.tile))

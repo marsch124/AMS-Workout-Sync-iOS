@@ -133,10 +133,6 @@ struct ProgressView: View {
                                 .font(.footnote.weight(.semibold)).foregroundStyle(Theme.progress)
                                 .accessibilityIdentifier("progress-hidden-parts")
                         }
-                        Text(store.planLivesHere
-                             ? "Worked out from your sessions each time this screen is opened. Nothing here is stored in the plan, and nothing here changes it."
-                             : "Worked out from the sessions in your workbook each time this screen is opened. Nothing here is stored in the plan, and nothing here writes to it — the totals and the chart on your Progress sheet remain the ones Excel keeps.")
-                            .font(.caption).foregroundStyle(Theme.secondary)
                     } else {
                         EmptyCard(title: "Nothing loaded", text: "Choose your plan in Settings and this fills itself in.")
                     }
@@ -780,7 +776,7 @@ struct SoFarCard: View {
     let s: LookBack.SoFar
     let breaks: BreakInfo
     var body: some View {
-        StatCard(title: "So far", lede: "The sessions of your plan, up to today.") {
+        StatCard(title: "So far") {
             HStack(alignment: .top, spacing: 8) {
                 Figure(value: "\(s.doneAll)", label: "done")
                     .accessibilityElement(children: .combine).accessibilityIdentifier("sofar-done")
@@ -812,13 +808,7 @@ struct MovesCard: View {
     let s: Stats.Summary
     var body: some View {
         if s.moved > 0 {
-            StatCard(title: "Moved", lede: "\(s.moved) session\(s.moved == 1 ? " was" : "s were") moved to another day rather than lost.") {
-                Text(store.planLivesHere
-                     ? "Counted from this app's own list of moves" + (s.movesSince.map { " since " + Dates.short.string(from: $0) } ?? "") + ", kept on this device only."
-                     : "Moving a session rewrites its date in the workbook, so the sheet keeps no record that it ever moved. This app remembers its own moves" +
-                     (s.movesSince.map { " since " + Dates.short.string(from: $0) } ?? "") + ", on this device only. Anything rescheduled in Excel or in the web app is not seen here.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-            }
+            StatCard(title: "Moved", lede: "\(s.moved) session\(s.moved == 1 ? " was" : "s were") moved to another day rather than lost.") { EmptyView() }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("moves-card")
         }

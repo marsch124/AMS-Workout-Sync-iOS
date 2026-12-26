@@ -221,9 +221,6 @@ struct SeasonParts: View {
         let sports = d.built.sports.filter { $0.seconds > 0 }
         let all = max(sports.reduce(0) { $0 + $1.seconds }, 1)
         return GlanceCard(title: "Where the hours went", id: "glance-sports") {
-                Text("The whole season so far, by sport: hours, sessions and the kilometres logged."
-                     + (d.built.extras > 0 ? " Extras that count as training are in the hours and kilometres." : ""))
-                    .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                 GeometryReader { geo in
                     HStack(spacing: 1) {
                         ForEach(sports) { s in

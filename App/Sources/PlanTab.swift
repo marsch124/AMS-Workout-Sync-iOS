@@ -391,12 +391,6 @@ struct PlanTab: View {
     /* "Also listed, not counted: 22 extras." and, for a long Upcoming, how many of it are shown. */
     private func listNote(_ view: PlanView, _ counts: LookBack.ListCounts) -> String? {
         var parts: [String] = []
-        if range == .upcoming {
-            let ahead = list(.upcoming, view)
-            if ahead.count > Self.mostUpcoming {
-                parts.append("The next \(ahead.prefix(Self.mostUpcoming).filter(LookBack.isSession).count) are listed.")
-            }
-        }
         if let also = counts.alsoListed(range.rawValue) { parts.append(also) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }

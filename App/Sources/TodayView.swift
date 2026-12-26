@@ -459,11 +459,6 @@ struct WeekCard: View {
                     }
                 }
             }
-            // 2.49: "behind" ends with what happens next.
-            // 2.51: only from 30 minutes behind (before: from 5 minutes).
-            if planned > 0, keeper.back.weekSessions == nil, WeekPace.showsNextLine(done: done, dueByToday: pace.due) {
-                NextLine(text: TodayNext.weekBehind(today: today), id: "week-next")
-            }
             if unfolded {
                 VStack(alignment: .leading, spacing: 8) {
                     Divider()

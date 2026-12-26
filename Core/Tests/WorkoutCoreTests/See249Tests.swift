@@ -75,11 +75,6 @@ final class See249Tests: XCTestCase {
         // Seven days in the list; on the eighth day after its own it is gone.
         XCTAssertEqual(TodayNext.earlier(oldestDay: "2026-09-10"),
                        "Next: open each one and tap Done if you did it, Missed if not; left alone, the oldest leaves this list on Fri 18 Sep.")
-        XCTAssertTrue(TodayNext.weekBehind(today: today).hasSuffix("a new week starts on Mon 21 Sep."))
-        XCTAssertTrue(TodayNext.sundayCard(monday: "2026-09-21").contains("on Mon 21 Sep at 08:00"))
-        for line in [TodayNext.nextWeekOffers(monday: "2026-09-21"), TodayNext.weekBehind(today: today)] {
-            XCTAssertTrue(line.hasPrefix("Next: ") && line.hasSuffix("."))
-        }
     }
 
     // MARK: 12 — the week pace

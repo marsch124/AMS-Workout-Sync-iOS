@@ -108,8 +108,7 @@ struct ExtraFormView: View {
                     // From Apple Health, as on a session's form: Use fills time, distance
                     // and heart rate — never a pace — and nothing is saved until Save.
                     if !healthWorkouts.isEmpty {
-                        HealthSuggestions(workouts: healthWorkouts, disciplineId: activity,
-                                          note: "Fills time, distance and heart rate. Nothing is saved until you press Save.") { picked in
+                        HealthSuggestions(workouts: healthWorkouts, disciplineId: activity) { picked in
                             useHealth(picked)
                         }
                     } else if health.inUse {
@@ -161,8 +160,7 @@ struct ExtraFormView: View {
                     if let editing {
                         PhotoStrip(owner: PhotoOwner(extra: editing), canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } })
                     } else {
-                        PhotoStrip(owner: .draft, canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } },
-                                   keptWords: "Kept when you press Save, on this \(Device.word) only.")
+                        PhotoStrip(owner: .draft, canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } })
                     }
                     labelled("Notes") {
                         TextField("Anything worth remembering", text: $notes, axis: .vertical)

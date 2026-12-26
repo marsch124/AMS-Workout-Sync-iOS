@@ -51,9 +51,6 @@ public enum WeekPace {
 
     /* Whether the pace words say "behind": then the card adds what happens next. */
     public static func isBehind(done: Double, dueByToday: Double) -> Bool { done - dueByToday <= -300 }
-    /* 2.51: the week card's Next: line only from 30 minutes behind — a few minutes short needs no advice. */
-    public static let nextLineFrom: Double = 1800
-    public static func showsNextLine(done: Double, dueByToday: Double) -> Bool { done - dueByToday <= -nextLineFrom }
 
     /* "1h 15m", "30m", "2h" — the card's own way of writing a length. */
     public static func duration(_ seconds: Double) -> String {

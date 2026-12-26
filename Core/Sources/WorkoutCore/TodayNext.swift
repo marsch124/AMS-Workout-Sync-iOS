@@ -27,7 +27,6 @@ public enum TodayNext {
         return "Next: the card closes \(when) if you do not answer; your plan then stays as it is."
     }
 
-
     /* The days Today keeps a past, unrecorded session in its list. */
     public static let earlierDays = 7
 
@@ -35,23 +34,5 @@ public enum TodayNext {
     public static func earlier(oldestDay: String) -> String {
         let leaves = PlanView.addDays(oldestDay, earlierDays + 1)
         return "Next: open each one and tap Done if you did it, Missed if not; left alone, the oldest leaves this list on \(dayWords(leaves))."
-    }
-
-    /* The week card when it says "behind": nothing is made up (rule L8), and the count starts afresh on Monday. */
-    public static func weekBehind(today: String) -> String {
-        let monday = PlanView.addDays(PlanView.weekStart(today), 7)
-        return "Next: mark done what you did; missed time is gone, and a new week starts on \(dayWords(monday))."
-    }
-
-    /* The Sunday card: it stays until Monday morning (Reminders.cardUntilMinutes). */
-    public static func sundayCard(monday: String) -> String {
-        let m = Reminders.cardUntilMinutes
-        let clock = String(format: "%02d:%02d", m / 60, m % 60)
-        return "Next: this card closes by itself on \(dayWords(monday)) at \(clock); the sessions are in your plan either way."
-    }
-
-    /* The Next week offers (the rules' and the Coach's): they leave Today when Monday ends. */
-    public static func nextWeekOffers(monday: String) -> String {
-        "Next: nothing changes without your tap; these offers leave Today when \(dayWords(monday)) ends."
     }
 }

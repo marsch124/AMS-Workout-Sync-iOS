@@ -165,8 +165,6 @@ struct BreakEntrySheet253: View {
                         DatePicker("To", selection: $to, in: from...todayDate, displayedComponents: .date)
                             .accessibilityIdentifier("break-to")
                     }
-                } footer: {
-                    Text("The days of a break are named, not counted. Nothing in them is owed.")
                 }
                 if let old, !old.id.hasPrefix("ill|") {
                     Section {

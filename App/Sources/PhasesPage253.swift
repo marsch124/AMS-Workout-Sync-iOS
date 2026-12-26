@@ -386,8 +386,6 @@ struct PhasesPage253: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("ALL PHASES").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.season)
                 .padding(.top, 4).accessibilityAddTraits(.isHeader)
-            Text(Device.isMac ? "Click a phase to read what it builds." : "Tap a phase to read what it builds.")
-                .font(.caption).foregroundStyle(Theme.secondary)
             ForEach(now.phases) { p in row(p, now) }
             if let raceDay, let race = Phases253.raceWords(daysToRace: now.daysToRace) {
                 HStack(spacing: 10) {

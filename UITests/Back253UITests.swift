@@ -37,7 +37,6 @@ final class Back253UITests: XCTestCase {
         let week = any(app, "week-line")
         reveal(week, in: app)
         XCTAssertTrue(week.label.hasPrefix("From today:"), "the week line still counts what was not done")
-        XCTAssertFalse(any(app, "week-next").exists)
         // 2.56 (his ask): Today no longer says how many sessions passed.
         XCTAssertFalse(any(app, "passed-line").exists, "the passed-sessions line is back on Today")
         XCTAssertFalse(any(app, "earlier-next").exists, "the cards of earlier days are back")

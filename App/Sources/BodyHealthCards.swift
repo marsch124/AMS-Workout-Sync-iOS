@@ -126,7 +126,7 @@ private struct HealthSheet: View {
                         .accessibilityIdentifier("\(id)-row-\(i)")
                         if i < rows.count - 1 { Divider() }
                     }
-                    Text(note).font(.footnote).foregroundStyle(Theme.secondary).padding(.top, 10)
+                    if !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Theme.secondary).padding(.top, 10) }
                 }
                 .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 12)
             }
@@ -331,7 +331,7 @@ struct WeightCard: View {
         .sheet(isPresented: $open) {
             HealthSheet(title: "Weight \u{00B7} last 90 days",
                         rows: points.reversed().map { (Dates.short($0.day), BodyHealth.kg($0.kg) + " kg") },
-                        note: "Every weigh-in Garmin holds for the last 90 days, newest first.", id: "body-weight-sheet")
+                        note: "", id: "body-weight-sheet")
         }
     }
 }

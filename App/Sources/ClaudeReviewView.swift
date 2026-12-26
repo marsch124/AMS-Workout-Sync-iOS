@@ -116,9 +116,6 @@ struct ClaudeReviewCard: View {
                     Text(review.answer.question).font(.title3.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("claude-review-question")
-                } else {
-                    Text("Five short lines about the week, and one question to think about.")
-                        .font(.subheadline).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .foregroundStyle(.white)

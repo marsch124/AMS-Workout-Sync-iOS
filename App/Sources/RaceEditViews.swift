@@ -279,8 +279,6 @@ struct RaceFuelEdit: View {
             if rows.isEmpty { shelf.remove(for: RaceKeys.fuel(race.day)); return true }
             return shelf.set(RaceFuel(rows: rows), for: RaceKeys.fuel(race.day))
         }) {
-            Text(HereWords253.here("Hold the three lines and drag a row to where it belongs. Tap a row to change it."))
-                .font(.footnote).foregroundStyle(Theme.secondary)
             ReorderColumn(items: $rows, handleID: "race-fuel-handle", tint: Theme.plan) { $row, n in
                 HStack(spacing: 8) {
                     Button { changing = row } label: {
@@ -339,8 +337,6 @@ struct RaceChecklistEdit: View {
             kept.items.removeAll { $0.name.trimmingCharacters(in: .whitespaces).isEmpty }
             return shelf.set(kept, for: RaceKeys.checklist(race.day))
         }) {
-            Text("Hold the three lines and drag an item to where it belongs. Rename it in its box.")
-                .font(.footnote).foregroundStyle(Theme.secondary)
             ForEach(RaceKitGroup.allCases, id: \.self) { g in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(g.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)

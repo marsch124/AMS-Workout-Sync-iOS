@@ -188,9 +188,6 @@ struct RaceResultPage253: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("race-result-edit")
-                    Text("Times, place, conditions, comments and photos. The same on all your devices; photos stay on the device they were added on.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.horizontal, 12).padding(.bottom, 16).padding(.top, 6)
@@ -365,7 +362,6 @@ struct RaceResultEdit253: View {
     @State private var opened = RaceResult253()
     @State private var draft = RaceResult253()
     @State private var loaded = false
-    @State private var fromWatch = false
     @State private var openRow: TimeRow?
     /* The place boxes, as typed (figures only). */
     @State private var place = ["", "", "", ""]
@@ -376,11 +372,6 @@ struct RaceResultEdit253: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if fromWatch {
-                        Text("Filled in from your watch. Change what is not right.")
-                            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-                            .accessibilityIdentifier("race-result-from-watch")
-                    }
                     if let notSaved {
                         Text(notSaved).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.danger)
                             .fixedSize(horizontal: false, vertical: true)
@@ -426,7 +417,6 @@ struct RaceResultEdit253: View {
         if kept.isEmpty, let report = shelf.value(RaceReport.self, for: RaceWeekKeys.report(target.day)),
            let filled = RaceResult253.from(report: report) {
             draft = filled
-            fromWatch = true
         }
         place = [draft.placeOverall, draft.fieldOverall, draft.placeAgeGroup, draft.fieldAgeGroup].map { $0.map(String.init) ?? "" }
         openedPlace = place
@@ -492,8 +482,6 @@ struct RaceResultEdit253: View {
 
     private var times: some View {
         section("Times", id: "race-result-times") {
-            Text(Device.isMac ? "Click a time and turn the wheels." : "Tap a time and turn the wheels.")
-                .font(.caption).foregroundStyle(Theme.secondary)
             ForEach(TimeRow.all, id: \.self) { row in
                 VStack(alignment: .leading, spacing: 4) {
                     Button {
@@ -640,8 +628,6 @@ struct RaceResultEdit253: View {
                 .padding(6)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2))
                 .accessibilityIdentifier("race-result-comments-box")
-            Text("How it went, what to keep, what to change next time.")
-                .font(.caption).foregroundStyle(Theme.secondary)
         }
     }
 }

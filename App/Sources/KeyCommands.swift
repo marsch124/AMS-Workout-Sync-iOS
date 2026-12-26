@@ -94,9 +94,6 @@ struct KeysPlate: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Keys")
                         .font(.title2.weight(.bold))
-                    Text("For an iPad with a keyboard, and the Mac. Hold \u{2318} on an iPad to see them too.")
-                        .font(.footnote)
-                        .opacity(0.9)
                 }
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity, alignment: .leading)

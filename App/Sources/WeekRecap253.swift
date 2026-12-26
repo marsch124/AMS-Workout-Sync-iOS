@@ -93,9 +93,6 @@ struct WeekRecapCard253: View {
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.bordered).controlSize(.small).tint(Theme.today)
                 .padding(.top, 4)
-                Text("Put away hides this card on this \(Device.word). It stays under Progress \u{203A} Your weeks.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
@@ -124,9 +121,6 @@ struct WeekRecapList253: View {
                         if weeks.isEmpty {
                             none("Your first week is still running. Its recap comes on Sunday at 17:00.")
                         } else {
-                            Text("One recap a week, made from your plan each Sunday at 17:00. Newest first.")
-                                .font(.footnote).foregroundStyle(Theme.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
                             ForEach(weeks, id: \.self) { monday in row(WeekRecaps253.make(src, monday: monday, keeper: keeper)) }
                         }
                     } else {
@@ -187,7 +181,7 @@ struct SeasonLooksBack253: View {
         let races = RaceResults253.targets(store)
         if store.view != nil {
             VStack(alignment: .leading, spacing: 0) {
-                link("Your weeks", "A recap of every week, newest first", id: "progress-your-weeks") { weeksOpen = true }
+                link("Your weeks", "", id: "progress-your-weeks") { weeksOpen = true }
                 ForEach(races) { race in
                     Divider().padding(.leading, 12)
                     link("Race result \u{00B7} " + race.title, RaceResults253.rowWords(race, shelf: shelf), id: "progress-race-result-" + race.day) { result = race }
@@ -210,8 +204,8 @@ struct SeasonLooksBack253: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.headline).foregroundStyle(Theme.text)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Text(sub).font(.footnote).foregroundStyle(Theme.secondary)
-                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(Theme.secondary)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.progress)

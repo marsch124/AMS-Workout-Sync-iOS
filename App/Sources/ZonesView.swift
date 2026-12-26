@@ -61,10 +61,6 @@ struct ZonesView: View {
                             }
                         }
                     }
-                    Text(store.planLivesHere
-                         ? "Worked out from your latest test result."
-                         : "Read from the sheet " + z.sheet + " in your workbook. The app never works a zone out itself.")
-                        .font(.caption).foregroundStyle(Theme.secondary)
                 } else {
                     Card {
                         Text("Your workbook has no Test Results & Zones sheet, or it could not be read. The zones come from that sheet; the app never works them out itself.")

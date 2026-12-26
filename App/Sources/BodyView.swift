@@ -63,7 +63,6 @@ struct BodyView: View {
                         // 2.9: the Board's cards the page lacked (Training and Health).
                         BodyMoreCards(day: b.day, wide: wide) { w, all, day in open(w, among: all, day: day) }
                         shareButton(b)
-                        foot
                     } else if !reader.keySaved {
                         connect
                     } else {
@@ -216,15 +215,6 @@ struct BodyView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6).padding(.bottom, 2)
-    }
-
-    private var foot: some View {
-        Text(HereWords253.here("Tap a workout or a tile for more.\nFrom your Garmin watch · shown only, it changes no plan."))
-            .font(.caption).foregroundStyle(Theme.secondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-            .accessibilityIdentifier("body-foot")
     }
 
     /* No key yet: say so, with the one button that helps. */

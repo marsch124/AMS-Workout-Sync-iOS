@@ -117,7 +117,6 @@ struct DoneTablePage: View {
     private func summary(_ shown: Int, of all: Int) -> String {
         let count = shown == all ? "\(all) row\(all == 1 ? "" : "s")" : "\(shown) of \(all) rows"
         return count + " · sorted by \(sortBy.rawValue), \(DoneTable.sortWords(sortBy, ascending: ascending))"
-            + HereWords253.here(" · tap a heading to sort, a row to open it")
     }
 
     private func writeExcel(_ rows: [DoneTable.Row]) -> URL? {

@@ -71,7 +71,6 @@ final class BodyUITests: XCTestCase {
 
         XCTAssertTrue(any(app, "body-hero").waitForExistence(timeout: 15), "no head card")
         XCTAssertTrue(any(app, "body-yesterday").exists, "yesterday's line is not named on the card")
-        XCTAssertTrue(any(app, "body-foot").label.contains("Tap a workout"), "the page does not say a workout can be tapped")
 
         // The morning run: the plan has a run that day, so its page opens on the Body page, with a way back.
         let run = any(app, "body-workout-0")

@@ -41,7 +41,7 @@ struct SuggestionsSettingsView: View {
                         }
                 }
                 switchRow("Suggest changes to my plan",
-                          HereWords253.here("The app suggests, you decide: nothing in your plan changes until you tap Make it easier or Change my plan on a card."),
+                          "",
                           $on, id: "suggest-on")
                 AwayLinkButton()
 
@@ -114,7 +114,7 @@ struct SuggestionsSettingsView: View {
         Toggle(isOn: value) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(Theme.text)
-                Text(sub).font(.footnote).foregroundStyle(Theme.secondary)
+                if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(Theme.secondary) }
             }
         }
         .tint(Theme.plan)

@@ -81,8 +81,6 @@ struct AwayPage: View {
                         .tint(Theme.settings)
                         .accessibilityIdentifier("away-has-\(thing.rawValue)")
                     }
-                    Text("Switch on only what you will really have. Everything left off counts as missing.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
                 }
                 .opacity(on ? 1 : 0.45)
                 .disabled(!on)

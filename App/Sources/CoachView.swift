@@ -553,9 +553,6 @@ struct CoachView: View {
     private var starters: some View {
         VStack(alignment: .leading, spacing: 6) {
             sentWords
-            Text(HereWords253.here("Tap a question to start, or type your own below."))
-                .font(.footnote.weight(.semibold)).foregroundStyle(Theme.coach)
-                .padding(.top, 4)
             ForEach(Array(ClaudeCoach.starters.enumerated()), id: \.offset) { i, s in
                 Button {
                     model.text = s

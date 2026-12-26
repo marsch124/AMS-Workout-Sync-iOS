@@ -92,7 +92,6 @@ struct GrewLines: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("grew-\(g.kind.rawValue)")
                     }
-                    ProgNote(text: "The longest one of each month, by time.")
                     if grew.contains(where: { $0.months.contains { $0.breakDays > 0 } }), let first = grew.flatMap(\.months).first?.month,
                        let names = breaks.names(from: PlanOverview.firstDay(first), to: breaks.today) {
                         BreakKeyLine(names: names, words: "a month with break days is grey", id: "grew-break")

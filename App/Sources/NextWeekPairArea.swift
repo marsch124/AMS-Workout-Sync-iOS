@@ -68,9 +68,6 @@ struct NextWeekPairArea: View {
                         .accessibilityIdentifier("tuned-withdrawn")
                 }
                 if shown.coach, let message, let card { coachPart(message, card, shown) }
-                if let monday, rules == .open || coachState == .open {
-                    NextLine(text: TodayNext.nextWeekOffers(monday: monday), id: "next-week-next").padding(.horizontal, 2)
-                }
             } else {
                 // Nothing to show: no room taken either (the page spaces its rows 14 apart).
                 Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)

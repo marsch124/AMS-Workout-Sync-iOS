@@ -371,10 +371,6 @@ private struct WatchExtraList: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Your watch recorded these outside your plan. Count one as an extra workout, or put it away with Not this one.")
-                        .font(.footnote).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("watch-extra-list-says")
                     if now.isEmpty {
                         Text("Nothing from your watch is waiting any more.")
                             .font(.subheadline).foregroundStyle(Theme.text)

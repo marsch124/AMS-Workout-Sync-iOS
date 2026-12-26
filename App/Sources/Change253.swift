@@ -280,9 +280,7 @@ struct ChangeSheet253: View {
                         .accessibilityIdentifier("move-tomorrow")
                 }
             }
-            line(chosenKey == workout.dayKey ? "Pick another day first. Only the day changes; the session stays as it is."
-                                             : "Only the day changes; the session stays as it is.")
-                .task(id: chosenKey) {
+            .task(id: chosenKey) {
                     ownNote = nil
                     try? await Task.sleep(nanoseconds: 300_000_000)
                     guard !Task.isCancelled, chosenKey != workout.dayKey else { return }
@@ -312,7 +310,6 @@ struct ChangeSheet253: View {
                 line("No other session of today or later is near enough to swap with.")
                     .accessibilityIdentifier("change-swap-none")
             } else {
-                line("The two sessions change days. Only sessions of today and later are offered.")
                 ForEach(candidates, id: \.workout.key) { c in
                     let on = swapWith == c.workout.key
                     Button { swapWith = c.workout.key } label: {
@@ -360,7 +357,7 @@ struct ChangeSheet253: View {
                                         : "This session has no planned length to shorten.")
                     .accessibilityIdentifier("change-shorten-none")
             } else {
-                line("Planned: \(formatDuration(Double(plannedMinutes) * 60)). Pick the new length; everything else stays.")
+                line("Planned: \(formatDuration(Double(plannedMinutes) * 60)).")
                 HStack(spacing: 6) {
                     ForEach(choices, id: \.self) { m in
                         let on = shorterTo == m
@@ -447,8 +444,6 @@ struct ChangeSheet253: View {
                 .buttonStyle(.borderedProminent).tint(Theme.plan)
                 .accessibilityIdentifier("change-done-main")
             }
-            line(o.changeID == nil ? "Undo stays on Today and on the session\u{2019}s page for the rest of the day."
-                                   : "Undo also stays under Settings \u{203A} Changes to the plan.")
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))

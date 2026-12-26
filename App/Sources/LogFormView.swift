@@ -100,8 +100,7 @@ struct LogFormView: View {
                     }
 
                     if !healthWorkouts.isEmpty {
-                        HealthSuggestions(workouts: healthWorkouts, disciplineId: workout.discipline.id,
-                                          note: "Use fills time, distance and pulse. Nothing is saved until you press Save.") { picked in
+                        HealthSuggestions(workouts: healthWorkouts, disciplineId: workout.discipline.id) { picked in
                             usedHealth = true
                             for (id, value) in picked.formValues(for: workout.discipline.id) { values[id] = value }
                             if workout.discipline.id == "swim" { distanceUnit = "m" }
@@ -688,7 +687,6 @@ struct HealthEmptyNote: View {
 struct HealthSuggestions: View {
     let workouts: [HealthWorkout]
     let disciplineId: String
-    var note = "Everything Health has for this day, the matching sport first. Use fills time, distance and heart rate; the pace is yours to type. Nothing is saved until you press Save."
     let use: (HealthWorkout) -> Void
 
     var body: some View {
@@ -709,7 +707,6 @@ struct HealthSuggestions: View {
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
             }
-            Text(note).font(.caption).foregroundStyle(Theme.secondary)
         }
     }
 }

@@ -45,9 +45,6 @@ struct PhotoOrderPage: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Drag a photo by its handle to change the order.")
-                        .font(.subheadline).foregroundStyle(Theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
                     Text("The first photo is the one the cards show.")
                         .font(.footnote).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)

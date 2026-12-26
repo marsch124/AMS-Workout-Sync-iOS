@@ -24,8 +24,6 @@ struct PhotoStrip: View {
     /* Told while chosen or dropped photos are being read: a form then waits with Save. */
     var onLoading: ((Bool) -> Void)?
     static let waitLine = "Your photos are still being added. Press Save again in a moment."
-    /* A new extra's photos are only kept with its Save, and say so. */
-    var keptWords: String?
     @State private var picked: [PhotosPickerItem] = []
     @State private var showCamera = false
     @State private var choosing = false
@@ -170,9 +168,6 @@ struct PhotoStrip: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("photo-add-problem")
             }
-            Text(keptWords ?? "Kept as soon as you add one, on this \(Device.word) only. Save them all in Settings › Photos.")
-                .font(.caption).foregroundStyle(Theme.secondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

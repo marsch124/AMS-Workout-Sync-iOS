@@ -73,8 +73,6 @@ struct SteadyWeeksCard: View {
                     if hasAway, let first = squares.first?.start, let names = breaks.names(from: first, to: today) {
                         BreakKeyLine(names: names, words: "grey weeks", id: "steady-break")
                     }
-                    ProgNote(text: "A full square is a week with at least one session done. A week with four or more break days is grey. The last twelve weeks, oldest on the left.")
-                        .padding(.top, 2)
                 }
             }
         }

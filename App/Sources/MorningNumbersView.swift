@@ -81,9 +81,6 @@ struct MorningNumbersView: View {
                     Text("Your watch last sent its numbers to Garmin at \(GarminWords.time(synced)).")
                         .font(.caption).foregroundStyle(Theme.secondary)
                 }
-                Text("Shown only. These numbers never change your plan.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-                    .padding(.bottom, 12)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, alignment: .leading)

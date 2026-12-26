@@ -147,7 +147,6 @@ struct MonthWorkoutsCard: View {
                     .buttonStyle(.plain).padding(.top, 6)
                     .accessibilityIdentifier("body-month-all")
                 }
-                Text(HereWords253.here("Tap a workout to open it.")).font(.caption2).foregroundStyle(Theme.secondary).padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

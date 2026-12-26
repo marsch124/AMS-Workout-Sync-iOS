@@ -56,7 +56,6 @@ final class WatchExtra254UITests: XCTestCase {
         XCTAssertEqual(line.label, "Your watch recorded 2 workouts that are not in your plan.")
         app.buttons["watch-extra-look"].tap()
         XCTAssertTrue(app.buttons["watch-extra-list-done"].waitForExistence(timeout: 5), "the list did not open")
-        XCTAssertTrue(app.staticTexts["watch-extra-list-says"].exists)
         XCTAssertTrue(app.buttons["watch-extra-count-0"].exists)
         XCTAssertTrue(app.buttons["watch-extra-not-1"].exists)
         app.buttons["watch-extra-list-done"].tap()

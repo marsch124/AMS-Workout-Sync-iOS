@@ -324,8 +324,6 @@ struct PlanPrintSheet: View {
                     .frame(width: geo.size.width, height: geo.size.height)
                 }
             }
-            Text("Drag the page to read it. The printout is the whole page.").font(.caption).foregroundStyle(Theme.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
                 Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)

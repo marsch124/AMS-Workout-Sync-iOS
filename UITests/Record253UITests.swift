@@ -34,7 +34,6 @@ final class Record253UITests: XCTestCase {
         XCTAssertEqual(line.label, "Marked from Garmin: 9 sessions.")
         app.buttons["garmin-marked-look"].tap()
         XCTAssertTrue(app.buttons["garmin-marked-list-done"].waitForExistence(timeout: 5), "the list did not open")
-        XCTAssertTrue(app.staticTexts["garmin-marked-list-says"].exists)
         app.buttons["garmin-marked-list-done"].tap()
     }
 

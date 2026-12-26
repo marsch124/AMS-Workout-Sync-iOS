@@ -234,7 +234,6 @@ struct GymCard: View {
         }
         .padding(.top, 6)
         recent(selected: s.id)
-        Text(HereWords253.here("Tap a session to see it here.")).font(.caption2).foregroundStyle(Theme.secondary).padding(.top, 4)
     }
 
     @ViewBuilder private func recent(selected: String) -> some View {
@@ -283,8 +282,6 @@ struct GymFolderSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Gym sessions").font(.headline).foregroundStyle(Theme.settings)
-            Text("From the Workout Companion app, as on your Garmin Board.")
-                .font(.footnote).foregroundStyle(Theme.secondary)
             if reader.hasFolder {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 1) {

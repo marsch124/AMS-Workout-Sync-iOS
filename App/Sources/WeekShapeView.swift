@@ -148,8 +148,6 @@ struct WeekShapePage: View {
             Text("MY WEEK SHAPE").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
             Text(WeekShapeShelf.summary(s)).font(.title3.weight(.bold))
                 .accessibilityIdentifier("ws-summary")
-            Text("Which sports fit each day. The plan maker builds new plans this way, and your coming weeks can be laid out this way.")
-                .font(.footnote).opacity(0.92).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,8 +161,6 @@ struct WeekShapePage: View {
         let hue = LaneHue.indigo
         return VStack(alignment: .leading, spacing: 8) {
             Text("THE DAYS").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(hue.accent)
-            Text(HereWords253.here("Tap a sport to say it fits that day. The rest day holds mobility at most."))
-                .font(.caption).foregroundStyle(Theme.secondary)
             ForEach(0..<7, id: \.self) { d in dayRow(d, hue: hue) }
         }
         .padding(12)

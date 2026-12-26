@@ -101,9 +101,6 @@ struct PhotoAdjustPage: View {
             VStack(spacing: 10) {
                 if let shown {
                     GeometryReader { geo in picture(shown, in: geo.size) }
-                    Text("Drag a corner to crop. Drag inside the frame to move it.")
-                        .font(.footnote).foregroundStyle(Color.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         wideButton("Turn left", id: "photo-turn-left") { turn(-1) }
                         wideButton("Turn right", id: "photo-turn-right") { turn(1) }

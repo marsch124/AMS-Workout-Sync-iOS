@@ -193,8 +193,6 @@ struct ClaudeAskView: View {
     private var head: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text("ASK ABOUT YOUR PLAN").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
-            Text("Claude explains the plan and the rule book. It never changes anything; to change something you use Move, Change or the suggestion card.")
-                .font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)

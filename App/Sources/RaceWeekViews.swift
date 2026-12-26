@@ -265,8 +265,6 @@ struct TuneUpEdit: View {
 
     var body: some View {
         SaveFrame(title: tuneUp == nil ? "Add a tune-up race" : "Tune-up race", idPrefix: "tuneup", ground: RaceLook.ground, canSave: canSave, save: save) {
-            Text(HereWords253.here("A short rehearsal race. Once it is saved, the plan offers to make room around it. Nothing changes until you tap Change my plan."))
-                .font(.footnote).foregroundStyle(Theme.secondary)
             labelled("Name", ink: RaceLook.ink) { textBox("Tune-up race", $name, id: "tuneup-name") }
             labelled("Date", ink: RaceLook.ink) {
                 DatePicker("Date", selection: $date, displayedComponents: .date).labelsHidden()
@@ -518,7 +516,6 @@ struct RaceWeekPage: View {
                          line: Dates.short(target.day) + " " + year(target.day) + " \u{00B7} " + RaceWeek.cardWords(days: max(0, days)).replacingOccurrences(of: "Race week \u{00B7} ", with: ""),
                          colour: RaceWeekLook.weekFill)
                     .accessibilityIdentifier("raceweek-head")
-                Text("A tick means done.").font(.caption).foregroundStyle(Theme.secondary)
                 ForEach(Array(RaceWeek.days(raceDay: target.day, size: target.size).enumerated()), id: \.element.id) { i, d in
                     dayCard(d, hue: RaceWeekLook.days[i % RaceWeekLook.days.count], ticks: ticks)
                 }
@@ -636,7 +633,6 @@ struct StartTimeEdit: View {
 
     var body: some View {
         SaveFrame(title: "Start time", idPrefix: "raceweek-start", ground: RaceWeekLook.ground, canSave: ok, save: save) {
-            Text("The time your race starts. The race morning is worked back from it.").font(.footnote).foregroundStyle(Theme.secondary)
             labelled("Start time", ink: RaceWeekLook.week.accent) { textBox("07:30", $text, id: "raceweek-start-field", keyboard: .numbersAndPunctuation) }
             if !ok { Text("Type the time as 07:30.").font(.caption).foregroundStyle(Theme.secondary) }
         }
@@ -788,7 +784,6 @@ struct RaceReportPage: View {
                 }
                 keepCard(report)
                 FullButton(title: "Share as PDF", colour: RaceWeekLook.reportFill, id: "race-report-share") { share(report, rows) }
-                Text("Speeds are Garmin\u{2019}s own averages, written per 100 m, km/h and per km.").font(.caption).foregroundStyle(Theme.secondary)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(maxWidth: 800).frame(maxWidth: .infinity)

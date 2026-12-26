@@ -407,7 +407,6 @@ struct BreaksPage253: View {
     static let title = "Breaks"
     static let ownHeading = "Breaks you entered"
     static let noneWords = "You have entered no break."
-    static let footer = "The days of a break are named, not counted. Nothing in them is owed."
     static let illHeading = "Illnesses from before version 2.56"
     static let illWords = "Kept from an older version of the app. They cannot be changed here."
 
@@ -428,8 +427,6 @@ struct BreaksPage253: View {
                                     .accessibilityIdentifier("breaks-page-empty")
                             }
                             BreakRows253(tint: tint)
-                            Text(Self.footer).font(.footnote).foregroundStyle(Theme.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)

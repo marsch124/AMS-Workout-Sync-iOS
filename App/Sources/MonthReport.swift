@@ -27,8 +27,6 @@ struct MonthReportPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ProgressLook.tile))
-            Text("The PDF is made on this device. You choose where it goes: the app sends it nowhere itself.")
-                .font(.footnote).foregroundStyle(Theme.secondary)
             Spacer(minLength: 0)
             Button(action: make) {
                 Text("Make the PDF").font(.headline).foregroundStyle(.white)

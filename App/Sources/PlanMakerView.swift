@@ -667,8 +667,6 @@ struct PlanDraftPage: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text("THE WEEKS").font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(LaneHue.rust.accent)
                 .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 2)
-            Text(HereWords253.here("Tap a week to see its sessions.")).font(.caption).foregroundStyle(Theme.secondary)
-                .padding(.horizontal, 12).padding(.bottom, 4)
             ForEach(weeks) { w in
                 NavigationLink { PlanDraftWeekPage(week: w) } label: { DraftWeekRow(week: w, most: most) }
                     .buttonStyle(.plain)
@@ -690,8 +688,6 @@ struct PlanDraftPage: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("pm-switch-open")
-            Text("You pick the first day and see what happens before anything changes.")
-                .font(.caption).foregroundStyle(Theme.secondary)
             HStack(spacing: 8) {
                 Button("Change the settings") { edit() }
                     .settingsButton(tint: DraftHue.fill)
@@ -782,7 +778,6 @@ struct PlanDraftWeekPage: View {
                         Text("planned \u{00B7} \(week.training.count) sessions" + (week.test ? " \u{00B7} test week" : (week.easy ? " \u{00B7} easy week" : "")))
                             .font(.footnote.weight(.semibold))
                     }
-                    Text("A draft: nothing here is in your plan yet.").font(.footnote).opacity(0.92)
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -954,8 +949,6 @@ struct PlanSwitchPage: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("SWITCH TO THIS PLAN").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
             Text(draft.meta.settings.raceWords).font(.title3.weight(.bold))
-            Text(HereWords253.here("Nothing changes until you tap the button below. A safety copy of your plan is kept first."))
-                .font(.footnote).opacity(0.92).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -398,10 +398,6 @@ struct ConnectionsPage: View {
         let rows = ConnectionRows(store: store).all
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                Text(HereWords253.here("Everything the app reads from outside, and when it last did. Tap a row with › to set it up."))
-                    .font(.footnote).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
                 ForEach(rows) { row in
                     // 2.50 (T9): a row with a settings page of its own opens it; its chevron says so.
                     if ConnectionPages.opens(row.id) {

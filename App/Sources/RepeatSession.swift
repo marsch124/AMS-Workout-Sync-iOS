@@ -126,10 +126,6 @@ struct RepeatSection: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("repeat-left-out")
             }
-            if !r.days.isEmpty {
-                Text("They are added together, and one Undo under Changes to the plan takes them all back.")
-                    .font(.caption).foregroundStyle(Theme.secondary)
-            }
             if let note {
                 Text(note).font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
