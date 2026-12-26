@@ -34,11 +34,11 @@ final class See249Tests: XCTestCase {
         XCTAssertTrue(TodayActions.canUndo(k, session: nil, cardUndoable: true))
         XCTAssertFalse(TodayActions.canUndo(k, session: nil, cardUndoable: false))
 
-        // No real undo exists for these three: the line never offers one, and says where to change it.
+        // No real undo exists for these (2.61: Missed has one): the line never offers one, and says where to change it.
         let missed = TodayAction(day: today, kind: .missed, subject: "a", name: "Tue run")
         let kept = TodayAction(day: today, kind: .kept, subject: "card")
         let notDone = TodayAction(day: today, kind: .notDone, subject: "a", name: "Tue run")
-        for a in [missed, kept, notDone] {
+        for a in [kept, notDone] {
             XCTAssertFalse(TodayActions.hasUndo(a.kind))
             XCTAssertFalse(TodayActions.canUndo(a, session: done, cardUndoable: true))
             XCTAssertFalse(TodayActions.sentence(a, canUndo: false).hasSuffix("Undo"))

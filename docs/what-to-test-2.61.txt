@@ -1,0 +1,15 @@
+2.61: your eight picks.
+
+A workout's page
+1. Mark done, Log details and Missed stay at the bottom of the screen.
+2. Missed is one tap, with Undo. It no longer asks for a reason.
+3. A done workout shows your results, note and photos first. Tap "The plan" to unfold the plan.
+
+Today
+4. A done workout shows your real time, distance and pulse. Why and Last time are gone from it.
+5. This week: tap a day to open its workout.
+6. This week no longer says "less than planned".
+
+The rest
+7. Favourite sessions shows in Settings only when you have some.
+8. iPad and Mac have the same page order as the iPhone: Today, Sessions, Progress, Body, Coach, Settings. So the keys changed: Command 3 is Progress, 4 Body, 5 Coach.

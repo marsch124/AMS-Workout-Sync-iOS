@@ -60,7 +60,9 @@ import Foundation
  *     in): it stays done, with its numbers, on every device. It is known by the time
  *     the taken-back mark was emptied, which only his own saving does — no watch and
  *     no neighbour app ever marks a session he took back. A later "Not done after all"
- *     still takes it back.
+ *     still takes it back;
+ *   - 2.61: a Missed he took back with Undo is withdrawn the same way: it stands neither against a watch's
+ *     mark nor against a log made on another device, and an older copy of that Missed cannot bring it back.
  */
 
 struct LogSide: Equatable {
@@ -97,6 +99,8 @@ struct LogSide: Equatable {
      * a session he took back (NeighbourRules.openForATick, GarminMark.open). Nil when he never did.
      */
     var loggedAgain: Date? { emptied(PlanBook.notDoneField) }
+    /* 2.61: nothing is logged and his Missed was taken back with Undo: as good as never logged. */
+    var withdrawn: Bool { results.isEmpty && loggedAgain != nil }
     /* He logged it again himself at or after `t`: what was taken back or emptied until then is answered by his own hand. */
     func answers(_ t: Date) -> Bool { loggedAgain.map { $0 >= t } ?? false }
 }
@@ -211,6 +215,8 @@ enum LogMerge {
     private static func doneAgainstNo(_ d: LogSide, _ no: LogSide, _ mapping: Mapping) -> Bool? {
         guard done(d.results, mapping), refused(no.results, mapping) else { return nil }
         if no.results[PlanBook.notDoneField] != nil, d.answers(no.time(PlanBook.notDoneField)) { return true }
+        // 2.61: a Missed he took back with Undo at or after it was made is no longer his no.
+        if missed(no.results, mapping), d.answers(no.time("done")) { return true }
         return d.tickOnly ? false : nil
     }
     /* The time of a box both sides hold with the same value: the later — but his own hand's when the other side is a tick. */
@@ -264,7 +270,13 @@ enum LogMerge {
         // Not two done logs: the later log as a whole, as before 2.53.
         guard done(x.results, mapping), done(y.results, mapping) else {
             let xWins: Bool
-            if let stands = doneAgainstNo(x, y, mapping) { xWins = stands }
+            // 2.61: an undone Missed says nothing against a log made on another device meanwhile, whichever is later.
+            if done(x.results, mapping), y.withdrawn { xWins = true }
+            else if done(y.results, mapping), x.withdrawn { xWins = false }
+            // And the Missed it took back never returns with an old copy, whatever that copy's own mark has become.
+            else if x.withdrawn, missed(y.results, mapping), x.answers(y.time("done")) { xWins = true }
+            else if y.withdrawn, missed(x.results, mapping), y.answers(x.time("done")) { xWins = false }
+            else if let stands = doneAgainstNo(x, y, mapping) { xWins = stands }
             else if let stands = doneAgainstNo(y, x, mapping) { xWins = !stands }
             else { xWins = BookMerge.aWins(x.log, y.log, PlanBook.bytes(x.results), PlanBook.bytes(y.results)) }
             let win = xWins ? x : y, lose = xWins ? y : x
@@ -328,6 +340,27 @@ extension PlanBook {
         stamps[lk] = t
         let cur = session(key)?.results ?? [:]
         PlanBook.stampBoxes(&stamps, key: key, before: before, was: was, now: cur, at: t)
+    }
+
+    /*
+     * 2.61 Undo of Missed: his "no" is withdrawn. It is known the way a log saved after "Not done after all" is:
+     * by the time the taken-back mark was emptied (`loggedAgain`), here the log's own mark.
+     */
+    mutating func stampWithdrawn(_ key: String) {
+        guard let w = session(key), w.results.isEmpty, let log = stamps["log:" + key] else { return }
+        // Every box time already standing under this mark is kept as it is read back, so the check sum always fits,
+        // also when the change and its save fall in the same millisecond and share one mark.
+        let named = LogMerge.family(key, log)
+        var joined = LogJoined(results: [:], log: log, times: [:])
+        for f in LogMerge.boxes([:]) { if let t = stamps[named + f] { joined.times[f] = t } }
+        joined.times[PlanBook.notDoneField] = log
+        LogMerge.write(joined, into: &stamps, key: key)
+    }
+
+    /* Whether this session was ever logged, for the watch: a Missed he took back leaves it as open as before. */
+    public func everLogged(_ key: String) -> Bool {
+        guard stamps["log:" + key] != nil else { return false }
+        return !LogMerge.side(stamps, key: key, results: session(key)?.results ?? [:]).withdrawn
     }
 
     /* When a watch or a neighbour app marked this session done (the time of the mark itself, not of what he added later); nil when none did. */

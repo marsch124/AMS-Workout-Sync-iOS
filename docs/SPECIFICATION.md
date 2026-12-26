@@ -5452,6 +5452,28 @@ His words after the guided try of 2.55: "You shall never ask what's wrong with m
 - **Order of sports** (his ask), everywhere they are listed: swim, bike, run, mobility, strength, then the rest (`Disciplines.five`, `Extras.defaultActivities`, `DoneTable.Sport`, `Routes31.sports`, `LookBack253.builtOrder`, `PlanOverview.bySport` — by order, no longer by planned time). `Disciplines.all`, the order words in a plan are matched in, and `WeekShape.sports`, the stored week, keep their old order on purpose.
 - **Bike, never ride** (his ask): all the app's own texts. Names stored in the plan ("Long ride: steady") stay as stored and are shown through `BikeWord.shown` (`String.bikeWords`): ride → bike, rides → bike sessions, riding → biking. The rules read "long ride" and "long bike" alike. The edit form shows bike and saves an untouched name as it was. New plans and the Thursday sessions are still stored with the old words, so older versions on other devices know them.
 
+## New in 2.61 (152) — his eight picks of ten ideas (26 Dec 2026)
+
+### A workout's page (`SessionView`)
+- `footBar`: a bottom safe-area bar with `session-done-as-planned`, `session-log-details` and `session-missed`; shown while the session is not done, logging is possible and it is no rest day. Change and More stay on the page under the plan's text. The keyboard's Space still means Mark done while nothing lies over the page.
+- Order of a session still to do: head, Why, facts, the plan's text, Change and More, today's line(s), photos. Order of a done session: head, What you did (`figuresBlock`), pulse line, strength lines, Fill from Garmin / pen / More, today's line(s), How hard was it, note, photos, notes block, Garmin, then `session-plan-fold` ("The plan", folded each time the page opens) with Why, the facts and the plan's text (`planTop`, `planText`).
+- After his own Mark done or saved log the page scrolls to `page-top`; when it becomes missed, to `session-action`.
+- Debug switch `AMSWS_PLAN_OPEN`: the plan unfolded.
+
+### Missed in one tap, with Undo
+- `Store.markMissed(_:note:)` without a question. `TodayActions.hasUndo(.missed)` is true; the Undo shows while the session is still marked missed. "Marked missed" as a heading (`session-marked-missed`) shows only when today's line does not say it.
+- `LogEntry.notMissed` (with `notDone` too when he had taken the session back before, `TodayActions.closedDetail`) → `PlanBook.takeBackMissed` → `Plan.unmissed`: no result stays, so the session is open for the watch again; only a note stays, then with the taken-back mark, since a note alone reads as a log. The log's mark is set to now, so the Undo wins on his other devices over the older Missed. In Excel the row's result cells are emptied. A mark still waiting on the device is dropped from the waiting list. `stampWithdrawn` keeps the time of the Undo (as the time the taken-back mark was emptied): the session counts as never logged for the watch (`PlanBook.everLogged`), an undone Missed never beats a log made on another device meanwhile, and an old copy of that Missed never comes back. The lines the Missed had replaced (Moved, Swapped …) come back with its Undo. Missed from a notification opens the session's page.
+
+### Today
+- Done card (`SessionCard`, `isToday`): `CardWords256.done`, "36m · 6.1 km · 138 bpm", only what was recorded; no Why, no Last time.
+- Week line (`WeekLine250.words(done:planned:)`): "1h 15m of 3h 40m". The words "less than / more than / as planned" are gone from Today (Progress keeps its own).
+- `WeekDayTap261`: each day column with a session or an extra is a button `week-day-<day>` that opens the first one; a block opens its own.
+
+### Elsewhere
+- Settings › Favourite sessions (`settings-favourites`) only with at least one favourite.
+- `SideRow`: today, plan, progress, body, coach, settings; Command 1 to 6 follow.
+- Tests: `Pick261Tests` (12, every step through the real save, `stamped(after:)`), `Pick261UITests` (3).
+
 ## New in 2.60 (151) — seven look changes on Today (26 Dec 2026)
 His numbered list on a screenshot of 2.58.1; the look approved from a drawing.
 - **Not well** (`NotWellFoot`): full width, grey, the last thing on Today. Hidden while he is sick (the coral card stays at the top; after Save the page scrolls up to it).

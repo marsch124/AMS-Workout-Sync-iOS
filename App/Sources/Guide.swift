@@ -87,6 +87,17 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.61 (152)", date: "26 December 2026", headline: "Your eight picks: results first, buttons in reach", items: [
+            "Workout page \u{B7} Mark done, Log details, Missed: Moved (your pick). Before: under the plan's text, so on a long workout you had to scroll. Now: they stay at the foot of the screen. Change and More stay under the text.",
+            "Workout page \u{B7} Missed: One tap (your pick). Before: a question with a box for the reason, and no way back but logging it. Now: marked at once, and the line on the page has Undo until midnight. Undo makes the workout to do again on all your devices. A note from before stays.",
+            "Workout page \u{B7} Done workout: Results first (your pick). Before: the plan came first and your results stood under it. Now: What you did, your note and your photos come first; the plan is one line, The plan, that a tap unfolds. After Mark done the page goes to the top.",
+            "Today \u{B7} Done workout: Changed (your pick). Before: the card still showed the planned time and zone, Why and Last time. Now: your real time, distance and pulse; what was not recorded is not there.",
+            "Today \u{B7} This week: New (your pick). A tap on a day opens its workout; with two workouts a day, each block opens its own. A day with only an extra workout opens that. The (i) says so.",
+            "Today \u{B7} This week: Shorter (your pick). Before: 1h 15m of 3h 40m \u{B7} 5m less than planned. Now: 1h 15m of 3h 40m.",
+            "Settings \u{B7} Favourite sessions: shows only when you have some (your pick). Nothing in the app makes a new one since 2.57.",
+            "iPad and Mac \u{B7} Page order: Changed (your pick). Before: Today, Sessions, Body, Coach, Progress, Settings. Now: as on the iPhone: Today, Sessions, Progress, Body, Coach, Settings. So Command 3 is Progress, Command 4 Body and Command 5 Coach.",
+            "How this works: the words follow the changes. The pictures come later.",
+        ]),
         Release(version: "2.60 (151)", date: "26 December 2026", headline: "A calmer Today: your seven changes", items: [
             "Today \u{B7} Not well: Moved (your ask). Before: at the top, beside the title. Now: the last button on the page; after Save the page goes up to the sick card.",
             "Today \u{B7} Morning numbers: Changed (your ask). Before: four figures in the middle of their columns, with small names under them. Now: three, HRV, Pulse and Battery, each name as a heading above its figure, aligned left. Sleep is gone from the card; a tap on the card still shows it.",

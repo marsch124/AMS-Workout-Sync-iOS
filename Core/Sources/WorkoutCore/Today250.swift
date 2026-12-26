@@ -6,24 +6,13 @@ import Foundation
  * cards is open while the others wait behind "3 more notes".
  */
 
-/* The week card's one line: "1h 15m of 3h 40m · 5m less than planned". */
+/* The week card's one line: "1h 15m of 3h 40m" (2.61, his pick: no "less than planned" after it; nothing is owed). */
 public enum WeekLine250 {
-    /*
-     * `paceDelta` is the time done minus the time the plan expects by now
-     * (WeekPace.due — a session planned for today is owed only once it is
-     * recorded). Within five minutes either way is "as planned", as before.
-     */
-    public static func words(done: Double, planned: Double, paceDelta: Double) -> String {
+    public static func words(done: Double, planned: Double) -> String {
         guard planned >= 60 else {
             return done >= 60 ? "\(WeekPace.duration(done)) done \u{00B7} nothing planned" : "Nothing planned this week"
         }
-        return "\(WeekPace.duration(max(done, 0))) of \(WeekPace.duration(planned)) \u{00B7} \(pace(paceDelta))"
-    }
-
-    /* The words after the dot: the same five minutes and the same lengths as WeekPace.words. */
-    public static func pace(_ delta: Double) -> String {
-        if abs(delta) < 300 { return "as planned" }
-        return delta < 0 ? "\(WeekPace.duration(-delta)) less than planned" : "\(WeekPace.duration(delta)) more than planned"
+        return "\(WeekPace.duration(max(done, 0))) of \(WeekPace.duration(planned))"
     }
 
     /* The word beside the chevron that unfolds the sports. */

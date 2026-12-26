@@ -3,10 +3,11 @@ import WorkoutCore
 
 /*
  * The side list's rows, in order (his pick, 25 Nov 2026: one Plan page holds the week, the month and the year).
+ * 2.61 (his pick): the iPhone's order.
  * 2.50: six rows. Sessions is the List view of Plan (T15) and At a glance is part of Progress (T3).
  */
 enum SideRow: String, CaseIterable {
-    case today, plan, body, coach, progress, settings
+    case today, plan, progress, body, coach, settings
 
     var title: String {
         switch self {

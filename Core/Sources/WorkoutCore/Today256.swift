@@ -31,6 +31,15 @@ public enum CardWords256 {
         return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
     }
 
+    /* 2.61: what a done session really was: "36m · 6.1 km · 138 bpm"; only what was recorded, nil when nothing was. */
+    public static func done(seconds: Double?, distance: String?, pulse: Double) -> String? {
+        var parts: [String] = []
+        if let seconds, seconds > 0 { parts.append(minutes(seconds)) }
+        if let d = distance?.trimmingCharacters(in: .whitespaces), !d.isEmpty { parts.append(d) }
+        if pulse > 0 { parts.append("\(Int(pulse.rounded())) bpm") }
+        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+    }
+
     /* A length of time as everywhere else in the app ("30m", "1h 15m"): one card never shows two forms. */
     public static func minutes(_ seconds: Double) -> String { formatDuration(seconds) }
 

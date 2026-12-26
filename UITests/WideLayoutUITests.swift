@@ -33,7 +33,7 @@ final class WideLayoutUITests: XCTestCase {
     func testPlanWeekShowsTheWeek() throws {
         try needsIPad()
         let app = launch(side: "plan", planView: "week")
-        for row in ["today", "plan", "body", "coach", "progress", "settings"] {
+        for row in ["today", "plan", "progress", "body", "coach", "settings"] {
             XCTAssertTrue(app.buttons["side-\(row)"].waitForExistence(timeout: 15), "side-\(row) is missing")
         }
         // 2.50: Sessions is the List view of Plan, At a glance is part of Progress.
@@ -99,7 +99,7 @@ final class WideLayoutUITests: XCTestCase {
         }
         XCTAssertFalse(app.buttons["tab-settings"].exists, "Settings is still a tab on the phone")
         XCTAssertTrue(app.buttons["today-settings"].waitForExistence(timeout: 10), "no gear for Settings on Today")
-        for row in ["today", "plan", "body", "coach", "progress", "settings"] {
+        for row in ["today", "plan", "progress", "body", "coach", "settings"] {
             XCTAssertFalse(app.buttons["side-\(row)"].exists, "side-\(row) showed on the phone")
         }
     }

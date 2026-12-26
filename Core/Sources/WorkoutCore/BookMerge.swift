@@ -465,6 +465,8 @@ extension PlanBook {
                 mark("log:" + w.key)
                 if let t = book.stamps["log:" + w.key] {
                     PlanBook.stampBoxes(&book.stamps, key: w.key, before: before, was: was.results, now: w.results, at: t)
+                    // 2.61: a Missed taken back with Undo stays known as withdrawn under the new mark too.
+                    if was.missed && w.results.isEmpty { book.stampWithdrawn(w.key) }
                 }
             }
         }

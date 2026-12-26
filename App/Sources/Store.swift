@@ -572,7 +572,21 @@ final class Store: ObservableObject {
     }
 
     /* A session that did not happen: the marker and a note, nothing else. */
-    func markMissed(_ workout: Workout, note: String) {
+    /* 2.61: Undo of Missed. Queued and written the way notDone is; a mark still waiting on this device is simply dropped. */
+    func notMissed(_ workout: Workout, closed: Bool) {
+        guard canLog, workout.missed else { return }
+        queue.removeAll { $0.extra == nil && $0.workoutKey == workout.key && $0.entry.moveTo == nil }
+        if workout.loggedInSheet {
+            var entry = LogEntry()
+            entry.notMissed = true
+            entry.notDone = closed
+            queue.append(QueuedEntry(workout: workout, entry: entry))
+        }
+        saveQueue()
+        syncNow()
+    }
+
+    func markMissed(_ workout: Workout, note: String = "") {
         var entry = LogEntry()
         entry.missed = true
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -853,7 +867,7 @@ final class Store: ObservableObject {
                 _ = try book.apply(entry)
                 // "Not done after all" on a session the watch had brought back: at rest again, in this same save
                 // (see notDone). So the app closed between two saves can never leave it open.
-                if entry.extra == nil, entry.entry.notDone, !goingBack { GarminMark.restAgain(entry.workoutKey, in: &book) }
+                if entry.extra == nil, entry.entry.notDone, !entry.entry.notMissed, !goingBack { GarminMark.restAgain(entry.workoutKey, in: &book) }
             } catch {
                 entry.attempts += 1
                 entry.lastError = error.localizedDescription

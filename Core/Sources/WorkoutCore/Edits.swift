@@ -35,6 +35,8 @@ public struct LogEntry: Codable {
     public var tickedFrom: String?
     /* 2.48: "Not done after all" — the session's log is taken out again (PlanBook.takeBack; in Excel the row's result cells are emptied). */
     public var notDone = false
+    /* 2.61: Undo of Missed: the mark goes and the session is as it was (PlanBook.takeBackMissed). With `notDone` too: it had been taken back by him before, and stays closed to the watch. */
+    public var notMissed = false
     /* 2.53: boxes he emptied on purpose in the log form ("avgHr", "notes" …): each one is really emptied, in the plan and on every device. */
     public var cleared: [String]?
 
@@ -67,6 +69,7 @@ public struct LogEntry: Codable {
         weekdayNames = try? c.decodeIfPresent([Int: String].self, forKey: .weekdayNames)
         tickedFrom = try? c.decodeIfPresent(String.self, forKey: .tickedFrom)
         notDone = (try? c.decodeIfPresent(Bool.self, forKey: .notDone)) ?? false
+        notMissed = (try? c.decodeIfPresent(Bool.self, forKey: .notMissed)) ?? false
         cleared = try? c.decodeIfPresent([String].self, forKey: .cleared)
     }
 
@@ -226,6 +229,13 @@ extension Plan {
                 }
             }
             return edits
+        }
+
+        // 2.61 Undo of Missed: the mark's own cells are emptied (the note too: a row with a note reads as logged). Only a row still marked missed.
+        if entry.notMissed {
+            guard workout.missed else { return [] }
+            for field in Fields.resultFields where workout.results[field] != nil { push(field, .blank) }
+            return protectPlanColumns(edits, columns)
         }
 
         // 2.48 "Not done after all": every result cell of a done row is emptied — the note too, because a

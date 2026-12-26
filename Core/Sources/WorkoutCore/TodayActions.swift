@@ -39,6 +39,8 @@ public struct TodayAction: Codable, Equatable, Identifiable, Sendable {
     public var changeID: String?
     /* Took: the card's own change line. Kept: "next week" for the Next week card. */
     public var detail: String?
+    /* Missed (2.61): the lines it took the place of, put back by its Undo. */
+    public var replaced: [TodayAction]?
     public var at: Date
 
     public init(id: String = UUID().uuidString, day: String, kind: Kind, subject: String, name: String = "",
@@ -59,6 +61,9 @@ public enum TodayActions {
     public static let restAgainDetail = "rest again"
     public static let restAgainWords = "it is rest again \u{00B7} to bring it back: Settings \u{203A} Changes to the plan"
 
+    /* The detail of a Missed on a session he had taken back himself before: its Undo keeps the watch away from it, as it was. */
+    public static let closedDetail = "closed"
+
     // MARK: the list
 
     /* "Tue run": the weekday and the sport, the way a suggestion names a session. */
@@ -76,13 +81,22 @@ public enum TodayActions {
             if let other = a.otherKey, touched.contains(other) { return false }
             return true
         }
-        if new.day == today { out.append(new) }
+        if new.day == today {
+            var new = new
+            if new.kind == .missed {
+                let kept = Set(out.map(\.id))
+                let gone = list.filter { $0.day == today && !kept.contains($0.id) && $0.kind != .missed }
+                if !gone.isEmpty { new.replaced = gone }
+            }
+            out.append(new)
+        }
         return out
     }
 
-    /* After an Undo: the line goes. */
+    /* After an Undo: the line goes; the lines a Missed had taken the place of come back (2.61). */
     public static func removed(_ id: String, from list: [TodayAction]) -> [TodayAction] {
-        list.filter { $0.id != id }
+        let back = list.first { $0.id == id }?.replaced ?? []
+        return list.filter { $0.id != id } + back.filter { b in !list.contains { $0.id == b.id } }
     }
 
     /* What Today shows: today's lines, newest first. */
@@ -138,11 +152,11 @@ public enum TodayActions {
         }
     }
 
-    /* Whether this kind of action can be taken back at all. Missed, Keep my plan and Not done after all cannot. */
+    /* Whether this kind of action can be taken back at all. Keep my plan and Not done after all cannot. */
     public static func hasUndo(_ kind: TodayAction.Kind) -> Bool {
         switch kind {
-        case .done, .moved, .swapped, .took: return true
-        case .missed, .kept, .notDone: return false
+        case .done, .missed, .moved, .swapped, .took: return true   // 2.61: Missed too
+        case .kept, .notDone: return false
         }
     }
 
@@ -162,6 +176,7 @@ public enum TodayActions {
     /*
      * Undo is offered only when it would do exactly what the line says:
      *   done    — a one-tap Done, and the session still holds only what that tap wrote;
+     *   missed  — it is still marked missed;
      *   moved   — it is still on the day it was moved to, and still to do;
      *   swapped — both are still on the swapped days, and still to do;
      *   took    — the card's change is still the one "Changed" today (`cardUndoable`).
@@ -174,6 +189,8 @@ public enum TodayActions {
             guard let s = session, a.plain == true, s.done, !s.missed, !s.more else { return false }
             if let was = a.minutes, let now = s.minutes, was != now { return false }
             return true
+        case .missed:
+            return session?.missed == true
         case .moved:
             guard let s = session, let to = a.toDay, a.fromDay != nil else { return false }
             return s.day == to && !s.done && !s.missed
@@ -182,7 +199,7 @@ public enum TodayActions {
             return s.day == to && o.day == from && !s.done && !s.missed && !o.done && !o.missed
         case .took:
             return cardUndoable
-        case .missed, .kept, .notDone:
+        case .kept, .notDone:
             return false
         }
     }

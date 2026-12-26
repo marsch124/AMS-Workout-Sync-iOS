@@ -289,7 +289,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
             Task { [weak self] in
                 guard let self, let w = await self.openSession(key) else { self?.open(session); return }
                 self.store?.markMissed(w, note: "")         // the same function as the Missed button
-                self.open(today)
+                self.open(session)                          // 2.61: its page has the line with Undo
             }
         case .moveToToday:
             open(session)                                    // 2.49.3: an older notice's Move only opens the session; nothing moves

@@ -255,7 +255,14 @@ public enum Sync {
                             missed: w.missed, logged: w.logged, pending: nil, pendingMove: to)
             }
             if let record = mine.last(where: { $0.entry.moveTo == nil }) {
-                if record.entry.notDone {
+                if record.entry.notMissed {
+                    // 2.61 Undo of Missed, still waiting: shown as it will be written.
+                    if w.missed {
+                        w.results = Plan.unmissed(w.results, closed: record.entry.notDone)
+                        w.logged = false
+                        w.missed = false
+                    }
+                } else if record.entry.notDone {
                     // 2.48 "Not done after all", still waiting: shown as it will be written. Not done already: nothing to show.
                     if Plan.isLogged(w.results), !w.missed {
                         w.results = Plan.takenBack(w.results)

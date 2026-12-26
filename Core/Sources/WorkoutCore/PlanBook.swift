@@ -297,6 +297,12 @@ public struct PlanBook: Codable, Equatable {
         guard let found, let i = sessions.firstIndex(where: { $0.key == found.key }) else {
             throw BookError.noSession(queued.title)
         }
+        // 2.61 Undo of Missed: first, since such an entry may carry `notDone` too.
+        if queued.entry.notMissed {
+            guard takeBackMissed(found.key, closed: queued.entry.notDone, now: now) else { return .dropped }
+            remember(queued.id, now: now)
+            return .written
+        }
         // 2.48 "Not done after all": the log is taken out, by the one function that does it.
         if queued.entry.notDone {
             guard takeBack(found.key, now: now) else { return .dropped }
@@ -372,6 +378,28 @@ public struct PlanBook: Codable, Equatable {
         w.pendingMove = nil
         sessions[i] = w
         stampLog(key, was: had, now: now)   // 2.53: the log's mark; his note keeps its own time, each box that went is known as emptied now
+        return true
+    }
+
+    /*
+     * 2.61 Undo of Missed: a session marked missed is to do again (Plan.unmissed). The log's mark is set to
+     * now, so the newer "nothing logged" wins over the older Missed on his other devices. A session that is
+     * not marked missed is left exactly as it is: false.
+     */
+    @discardableResult
+    public mutating func takeBackMissed(_ key: String, closed: Bool = false, now: Date = Date()) -> Bool {
+        guard let i = sessions.firstIndex(where: { $0.key == key }), sessions[i].missed else { return false }
+        var w = sessions[i]
+        let had = w.results
+        w.results = Plan.unmissed(w.results, closed: closed)
+        w.loggedInSheet = false
+        w.logged = false
+        w.missed = false
+        w.pending = nil
+        w.pendingMove = nil
+        sessions[i] = w
+        stampLog(key, was: had, now: now)
+        if w.results.isEmpty { stampWithdrawn(key) }
         return true
     }
 

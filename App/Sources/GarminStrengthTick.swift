@@ -166,9 +166,9 @@ enum GarminStrengthTick {
     private static func open(_ store: Store) -> [GarminMark.Session] {
         let day = store.today
         let oldest = PlanView.addDays(day, -(GarminMark.daysBack - 1))
-        let stamps = store.book?.stamps ?? [:]
+        let book = store.book
         return store.displayed.filter {
-            GarminMark.open($0, everLogged: stamps["log:" + $0.key] != nil, waiting: store.isWaiting($0.key), today: day, oldest: oldest)
+            GarminMark.open($0, everLogged: book?.everLogged($0.key) ?? false, waiting: store.isWaiting($0.key), today: day, oldest: oldest)
         }.map { w in
             GarminMark.Session(key: w.key, day: w.dayKey, sport: w.discipline.id,
                                plannedSeconds: store.mapping.flatMap { Plan.plannedSeconds(w, $0) }, row: w.row)

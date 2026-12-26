@@ -81,6 +81,7 @@ struct SessionCard: View {
     var cornerHeight: CGFloat = 0
     /* 2.55: Today's own card; it stands out (pale sport colour, frame, bigger title) while it is still to do. */
     var isToday = false
+    private var doneToday: Bool { isToday && shown == .done && workout.discipline.id != "rest" }
     private var standsOut: Bool { isToday && shown == .toDo && workout.discipline.id != "rest" }
 
     /* 2.53: drawn by its look — a past day without a mark is Missed (grey, never red), a day of a break is grey. */
@@ -97,7 +98,8 @@ struct SessionCard: View {
                     .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)
                     .lineLimit(standsOut ? 5 : 3)
-                if showsWhy { SessionWhyLine(workout: workout, sport: workout.discipline.label) }
+                // 2.61 (his pick): once done, Today's card says what he did; what it was for and Last time are over.
+                if showsWhy, !doneToday { SessionWhyLine(workout: workout, sport: workout.discipline.label) }
                 FlowRow(spacing: 6) {
                     // 2.56 (his ask): the day, the time and how hard are plain facts in one line, not pills that
                     // look like buttons. A rest day's "—" says nothing.
@@ -148,8 +150,9 @@ struct SessionCard: View {
 
     /* 2.60 (his list): "TODAY · RUN" and, on the same line at the right, "35m · Z1–Z2"; under it when they do not fit. */
     @ViewBuilder private var topLine: some View {
-        if isToday, let facts = CardWords256.facts(day: nil, seconds: Plan.plannedSeconds(workout, mapping),
-                                                   intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
+        if isToday, let facts = doneToday ? doneFacts
+            : CardWords256.facts(day: nil, seconds: Plan.plannedSeconds(workout, mapping),
+                                 intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
             let words = Text(facts).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -163,6 +166,12 @@ struct SessionCard: View {
                 }
             }
         } else { sportLine }
+    }
+
+    /* 2.61: "36m · 6.1 km · 138 bpm", as the session's page has them; nothing when it was marked without figures. */
+    private var doneFacts: String? {
+        let distance = workout.results["actualDistance"].map { $0.text + " " + mapping.units.distance }
+        return CardWords256.done(seconds: Stats.actualSeconds(workout, mapping), distance: distance, pulse: Stats.actualsOf(workout, mapping).hr)
     }
 
     private var sportLine: some View {

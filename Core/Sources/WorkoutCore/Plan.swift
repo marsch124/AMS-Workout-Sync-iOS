@@ -377,6 +377,16 @@ public enum Plan {
         return out
     }
 
+    /*
+     * 2.61 Undo of Missed: the session is to do again and open for the watch, so nothing stays behind. Only when
+     * a note stays (a note alone would read as a log), or when he had taken the session back himself before he
+     * marked it missed (`closed`), it carries the taken-back mark.
+     */
+    static func unmissed(_ results: [String: ResultValue], closed: Bool) -> [String: ResultValue] {
+        let back = takenBack(results)
+        return closed || back["notes"] != nil ? back : [:]
+    }
+
     public static func build(_ workbook: Workbook, _ mapping: Mapping) -> [Workout] {
         var workouts: [Workout] = []
 

@@ -8,8 +8,17 @@ struct SessionView: View {
     @State private var moving = false
     @State private var changing = false
     @Environment(\.dismiss) private var leave
-    @State private var askingMissed = false
-    @State private var missedNote = ""
+    /* 2.61: a done session's plan is folded until he taps it. */
+    @State private var planOpen = false
+    /* He tapped Mark done or opened the log form: when the session turns done, the page goes to its results. */
+    @State private var byHim = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var planShown: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_PLAN_OPEN"] != nil { return true }
+        #endif
+        return planOpen
+    }
     /* 2.48: "Not done after all" asks first. */
     @State private var askingNotDone = false
     /* The day's workouts in Apple Health that could be this session. */
@@ -20,7 +29,7 @@ struct SessionView: View {
     @State private var poolOpen = false
     @ObservedObject private var shelf = ShelfStore.shared
     /* Round 28 safety: the Space key on "Done" only while no sheet, alert or dialog of this page is up. */
-    private var spaceLogs: Bool { door.isQuiet && !logging && !moving && !changing && !askingMissed && !askingNotDone && zoneAsk == nil
+    private var spaceLogs: Bool { door.isQuiet && !logging && !moving && !changing && !askingNotDone && zoneAsk == nil
         && moreSheet == nil && !poolOpen && !photosCovered }
     @State private var photosCovered = false
     @ObservedObject private var neighbours = Neighbours.shared
@@ -49,6 +58,7 @@ struct SessionView: View {
                         KeyButton253(page: .session, tint: Theme.plan)   // 2.53: what the marks on this page mean
                         if w.state == .done { DoneTick() }
                     }
+                    .id("page-top")
 
                     // 2.57: a pen changes what it stands beside. Here the workout itself (day, sport, words, length, zone,
                     // purpose, out of the plan); the one beside What you did changes what he logged.
@@ -64,45 +74,13 @@ struct SessionView: View {
                                 .accessibilityLabel("Edit the session")
                         }
                     }
-                    // 2.50 (T15): ONE "Why:" line — the plan's own purpose joined with the app's reason.
-                    SessionWhyLine(workout: w, purpose: Self.purposeText(w))
-                    FlowRow(spacing: 6) {
-                        if let s = Plan.plannedSeconds(w, mapping), s > 0 {
-                            Pill(text: formatDuration(s)).accessibilityIdentifier("session-length")
-                        }
-                        if let d = w.planned.distanceRaw { Pill(text: jsNumberString(d) + " " + mapping.units.distance) }
-                        if !w.planned.intensity.isEmpty {
-                            if store.zones != nil {
-                                // What Z2 means for him this season — the zones sheet, one tap away.
-                                Button { zoneAsk = ZoneAsk(intensity: w.planned.intensity, sport: w.discipline.id) } label: {
-                                    ZonePill(text: w.planned.intensity, sport: w.discipline.id)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("zone-pill")
-                            } else {
-                                Pill(text: w.planned.intensity)
-                            }
-                        }
-                        RunPowerPill(workout: w)
-                        // 2.57 (his ask): "This block" left More. The block's name is the pill; a tap says what it is for.
-                        if w.discipline.id != "rest", let block = CoachBlocks.block(store, on: w.dayKey) {
-                            Button { moreSheet = .block(block) } label: {
-                                HStack(spacing: 5) {
-                                    Text(block.name)
-                                    Image(systemName: "chevron.right").imageScale(.small)
-                                }
-                                .font(.footnote.weight(.semibold)).foregroundStyle(.white)
-                                .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(Capsule().fill(Theme.seasonFill))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("session-block-intro")
-                            .accessibilityLabel("This block: \(block.name), what it is for")
-                            if !w.phase.isEmpty, w.phase.caseInsensitiveCompare(block.name) != .orderedSame { Pill(text: w.phase) }
-                        } else if !w.phase.isEmpty { Pill(text: w.phase) }
-                        AwayChip(workout: w)
-                    }
-
+                    /*
+                     * 2.61 (his pick): a done session opens with what he did — figures, note, photos — and the plan
+                     * folds into one line under them. A session still to do keeps the plan first.
+                     */
+                    let done = w.state == .done && w.discipline.id != "rest"
+                    if !done { planTop(w, mapping) }
+                    if done { figuresBlock(w, mapping) }
                     // 2.50 (T14): the watch's line in minutes and zones ("Pulse: 32 of 45 min in zone 2"), never "hard".
                     if w.state == .done { SessionPulseLine(workout: w, mapping: mapping) }
                     // Strength done in Workouts: one line, and one button that logs it.
@@ -118,32 +96,7 @@ struct SessionView: View {
                         GymDayBlock(day: w.dayKey, today: store.today)
                     }
 
-                    // The plan's "Purpose" block is in the Why line above (T15), so it is not said twice.
-                    ForEach(Array(w.sections.filter { !SessionWhy.isWhyHeading($0.label) }.enumerated()), id: \.offset) { _, section in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(section.label.bikeWords.uppercased()).font(.caption.weight(.bold)).tracking(0.6)
-                                .foregroundStyle(Theme.secondary)
-                            Text(section.text.bikeWords).font(.body).foregroundStyle(Theme.text)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-                    }
-
-                    // Two calm lines of general habit: fuel on a session still to do; protein on a to-do or done strength session.
-                    if w.state != .done, !w.missed, let fuel = SessionAdvice.fuelLine(for: w, mapping) {
-                        Text(fuel).font(.footnote).foregroundStyle(Theme.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("session-fuel")
-                    }
-                    if let protein = SessionAdvice.proteinLine(for: w) {
-                        Text(protein).font(.footnote).foregroundStyle(Theme.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("session-protein")
-                    }
-                    if w.state != .done, !w.missed, let plan = SessionAdvice.intervalSteps(for: w, mapping) {
-                        GarminCard(plan: plan)
-                    }
+                    if !done { planText(w, mapping) }
 
                     if let label = w.waitingLabel {
                         Text("Logged on this \(Device.word) · " + label.lowercased()).font(.headline).foregroundStyle(Theme.secondary)
@@ -175,7 +128,7 @@ struct SessionView: View {
                                 // 2.50 (T7): "Not done after all" (2.48, asks first) is the last, red entry of More.
                                 moreMenu(w, mapping)
                             }
-                        } else {
+                        } else if store.offersChange(w) || hasMore(w) {
                             /*
                              * All four on one line, at one size — his screenshot of
                              * 22 September, the green button ringed and an arrow
@@ -195,50 +148,12 @@ struct SessionView: View {
                             /*
                              * 2.53: Done is the biggest button and reads as one — the words "Mark done · 35m", no tick
                              * (a tick before "Done" read as "it is done already"). Log details beside it; Missed is the
-                             * smaller one, in a calm grey (red is for alarm only). Under them, equally wide: Change
-                             * (Move · Swap · Shorten · Rest day, only for a session of today or later) and More.
+                             * smaller one, in a calm grey (red is for alarm only). 2.61: those three are at the foot of the
+                             * page (footBar). Here, equally wide: Change (Move · Swap · Shorten · Rest day, only for a session of today or later) and More.
                              */
-                            VStack(spacing: 6) {
-                                HStack(spacing: 6) {
-                                    if let planned = Plan.plannedSeconds(w, mapping), planned > 0 {
-                                        Button {
-                                            store.logAsPlanned(w)
-                                        } label: {
-                                            Text("Mark done \u{00B7} \(formatDuration(planned))")
-                                                .font(.subheadline.weight(.bold))
-                                                .frame(maxWidth: .infinity, minHeight: 30)
-                                        }
-                                        .buttonStyle(.borderedProminent).tint(Theme.mainButton)
-                                        // Space = this button, but only while nothing is laid over the page: a space typed
-                                        // in a box on a sheet or an alert (the missed note) must never log the session.
-                                        .keyboardShortcut(spaceLogs ? KeyboardShortcut(.space, modifiers: []) : nil)
-                                        .accessibilityIdentifier("session-done-as-planned")
-                                    }
-                                    Button { logging = true } label: {
-                                        HStack(spacing: 5) {
-                                            if !healthMatches.isEmpty { Glyph(name: "icon-heart", size: 13) }
-                                            Text(w.missed ? "Log it after all" : "Log details")
-                                        }
-                                        .font(.subheadline.weight(.semibold))
-                                        .frame(minHeight: 30)
-                                    }
-                                    .buttonStyle(.bordered).tint(Theme.today)
-                                    .accessibilityIdentifier("session-log-details")
-                                    if !w.missed {
-                                        Button {
-                                            missedNote = ""
-                                            askingMissed = true
-                                        } label: { Text("Missed").font(.footnote.weight(.semibold)) }
-                                        .buttonStyle(.bordered).controlSize(.small).tint(Theme.missed)
-                                        .accessibilityIdentifier("session-missed")
-                                    }
-                                }
-                                if store.offersChange(w) || hasMore(w) {
-                                    HStack(spacing: 6) {
-                                        ChangeButton253(workout: w, style: .half)
-                                        moreMenu(w, mapping, wide: true)
-                                    }
-                                }
+                            HStack(spacing: 6) {
+                                ChangeButton253(workout: w, style: .half)
+                                moreMenu(w, mapping, wide: true)
                             }
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
@@ -260,7 +175,7 @@ struct SessionView: View {
                     #endif
 
                     // 2.49: what he did to this session today, and its Undo (the same line as on Today).
-                    SessionActionLine(key: key)
+                    SessionActionLine(key: key).id("session-action")
 
                     // "How hard was it?" — where the Done button was, until it
                     // is answered. One tap writes the plan's own Effort column;
@@ -272,33 +187,17 @@ struct SessionView: View {
                     HurtsAsk(workout: w)
 
                     // 2.53: grey, never red. A day that passed without a mark is missed too, and says so.
-                    if w.missed {
+                    // 2.61: right after the tap the line with Undo says it already.
+                    if w.missed, !saidMissed {
                         Text("Marked missed").font(.headline).foregroundStyle(Theme.missed)
                             .accessibilityIdentifier("session-marked-missed")
-                    } else if w.look(store) == .missed {
+                    } else if !w.missed, w.look(store) == .missed {
                         Text("Missed \u{00B7} the day passed without a mark").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.missed)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("session-passed")
                     }
 
-                    let figures = Self.figures(w, mapping)
-                    if !figures.isEmpty {
-                        HStack(alignment: .center, spacing: 8) {
-                            SectionHeading(text: "What you did")
-                            if store.canLog, w.state == .done { penButton }
-                        }
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                            ForEach(figures, id: \.0) { label, value in
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(value).font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(Theme.text)
-                                    Text(label).font(.caption).foregroundStyle(Theme.secondary)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
-                            }
-                        }
-                    }
+                    if !done { figuresBlock(w, mapping) }
                     /*
                      * What he wrote sits with what he did, above the pictures —
                      * his arrow, same screenshot. Under the photographs it came
@@ -321,6 +220,22 @@ struct SessionView: View {
 
                     if w.state == .done, w.discipline.id != "rest" { SessionNotesBlock(workout: w, mapping: mapping).id("notes-block") }
                     if w.state == .done, w.discipline.id != "rest" { DoneSessionGarmin(workout: w, mapping: mapping) }
+                    if done {
+                        Button { withAnimation(.easeInOut(duration: 0.15)) { planOpen.toggle() } } label: {
+                            HStack {
+                                Text("The plan").font(.headline).foregroundStyle(Theme.text)
+                                Spacer(minLength: 0)
+                                Image(systemName: planShown ? "chevron.down" : "chevron.right").foregroundStyle(Theme.plan)
+                            }
+                            .padding(14)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityValue(planShown ? "Open" : "Folded")
+                        .accessibilityIdentifier("session-plan-fold")
+                        if planShown { planTop(w, mapping); planText(w, mapping) }
+                    }
                     SessionLadderLabel(showsState: w.dayKey >= store.today)
                     Color.clear.frame(height: 1).id("page-end")
                 }
@@ -328,6 +243,17 @@ struct SessionView: View {
             } else {
                 Text("This session is no longer in the plan.").foregroundStyle(Theme.secondary).padding(32)
             }
+        }
+        // 2.61 (his pick): Mark done, Log details and Missed stay at the foot of the page, however long the plan is.
+        .safeAreaInset(edge: .bottom, spacing: 0) { footBar }
+        // Logged or marked missed: the page goes to what it has to say about it (the figures on top; the line with Undo).
+        .onChange(of: store.workout(key)?.state == .done) { _, done in
+            // Only after his own tap: a mark that arrives from the watch or iCloud never moves the page under him.
+            if done, byHim { byHim = false; withAnimation { proxy.scrollTo("page-top", anchor: .top) } }
+        }
+        .onChange(of: store.workout(key)?.missed ?? false) { _, missed in
+            guard missed else { return }
+            DispatchQueue.main.async { withAnimation { proxy.scrollTo("session-action", anchor: .center) } }
         }
         .background(Theme.bg.ignoresSafeArea())
         #if DEBUG
@@ -356,7 +282,7 @@ struct SessionView: View {
             healthMatches = all.filter { sport == "other" || sport == "brick" || $0.sport == sport || (sport == "run" && $0.sport == "walk") }
         }
         .onAppear { if ReminderCentre.shared.takeLogForm(for: key) { logging = true } }
-        .sheet(isPresented: $logging) {
+        .sheet(isPresented: $logging, onDismiss: { byHim = false }) {   // cancelled: a later mark of the watch must not move the page
             if let w = store.workout(key), let mapping = store.mapping {
                 LogFormView(workout: w, mapping: mapping).environmentObject(store)
             }
@@ -377,15 +303,6 @@ struct SessionView: View {
             }
         }
         .changeSheet253(door)   // on the page, not on the button: the button goes when the session becomes a rest day
-        .alert("Mark this session as missed?", isPresented: $askingMissed) {
-            TextField("Why? (optional)", text: $missedNote)
-            Button("Mark missed") {
-                if let w = store.workout(key) { store.markMissed(w, note: missedNote) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Only the Missed mark and your note are saved. Nothing is owed for it, and you can still log it later if you did it after all.")
-        }
         .alert("Take this session back to not done?", isPresented: $askingNotDone) {
             Button("Not done after all", role: .destructive) {
                 if let w = store.workout(key) { store.notDone(w) }
@@ -408,6 +325,154 @@ struct SessionView: View {
                !noGymFirstChoice(w) { moreSheet = .noGym }
         }
         #endif
+    }
+
+    // MARK: - 2.61: the parts of the page
+
+    /* He marked it missed today, on this device: the line with Undo stands on the page. */
+    private var saidMissed: Bool {
+        TodayActionLog.shared.actions.contains { $0.kind == .missed && $0.subject == key && $0.day == store.today }
+    }
+
+    @ViewBuilder private var footBar: some View {
+        if let w = store.workout(key), let mapping = store.mapping, store.canLog, w.discipline.id != "rest", w.state != .done {
+            // The largest text sizes: under each other, so no word is cut.
+            let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+            row {
+                if let planned = Plan.plannedSeconds(w, mapping), planned > 0 {
+                    Button {
+                        byHim = true; store.logAsPlanned(w)
+                    } label: {
+                        Text("Mark done \u{00B7} \(formatDuration(planned))")
+                            .font(.subheadline.weight(.bold))
+                            .frame(maxWidth: .infinity, minHeight: 30)
+                    }
+                    .buttonStyle(.borderedProminent).tint(Theme.mainButton)
+                    // Space = this button, but only while nothing is laid over the page: a space typed
+                    // in a box on a sheet must never log the session.
+                    .keyboardShortcut(spaceLogs ? KeyboardShortcut(.space, modifiers: []) : nil)
+                    .accessibilityIdentifier("session-done-as-planned")
+                }
+                Button { byHim = true; logging = true } label: {
+                    HStack(spacing: 5) {
+                        if !healthMatches.isEmpty { Glyph(name: "icon-heart", size: 13) }
+                        Text(w.missed ? "Log it after all" : "Log details")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 30)
+                }
+                .buttonStyle(.bordered).tint(Theme.today)
+                .accessibilityIdentifier("session-log-details")
+                if !w.missed {
+                    // 2.61 (his pick): one tap; the line on the page offers Undo.
+                    Button { byHim = false; store.markMissed(w) } label: { Text("Missed").font(.footnote.weight(.semibold)) }
+                    .buttonStyle(.bordered).controlSize(.small).tint(Theme.missed)
+                    .accessibilityIdentifier("session-missed")
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(Theme.bg)
+            // The same soft fade as above Save: a box running under it reads as "more below".
+            .background(alignment: .top) {
+                LinearGradient(colors: [Theme.bg.opacity(0), Theme.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 20).offset(y: -20).allowsHitTesting(false)
+            }
+        }
+    }
+
+    /* What the session is for, and its length, distance, zone and block. */
+    @ViewBuilder private func planTop(_ w: Workout, _ mapping: Mapping) -> some View {
+        // 2.50 (T15): ONE "Why:" line — the plan's own purpose joined with the app's reason.
+        SessionWhyLine(workout: w, purpose: Self.purposeText(w))
+        FlowRow(spacing: 6) {
+            if let s = Plan.plannedSeconds(w, mapping), s > 0 {
+                Pill(text: formatDuration(s)).accessibilityIdentifier("session-length")
+            }
+            if let d = w.planned.distanceRaw { Pill(text: jsNumberString(d) + " " + mapping.units.distance) }
+            if !w.planned.intensity.isEmpty {
+                if store.zones != nil {
+                    // What Z2 means for him this season — the zones sheet, one tap away.
+                    Button { zoneAsk = ZoneAsk(intensity: w.planned.intensity, sport: w.discipline.id) } label: {
+                        ZonePill(text: w.planned.intensity, sport: w.discipline.id)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("zone-pill")
+                } else {
+                    Pill(text: w.planned.intensity)
+                }
+            }
+            RunPowerPill(workout: w)
+            // 2.57 (his ask): "This block" left More. The block's name is the pill; a tap says what it is for.
+            if w.discipline.id != "rest", let block = CoachBlocks.block(store, on: w.dayKey) {
+                Button { moreSheet = .block(block) } label: {
+                    HStack(spacing: 5) {
+                        Text(block.name)
+                        Image(systemName: "chevron.right").imageScale(.small)
+                    }
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Capsule().fill(Theme.seasonFill))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("session-block-intro")
+                .accessibilityLabel("This block: \(block.name), what it is for")
+                if !w.phase.isEmpty, w.phase.caseInsensitiveCompare(block.name) != .orderedSame { Pill(text: w.phase) }
+            } else if !w.phase.isEmpty { Pill(text: w.phase) }
+            AwayChip(workout: w)
+        }
+    }
+
+    /* The plan's own words, and what goes with them. */
+    @ViewBuilder private func planText(_ w: Workout, _ mapping: Mapping) -> some View {
+        // The plan's "Purpose" block is in the Why line above (T15), so it is not said twice.
+        ForEach(Array(w.sections.filter { !SessionWhy.isWhyHeading($0.label) }.enumerated()), id: \.offset) { _, section in
+            VStack(alignment: .leading, spacing: 6) {
+                Text(section.label.bikeWords.uppercased()).font(.caption.weight(.bold)).tracking(0.6)
+                    .foregroundStyle(Theme.secondary)
+                Text(section.text.bikeWords).font(.body).foregroundStyle(Theme.text)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+        }
+
+        // Two calm lines of general habit: fuel on a session still to do; protein on a to-do or done strength session.
+        if w.state != .done, !w.missed, let fuel = SessionAdvice.fuelLine(for: w, mapping) {
+            Text(fuel).font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("session-fuel")
+        }
+        if let protein = SessionAdvice.proteinLine(for: w) {
+            Text(protein).font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("session-protein")
+        }
+        if w.state != .done, !w.missed, let plan = SessionAdvice.intervalSteps(for: w, mapping) {
+            GarminCard(plan: plan)
+        }
+    }
+
+    @ViewBuilder private func figuresBlock(_ w: Workout, _ mapping: Mapping) -> some View {
+        let figures = Self.figures(w, mapping)
+        if !figures.isEmpty {
+            HStack(alignment: .center, spacing: 8) {
+                SectionHeading(text: "What you did")
+                if store.canLog, w.state == .done { penButton }
+            }
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(figures, id: \.0) { label, value in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(value).font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(Theme.text)
+                        Text(label).font(.caption).foregroundStyle(Theme.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+                }
+            }
+        }
     }
 
     // MARK: - 2.50 (T7): More

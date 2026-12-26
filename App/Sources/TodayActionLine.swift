@@ -53,7 +53,8 @@ final class TodayActionLog: ObservableObject {
     }
 
     func missed(_ w: Workout, today: String) {
-        record(TodayAction(day: today, kind: .missed, subject: w.key, name: name(w)))
+        record(TodayAction(day: today, kind: .missed, subject: w.key, name: name(w),
+                           detail: NeighbourRules.takenBackByHim(w) ? TodayActions.closedDetail : nil))
     }
 
     /* `restAgain`: the session turns back into the rest day it was (a session the watch had brought back), so there is nothing to open. */
@@ -145,7 +146,11 @@ final class TodayActionLog: ObservableObject {
             keeper.undo()
             // Still "Changed": the undo was refused, and the keeper's grey line says why.
             if keeper.changed?.id != a.subject { remove(a.id) }
-        case .missed, .kept, .notDone:
+        case .missed:
+            guard let w = store.workout(a.subject) else { return }
+            store.notMissed(w, closed: a.detail == TodayActions.closedDetail)
+            remove(a.id)
+        case .kept, .notDone:
             break
         }
     }
@@ -237,7 +242,11 @@ struct SessionActionLine: View {
     @State private var said: String?
 
     var body: some View {
-        ForEach(Array(TodayActions.lines(forSession: key, in: log.actions, today: store.today, cards: log.cards(today: store.today)).enumerated()), id: \.element.id) { i, a in
+        // 2.61: "Marked missed" goes once the session is not missed any more (logged after all, here or on another device).
+        let missed = store.workout(key)?.missed ?? false
+        let lines = TodayActions.lines(forSession: key, in: log.actions, today: store.today, cards: log.cards(today: store.today))
+            .filter { $0.kind != .missed || missed }
+        ForEach(Array(lines.enumerated()), id: \.element.id) { i, a in
             TodayActionLine(action: a, n: i) { said = SuggestionKeeper.shared.takeUndoNotice() }
         }
         if let said {

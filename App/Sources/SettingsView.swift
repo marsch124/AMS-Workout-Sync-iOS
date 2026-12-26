@@ -270,11 +270,14 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-drill-cards")
-        NavigationLink { FavouritesSettingsView() } label: {
-            SettingsRow(title: "Favourite sessions", sub: "\(FavouritesShelf.list.count) saved", chevron: true)
+        // 2.61: only when there are some; no button makes a new one since 2.57.
+        if !FavouritesShelf.list.isEmpty {
+            NavigationLink { FavouritesSettingsView() } label: {
+                SettingsRow(title: "Favourite sessions", sub: "\(FavouritesShelf.list.count) saved", chevron: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings-favourites")
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("settings-favourites")
         NavigationLink { PlanChangesView() } label: {
             SettingsRow(title: "Changes to the plan", sub: "\(store.planChanges.count) so far", chevron: true)
         }

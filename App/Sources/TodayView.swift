@@ -166,7 +166,8 @@ struct TodayView: View {
             // 2.60: from here down each part brings its own gap, so one with nothing to show leaves no hole above Not well.
             VStack(alignment: .leading, spacing: 0) {
             if weekShown {
-                WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil)
+                WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil,
+                         open: { path.append($0) }, openExtra: { openExtra = $0 })
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
             // 2.56 (his ask): past sessions without a mark are not said on Today at all; they show under Sessions › Missed.
@@ -349,7 +350,7 @@ struct RestCard: View {
  * The week drawn rather than described: a column a day, a bar a session.
  *
  * 2.50 (T4, T5): ONE week card with ONE figure. Under the name stands one line,
- * "1h 15m of 3h 40m · 5m less than planned" (WeekLine250, on WeekPace's rule);
+ * "1h 15m of 3h 40m" (WeekLine250; 2.61: without "less than planned");
  * the per cent and the small notch bar are gone. The sports of the old "Week
  * so far" card unfold inside this one behind "Show sports", together with the
  * two small lines that do not fit the one line ("1h planned today", "+1h extra").
@@ -361,6 +362,9 @@ struct WeekCard: View {
     let today: String
     /* 2.50.1: "+ Extra workout" at the right of the title row. */
     var extraButton: AnyView? = nil
+    /* 2.61 (his pick): a tap on a day opens its workout. */
+    var open: (String) -> Void = { _ in }
+    var openExtra: (ExtraSummary) -> Void = { _ in }
     /* The Key button: the week explains its own drawing — a shape carries no label. */
     @State private var keyOpen = false
     /* Folded or not, kept on this device. */
@@ -427,7 +431,7 @@ struct WeekCard: View {
                 .padding(.top, -6)
                 // 2.53: after a break and on a way back the week counts forward from today — never what was not done.
                 Text(keeper.back.weekSessions.map { BackPlan253.weekLine(sessions: $0, seconds: keeper.back.weekSeconds) }
-                     ?? WeekLine250.words(done: done, planned: planned, paceDelta: done - pace.due))
+                     ?? WeekLine250.words(done: done, planned: planned))
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -448,6 +452,8 @@ struct WeekCard: View {
                                         let barHeight = max(9, geo.size.height * seconds / tallest - 3)
                                         LookFill(workout: w, store: store)   // 2.53 lane find: a past day without a mark is drawn Missed (Look253.swift)
                                             .frame(height: barHeight)
+                                            .contentShape(Rectangle())
+                                            .onTapGesture { open(w.key) }
                                             .overlay(alignment: .topTrailing) {
                                                 if w.state == .done { DoneMarkView(small: barHeight < 16).padding(2.5) }
                                             }
@@ -456,6 +462,8 @@ struct WeekCard: View {
                                         let barHeight = max(9, geo.size.height * x.seconds / tallest - 3)
                                         DottedFill(colorId: Extras.activity(x.activity).colorId)
                                             .frame(height: barHeight)
+                                            .contentShape(Rectangle())
+                                            .onTapGesture { openExtra(x) }
                                             .overlay(alignment: .topTrailing) {
                                                 DoneMarkView(small: barHeight < 16, washed: true).padding(2.5)
                                             }
@@ -471,6 +479,7 @@ struct WeekCard: View {
                             .frame(width: 24, height: 24)
                             .background(Circle().fill(day.isToday ? Theme.today.opacity(0.18) : .clear))
                     }
+                    .modifier(WeekDayTap261(day: day, open: open, openExtra: openExtra))
                 }
             }
             if unfolded {
@@ -519,6 +528,41 @@ struct WeekCard: View {
     }
 }
 
+/* 2.61: anywhere in a day's column opens its (first) workout, or its extra; a bar opens its own. A day with neither does nothing of its own. */
+struct WeekDayTap261: ViewModifier {
+    let day: PlanDay
+    let open: (String) -> Void
+    let openExtra: (ExtraSummary) -> Void
+
+    func body(content: Content) -> some View {
+        let names = day.training.map { $0.title + ($0.missed ? ", missed" : $0.state == .done ? ", done" : "") }
+            + day.extras.map { Extras.activity($0.activity).label + ", extra" }
+        if names.isEmpty {
+            content
+        } else {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture { go() }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Dates.long(day.dayKey) + ": " + names.joined(separator: ", ").bikeWords)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { go() }
+                // VoiceOver: a day with more than one offers each by name.
+                .accessibilityActions {
+                    if names.count > 1 {
+                        ForEach(day.training) { w in Button("Open " + w.title.bikeWords) { open(w.key) } }
+                        ForEach(day.extras) { x in Button("Open " + Extras.activity(x.activity).label) { openExtra(x) } }
+                    }
+                }
+                .accessibilityIdentifier("week-day-" + day.dayKey)
+        }
+    }
+
+    private func go() {
+        if let w = day.training.first { open(w.key) } else if let x = day.extras.first { openExtra(x) }
+    }
+}
+
 /*
  * The key: what the shapes mean, then the colours. The five sports are always
  * listed, in training order, so the key is a key rather than a description of
@@ -541,7 +585,7 @@ struct WeekKey: View {
                 keyItem(RoundedRectangle(cornerRadius: 2).fill(Theme.sport("rest")).frame(height: 3).frame(maxHeight: .infinity), "Rest day")
             }
             // The one line under the name, which the card's shapes cannot say for themselves.
-            Text("Under \u{201C}This week\u{201D}: the time done of the time planned, and whether that is less than planned so far, as planned, or more. A session planned for today counts only once you have marked it done, or from tomorrow.")
+            Text("Under \u{201C}This week\u{201D}: the time done of the time planned." + (days.isEmpty ? "" : " Tap a day to open its workout."))
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             // 2.51.1: the key says what the card really shows (before: "+1h extra (amber)").
             Text("The button with the sports unfolds the card. A sport is pale until all of it is done this week, then in full colour. An amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
