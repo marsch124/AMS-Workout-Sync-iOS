@@ -21,7 +21,7 @@ struct DayPage263: View {
                 let all = view.forDay(day)
                 let training = all.filter { $0.discipline.id != "rest" }
                 let extras = view.extras(on: day)
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     ForEach(training) { w in
                         let shots = Array(photos.photos(for: PhotoOwner(w)).prefix(3))
                         ZStack(alignment: .bottomTrailing) {
@@ -56,6 +56,8 @@ struct DayPage263: View {
                     }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
+            } else {
+                Text("No plan is open.").foregroundStyle(Theme.secondary).padding(32)
             }
         }
         .background(Theme.bg.ignoresSafeArea())

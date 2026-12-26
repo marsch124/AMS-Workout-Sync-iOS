@@ -59,7 +59,7 @@ public enum KeyMark: String, CaseIterable, Sendable {
         case .phaseColours: return "Blue to warm red"
         case .extraTime: return "Amber line"
         case .weather: return "Thermometer, wind, drop, sun"
-        case .dayPart: return "Low sun, high sun, moon"
+        case .dayPart: return "Cup, sun, lamp"
         case .resting: return "Coral card"
         case .attention: return "Orange circle with !"
         case .bodyYesterday: return "Thin dark line"

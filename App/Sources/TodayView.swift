@@ -239,10 +239,15 @@ struct TodayView: View {
                 Glyph(name: "icon-plus", size: 13)
                 Text("Extra workout")
             }
+            .foregroundStyle(Theme.today)
+            // 2.63: the words keep the size he asked for in 2.56; the room around them is his limit (28 high, 9 at the sides).
+            .padding(.horizontal, 9).frame(minHeight: 28)
+            .background(Capsule().fill(Theme.today.opacity(0.14)))
+            .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
         }
         // 2.56 (his ask): a little larger, in the week card's top right corner.
         .font(.subheadline.weight(.semibold))
-        .buttonStyle(.bordered).controlSize(.regular).tint(Theme.today)
+        .buttonStyle(.plain)
         .accessibilityIdentifier("today-add-extra")
     }
 
@@ -413,7 +418,7 @@ struct WeekCard: View {
                                                 + days.flatMap(\.extras).map(\.activity))
         let marks = Disciplines.five.map { (sport: $0.id, done: performed.contains($0.id)) }
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             // The figure stands right under its name.
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
@@ -429,9 +434,9 @@ struct WeekCard: View {
                         .accessibilityIdentifier("week-key")
                     Spacer(minLength: 0)
                     // 2.56: tucked into the card's top right corner.
-                    if let extraButton { extraButton.padding(.trailing, -6) }
+                    if let extraButton { extraButton }
                 }
-                .padding(.top, -6)
+                .padding(.top, -2)
                 // 2.53: after a break and on a way back the week counts forward from today — never what was not done.
                 Text(keeper.back.weekSessions.map { BackPlan253.weekLine(sessions: $0, seconds: keeper.back.weekSeconds) }
                      ?? WeekLine250.words(done: done, planned: planned))
@@ -499,15 +504,14 @@ struct WeekCard: View {
                     if !sums.isEmpty { WeekSoFarStrip(sums: sums) }
                 }
             }
-            if hasMore {
+            if !hasMore {
+                // Nothing to unfold (a week of rest): the five marks still stand here, not as a button.
+                sportMarks(marks).accessibilityHidden(true)
+            } else {
                 // 2.57 (his ask): a button of the five sports' own marks, close together. Open: a frame around it.
                 Button { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } label: {
-                    HStack(spacing: 6) {
-                        ForEach(marks, id: \.sport) { m in
-                            Glyph(name: "icon-" + m.sport, size: 22).foregroundStyle(m.done ? Theme.sportInk(m.sport) : Theme.secondary.opacity(0.45))
-                        }
-                    }
-                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    sportMarks(marks)
+                    .padding(.horizontal, 9).padding(.vertical, 3)
                     .background(Capsule().fill(Theme.surface2))
                     .overlay(Capsule().strokeBorder(unfolded ? Theme.today : Color.clear, lineWidth: 1.5))
                     .contentShape(Capsule())
@@ -519,10 +523,18 @@ struct WeekCard: View {
             }
             if keyOpen { WeekKey(days: days) }
         }
-        .padding(16)
+        .padding(10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
         .contentShape(Rectangle())
         .onTapGesture { if hasMore { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } }
+    }
+
+    private func sportMarks(_ marks: [(sport: String, done: Bool)]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(marks, id: \.sport) { m in
+                Glyph(name: "icon-" + m.sport, size: 22).foregroundStyle(m.done ? Theme.sportInk(m.sport) : Theme.secondary.opacity(0.75))
+            }
+        }
     }
 }
 
@@ -530,15 +542,16 @@ struct WeekCard: View {
 struct WeekDayTap263: ViewModifier {
     let day: PlanDay
     let open: (String) -> Void
+    @EnvironmentObject var store: Store
 
     func body(content: Content) -> some View {
-        let names = day.training.map { $0.title + ($0.missed ? ", missed" : $0.state == .done ? ", done" : "") }
+        let names = day.training.map { $0.title + ($0.look(store) == .onBreak ? ", on a break" : $0.missed ? ", missed" : $0.state == .done ? ", done" : "") }
             + day.extras.map { Extras.activity($0.activity).label + ", extra" }
         content
             .contentShape(Rectangle())
             .onTapGesture { open(day.dayKey) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Dates.long(day.dayKey) + ": " + (names.isEmpty ? "nothing planned" : names.joined(separator: ", ").bikeWords))
+            .accessibilityLabel(Dates.long(day.dayKey) + ": " + (names.isEmpty ? "rest day or nothing planned" : names.joined(separator: ", ").bikeWords))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { open(day.dayKey) }
             .accessibilityIdentifier("week-day-" + day.dayKey)

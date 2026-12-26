@@ -1,0 +1,6 @@
+2.63: your four findings on Today.
+
+1. This week: tap a day. It opens with all its workouts, the extra ones too. Tap one to open it. Rest days open as well.
+2. The sports button always shows all five. Grey = not done this week, colour = done.
+3. Tomorrow: morning, midday and evening are three small icons beside the heading. Tap one: it fills and the heading says it (Tomorrow morning). Tap again to take it back.
+4. Not well is a small button at the right, NOTWELLCOLOUR.

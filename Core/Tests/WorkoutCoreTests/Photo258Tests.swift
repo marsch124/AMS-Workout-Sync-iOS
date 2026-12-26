@@ -73,6 +73,7 @@ final class Photo258Tests: XCTestCase {
         XCTAssertEqual(WeekSports258.performed([]), [])
         XCTAssertEqual(WeekSports258.performed(["mobility", "run", "run"]), ["mobility", "run"])
         XCTAssertEqual(WeekSports258.performed(["brick"]), ["bike", "run"])
+        XCTAssertEqual(WeekSports258.performed(["race", "yoga"]), ["swim", "bike", "run", "mobility"])
     }
 
     func testPhotosByMonthNewestFirstInHisOrderWithinADay() {

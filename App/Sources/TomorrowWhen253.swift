@@ -35,7 +35,7 @@ enum TomorrowWhenStore253 {
 
 /*
  * 2.63 (his ask: "all too large … maybe only icons"): three small icons at the right of the Tomorrow heading;
- * the chosen one is filled and says its word. Before: three wide word buttons on a row of their own.
+ * the chosen one is filled and the heading says it ("Tomorrow morning"). Before: three wide word buttons on a row of their own.
  */
 struct TomorrowWhenRow253: View {
     @EnvironmentObject var store: Store
@@ -56,12 +56,10 @@ struct TomorrowWhenRow253: View {
                         Button {
                             TomorrowWhenStore253.set(on ? nil : part, on: day, today: store.today, shelf: shelf)
                         } label: {
-                            HStack(spacing: 3) {
-                                Image(systemName: Self.icon(part)).font(.body.weight(.semibold))
-                                if on { Text(part.word).font(.footnote.weight(.semibold)).lineLimit(1).fixedSize() }
-                            }
+                            // Always the same width: the word stands in the heading, so nothing moves under the finger.
+                            Image(systemName: Self.icon(part)).font(.subheadline.weight(.semibold))
                             .foregroundStyle(on ? Color.white : Theme.today)
-                            .padding(.horizontal, 6).frame(minWidth: 32, minHeight: 26)
+                            .frame(minWidth: 34, minHeight: 26)
                             .background(Capsule().fill(on ? Theme.mainButton : Theme.today.opacity(0.14)))
                             // The finger gets more room than the eye sees.
                             .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
@@ -74,18 +72,19 @@ struct TomorrowWhenRow253: View {
                     }
                 }
                 .fixedSize()
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("tomorrow-when")
             }
         }
     }
 
-    /* Not the weather's sunrise and sunset: those are the times of light. */
+    /* Not the weather's sunrise and sunset (the times of light), and never a moon: a moon is a rest day. */
     static func icon(_ part: DayPart253) -> String {
         switch part {
-        case .morning: return "sun.horizon"
-        case .midday: return "sun.max"
-        case .evening: return "moon"
+        case .morning: return "cup.and.saucer.fill"
+        case .midday: return "sun.max.fill"
+        case .evening: return "lamp.table.fill"
         }
     }
 

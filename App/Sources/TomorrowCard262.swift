@@ -13,17 +13,21 @@ struct TomorrowCard262: View {
     let mapping: Mapping
     @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped here shows at once
     @ObservedObject private var keeper = SuggestionKeeper.shared
+    @ObservedObject private var shelf = ShelfStore.shared
 
     var body: some View {
         let training = tomorrow.filter { $0.discipline.id != "rest" }
         let day = tomorrow.first?.dayKey ?? ""
         let sick = keeper.sickDaysAhead.contains(day)
+        let asked = !sick && !training.isEmpty && !SickNow.resting(keeper)
+        let part = asked ? TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: day) : nil
         VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { heading(day); Spacer(minLength: 4); when(sick) }
-                VStack(alignment: .leading, spacing: 4) { heading(day); when(sick) }
+                HStack(spacing: 8) { heading(day, part: part, dated: true); Spacer(minLength: 4); when(sick) }
+                HStack(spacing: 8) { heading(day, part: part, dated: false); Spacer(minLength: 4); when(sick) }
+                VStack(alignment: .leading, spacing: 4) { heading(day, part: part, dated: false); when(sick) }
             }
-            if !sick, !training.isEmpty, TomorrowWhenStore253.locked(ShelfStore.shared) {
+            if asked, TomorrowWhenStore253.locked(shelf) {
                 Text("A newer version of the app keeps when you train. Update the app on this \(Device.word) to change it here.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -62,10 +66,11 @@ struct TomorrowCard262: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tomorrow))
     }
 
-    private func heading(_ day: String) -> some View {
+    /* "Tomorrow", or once he chose "Tomorrow morning"; the date goes first where there is no room. */
+    private func heading(_ day: String, part: DayPart253?, dated: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text("Tomorrow").font(.headline).foregroundStyle(Theme.text)
-            Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary)
+            Text(part.map { "Tomorrow " + $0.word.lowercased() } ?? "Tomorrow").font(.headline).foregroundStyle(Theme.text)
+            if dated { Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary) }
         }
         .lineLimit(1)
         .padding(.leading, 4)

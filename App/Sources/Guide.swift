@@ -87,6 +87,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.63 (154)", date: "26 December 2026", headline: "Today: a day opens as a page, smaller buttons", items: [
+            "Today \u{B7} This week: Changed (your ask). Before: a tap on a day opened only its first workout, and a rest day did nothing. Now: the day opens as a page with all its workouts, the extra ones too. Tap one to open it. A rest day opens as well.",
+            "Today \u{B7} Sports button: Changed (your ask). Before: only the sports of this week, pale until all of a sport was done. Now: always all five; grey until you have done the sport this week, then in its colour. An extra workout counts too. The button is smaller.",
+            "Today \u{B7} Tomorrow: Smaller (your ask). Before: When? with three wide buttons, Morning, Midday and Evening, on a row of their own. Now: three small icons beside the heading: a cup, a sun and a lamp. The one you tap is filled and the heading says it, Tomorrow morning; tap it again to take it back. The whole card has less padding.",
+            "Today \u{B7} Not well: Smaller (your ask). Before: a grey button as wide as the page. Now: a small button at the right, NOTWELLCOLOUR.",
+            "Today \u{B7} Key: the three icons of the day are explained, and the words about the week follow the changes.",
+        ]),
         Release(version: "2.62 (153)", date: "26 December 2026", headline: "Today: numbers on top, a new Tomorrow", items: [
             "Today \u{B7} Morning numbers: Moved (your ask). Before: HRV, Pulse and Battery had a card of their own under the title. Now: they stand in the top row, between Today and the (i). A tap still opens the morning numbers. A small line under the row comes only when the numbers are old or your normal is not known yet. With large text they keep their card.",
             "Today \u{B7} Weather: Smaller (your ask). Before: icon, figure and a word under each other, three lines high. Now: one line, each icon with its figure beside it. The words Air, Wind, Rain and Sunset are gone, and so is Feels. The (i) at the top says what the icons are.",

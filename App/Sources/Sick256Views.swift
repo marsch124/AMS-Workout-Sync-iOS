@@ -71,7 +71,7 @@ enum NotWellColour263 {
         default: break
         }
         #endif
-        return Theme.ill
+        return .dynamic(light: 0xC4502A, dark: 0xC4502A)   // the sick card's coral by day; by night too, so white words read well
     }
 }
 

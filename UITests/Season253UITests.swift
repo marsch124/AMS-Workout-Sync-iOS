@@ -75,6 +75,7 @@ final class Season253UITests: XCTestCase {
         XCTAssertTrue(app.buttons["tomorrow-when-midday"].exists && app.buttons["tomorrow-when-evening"].exists)
         morning.tap()
         XCTAssertTrue(morning.isSelected, "the answer is not shown on its button")
+        XCTAssertTrue(any["tomorrow-line"].label.contains("Tomorrow morning"), "the heading does not say it")
         XCTAssertLessThan(morning.frame.height, 45, "2.63: the buttons are small")
         XCTAssertLessThan(abs(morning.frame.midY - any["tomorrow-line"].frame.midY), 12, "not beside the heading")
         XCTAssertFalse(any["tomorrow-when-line"].exists, "words under the buttons are back")
