@@ -330,7 +330,11 @@ final class PhotoStore: ObservableObject {
     private func keep(_ shrunk: (data: Data, width: Int, height: Int), to owner: PhotoOwner, taken: Date?) -> PhotoMeta? {
         // 2.58: the very same picture on the very same workout is there once.
         let name = Self.name(of: shrunk.data)
-        if owner.key != PhotoOwner.draft.key, let same = photos(for: owner).first(where: { $0.file == name }) { return same }
+        if owner.key != PhotoOwner.draft.key, let same = photos(for: owner).first(where: { $0.file == name }) {
+            // Now its time is known too, so it is not offered a second time.
+            if let taken, same.taken == nil, let at = index.firstIndex(where: { $0.id == same.id }) { index[at].taken = taken; saveIndex() }
+            return same
+        }
         let id = "p" + String(Int(Date().timeIntervalSince1970 * 1000), radix: 36) + String(Int.random(in: 0..<1_679_616), radix: 36)
         do { try shrunk.data.write(to: url(id), options: .atomic) } catch { return nil }
         let meta = PhotoMeta(id: id, workoutKey: owner.key, disciplineId: owner.disciplineId, dayKey: owner.dayKey,
@@ -641,16 +645,17 @@ final class PhotoStore: ObservableObject {
             } else {
                 owner = nil
             }
-            let names = [Self.name(of: data), Self.name(of: Self.shrink(data).data)]
+            let made = Self.shrink(data)
+            let names = [Self.name(of: data), Self.name(of: made.data)]
             if let owner {
                 // 2.58: the very same picture is there already (it came through iCloud, or the zip was brought in before).
                 if photos(for: owner).contains(where: { names.contains($0.file ?? "") }) { continue }
-                if add(data, to: owner) != nil { imported += 1 }
+                if keep(made, to: owner, taken: PhotoTaken258.date(data)) != nil { imported += 1 }
             } else {
                 // Kept with what the name says, shown nowhere, counted everywhere.
                 if index.contains(where: { $0.dayKey == day && names.contains($0.file ?? "") }) { continue }
                 let orphan = PhotoOwner(key: "", disciplineId: sport, dayKey: day, title: titleWords, sheet: "")
-                if add(data, to: orphan) != nil { imported += 1; unplaced += 1 }
+                if keep(made, to: orphan, taken: PhotoTaken258.date(data)) != nil { imported += 1; unplaced += 1 }
             }
         }
         return (imported, unplaced)

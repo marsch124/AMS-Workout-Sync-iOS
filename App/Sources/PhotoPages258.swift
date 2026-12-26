@@ -74,16 +74,20 @@ final class PhotoAdder258: ObservableObject {
         busy = owner.key
         let photos = PhotoStore.shared, round = photos.draftRound
         Task {
-            var added = 0
+            var added = 0, there = 0
             for one in coming {
                 var data: Data?
                 for await d in one { data = d; break }
-                if let data, await photos.addInBackground(data, to: owner, round: round) != nil { added += 1 }
+                let before = Set(photos.index.map(\.id))
+                if let data, let one = await photos.addInBackground(data, to: owner, round: round) {
+                    if before.contains(one.id) { there += 1 } else { added += 1 }
+                }
             }
             busy = nil
             var lines: [String] = []
             if added > 0 { lines.append("\(added) photo\(added == 1 ? "" : "s") added") }
-            if added < coming.count { lines.append(PhotoStrip.leftOutLine(coming.count - added)) }
+            if there > 0 { lines.append(there == 1 && added == 0 ? "Already there" : "\(there) already there") }
+            if added + there < coming.count { lines.append(PhotoStrip.leftOutLine(coming.count - added - there)) }
             if more > 0 { lines.append("Only \(PhotoStrip.mostAtOnce) at a time: \(more) not added.") }
             say(lines.joined(separator: ". "), owner.key)
         }

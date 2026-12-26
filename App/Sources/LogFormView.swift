@@ -427,12 +427,11 @@ struct LogFormView: View {
         if there.isEmpty, GarminKey.isSaved, !GarminKey.isFake {
             // Not longer than six seconds: without an answer the photos of the day are offered.
             let day = workout.dayKey
-            there = await withTaskGroup(of: [GarminActivitySummary].self) { group in
-                group.addTask { (try? await GarminClient.shared.activities(from: day, to: day)) ?? [] }
-                group.addTask { try? await Task.sleep(nanoseconds: 6_000_000_000); return [] }
-                let first = await group.next() ?? []
-                group.cancelAll()
-                return first
+            there = await withCheckedContinuation { c in
+                var answered = false
+                func answer(_ list: [GarminActivitySummary]) { if !answered { answered = true; c.resume(returning: list) } }
+                Task { @MainActor in answer((try? await GarminClient.shared.activities(from: day, to: day)) ?? []) }
+                Task { @MainActor in try? await Task.sleep(nanoseconds: 6_000_000_000); answer([]) }
             }
         }
         if let a = fromGarmin ?? GarminActivity.match(day: workout.dayKey, sport: workout.discipline.id, seconds: length, among: there), let start = a.startGMT {

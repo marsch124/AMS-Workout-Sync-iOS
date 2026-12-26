@@ -46,6 +46,7 @@ final class PhotoCloud258: ObservableObject {
     private var running = false
     private var again = false
     private var later: Task<Void, Never>?
+    private var due: Date?
     private var sent: Set<String> = []
 
     init() { PhotoStore.shared.onChange = { [weak self] in self?.pause = 20; self?.soon(1) } }
@@ -61,16 +62,21 @@ final class PhotoCloud258: ObservableObject {
     /* iCloud signed out, or another account: nothing here changes, nothing travels. */
     func stop() {
         container = nil
-        later?.cancel()
-        on = false; up = 0; down = 0
+        later?.cancel(); due = nil
+        on = false; up = 0; down = 0; full = false
     }
 
     func soon(_ seconds: Double) {
         guard container != nil else { return }
+        // A meeting already planned for sooner stands.
+        let when = Date().addingTimeInterval(seconds)
+        if let due, due > Date(), due <= when { return }
+        due = when
         later?.cancel()
         later = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled else { return }
+            self?.due = nil
             self?.go()
         }
     }
@@ -78,7 +84,7 @@ final class PhotoCloud258: ObservableObject {
     /* The app goes to the background: a photo just added is handed to iCloud first. */
     func finish() async {
         guard container != nil else { return }
-        later?.cancel()
+        later?.cancel(); due = nil
         go()
         var waited = 0
         while running && waited < 150 { try? await Task.sleep(nanoseconds: 100_000_000); waited += 1 }
@@ -89,7 +95,9 @@ final class PhotoCloud258: ObservableObject {
         guard !running else { again = true; return }
         running = true
         Task {
+            let open = up + down
             await meeting(container)
+            if up + down < open { pause = 20 }   // it moves: soon again
             running = false
             if again { again = false; soon(0.3) }
             else if up > 0 || down > 0, UIApplication.shared.applicationState == .active { soon(pause); pause = min(pause * 2, 300) }

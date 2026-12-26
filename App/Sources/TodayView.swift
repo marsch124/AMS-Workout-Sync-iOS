@@ -642,6 +642,7 @@ struct DoneMarkView: View {
 struct TomorrowLine251: View {
     let tomorrow: [Workout]
     let mapping: Mapping
+    @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped here shows at once
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @AppStorage("today251.tomorrowOpen") private var open = false
 
