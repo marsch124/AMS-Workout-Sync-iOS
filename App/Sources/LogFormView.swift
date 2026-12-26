@@ -114,7 +114,8 @@ struct LogFormView: View {
                     picks
 
                     // 2.57: the landing spot, right after the figures (his ask: in the same flow as the data).
-                    PhotoStrip(owner: PhotoOwner(workout), canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } })
+                    PhotoStrip(owner: PhotoOwner(workout), canAdd: true, onAdded: { addedPhoto = true }, onLoading: { photosLoading = $0; if !$0, problem == PhotoStrip.waitLine { problem = nil } },
+                               moment: workout.dayKey <= store.today ? WorkoutMoment258(day: workout.dayKey, window: { await photoWindow() }) : nil)
 
                     ForEach(shown.filter { !Self.picked.contains($0.id) }) { field in
                         FieldBox(field: field,
@@ -417,6 +418,17 @@ struct LogFormView: View {
         watchFilled = filled
         prefilled = values
         fromGarmin = found
+    }
+
+    /* 2.58: when this workout was, by the watch (Garmin, else Apple Health); nil when neither knows it. */
+    private func photoWindow() async -> ClosedRange<Date>? {
+        let length = Stats.actualSeconds(workout, mapping) ?? Plan.plannedSeconds(workout, mapping)
+        var there = GarminRecent.shared.activities.filter { $0.day == workout.dayKey }
+        if there.isEmpty, GarminKey.isSaved, !GarminKey.isFake { there = (try? await GarminClient.shared.activities(from: workout.dayKey, to: workout.dayKey)) ?? [] }
+        if let a = fromGarmin ?? GarminActivity.match(day: workout.dayKey, sport: workout.discipline.id, seconds: length, among: there), let start = a.startGMT {
+            return PhotoWindow258.around(start: start, seconds: a.seconds)
+        }
+        return healthWorkouts.first(where: Self.matches(workout.discipline.id)).map { PhotoWindow258.around(start: $0.start, seconds: $0.seconds) }
     }
 
     static func garminLine(_ a: GarminActivitySummary, sport: String) -> String {

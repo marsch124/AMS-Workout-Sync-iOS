@@ -185,11 +185,13 @@ struct MonthDayCell: View {
                 .foregroundStyle(day.isToday ? Theme.today : Theme.secondary)
             ForEach(showSessions) { w in
                 MonthChip(workout: w, mapping: mapping, movable: canChange, compact: compact, breakDays: breakDays, breakWord: breakWord)
+                    .takesPhotos(for: w, corner: 6, session: canChange ? drop : nil)   // 2.58
             }
             ForEach(showExtras) { x in
                 Button { openExtra(x) } label: { MonthExtraChip(extra: x, compact: compact) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("month-extra-\(x.id)")
+                    .takesPhotos(for: x, corner: 6, session: canChange ? drop : nil)
             }
             if count > room {
                 Button(action: more) {

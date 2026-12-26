@@ -269,6 +269,7 @@ struct PlanTab: View {
                                     .padding(14)
                                     .allowsHitTesting(done || changes)
                                 }
+                                .takesPhotos(for: w)   // 2.58
                             case .extra(let x):
                                 // The same pen as the sessions beside it.
                                 let xShots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
@@ -288,6 +289,7 @@ struct PlanTab: View {
                                     .padding(14)
                                     .allowsHitTesting(store.canLog)
                                 }
+                                .takesPhotos(for: x)   // 2.58
                             }
                         }
                     }

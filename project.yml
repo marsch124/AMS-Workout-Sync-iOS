@@ -14,8 +14,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.57"
-    CURRENT_PROJECT_VERSION: "147"
+    MARKETING_VERSION: "2.58"
+    CURRENT_PROJECT_VERSION: "148"
 packages:
   WorkoutCore:
     path: Core
@@ -78,7 +78,8 @@ targets:
         LSApplicationQueriesSchemes: [amsworkouts, amsmorning]
         ITSAppUsesNonExemptEncryption: false
         NSCalendarsFullAccessUsageDescription: To keep your sessions in a Training calendar — added, moved and removed as the plan changes. Full access is what iOS requires for an app to update events it made itself.
-        NSCameraUsageDescription: To take a photograph of a session and keep it beside the plan. Photographs stay on this device.
+        NSCameraUsageDescription: To take a photograph of a session and keep it beside the plan, on your own devices.
+        NSPhotoLibraryUsageDescription: To show the photos you took during a workout, so one tap adds them to it. Only the ones you pick are kept.
         NSLocationWhenInUseUsageDescription: To show the weather and daylight for today's outdoor session.
         NSHealthUpdateUsageDescription: AMS Triathlon Training never writes anything to Health. Apple requires this text to be present anyway.
         NSHealthShareUsageDescription: AMS Triathlon Training reads the workouts, heart rate and distances your watch sent to Health, so a session can be logged by checking the numbers instead of typing them, and so hikes and gym sessions outside the plan count in your load. Nothing is written to Health.

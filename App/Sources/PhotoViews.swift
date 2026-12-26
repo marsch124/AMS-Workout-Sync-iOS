@@ -23,6 +23,8 @@ struct PhotoStrip: View {
     var onCovered: ((Bool) -> Void)?
     /* Told while chosen or dropped photos are being read: a form then waits with Save. */
     var onLoading: ((Bool) -> Void)?
+    /* 2.58: Log details hands over when the workout was, and the photos taken then are offered. */
+    var moment: WorkoutMoment258?
     static let waitLine = "Your photos are still being added. Press Save again in a moment."
     @State private var picked: [PhotosPickerItem] = []
     @State private var showCamera = false
@@ -157,6 +159,9 @@ struct PhotoStrip: View {
                     .accessibilityIdentifier("photo-change-order")
                 }
             }
+            if let moment {
+                WorkoutShots258(owner: owner, moment: moment, busy: adding) { load, taken in keep(1, taken: taken) { _ in await load() } }
+            }
             if photos.unread {
                 Text("The list of your photos could not be read just now. The photos are still on this \(Device.word). Close the app and open it again before you add new ones.")
                     .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
@@ -172,14 +177,14 @@ struct PhotoStrip: View {
     }
 
     /* One after the other, so they are kept in the order he chose or dropped them. */
-    private func keep(_ count: Int, tooMany: Int = 0, _ load: @escaping (Int) async -> Data?) {
+    private func keep(_ count: Int, tooMany: Int = 0, taken: Date? = nil, _ load: @escaping (Int) async -> Data?) {
         problem = nil
         adding = true
         let round = photos.draftRound
         Task { @MainActor in
             var leftOut = 0
             for n in 0..<count {
-                if let data = await load(n), await photos.addInBackground(data, to: owner, round: round) != nil {
+                if let data = await load(n), await photos.addInBackground(data, to: owner, round: round, taken: taken) != nil {
                     onAdded?()
                 } else {
                     leftOut += 1
@@ -293,15 +298,10 @@ enum PhotoDrop {
 
 /* 2.53: both thumbnails follow the store, so a photo that was cropped or turned shows its new picture at once. */
 struct Thumb: View {
-    @ObservedObject private var photos = PhotoStore.shared
     let id: String
     var body: some View {
         Group {
-            if let image = photos.image(id) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                Theme.surface2
-            }
+            SmallPhoto258(id: id)
         }
         .frame(height: 96)
         .frame(maxWidth: .infinity)
@@ -311,15 +311,10 @@ struct Thumb: View {
 
 /* Pen-sized, for the corner of a row: a glance at what the day looked like. */
 struct MicroThumb: View {
-    @ObservedObject private var photos = PhotoStore.shared
     let id: String
     var body: some View {
         Group {
-            if let image = photos.image(id) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                Theme.surface2
-            }
+            SmallPhoto258(id: id)
         }
         .frame(width: 30, height: 30)
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -386,7 +381,7 @@ struct PhotoViewer: View {
                         .accessibilityIdentifier("photo-remove")
                 }
             }
-            .confirmationDialog("Remove this photo? It is the only copy.", isPresented: $confirmDelete, titleVisibility: .visible) {
+            .confirmationDialog("Remove this photo? " + PhotoCloud258.shared.removeWords, isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Remove", role: .destructive) {
                     // The one that stood after it is shown next (or the last one), not always the first.
                     let at = shown.firstIndex { $0.id == current } ?? 0
@@ -527,21 +522,27 @@ struct ExtraDetailView: View {
 struct PhotoSettings: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var photos = PhotoStore.shared
+    @ObservedObject private var cloud = PhotoCloud258.shared
+    @State private var seeing = false
     @State private var importing = false
     @State private var exportURL: URL?
     @State private var confirmDeleteAll = false
     @State private var note: String?
 
-    private var owners: [PhotoOwner] { store.displayed.map(PhotoOwner.init) + store.allExtras.map { PhotoOwner(extra: $0) } }
+    private var owners: [PhotoOwner] { store.displayed.map(PhotoOwner.init) + store.allExtras.map { PhotoOwner(extra: $0) } + RaceResults253.owners(store) + [.draft] }
 
     var body: some View {
         let orphans = photos.orphans(owners: owners).count
         let mb = Double(photos.totalBytes) / 1_048_576
         SettingsRow(title: "\(photos.index.count) photo\(photos.index.count == 1 ? "" : "s") · \(String(format: "%.1f", mb)) MB",
-                    sub: (Device.isPhone ? HereWords253.here("On this phone only, and in the iPhone's own backup.") : "On this device only.") + " Not in iCloud, not in Dropbox."
+                    sub: cloud.words
                         + (orphans > 0 ? " \(orphans) belong to a session that has since changed — still here, still exported." : ""))
             .accessibilityIdentifier("photos-count")
         HStack(spacing: 8) {
+            Button("See all") { seeing = true }
+                .settingsButton(tint: Theme.today)
+                .disabled(photos.index.isEmpty)
+                .accessibilityIdentifier("photos-see-all")
             Button("Save all") {
                 let url = FileManager.default.temporaryDirectory
                     .appendingPathComponent("workout-photos-\(PlanView.todayKey()).zip")
@@ -574,8 +575,9 @@ struct PhotoSettings: View {
                     note = "That zip could not be read: \(error.localizedDescription)"
                 }
             }
+            .sheet(isPresented: $seeing) { PhotosPage258().environmentObject(store) }
             .sheet(item: $exportURL) { url in ShareSheet(items: [url]) }
-            .confirmationDialog("Remove every photo? They are the only copies.", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
+            .confirmationDialog(cloud.on ? "Remove every photo from all your devices?" : "Remove every photo? They are the only copies.", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
                 Button("Remove all \(photos.index.count)", role: .destructive) { photos.removeAll() }
                 Button("Keep them", role: .cancel) {}
             }

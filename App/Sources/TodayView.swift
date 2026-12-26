@@ -110,6 +110,7 @@ struct TodayView: View {
                         }
                         if doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping, inCard: true).padding(12) }
                     }
+                    .takesPhotos(for: w)   // 2.58
                     // 2.50 (T1): its own Done, the same one tap as on the session's page (under the card only when photos fill its corner).
                     if !resting && !doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping) }
                     if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
@@ -132,6 +133,7 @@ struct TodayView: View {
                                 .allowsHitTesting(false)
                         }
                     }
+                    .takesPhotos(for: x)   // 2.58
                 }
             }
             // 2.49: what he did today, one line each, with Undo where one exists; not for Done (2.57).
@@ -391,6 +393,12 @@ struct WeekCard: View {
         let openToday = planned > 0 ? WeekPace.todayWords(openToday: pace.openToday) : nil
         let hasMore = !sums.isEmpty || openToday != nil || extra > 0
         let unfolded = hasMore && (sportsOpen || forcedOpen)
+        // 2.58: the sports of this week, in their one order; a session on a day of a break is not owed.
+        let owed = days.flatMap(\.training).filter { $0.look(store) != .onBreak }
+        let inWeek = Disciplines.five.map(\.id).filter { id in owed.contains { $0.discipline.id == id } }
+        let marks = (inWeek.isEmpty ? Disciplines.five.map(\.id) : inWeek).map { id in
+            (sport: id, full: WeekSports258.finished(owed.filter { $0.discipline.id == id }.map { $0.state == .done }))
+        }
 
         VStack(alignment: .leading, spacing: 12) {
             // The figure stands right under its name.
@@ -481,8 +489,9 @@ struct WeekCard: View {
                 // 2.57 (his ask): a button of the five sports' own marks, close together. Open: a frame around it.
                 Button { withAnimation(.easeInOut(duration: 0.15)) { sportsOpen.toggle() } } label: {
                     HStack(spacing: 5) {
-                        ForEach(Disciplines.five.map(\.id), id: \.self) { id in
-                            Glyph(name: "icon-" + id, size: 22).foregroundStyle(Theme.sportInk(id))
+                        // 2.58 (his pick): pale until all of the sport is done this week, then full colour. A sport without a session this week is not shown.
+                        ForEach(marks, id: \.sport) { m in
+                            Glyph(name: "icon-" + m.sport, size: 22).foregroundStyle(Theme.sportInk(m.sport)).opacity(m.full ? 1 : 0.35)
                         }
                     }
                     .padding(.horizontal, 14).padding(.vertical, 9)
@@ -492,6 +501,7 @@ struct WeekCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(WeekLine250.foldWord(open: unfolded))
+                .accessibilityValue(marks.filter(\.full).isEmpty ? "" : "All done this week: " + marks.filter(\.full).map { Disciplines.classify($0.sport).label }.joined(separator: ", "))
                 .accessibilityIdentifier("week-sports-toggle")
             }
             if keyOpen { WeekKey(days: days) }
@@ -528,7 +538,7 @@ struct WeekKey: View {
             Text("Under \u{201C}This week\u{201D}: the time done of the time planned, and whether that is less than planned so far, as planned, or more. A session planned for today counts only once you have marked it done, or from tomorrow.")
                 .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             // 2.51.1: the key says what the card really shows (before: "+1h extra (amber)").
-            Text("The button with the five sports unfolds the card; an amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
+            Text("The button with the sports unfolds the card. A sport is pale until all of it is done this week, then in full colour. An amber line like \u{201C}+31m in extra workouts, outside the plan\u{201D} is the time of the extra workouts you added this week that count as training.")
                 .font(.caption).foregroundStyle(Theme.extraHour).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(sports, id: \.0) { id, label in
@@ -685,6 +695,7 @@ struct TomorrowLine251: View {
                                     .allowsHitTesting(false)
                             }
                         }
+                        .takesPhotos(for: w)   // 2.58
                     }
                 }
             }

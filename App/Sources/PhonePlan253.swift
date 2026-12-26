@@ -236,9 +236,10 @@ private struct PhoneDayRows253: View {
         } else {
             ForEach(sessions.filter { $0.discipline.id != "rest" }) { w in
                 PhoneSessionRow253(workout: w, mapping: mapping, breakDays: breakDays, breakWord: breakWord, place: place)
+                    .takesPhotos(for: w, corner: 12)   // 2.58
             }
         }
-        ForEach(extras) { x in PhoneExtraRow253(extra: x) { openExtra(x) } }
+        ForEach(extras) { x in PhoneExtraRow253(extra: x) { openExtra(x) }.takesPhotos(for: x, corner: 12) }
         if sessions.isEmpty && extras.isEmpty {
             Text("Nothing planned").font(.subheadline).foregroundStyle(Theme.secondary).padding(.vertical, 2)
         }

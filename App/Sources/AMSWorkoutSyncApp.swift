@@ -109,6 +109,9 @@ struct RootView: View {
                 WideRoot()
                     .tint(Theme.today)
                     .overlay { debugScreens }
+                    #if DEBUG
+                    .overlay(alignment: .bottomTrailing) { DragPhoto258().padding(.bottom, 160) }
+                    #endif
             } else {
                 phoneBody
             }
@@ -173,6 +176,9 @@ struct RootView: View {
         }
         .tint(tint)
         .overlay { debugScreens }
+        #if DEBUG
+        .overlay(alignment: .bottomTrailing) { DragPhoto258().padding(.bottom, 160) }
+        #endif
         // Another tab closes Settings: it belongs to Today.
         .onChange(of: tab) { _, now in if settingsDoor.open, PhoneTabs253.closesSettings(turningTo: now) { settingsDoor.close() } }
         #if DEBUG

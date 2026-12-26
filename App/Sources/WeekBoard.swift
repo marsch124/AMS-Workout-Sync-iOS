@@ -364,6 +364,7 @@ struct DayColumn: View {
             TuneUpDayMark(day: day.dayKey)
             ForEach(sessions) { w in
                 BoardCard(workout: w, mapping: mapping, movable: canChange, breakDays: breakDays, breakWord: breakWord)
+                    .takesPhotos(for: w, corner: 8, session: canChange ? drop : nil)   // 2.58
             }
             if !day.extras.isEmpty {
                 Rectangle().fill(Theme.border).frame(height: 0.5).padding(.vertical, 2)
@@ -371,6 +372,7 @@ struct DayColumn: View {
                     Button { openExtra(x) } label: { BoardExtra(extra: x) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("week-extra-\(x.id)")
+                        .takesPhotos(for: x, corner: 8, session: canChange ? drop : nil)
                 }
             }
             Spacer(minLength: 6)

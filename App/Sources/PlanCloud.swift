@@ -24,6 +24,7 @@ import WorkoutCore
  *   pause.json               Stop sign and "I'm ill" (every device; 2.3, PauseShare)
  *   shelf.json               small things that follow him (every device; round 28, ShelfDoc)
  *   claude-spend.json        what each device spent on Claude this month (every device; 2.49, ClaudeSpendDoc)
+ *   photos.json              the list of his training photos (every device; 2.58, PhotoCloud258 — the pictures are in Photos/ beside Sync/)
  *   devices/<id>.json        one per device (that device only)
  *   plan-original.xlsx       the frozen workbook (written once, never over)
  */
@@ -335,7 +336,7 @@ final class PlanCloud: ObservableObject {
         }
         #endif
         let names = ["plan.json", "diary.json", CoachDoc.fileName, "health-from-iphone.json", "pause.json", ShelfStore.fileName,
-                     ClaudeSpendDoc.fileName, "plan-original.xlsx", "devices/" + Device.id + ".json"]
+                     ClaudeSpendDoc.fileName, PhotoDoc258.fileName, "plan-original.xlsx", "devices/" + Device.id + ".json"]
         return CloudUpload.truth(await Task.detached(priority: .utility) { PlanCloud.uploadStates(root, names: names) }.value)
     }
 
@@ -390,6 +391,7 @@ final class PlanCloud: ObservableObject {
         gatherWait?.cancel()
         gathered = false
         root = nil
+        PhotoCloud258.shared.stop()
         originalChecked = false
         start()
     }
@@ -430,6 +432,7 @@ final class PlanCloud: ObservableObject {
                     await self.meet()
                     self.running = false
                 }
+                await PhotoCloud258.shared.finish()
             }
             if ticket.id != .invalid { UIApplication.shared.endBackgroundTask(ticket.id); ticket.id = .invalid }
         }
@@ -466,9 +469,16 @@ final class PlanCloud: ObservableObject {
         q.predicate = NSPredicate(format: "%K LIKE '*'", NSMetadataItemFSNameKey)
         for name in [Notification.Name.NSMetadataQueryDidFinishGathering, .NSMetadataQueryDidUpdate] {
             let gathering = name == .NSMetadataQueryDidFinishGathering
-            observers.append(NotificationCenter.default.addObserver(forName: name, object: q, queue: .main) { [weak self] _ in
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: q, queue: .main) { [weak self] note in
+                let moved = [NSMetadataQueryUpdateAddedItemsKey, NSMetadataQueryUpdateChangedItemsKey, NSMetadataQueryUpdateRemovedItemsKey]
+                    .flatMap { note.userInfo?[$0] as? [NSMetadataItem] ?? [] }
+                let onlyPictures = !gathering && !moved.isEmpty && moved.allSatisfy {
+                    ($0.value(forAttribute: NSMetadataItemURLKey) as? URL)?.deletingLastPathComponent().lastPathComponent == "Photos"
+                }
                 Task { @MainActor in
                     if gathering { self?.gathered = true; self?.gatherWait?.cancel() }
+                    // 2.58: only pictures moved: the photos meet, the plan is left in peace.
+                    if onlyPictures { PhotoCloud258.shared.soon(1); return }
                     self?.cloudMoved()
                 }
             })
@@ -653,6 +663,11 @@ final class PlanCloud: ObservableObject {
 
         // 5. This device's own file.
         await writeDeviceFile(devicesFolder)
+
+        // 6. The photos (2.58): beside the plan's meeting, never inside it, and only with the plan itself in order.
+        if case .member = store.cloudRole, problem == nil, settled {
+            PhotoCloud258.shared.meet(in: root.deletingLastPathComponent()) { [weak store] in store?.parkFromICloud($0, name: $1) }
+        }
 
         if let took {
             let words = "\(took) thing\(took == 1 ? " was" : "s were") taken out by \(otherDeviceWords) — see Safety copies"

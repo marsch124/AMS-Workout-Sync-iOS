@@ -174,6 +174,8 @@ struct WeekRecapList253: View {
 struct SeasonLooksBack253: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var shelf = ShelfStore.shared
+    @ObservedObject private var photos = PhotoStore.shared
+    @State private var photosOpen = false
     @State private var weeksOpen = false
     @State private var result: RaceWeekTarget?
 
@@ -182,6 +184,8 @@ struct SeasonLooksBack253: View {
         if store.view != nil {
             VStack(alignment: .leading, spacing: 0) {
                 link("Your weeks", "", id: "progress-your-weeks") { weeksOpen = true }
+                Divider().padding(.leading, 12)
+                link("Photos", photos.index.isEmpty ? "" : "\(photos.index.count)", id: "progress-photos") { photosOpen = true }   // 2.58
                 ForEach(races) { race in
                     Divider().padding(.leading, 12)
                     link("Race result \u{00B7} " + race.title, RaceResults253.rowWords(race, shelf: shelf), id: "progress-race-result-" + race.day) { result = race }
@@ -190,6 +194,7 @@ struct SeasonLooksBack253: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("progress-season-rows")
+            .sheet(isPresented: $photosOpen) { PhotosPage258().environmentObject(store) }
             .sheet(isPresented: $weeksOpen) { WeekRecapList253().environmentObject(store) }
             .sheet(item: $result) { race in NavigationStack { RaceResultPage253(target: race) }.environmentObject(store) }
             #if DEBUG

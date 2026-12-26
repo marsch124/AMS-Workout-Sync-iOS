@@ -1,4 +1,6 @@
+import CryptoKit
 import Foundation
+import ImageIO
 import SwiftUI
 import UIKit
 import WorkoutCore
@@ -22,8 +24,13 @@ import WorkoutCore
  *
  * 2.53: he can put a session's photos in order (a number on each, kept in the
  * list) and crop or turn one (the untouched picture is kept beside it until he
- * removes the photo or goes back to the original). The photos are still on one
- * device only, so the order is kept where the photos are.
+ * removes the photo or goes back to the original).
+ *
+ * 2.58: the photos are the same on all his devices. Each device keeps every
+ * photo in its own folder, as before; PhotoCloud258 meets the others in the
+ * app's iCloud folder. Every change here carries its time (placeAt, orderAt,
+ * pictureAt), and a removal is remembered in `shared` for good, so no other
+ * device can bring the photo back.
  */
 struct PhotoMeta: Codable, Identifiable, Equatable {
     let id: String
@@ -48,6 +55,14 @@ struct PhotoMeta: Codable, Identifiable, Equatable {
     var adjusted: Bool? = nil
     /* 2.57: added while the plan lives in the app, where a session keeps its name for good (no Excel rows that shift). Older photos have none. */
     var named: Bool? = nil
+    /* 2.58: when each part last changed (whole milliseconds; none = never since it was added), what the kept pictures are called in iCloud
+       (their SHA-256), and when the photo was taken, when the picture says so. */
+    var placeAt: Int64? = nil
+    var orderAt: Int64? = nil
+    var pictureAt: Int64? = nil
+    var file: String? = nil
+    var originalFile: String? = nil
+    var taken: Date? = nil
 }
 
 /* What a photograph can hang on: a session or an extra. */
@@ -85,7 +100,14 @@ final class PhotoStore: ObservableObject {
     /* 2.48: the list was there at the start but could not be read. It is put aside before anything is written (KeptFile). */
     @Published private(set) var unread = false
 
+    /* 2.58: what the devices last agreed on, removals included. Lost or unreadable, it is made again at the next meeting. */
+    private(set) var shared = PhotoDoc258()
+    private var sharedURL: URL { folder.appendingPathComponent("shared.json") }
+    /* A change here: the other devices are met a moment later (set by PhotoCloud258). */
+    var onChange: (() -> Void)?
+
     init() {
+        if let data = try? Data(contentsOf: sharedURL), let doc = try? PhotoDoc258.decoded(data) { shared = doc }
         if let data = try? Data(contentsOf: indexURL), let saved = try? JSONDecoder().decode([PhotoMeta].self, from: data) {
             index = saved.sorted { $0.addedAt < $1.addedAt }
         } else if FileManager.default.fileExists(atPath: indexURL.path) {
@@ -93,7 +115,7 @@ final class PhotoStore: ObservableObject {
         }
         #if DEBUG
         // A picture or screen test of the photo pages starts with none, so its own four are made each time.
-        if ProcessInfo.processInfo.environment["AMSWS_RESET"] != nil, Self.debugWantsNone { removeAll() }
+        if ProcessInfo.processInfo.environment["AMSWS_RESET"] != nil, Self.debugWantsNone || ProcessInfo.processInfo.environment["AMSWS_PHOTO_NONE"] != nil { wipe() }
         if let key = ProcessInfo.processInfo.environment["AMSWS_FAKE_PHOTOS"], index.isEmpty {
             let owner = PhotoOwner(key: key, disciplineId: ProcessInfo.processInfo.environment["AMSWS_FAKE_SPORT"] ?? "run",
                                    dayKey: "2026-09-12", title: "Long run", sheet: "Weekly Schedules")
@@ -143,6 +165,7 @@ final class PhotoStore: ObservableObject {
         }
         do {
             try JSONEncoder().encode(index).write(to: indexURL, options: .atomic)
+            onChange?()
             return true
         } catch {
             return false
@@ -194,6 +217,7 @@ final class PhotoStore: ObservableObject {
             guard let n = place[photo.id], photo.order != n else { return photo }
             var placed = photo
             placed.order = n
+            placed.orderAt = PhotoDoc258.stamp(after: photo.orderAt)
             return placed
         }
         guard after != before else { return true }
@@ -240,6 +264,9 @@ final class PhotoStore: ObservableObject {
         changed.width = width
         changed.height = height
         changed.adjusted = true
+        changed.pictureAt = PhotoDoc258.stamp(after: changed.pictureAt)
+        changed.file = Self.name(of: data)
+        changed.originalFile = (try? Data(contentsOf: originalURL(id))).map(Self.name)
         index[at] = changed
         saveIndex()
         return true
@@ -259,6 +286,9 @@ final class PhotoStore: ObservableObject {
             changed.height = Int(size.height)
         }
         changed.adjusted = nil
+        changed.pictureAt = PhotoDoc258.stamp(after: changed.pictureAt)
+        changed.file = Self.name(of: data)
+        changed.originalFile = nil
         index[at] = changed
         saveIndex()
         return true
@@ -284,26 +314,26 @@ final class PhotoStore: ObservableObject {
     }
 
     @discardableResult
-    func add(_ original: Data, to owner: PhotoOwner) -> PhotoMeta? { keep(Self.shrink(original), to: owner) }
+    func add(_ original: Data, to owner: PhotoOwner) -> PhotoMeta? { keep(Self.shrink(original), to: owner, taken: PhotoTaken258.date(original)) }
 
     /* 2.57: the same, with the reading and shrinking off the main thread, so a page never freezes on big photos. nil = not a picture, or not kept. */
-    func addInBackground(_ original: Data, to owner: PhotoOwner, round: Int) async -> PhotoMeta? {
+    func addInBackground(_ original: Data, to owner: PhotoOwner, round: Int, taken: Date? = nil) async -> PhotoMeta? {
         // `round`: draftRound when the whole batch began; a form left or saved since then takes no more of it.
         let made = await Task.detached(priority: .userInitiated) { () -> (data: Data, width: Int, height: Int)? in
             guard UIImage(data: original) != nil else { return nil }
             return PhotoStore.shrink(original)
         }.value
         guard let made, owner.key != PhotoOwner.draft.key || round == draftRound else { return nil }
-        return keep(made, to: owner)
+        return keep(made, to: owner, taken: taken ?? PhotoTaken258.date(original))
     }
 
-    private func keep(_ shrunk: (data: Data, width: Int, height: Int), to owner: PhotoOwner) -> PhotoMeta? {
+    private func keep(_ shrunk: (data: Data, width: Int, height: Int), to owner: PhotoOwner, taken: Date?) -> PhotoMeta? {
         let id = "p" + String(Int(Date().timeIntervalSince1970 * 1000), radix: 36) + String(Int.random(in: 0..<1_679_616), radix: 36)
         do { try shrunk.data.write(to: url(id), options: .atomic) } catch { return nil }
         let meta = PhotoMeta(id: id, workoutKey: owner.key, disciplineId: owner.disciplineId, dayKey: owner.dayKey,
                              title: owner.title, sheet: owner.sheet, kind: owner.key.hasPrefix("extra:") ? "extra" : "session",
                              addedAt: Date(), bytes: shrunk.data.count, type: "image/jpeg", width: shrunk.width, height: shrunk.height,
-                             named: namesAreForGood ? true : nil)
+                             named: namesAreForGood ? true : nil, file: Self.name(of: shrunk.data), taken: taken)
         index.append(meta)
         // 2.57: a photo the list could not take is not said to be kept.
         guard saveIndex() else {
@@ -343,25 +373,167 @@ final class PhotoStore: ObservableObject {
             return PhotoMeta(id: photo.id, workoutKey: to.key, disciplineId: to.disciplineId, dayKey: to.dayKey,
                              title: to.title, sheet: to.sheet, kind: photo.kind, addedAt: photo.addedAt,
                              bytes: photo.bytes, type: photo.type, width: photo.width, height: photo.height,
-                             order: photo.order, adjusted: photo.adjusted, named: photo.named)
+                             order: photo.order, adjusted: photo.adjusted, named: photo.named,
+                             placeAt: PhotoDoc258.stamp(after: photo.placeAt), orderAt: photo.orderAt, pictureAt: photo.pictureAt,
+                             file: photo.file, originalFile: photo.originalFile, taken: photo.taken)
         }
-        if moved { saveIndex() }
+        // 2.58: the same for its photos that have not reached this device yet.
+        let here = Set(index.map(\.id))
+        for (id, r) in shared.live where !here.contains(id) && r.place.key == from.key && from.key.hasPrefix("extra:") {
+            shared.photos[id]?.place = .init(key: to.key, sport: to.disciplineId, day: to.dayKey, title: to.title, sheet: to.sheet,
+                                             kind: r.place.kind, named: r.place.named, at: PhotoDoc258.stamp(after: r.place.at))
+            moved = true
+        }
+        if moved { saveShared(); saveIndex() }
     }
 
-    func remove(_ id: String) {
-        try? FileManager.default.removeItem(at: url(id))
-        try? FileManager.default.removeItem(at: originalURL(id))   // 2.53: its kept original goes with it
-        index.removeAll { $0.id == id }
+    /* 2.58: remembered as removed first, then gone here: a stop in between can never bring it back from another device. */
+    func remove(_ id: String) { remove([id]) }
+
+    func removeAll() { remove(Array(Set(index.map(\.id)).union(shared.live.keys))) }
+
+    private func remove(_ ids: [String]) {
+        let gone = Set(ids)
+        for photo in index where gone.contains(photo.id) {
+            if let record = record(photo) { shared = PhotoDoc258.merge(shared, Self.one(photo.id, record)) }
+        }
+        shared.remove(ids)
+        saveShared()
+        clearFiles(gone)
+        index.removeAll { gone.contains($0.id) }
         saveIndex()
     }
 
-    func removeAll() {
-        for photo in index {
-            try? FileManager.default.removeItem(at: url(photo.id))
-            try? FileManager.default.removeItem(at: originalURL(photo.id))
+    private func clearFiles(_ ids: Set<String>) {
+        for id in ids {
+            try? FileManager.default.removeItem(at: url(id))
+            try? FileManager.default.removeItem(at: originalURL(id))   // 2.53: its kept original goes with it
         }
-        index = []
-        saveIndex()
+    }
+
+    #if DEBUG
+    /* A test's own fresh start: nothing is remembered as removed. */
+    private func wipe() {
+        clearFiles(Set(index.map(\.id)))
+        index = []; shared = PhotoDoc258()
+        saveShared(); saveIndex()
+    }
+    #endif
+
+    // MARK: 2.58 — the same on all his devices (PhotoCloud258 calls these)
+
+    nonisolated static func name(of data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
+
+    @discardableResult
+    private func saveShared() -> Bool {
+        guard let data = try? shared.encoded() else { return false }
+        return (try? data.write(to: sharedURL, options: .atomic)) != nil
+    }
+
+    private static func one(_ id: String, _ r: PhotoRecord258) -> PhotoDoc258 { var d = PhotoDoc258(); d.photos[id] = r; return d }
+
+    /* A photo as the other devices know it. None for a photo of a form not saved yet, or one whose picture has no name yet. */
+    private func record(_ p: PhotoMeta) -> PhotoRecord258? {
+        guard p.workoutKey != PhotoOwner.draft.key, let file = p.file else { return nil }
+        return PhotoRecord258(place: .init(key: p.workoutKey, sport: p.disciplineId, day: p.dayKey, title: p.title, sheet: p.sheet, kind: p.kind,
+                                           named: p.named == true, at: p.placeAt ?? 0),
+                              picture: .init(file: file, original: p.originalFile, type: p.type, width: p.width, height: p.height, bytes: p.bytes, at: p.pictureAt ?? 0),
+                              order: .init(number: p.order, at: p.orderAt ?? 0),
+                              added: ShelfEntry.ms(p.addedAt), taken: p.taken.map(ShelfEntry.ms))
+    }
+
+    /* Photos from before 2.58 get their pictures' names, a few at a time and off the main thread. */
+    func nameOlderPhotos() async {
+        for photo in index where photo.file == nil {
+            let main = url(photo.id), orig = originalURL(photo.id), stamp = photo.pictureAt
+            let names = await Task.detached(priority: .utility) { () -> (String, String?)? in
+                guard let data = try? Data(contentsOf: main), !data.isEmpty else { return nil }
+                return (PhotoStore.name(of: data), (try? Data(contentsOf: orig)).map(PhotoStore.name))
+            }.value
+            guard let names, let at = index.firstIndex(where: { $0.id == photo.id }), index[at].file == nil, index[at].pictureAt == stamp else { continue }
+            index[at].file = names.0
+            index[at].originalFile = names.1
+        }
+        // No onChange: this is part of a meeting already.
+        if !unread { try? JSONEncoder().encode(index).write(to: indexURL, options: .atomic) }
+    }
+
+    /* What this device brings to a meeting. */
+    func forMeeting() -> PhotoDoc258 {
+        var mine = PhotoDoc258()
+        for p in index { mine.photos[p.id] = record(p) }
+        return PhotoDoc258.merge(shared, mine)
+    }
+
+    /* The pictures this device holds, by their names in iCloud. */
+    func filesHere() -> [String: URL] {
+        var out: [String: URL] = [:]
+        for p in index where p.workoutKey != PhotoOwner.draft.key {
+            if let f = p.file { out[f] = url(p.id) }
+            if let o = p.originalFile { out[o] = originalURL(p.id) }
+        }
+        return out
+    }
+
+    /* The joined list in place here: removals done, places and orders taken over. New pictures follow one by one (`arrived`). */
+    func take(_ joined: PhotoDoc258) {
+        let now = PhotoDoc258.merge(forMeeting(), joined)   // joined again with this device: a change made meanwhile stands
+        if now != shared { shared = now; saveShared() }
+        let gone = Set(index.map(\.id).filter { shared.photos[$0]?.removed == true })
+        let new = index.filter { !gone.contains($0.id) }.map { p -> PhotoMeta in
+            guard let r = shared.photos[p.id] else { return p }
+            return Self.meta(p.id, r, picture: p)
+        }
+        guard new != index else { return }
+        clearFiles(gone)
+        index = new
+        writeQuietly()
+    }
+
+    /* A photo as the shared list has it, still showing the picture this device holds until the new one is here. */
+    private static func meta(_ id: String, _ r: PhotoRecord258, picture p: PhotoMeta?) -> PhotoMeta {
+        PhotoMeta(id: id, workoutKey: r.place.key, disciplineId: r.place.sport, dayKey: r.place.day, title: r.place.title, sheet: r.place.sheet,
+                  kind: r.place.kind, addedAt: p?.addedAt ?? Date(timeIntervalSince1970: Double(r.added) / 1000),
+                  bytes: p?.bytes ?? r.picture.bytes, type: p?.type ?? r.picture.type, width: p?.width ?? r.picture.width, height: p?.height ?? r.picture.height,
+                  order: r.order.number, adjusted: p != nil ? p?.adjusted : (r.picture.original != nil ? true : nil), named: r.place.named ? true : nil,
+                  placeAt: r.place.at == 0 ? nil : r.place.at, orderAt: r.order.at == 0 ? nil : r.order.at,
+                  pictureAt: p != nil ? p?.pictureAt : r.picture.at, file: p != nil ? p?.file : r.picture.file,
+                  originalFile: p != nil ? p?.originalFile : r.picture.original, taken: p?.taken ?? r.taken.map { Date(timeIntervalSince1970: Double($0) / 1000) })
+    }
+
+    /* The photos whose picture (or newer picture) is not on this device yet. */
+    func missing() -> [(id: String, picture: PhotoRecord258.Picture)] {
+        let here = Dictionary(index.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return shared.live.sorted { $0.value.place.day > $1.value.place.day }.compactMap { id, r in
+            guard let p = here[id] else { return (id, r.picture) }
+            if (p.pictureAt ?? 0) > r.picture.at { return nil }
+            let whole = p.file == r.picture.file && p.originalFile == r.picture.original
+            return whole && FileManager.default.fileExists(atPath: url(id).path) ? nil : (id, r.picture)
+        }
+    }
+
+    /* A picture has come from iCloud and is what its name says. Kept here, the untouched one first, then the list. */
+    @discardableResult
+    func arrived(_ id: String, _ picture: PhotoRecord258.Picture, data: Data, original: Data?) -> Bool {
+        guard let r = shared.photos[id], !r.removed, r.picture == picture, !unread else { return false }
+        let at = index.firstIndex { $0.id == id }
+        if let at, (index[at].pictureAt ?? 0) > picture.at { return false }
+        do {
+            if let original { try original.write(to: originalURL(id), options: .atomic) }
+            try data.write(to: url(id), options: .atomic)
+        } catch { return false }
+        if original == nil { try? FileManager.default.removeItem(at: originalURL(id)) }
+        let new = Self.meta(id, r, picture: nil)
+        if let at { index[at] = new } else { index.append(new) }
+        return writeQuietly()
+    }
+
+    @discardableResult
+    private func writeQuietly() -> Bool {
+        let tell = onChange
+        onChange = nil
+        defer { onChange = tell }
+        return saveIndex()
     }
 
     /* A name a person can read in a folder six months later — the web app's fileNameFor. */
@@ -423,6 +595,8 @@ final class PhotoStore: ObservableObject {
                 owner = nil
             }
             if let owner {
+                // 2.58: the very same picture is there already (it came through iCloud, or the zip was brought in before).
+                if photos(for: owner).contains(where: { $0.file == Self.name(of: data) }) { continue }
                 if add(data, to: owner) != nil { imported += 1 }
             } else {
                 // Kept with what the name says, shown nowhere, counted everywhere.
@@ -441,5 +615,23 @@ extension PhotoOwner {
 
     init(key: String, disciplineId: String, dayKey: String, title: String, sheet: String) {
         self.key = key; self.disciplineId = disciplineId; self.dayKey = dayKey; self.title = title; self.sheet = sheet
+    }
+}
+
+/* 2.58: when a picture was taken, as the camera wrote it into the file. Nil when it does not say. */
+enum PhotoTaken258 {
+    static func date(_ data: Data) -> Date? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let all = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let exif = all[kCGImagePropertyExifDictionary] as? [CFString: Any],
+              let words = exif[kCGImagePropertyExifDateTimeOriginal] as? String else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        if let zone = exif[kCGImagePropertyExifOffsetTimeOriginal] as? String {
+            f.dateFormat = "yyyy:MM:dd HH:mm:ssxxxxx"
+            if let d = f.date(from: words + zone) { return d }
+        }
+        f.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        return f.date(from: words)
     }
 }

@@ -85,6 +85,17 @@ public enum CloudFiles {
         return write(data, to: url) != nil
     }
 
+    /* Takes a file away (coordinated). */
+    @discardableResult
+    public static func remove(_ url: URL) -> Bool {
+        var ok = false
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &error) { at in
+            ok = (try? FileManager.default.removeItem(at: at)) != nil
+        }
+        return ok
+    }
+
     /* Moves a file aside inside the folder (coordinated), keeping it. */
     @discardableResult
     public static func moveAside(_ url: URL, to other: URL) -> Bool {

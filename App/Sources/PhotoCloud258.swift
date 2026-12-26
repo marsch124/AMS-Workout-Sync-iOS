@@ -1,0 +1,192 @@
+import Foundation
+import SwiftUI
+import UIKit
+import WorkoutCore
+
+/*
+ * 2.58 (his pick, 25 December 2026): his training photos on all his devices.
+ *
+ * In the app's iCloud folder:
+ *   Sync/photos.json   the list (PhotoDoc258): which photo, which workout, what order, what was removed
+ *   Photos/<name>.jpg  the pictures, each named by what is in it (SHA-256), so none is ever written over
+ *
+ * Each device keeps every photo in its own folder too. A meeting: join the
+ * list with the other devices', send up the pictures iCloud lacks, write the
+ * list, then fetch the pictures this device lacks. A picture goes up before
+ * the list that names it. It runs beside the plan's meeting, never inside it:
+ * photos can not delay or stop the plan. Only a device that holds the plan
+ * takes part; one that runs an older version keeps its photos to itself until
+ * it is updated, and then brings them along.
+ *
+ * Never lost: nothing is cleared away but pictures of photos he removed (or
+ * replaced by a crop), and a photo missing from iCloud's list is never taken
+ * for removed. Never doubled: a photo has one name on all devices, and the
+ * very same picture on the same workout under two names becomes one.
+ */
+@MainActor
+final class PhotoCloud258: ObservableObject {
+    static let shared = PhotoCloud258()
+
+    /* The photos of this device meet iCloud. */
+    @Published private(set) var on = false
+    /* Pictures still on their way: up from here, down to here. */
+    @Published private(set) var up = 0
+    @Published private(set) var down = 0
+    @Published private(set) var needsUpdate = false
+
+    private var container: URL?
+    private var park: ((Data, String) -> Void)?
+    private var running = false
+    private var again = false
+    private var later: Task<Void, Never>?
+    private var sent: Set<String> = []
+
+    init() { PhotoStore.shared.onChange = { [weak self] in self?.soon(1) } }
+
+    /* PlanCloud calls this at the end of each of its meetings, once the plan itself is in order. */
+    func meet(in container: URL, park: @escaping (Data, String) -> Void) {
+        if self.container != container { sent = [] }
+        self.container = container
+        self.park = park
+        go()
+    }
+
+    /* iCloud signed out, or another account: nothing here changes, nothing travels. */
+    func stop() {
+        container = nil
+        later?.cancel()
+        on = false; up = 0; down = 0
+    }
+
+    func soon(_ seconds: Double) {
+        guard container != nil else { return }
+        later?.cancel()
+        later = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.go()
+        }
+    }
+
+    /* The app goes to the background: a photo just added is handed to iCloud first. */
+    func finish() async {
+        guard container != nil else { return }
+        later?.cancel()
+        go()
+        var waited = 0
+        while running && waited < 150 { try? await Task.sleep(nanoseconds: 100_000_000); waited += 1 }
+    }
+
+    private func go() {
+        guard let container else { return }
+        guard !running else { again = true; return }
+        running = true
+        Task {
+            await meeting(container)
+            running = false
+            if again { again = false; soon(0.3) }
+            else if up > 0 || down > 0, UIApplication.shared.applicationState == .active { soon(20) }
+        }
+    }
+
+    private func meeting(_ container: URL) async {
+        let photos = PhotoStore.shared
+        guard !photos.unread else { return }
+        await photos.nameOlderPhotos()
+        let listURL = container.appendingPathComponent("Sync").appendingPathComponent(PhotoDoc258.fileName)
+        let folder = container.appendingPathComponent("Photos", isDirectory: true)
+
+        // 1. The list, joined.
+        let read = await Task.detached(priority: .utility) { CloudFiles.read(listURL) }.value
+        var cloud: [PhotoDoc258] = [], merged: [Data] = [], there = false
+        switch read {
+        case .waiting: soon(5); return
+        case .absent: break
+        case .found(let data, let conflicts, _):
+            if ([data] + conflicts).compactMap(CloudFiles.formatNumber).contains(where: { $0 > PhotoDoc258.currentFormat }) { needsUpdate = true; return }
+            if let doc = try? PhotoDoc258.decoded(data) { cloud.append(doc); there = true } else { park?(data, PhotoDoc258.fileName) }
+            for bytes in conflicts { if let doc = try? PhotoDoc258.decoded(bytes) { cloud.append(doc); merged.append(bytes) } }
+        }
+        needsUpdate = false
+        let join = PhotoDoc258.join(local: photos.forMeeting(), cloud: cloud, cloudFileThere: there)
+
+        // 2. The pictures iCloud lacks, before the list that names them.
+        let needed = join.doc.needed
+        let here = photos.filesHere().filter { needed.contains($0.key) }
+        let sentAll = await Task.detached(priority: .utility) { () -> Bool in
+            let names = Set(CloudFiles.names(in: folder))
+            var all = true
+            for (name, url) in here where !names.contains(name + ".jpg") {
+                // Only a picture that is what its name says.
+                guard let data = try? Data(contentsOf: url), PhotoStore.name(of: data) == name else { continue }
+                if CloudFiles.write(data, to: folder.appendingPathComponent(name + ".jpg")) == nil { all = false }
+            }
+            return all
+        }.value
+
+        // 3. The list, there and here.
+        var written = true
+        if join.changesCloud {
+            let doc = join.doc, resolving = merged
+            written = await Task.detached(priority: .utility) { () -> Bool in
+                guard let data = try? doc.encoded() else { return false }
+                return CloudFiles.write(data, to: listURL, resolving: resolving) != nil
+            }.value
+        }
+        guard self.container == container else { return }
+        photos.take(join.doc)
+        on = true
+
+        // 4. The pictures this device lacks, the newest workouts first.
+        var open = 0
+        for (id, picture) in photos.missing() {
+            let got = await Task.detached(priority: .utility) { () -> (Data, Data?)? in
+                func fetch(_ name: String) -> Data? {
+                    guard case .found(let data, _, _) = CloudFiles.read(folder.appendingPathComponent(name + ".jpg")), PhotoStore.name(of: data) == name else { return nil }
+                    return data
+                }
+                let main = fetch(picture.file)
+                let original = picture.original.map(fetch)   // both are asked for, even when the first is still on its way
+                guard let main else { return nil }
+                if let original { guard let original else { return nil }; return (main, original) }
+                return (main, nil)
+            }.value
+            guard self.container == container else { return }
+            if let got, photos.arrived(id, picture, data: got.0, original: got.1) { continue }
+            open += 1
+        }
+        if down != open { down = open }
+
+        // 5. Pictures of removed photos go, once the list that says so is written.
+        let spare = join.doc.spare.subtracting(photos.forMeeting().needed)
+        let known = sent
+        let state = await Task.detached(priority: .utility) { () -> (waiting: Int, sent: Set<String>) in
+            let names = Set(CloudFiles.names(in: folder))
+            if written {
+                for name in spare where names.contains(name + ".jpg") { CloudFiles.remove(folder.appendingPathComponent(name + ".jpg")) }
+            }
+            // 6. What iCloud has really taken.
+            var sent = known, waiting = 0
+            for name in needed where names.contains(name + ".jpg") && !sent.contains(name) {
+                var url = folder.appendingPathComponent(name + ".jpg")
+                url.removeAllCachedResourceValues()
+                let v = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemIsUploadedKey])
+                if v?.isUbiquitousItem == true, v?.ubiquitousItemIsUploaded == false { waiting += 1 } else { sent.insert(name) }
+            }
+            return (waiting, sent)
+        }.value
+        sent = state.sent
+        if up != state.waiting { up = state.waiting }
+        if !sentAll || !written { soon(30) }
+    }
+
+    /* Settings \u{203A} Photos, in one line. */
+    var words: String {
+        if needsUpdate { return "Update this app: your photos come from a newer version." }
+        guard on else { return "On this \(Device.word) only, until it meets your iCloud." }
+        let open = up + down
+        return "The same on all your devices, through iCloud." + (open > 0 ? " \(open) still on \(open == 1 ? "its" : "their") way." : "")
+    }
+    /* What a removal takes with it. */
+    var removeWords: String { on ? "It goes from all your devices." : "It is the only copy." }
+}

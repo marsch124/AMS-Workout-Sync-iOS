@@ -81,7 +81,7 @@ struct ICloudPage: View {
                 .accessibilityIdentifier("icloud-devices")
 
                 SectionHeading(text: "What is shared")
-                Text("The plan, everything you log and change, and your morning and how-hard answers are the same on your iPhone, iPad and Mac. Apple Health numbers come from your iPhone. The Training calendar and Dropbox stay on your iPhone.")
+                Text("The plan, everything you log and change, your training photos, and your morning and how-hard answers are the same on your iPhone, iPad and Mac. Apple Health numbers come from your iPhone. The Training calendar and Dropbox stay on your iPhone.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
