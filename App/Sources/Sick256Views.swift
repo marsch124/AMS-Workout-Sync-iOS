@@ -82,6 +82,7 @@ struct NotWellFoot: View {
                     Image(systemName: "thermometer.medium")
                         .font(.body.weight(.semibold)).foregroundStyle(.white)
                         .frame(minWidth: 38, minHeight: 28)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .background(Capsule().fill(NotWellColour263.fill))
                         .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
                 }
