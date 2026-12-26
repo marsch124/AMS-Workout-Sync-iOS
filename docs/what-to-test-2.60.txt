@@ -1,0 +1,11 @@
+2.60: a calmer Today, your seven changes.
+
+1. Not well is now the last button on the page.
+2. Sleep is gone from the numbers at the top. A tap on them still shows it.
+3. HRV, Pulse and Battery are headings, aligned left.
+4. The time and the zone stand on the same line as TODAY and the sport.
+5. Mark done is gone from Today. Tap the workout: it is the first button there.
+6. The weather is a card: Air, Wind, Rain and Sunset, each with its own icon. It shows on days with an outdoor workout.
+7. Changed your plan, Undo: now on the page of the workout that was changed, until the end of the day.
+
+Also fixed: photos on a workout card no longer cover the words above them.

@@ -2,6 +2,9 @@ import SwiftUI
 import WorkoutCore
 
 /*
+ * 2.60 (his list, 26 Dec 2026): three columns — HRV, Pulse, Battery — the name as a heading above its
+ * figure, aligned left. Sleep is no longer on the card; it is on the page a tap opens, and under Body.
+ *
  * 2.56 (his pick "Morning numbers", 25 Dec 2026: "much too important to hide it here"): HRV, Sleep,
  * Pulse and Battery stand at the very top of Today, right under the title, as a card of their own:
  * side by side in equal columns, the figure big, its name under it, and beside the figure in brackets
@@ -37,19 +40,19 @@ struct MorningCard256: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top, spacing: 4) {
                     ForEach(columns) { c in
-                        VStack(spacing: 1) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(c.name).font(.subheadline).foregroundStyle(Theme.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
                             (Text(c.figure).font(.title3.weight(.bold)).foregroundStyle(Theme.text)
                              + Text(c.bracket.map { "\u{00A0}(\($0))" } ?? "").font(.subheadline.weight(.semibold)).foregroundStyle(c.colour))
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(c.name).font(.subheadline).foregroundStyle(Theme.secondary)
-                                .lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 if let wait = waitWords(g, m) {
                     Text(wait).font(.subheadline).foregroundStyle(Theme.secondary)
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 // This morning's numbers are the normal case and need no line; older ones say so.
                 if let g, !fresh {
@@ -57,17 +60,17 @@ struct MorningCard256: View {
                         GarminDot(fresh: fresh)
                         Text(GarminWords.caption(g, fresh: fresh)).font(.subheadline).foregroundStyle(Theme.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("morning-dot")
                 }
                 if g == nil, let from = shown.from {
                     Text(from).font(.subheadline).foregroundStyle(Theme.secondary)
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("morning-from-iphone")
                 }
             }
-            .padding(.horizontal, 10).padding(.vertical, 10)
+            .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
             .opacity(g == nil && shown.stale ? 0.6 : 1)
@@ -87,7 +90,7 @@ struct MorningCard256: View {
         }
     }
 
-    /* HRV, Sleep, Pulse, Battery — in that order, each once: Garmin's, else Apple Health's. */
+    /* HRV, Pulse, Battery — in that order, each once: Garmin's, else Apple Health's. */
     private func columns(_ g: MorningNumbers?, _ m: HealthImport.Morning) -> [Column] {
         var out: [Column] = []
         func add(_ id: String, _ name: String, _ figure: String, _ value: Double, _ normal: Double?, lowerIsBetter: Bool?, spokenName: String) {
@@ -101,8 +104,6 @@ struct MorningCard256: View {
         }
         if let f = g?.hrv { add("hrv", "HRV", GarminWords.whole(f.value), f.value, f.normal, lowerIsBetter: false, spokenName: "HRV") }
         else if let v = m.hrv { add("hrv", "HRV", GarminWords.whole(v), v, m.hrvNormal, lowerIsBetter: false, spokenName: "HRV") }
-        if let f = g?.sleepHours { add("sleep", "Sleep", GarminWords.sleep(f.value), f.value, nil, lowerIsBetter: nil, spokenName: "Sleep") }
-        else if let s = m.sleepHours { add("sleep", "Sleep", GarminWords.sleep(s), s, nil, lowerIsBetter: nil, spokenName: "Sleep") }
         if let f = g?.resting { add("pulse", "Pulse", GarminWords.whole(f.value), f.value, f.normal, lowerIsBetter: true, spokenName: "Resting pulse") }
         else if let r = m.restingHR { add("pulse", "Pulse", GarminWords.whole(r), r, m.restingHRNormal, lowerIsBetter: true, spokenName: "Resting pulse") }
         if let f = g?.bodyBattery { add("battery", "Battery", GarminWords.whole(f.value), f.value, nil, lowerIsBetter: nil, spokenName: "Body Battery") }

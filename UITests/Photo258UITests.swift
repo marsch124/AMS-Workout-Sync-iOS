@@ -61,11 +61,12 @@ final class Photo258UITests: XCTestCase {
         let photo = any(app, "debug-drag-photo")
         let card = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'today-session'")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 30)); XCTAssertTrue(card.waitForExistence(timeout: 20))
+        let before = card.frame.height
         photo.press(forDuration: 1.2, thenDragTo: card, withVelocity: .slow, thenHoldForDuration: 1)
         let said = any(app, "photo-card-words")
         XCTAssertTrue(said.waitForExistence(timeout: 10), "the card said nothing")
-        // The photo itself shows on the card without leaving the page: the Done button moves out of its corner for it.
-        let grown = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.any(app, "today-done-2026-09-16-run").frame.minY >= card.frame.maxY - 1 }, object: nil)
+        // The photo itself shows on the card without leaving the page: the card grows by a row for it (2.60).
+        let grown = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in card.frame.height >= before + 20 }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [grown], timeout: 10), .completed, "the photo does not show on the card")
     }
 

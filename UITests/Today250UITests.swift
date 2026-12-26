@@ -29,8 +29,8 @@ final class Today250UITests: XCTestCase {
         for _ in 0..<6 where !(e.exists && e.isHittable) { app.swipeUp() }
     }
 
-    /* The session card stands above the week card; Done marks it done and no line of words follows (2.57). */
-    func testTodaysSessionComesFirstWithItsOwnDone() {
+    /* The session card stands above the week card; its facts are on the top line, and Mark done is on its page only (2.60). */
+    func testTodaysSessionComesFirstAndDoneIsOnItsPage() {
         let app = launch()
         let session = app.buttons["today-session-2026-09-16-run"]
         XCTAssertTrue(session.waitForExistence(timeout: 15), "no session card for today")
@@ -38,31 +38,31 @@ final class Today250UITests: XCTestCase {
         XCTAssertTrue(week.waitForExistence(timeout: 5), "the week card has no line")
         XCTAssertLessThan(session.frame.minY, week.frame.minY, "today's session is not above the week card")
 
-        let done = app.buttons["today-done-2026-09-16-run"]
-        XCTAssertTrue(done.exists, "today's session has no Done button")
-        XCTAssertLessThan(done.frame.minY, week.frame.minY, "Done is not with the session")
+        XCTAssertFalse(app.buttons["today-done-2026-09-16-run"].exists, "Mark done is back on Today")
+        session.tap()
+        let done = app.buttons["session-done-as-planned"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "no Mark done on the session's page")
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 5), "Done stayed on a session that is done")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(session.waitForExistence(timeout: 5))
         XCTAssertFalse(any(app, "today-action-0").exists, "a Marked done line is back on Today")
     }
 
-    /* 2.50.1: no row for one button — Done inside the session card, Not well on the title row, Extra workout in the week card's title row. */
+    /* 2.50.1: no row for one button — Not well at the foot of the page (2.60), Extra workout in the week card's title row. */
     func testButtonsSitInTheirCards() {
         let app = launch(["AMSWS_FAKE_DONE": "1", "AMSWS_FEEL": "4"])
         let session = app.buttons["today-session-2026-09-16-run"]
         XCTAssertTrue(session.waitForExistence(timeout: 15), "no session card for today")
-        let done = app.buttons["today-done-2026-09-16-run"]
-        XCTAssertTrue(done.exists, "today's session has no Done button")
-        XCTAssertLessThan(done.frame.maxY, session.frame.maxY + 1, "Done is not inside the session card")
         let notWell = app.buttons["not-well"]
         XCTAssertTrue(notWell.exists, "no Not well button")
-        XCTAssertLessThan(notWell.frame.maxY, session.frame.minY + 1, "Not well is not on the title row, above the session")
         let week = any(app, "week-line")
         reveal(week, in: app)
         let extra = app.buttons["today-add-extra"]
         XCTAssertTrue(extra.exists, "no Extra workout button")
         XCTAssertLessThan(extra.frame.minY, week.frame.minY, "Extra workout is not in the week card's title row")
         XCTAssertGreaterThan(extra.frame.maxY, week.frame.minY - 40, "Extra workout is not in the week card's title row")
+        XCTAssertGreaterThan(notWell.frame.minY, week.frame.maxY, "Not well is not under the week card")
     }
 
     /* 2.51: Tomorrow is one line at the foot; a tap unfolds its session card, a second tap folds it. */

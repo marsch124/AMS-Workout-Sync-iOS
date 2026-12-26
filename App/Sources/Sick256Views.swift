@@ -5,8 +5,9 @@ import WorkoutCore
  * 2.56 "Not well", built anew (his decision, 25 Dec 2026): the app never asks what is wrong with
  * him. It asks only which days he is sick and when he is back; then the plan goes on in full.
  *
- *   SickTitleRow   Today's title row with the ONE grey "Not well" button (hidden while he is sick:
- *                  the card's "Change days" opens the same page), and under it
+ *   NotWellFoot    the ONE grey "Not well" button, the last thing on Today (2.60; before, beside the
+ *                  title). Hidden while he is sick: the card's "Change days" opens the same page.
+ *   SickTitleRow   Today's title row, and under it
  *   SickCard       the coral card while a sick break covers today: "Sick since Fri 25 Dec",
  *                  "I am back" and "Change days"; or once, the green line "Welcome back."
  *   NotWellPage    the page: First sick day, Last sick day, one line, one full-colour Save.
@@ -27,20 +28,11 @@ struct SickTitleRow<Title: View, Under: View>: View {
     @ViewBuilder var title: () -> Title
     /* What stands right under the title row, above the sick card (the morning numbers). */
     @ViewBuilder var under: () -> Under
-    /* AMSWS_NOTWELL=1 opens the page for a picture. */
-    @State private var page: NotWellPage.Start? = {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["AMSWS_NOTWELL"] != nil { return .new }
-        #endif
-        return nil
-    }()
+    @State private var page: NotWellPage.Start?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .bottom, spacing: 8) {
-                title()
-                if store.planLivesHere, keeper.sick == nil { notWellButton.fixedSize().layoutPriority(1) }
-            }
+            title()
             under()
             if let b = keeper.sick {
                 SickCard(sick: b, canChange: store.planLivesHere) { page = .change(b) }
@@ -49,21 +41,6 @@ struct SickTitleRow<Title: View, Under: View>: View {
             }
         }
         .sheet(item: $page) { NotWellPage(start: $0) }
-    }
-
-    /* Quiet, in the gear's colour (his ask, 2.54): there when it is needed, never the first thing the eye meets. */
-    private var notWellButton: some View {
-        Button { page = .new } label: {
-            Label(NotWellWords.door, systemImage: "thermometer.medium")
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.settings)
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 30)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.settings.opacity(0.14)))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("not-well")
     }
 
     private var welcomeBack: some View {
@@ -77,6 +54,40 @@ struct SickTitleRow<Title: View, Under: View>: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.today.opacity(0.14)))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("sick-welcome-back")
+    }
+}
+
+/* The last thing on Today: quiet, in the gear's colour, as wide as the page — there when it is needed. */
+struct NotWellFoot: View {
+    var saved: () -> Void = {}
+    @ObservedObject private var keeper = SuggestionKeeper.shared
+    @EnvironmentObject var store: Store
+    /* AMSWS_NOTWELL=1 opens the page for a picture. */
+    @State private var page: NotWellPage.Start? = {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMSWS_NOTWELL"] != nil { return .new }
+        #endif
+        return nil
+    }()
+
+    var body: some View {
+        // The page hangs on this stack, not on the button: Save hides the button while the page is still closing.
+        VStack(spacing: 0) {
+            if store.planLivesHere, keeper.sick == nil {
+                Button { page = .new } label: {
+                    Label(NotWellWords.door, systemImage: "thermometer.medium")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.settings)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.settings.opacity(0.14)))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("not-well")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, store.planLivesHere && keeper.sick == nil ? 14 : 0)   // hidden: no room taken either
+        .sheet(item: $page) { NotWellPage(start: $0, saved: saved) }
     }
 }
 
@@ -162,7 +173,11 @@ struct NotWellPage: View {
     @State private var firstDate: Date
     @State private var lastDate: Date
 
-    init(start: Start) {
+    /* 2.60: Today goes up to its answer after a Save. */
+    private let saved: () -> Void
+
+    init(start: Start, saved: @escaping () -> Void = {}) {
+        self.saved = saved
         let today = SuggestionKeeper.shared.today
         let todayDate = parseDayKey(today) ?? Date()
         switch start {
@@ -308,7 +323,7 @@ struct NotWellPage: View {
     private func save() {
         guard keeper.notesReadable else { return }
         // Never silently: shown as saved only when it is on disk.
-        if keeper.saveSick(first: firstDay, last: lastDay, changing: changing) { dismiss() } else { failed = true }
+        if keeper.saveSick(first: firstDay, last: lastDay, changing: changing) { dismiss(); saved() } else { failed = true }
     }
 }
 

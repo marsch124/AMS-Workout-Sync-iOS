@@ -77,7 +77,7 @@ struct SessionCard: View {
     var showsWhy = false
     /* A list draws the pen over the card's bottom corner; the pills keep clear of it. */
     var cornerRoom: CGFloat = 0
-    /* How tall the thing in the corner is (Today's "Mark done" button), so the row of pills keeps that room and no line of words runs under it. */
+    /* How tall the photos in the corner are, so the row of pills keeps that room and no line of words runs under them. */
     var cornerHeight: CGFloat = 0
     /* 2.55: Today's own card; it stands out (pale sport colour, frame, bigger title) while it is still to do. */
     var isToday = false
@@ -90,7 +90,7 @@ struct SessionCard: View {
         HStack(alignment: .top, spacing: 14) {
             SportBadge(discipline: workout.discipline)
             VStack(alignment: .leading, spacing: 6) {
-                sportLine
+                topLine
                 // 2.56: the sport is said once, in the line above; a title "Mobility: …" shows without it.
                 Text(CardWords256.title(workout.title.bikeWords, sport: workout.discipline.label))
                     .font(standsOut ? .title3.weight(.bold) : .headline)
@@ -101,7 +101,8 @@ struct SessionCard: View {
                 FlowRow(spacing: 6) {
                     // 2.56 (his ask): the day, the time and how hard are plain facts in one line, not pills that
                     // look like buttons. A rest day's "—" says nothing.
-                    if let facts = CardWords256.facts(day: showDay ? Dates.short(workout.dayKey) : nil,
+                    // 2.60 (his list): on Today's own card they stand on the top line instead.
+                    if !isToday, let facts = CardWords256.facts(day: showDay ? Dates.short(workout.dayKey) : nil,
                                                       seconds: Plan.plannedSeconds(workout, mapping),
                                                       intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
                         Text(facts).font(.subheadline).foregroundStyle(Theme.secondary)
@@ -121,7 +122,8 @@ struct SessionCard: View {
                 .padding(.trailing, cornerRoom)
                 .frame(minHeight: cornerHeight > 0 ? cornerHeight : nil, alignment: .leading)
             }
-            Spacer(minLength: 0)
+            // Fills the card itself: a Spacer would keep the top line's figures 14 points off the edge.
+            .frame(maxWidth: .infinity, alignment: .leading)
             if shown == .done { DoneTick() }
         }
         .padding(14)
@@ -142,6 +144,25 @@ struct SessionCard: View {
                     .strokeBorder(Theme.todayFrame(workout.discipline.id), lineWidth: 2.5)
             }
         }
+    }
+
+    /* 2.60 (his list): "TODAY · RUN" and, on the same line at the right, "35m · Z1–Z2"; under it when they do not fit. */
+    @ViewBuilder private var topLine: some View {
+        if isToday, let facts = CardWords256.facts(day: nil, seconds: Plan.plannedSeconds(workout, mapping),
+                                                   intensity: workout.discipline.id == "rest" ? nil : workout.planned.intensity) {
+            let words = Text(facts).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    sportLine.lineLimit(1).fixedSize()
+                    Spacer(minLength: 0)
+                    words.lineLimit(1).fixedSize().accessibilityIdentifier("session-facts")
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    sportLine
+                    words.fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("session-facts")
+                }
+            }
+        } else { sportLine }
     }
 
     private var sportLine: some View {
@@ -196,11 +217,18 @@ struct DottedFill: View {
 struct FlowRow: Layout {
     var spacing: CGFloat = 6
 
+    /* 2.60: words wider than the whole row wrap inside it, instead of running on under the photos beside it. */
+    private static func size(_ view: LayoutSubview, within limit: CGFloat) -> CGSize {
+        let own = view.sizeThatFits(.unspecified)
+        guard limit > 0, own.width > limit + 0.5 else { return own }
+        return view.sizeThatFits(ProposedViewSize(width: limit, height: nil))
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let limit = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = Self.size(view, within: limit)
             if x > 0, x + size.width > limit + 0.5 {
                 widest = max(widest, x - spacing)
                 x = 0; y += line + spacing; line = 0
@@ -215,7 +243,7 @@ struct FlowRow: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = Self.size(view, within: bounds.width)
             // Half a point of give: the row's own width comes back rounded to the
             // screen's grid, and without it the last pill of a row that just fits
             // dropped to a second line nobody had made room for.
@@ -261,6 +289,7 @@ struct ExtraCard: View {
     var adjust: (() -> Void)?
     /* As on a session card: a list draws the pen over the corner, so the pills keep clear. */
     var cornerRoom: CGFloat = 0
+    var cornerHeight: CGFloat = 0
     var body: some View {
         let activity = Extras.activity(extra.activity)
         HStack(alignment: .top, spacing: 14) {
@@ -297,6 +326,7 @@ struct ExtraCard: View {
                     }
                 }
                 .padding(.trailing, cornerRoom)
+                .frame(minHeight: cornerHeight > 0 ? cornerHeight : nil, alignment: .leading)
             }
             Spacer(minLength: 0)
             // An extra is something done, so it carries the done tick wherever

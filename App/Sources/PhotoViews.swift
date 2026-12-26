@@ -386,12 +386,13 @@ struct Thumb: View {
 
 /* Pen-sized, for the corner of a row: a glance at what the day looked like. */
 struct MicroThumb: View {
+    static let side: CGFloat = 30
     let id: String
     var body: some View {
         Group {
             SmallPhoto258(id: id, edge: 120)
         }
-        .frame(width: 30, height: 30)
+        .frame(width: Self.side, height: Self.side)
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .accessibilityHidden(true)
     }

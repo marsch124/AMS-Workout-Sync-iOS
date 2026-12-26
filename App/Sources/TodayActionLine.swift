@@ -3,8 +3,8 @@ import WorkoutCore
 
 /*
  * 2.49 "What I did · Undo". After each of his own taps that changes something
- * (Done, Missed, Move, Take it, Keep my plan, Not done after all) Today and
- * the session's page show ONE line in one pattern for the rest of that day:
+ * (Missed, Move, Take it, Not done after all) the session's page shows a line in
+ * one pattern for the rest of that day (2.60: no longer Today, but for what no page can say):
  * what the app did, then Undo — or, where no real undo exists, where he can
  * change it. The words and the rules are Core's (TodayActions); this file
  * keeps the list on this device and draws the line.
@@ -92,6 +92,13 @@ final class TodayActionLog: ObservableObject {
         save()
     }
 
+    /* The sessions each card taken today changed. */
+    func cards(today: String) -> [String: Set<String>] {
+        var out: [String: Set<String>] = [:]
+        for a in actions where a.kind == .took && a.day == today { out[a.subject] = SuggestionKeeper.shared.sessions(ofCard: a.subject) }
+        return out
+    }
+
     // MARK: Undo
 
     private func now(_ key: String?, _ store: Store) -> TodayActions.SessionNow? {
@@ -168,6 +175,7 @@ struct TodayActionLine: View {
     @ObservedObject private var keeper = SuggestionKeeper.shared
     let action: TodayAction
     let n: Int
+    var undone: () -> Void = {}
 
     var body: some View {
         let undoable = log.canUndo(action, store: store)
@@ -181,7 +189,7 @@ struct TodayActionLine: View {
                     .accessibilityLabel(TodayActions.sentence(action, canUndo: undoable))
                     .accessibilityIdentifier("today-action-\(n)")
                 if undoable {
-                    Button("Undo") { log.undo(action, store: store) }
+                    Button("Undo") { log.undo(action, store: store); undone() }
                         .settingsButton(tint: Theme.plan)
                         .accessibilityIdentifier("today-action-undo-\(n)")
                 }
@@ -194,14 +202,13 @@ struct TodayActionLine: View {
     }
 }
 
-/* Today: every line of today, newest first, right under the suggestion's place. One hook in TodayView. */
+/* Today: only what no session's page can say (2.60). One hook in TodayView. */
 struct TodayActionsArea: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var log = TodayActionLog.shared
 
     var body: some View {
-        // 2.57 (his ask): no line for a done session; its card has the tick and This week the time. More > Not done after all takes it back.
-        let lines = TodayActions.shown(log.actions, today: store.today).filter { $0.kind != .done }
+        let lines = TodayActions.leftOnToday(log.actions, today: store.today, cards: log.cards(today: store.today)) { log.canUndo($0, store: store) }
         if lines.isEmpty {
             // Nothing to show: NO view at all (2.51.1). The old empty row with a top padding of −14 still
             // took two of the page's 14-point gaps, so Today had about 28 points of nothing under the session card.
@@ -226,10 +233,18 @@ struct SessionActionLine: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var log = TodayActionLog.shared
     let key: String
+    /* An Undo of a card that did nothing says why, here where it was tapped. */
+    @State private var said: String?
 
     var body: some View {
-        if let a = TodayActions.line(forSession: key, in: log.actions, today: store.today), a.kind != .done {
-            TodayActionLine(action: a, n: 0)
+        ForEach(Array(TodayActions.lines(forSession: key, in: log.actions, today: store.today, cards: log.cards(today: store.today)).enumerated()), id: \.element.id) { i, a in
+            TodayActionLine(action: a, n: i) { said = SuggestionKeeper.shared.takeUndoNotice() }
+        }
+        if let said {
+            Text(said).font(.footnote).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("session-undo-said")
         }
     }
 }

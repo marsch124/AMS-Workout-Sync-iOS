@@ -28,8 +28,10 @@ final class TodayRound28UITests: XCTestCase {
         // The fold is remembered on the device: tap only while it is folded.
         if sports.label.contains("Show") { sports.tap() }
         XCTAssertTrue(any(app, "week-so-far").waitForExistence(timeout: 5), "no week so far lines")
-        XCTAssertTrue(any(app, "today-weather").waitForExistence(timeout: 5), "no weather line")
-        XCTAssertTrue(any(app, "today-daylight").exists, "no daylight line")
+        XCTAssertTrue(any(app, "today-weather").waitForExistence(timeout: 5), "no weather card")
+        XCTAssertTrue(any(app, "today-daylight").exists, "no daylight column")
+        XCTAssertEqual(any(app, "today-rain").label, "Rain likely, hour 15 to 16")
+        XCTAssertLessThan(any(app, "today-weather").frame.maxX, any(app, "today-wind").frame.minX, "Air and Wind are not side by side")
         XCTAssertFalse(any(app, "return-ladder").exists, "2.56: the way back's staircase is gone")
     }
 

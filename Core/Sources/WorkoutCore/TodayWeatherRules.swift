@@ -54,18 +54,36 @@ public enum WeatherLine {
      * Nil when the forecast has no hour in that window.
      */
     public static func text(_ hours: [WeatherHour], from: Int, to: Int) -> String? {
+        guard let f = facts(hours, from: from, to: to) else { return nil }
+        var parts = ["\(f.temp)°"]
+        if let feels = f.feels { parts.append("feels \(feels)°") }
+        parts.append("\(windWord(f.windExact)) \(f.wind) m/s")
+        parts.append(f.rain.map { "rain likely \($0)" } ?? "dry")
+        return parts.joined(separator: " · ")
+    }
+
+    /* 2.60: the same figures one by one, for Today's weather card. */
+    public struct Facts: Equatable, Sendable {
+        public let temp: Int
+        /* Only when it differs from the air by 3° or more. */
+        public let feels: Int?
+        public let wind: Int
+        public let windExact: Double
+        /* "14–16", or "15" for a single hour; nil = dry. */
+        public let rain: String?
+    }
+
+    public static func facts(_ hours: [WeatherHour], from: Int, to: Int) -> Facts? {
         let h = hours.filter { $0.hour >= from && $0.hour <= max(from, to) }
         guard !h.isEmpty else { return nil }
         let n = Double(h.count)
         let temp = h.map(\.tempC).reduce(0, +) / n
         let feels = h.map(\.feelsC).reduce(0, +) / n
         let wind = h.map(\.windMs).reduce(0, +) / n
-        var parts = ["\(Int(temp.rounded()))°"]
-        if abs(feels - temp) >= 3 { parts.append("feels \(Int(feels.rounded()))°") }
-        parts.append("\(windWord(wind)) \(Int(wind.rounded())) m/s")
         let wet = h.filter { $0.rainPercent >= 40 }.map(\.hour)
-        if let a = wet.min(), let b = wet.max() { parts.append(a == b ? "rain likely \(a)" : "rain likely \(a)–\(b)") }
-        else { parts.append("dry") }
-        return parts.joined(separator: " · ")
+        var rain: String?
+        if let a = wet.min(), let b = wet.max() { rain = a == b ? "\(a)" : "\(a)–\(b)" }
+        return Facts(temp: Int(temp.rounded()), feels: abs(feels - temp) >= 3 ? Int(feels.rounded()) : nil,
+                     wind: Int(wind.rounded()), windExact: wind, rain: rain)
     }
 }

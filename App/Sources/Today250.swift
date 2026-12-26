@@ -2,11 +2,8 @@ import SwiftUI
 import WorkoutCore
 
 /*
- * 2.50 Today, simpler. Two pieces of the page:
- *
- * T1 — the Done button under each of today's session cards: the same one tap
- * as "Done · 45m" on the session's page (Store.logAsPlanned), so the same
- * tick on the card follows it (2.57: no line of words).
+ * 2.50 Today, simpler. (T1, the Done button on today's cards, went in 2.60:
+ * Mark done is on the session's page.)
  *
  * T6 — one note at a time. Today's note-like cards keep their own rules for
  * when they show; here only the most important one that IS showing stays
@@ -14,43 +11,6 @@ import WorkoutCore
  * Core's (TodayCard250). The illness card and the way-back band are not notes:
  * they stand at the top of Today and are never folded.
  */
-
-/* Under a session card of today that is still to do. Nothing while it is done, missed, or cannot be logged here. */
-struct TodayDoneButton250: View {
-    @EnvironmentObject var store: Store
-    let workout: Workout
-    let mapping: Mapping
-    /* 2.50.1: in the session card's bottom corner, a little smaller, no row of its own. */
-    var inCard = false
-
-    static func shows(_ store: Store, _ workout: Workout, _ mapping: Mapping) -> Bool {
-        guard store.canLog, workout.state == .todo, workout.discipline.id != "rest", !store.isWaiting(workout.key),
-              let planned = Plan.plannedSeconds(workout, mapping) else { return false }
-        return planned > 0
-    }
-
-    var body: some View {
-        if Self.shows(store, workout, mapping), let planned = Plan.plannedSeconds(workout, mapping) {
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                Button { store.logAsPlanned(workout) } label: {
-                    // 2.53 lane find: "Mark done · 35m", no tick — a tick before "Done" read as a status ("it is done already").
-                    // The planned length stays on it, as on the session's page: nothing is invented.
-                    Text("Mark done \u{00B7} \(formatDuration(planned))")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, inCard ? 14 : 18)
-                    .frame(minHeight: inCard ? 34 : 38)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.today))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("today-done-\(workout.dayKey)-\(workout.discipline.id)")
-            }
-            // It belongs to the card above it (the page spaces its rows 14 apart).
-            .padding(.top, inCard ? 0 : -8)
-        }
-    }
-}
 
 /* How tall each note is just now; a note that shows nothing is not there. */
 private struct NoteHeights250: PreferenceKey {
@@ -97,8 +57,8 @@ struct TodayNotes250<Earlier: View>: View {
             if opened { foldLine(TodayCard250.fewerWords, up: true, id: "today-notes-fewer") }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // No note at all: no room taken either (the page spaces its rows 14 apart).
-        .padding(.top, present.isEmpty ? -14 : 0)
+        // No note at all: no room taken either (2.60: the notes bring their own gap).
+        .padding(.top, present.isEmpty ? 0 : 14)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(opened ? "today-notes-open" : "today-notes")
         .onPreferenceChange(NoteHeights250.self) { heights in

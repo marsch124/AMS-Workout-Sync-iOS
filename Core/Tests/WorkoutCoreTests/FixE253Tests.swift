@@ -176,7 +176,7 @@ final class FixE253Tests: XCTestCase {
         let line = TodayAction(day: made.day, kind: .notDone, subject: made.key, name: "Wed run", detail: TodayActions.restAgainDetail)
         XCTAssertEqual(TodayActions.sentence(line, canUndo: false), "Marked not done: Wed run \u{00B7} it is rest again \u{00B7} to bring it back: Settings \u{203A} Changes to the plan")
         let usual = TodayAction(day: made.day, kind: .notDone, subject: made.key, name: "Wed run")
-        XCTAssertEqual(TodayActions.sentence(usual, canUndo: false), "Marked not done: Wed run \u{00B7} to mark it done again, open the session")
+        XCTAssertEqual(TodayActions.sentence(usual, canUndo: false), "Marked not done: Wed run \u{00B7} to mark it done again, tap Mark done or Log details")
     }
 
     func testTwoDevicesBroughtItBackTheSameComesOutWhicheverUndoes() throws {

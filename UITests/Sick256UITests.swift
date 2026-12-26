@@ -18,7 +18,8 @@ final class Sick256UITests: XCTestCase {
         app.launch()
 
         let notWell = app.buttons["not-well"]
-        XCTAssertTrue(notWell.waitForExistence(timeout: 15), "no Not well button beside the title")
+        XCTAssertTrue(notWell.waitForExistence(timeout: 15), "no Not well button at the foot")
+        for _ in 0..<6 where !notWell.isHittable { app.swipeUp() }
         XCTAssertFalse(any(app, "sick-card").exists, "a sick card with nothing saved")
         notWell.tap()
 
@@ -47,10 +48,10 @@ final class Sick256UITests: XCTestCase {
         XCTAssertTrue(any(app, "sick-card-line").label.hasPrefix("Day 1."))
         XCTAssertFalse(app.buttons["not-well"].exists, "two doors: Not well beside Change days")
         XCTAssertTrue(app.buttons["sick-change"].exists, "no Change days")
-        XCTAssertFalse(app.buttons["today-done-2026-09-16-run"].exists, "a sick day still offers Done")
         keep(app, "card")
 
         // Change days opens the same page, filled in.
+        XCTAssertTrue(card.isHittable, "2.60: after Save the page did not go up to the sick card")
         app.buttons["sick-change"].tap()
         XCTAssertTrue(app.buttons["sick-cancel"].waitForExistence(timeout: 5), "Change days did not open the page")
         XCTAssertTrue(app.buttons["sick-last-open"].isSelected)
@@ -62,7 +63,6 @@ final class Sick256UITests: XCTestCase {
         XCTAssertFalse(card.waitForExistence(timeout: 2), "the sick card stayed after I am back")
         XCTAssertTrue(any(app, "sick-welcome-back").waitForExistence(timeout: 5), "no Welcome back line")
         XCTAssertTrue(app.buttons["not-well"].exists, "Not well did not come back")
-        XCTAssertTrue(app.buttons["today-done-2026-09-16-run"].waitForExistence(timeout: 5), "today is not a training day again")
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {

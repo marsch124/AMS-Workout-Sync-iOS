@@ -18,15 +18,15 @@ struct TodayView: View {
     @State private var openExtra: ExtraSummary?
     @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped or arriving shows on its card at once
     @ObservedObject private var neighbours = Neighbours.shared
-    /* 2.50.1: at the largest text sizes Done keeps its own row under the card (reviewer). */
-    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject private var keeper = SuggestionKeeper.shared
 
     var body: some View {
         NavigationStack(path: $path) {
+            ScrollViewReader { reader in
             ScrollView {
                 if let view = store.view, !store.cloud.showingArrival {
-                    content(view)
+                    content(view, up: { withAnimation { reader.scrollTo("today-top", anchor: .top) } })
+                        .id("today-top")
                         .padding(.horizontal, 16)
                         .padding(.bottom, 32)
                 } else if !Device.isPhone || store.cloud.showingArrival {
@@ -35,6 +35,7 @@ struct TodayView: View {
                 } else {
                     EmptyWorkbook()
                 }
+            }
             }
             .background(Theme.bg.ignoresSafeArea())
             .refreshable { store.refresh() }
@@ -56,7 +57,7 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func content(_ view: PlanView) -> some View {
+    private func content(_ view: PlanView, up: @escaping () -> Void) -> some View {
         let today = store.today
         let sessions = view.forDay(today)
         let tomorrow = view.forDay(PlanView.addDays(today, 1))
@@ -65,7 +66,7 @@ struct TodayView: View {
         let resting = SickNow.resting(keeper)
 
         VStack(alignment: .leading, spacing: 14) {
-            // The title row with the one grey Not well button; under it the coral card while he is sick (Sick256Views).
+            // The title row; under it the morning numbers and the coral card while he is sick (Sick256Views).
             // 2.56 (his pick): the morning numbers stand right under the title, above everything else.
             SickTitleRow { header(view, today) } under: { MorningCard256(today: today) }
             PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
@@ -74,8 +75,8 @@ struct TodayView: View {
             AwayTodayLine()
             if !store.planLivesHere, let waited = store.waitedTooLong { WaitingWarning(text: waited) }
 
-            // 2.50 (T1): today's session comes first, right under the title, each with its own Done.
-            // 2.56: on a sick day the cards show as on any break (grey, "Ill"), without Done.
+            // 2.50 (T1): today's session comes first, right under the title.
+            // 2.56: on a sick day the cards show as on any break (grey, "Ill").
             TodayWhenLine253(sessions: sessions, mapping: view.mapping)   // 2.53 (E4, lane season): "This morning: run 48 min"
             if view.plan.isEmpty {
                 // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
@@ -94,13 +95,12 @@ struct TodayView: View {
                     // list — a camera and a number said nothing about the day
                     // ("just the symbol of a camera. Not cool", 2026-09-30).
                     let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                    // 2.50.1: Done sits in the card's own corner, beside the pills — no row of its own.
-                    let doneInCard = shots.isEmpty && !resting && !typeSize.isAccessibilitySize && TodayDoneButton250.shows(store, w, view.mapping)
+                    // 2.60 (his list): no Mark done here any more; it is on the session's page, one tap away.
                     ZStack(alignment: .bottomTrailing) {
                         NavigationLink(value: w.key) {
                             SessionCard(workout: w, mapping: view.mapping, showsWhy: true,
-                                        cornerRoom: doneInCard ? 150 : shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
-                                        cornerHeight: doneInCard ? 34 : 0, isToday: true)
+                                        cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
+                                        cornerHeight: shots.isEmpty ? 0 : MicroThumb.side, isToday: true)
                         }
                         .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
                         .buttonStyle(.plain)
@@ -109,11 +109,8 @@ struct TodayView: View {
                                 .padding(14)
                                 .allowsHitTesting(false)
                         }
-                        if doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping, inCard: true).padding(12) }
                     }
                     .takesPhotos(for: w)   // 2.58
-                    // 2.50 (T1): its own Done, the same one tap as on the session's page (under the card only when photos fill its corner).
-                    if !resting && !doneInCard { TodayDoneButton250(workout: w, mapping: view.mapping) }
                     if let s = neighbours.strength(for: w, among: sessions) { NeighbourDoneLine(workout: w, state: s).padding(.top, -6) }
                 }
             }
@@ -125,7 +122,8 @@ struct TodayView: View {
                     let shots = Array(photos.photos(for: PhotoOwner(extra: x)).prefix(3))
                     ZStack(alignment: .bottomTrailing) {
                         Button { openExtra = x } label: {
-                            ExtraCard(extra: x, cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                            ExtraCard(extra: x, cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
+                                      cornerHeight: shots.isEmpty ? 0 : MicroThumb.side)
                         }
                         .buttonStyle(.plain)
                         if !shots.isEmpty {
@@ -137,7 +135,8 @@ struct TodayView: View {
                     .takesPhotos(for: x)   // 2.58
                 }
             }
-            // 2.49: what he did today, one line each, with Undo where one exists; not for Done (2.57).
+            // 2.60 (his list): "Changed your plan … Undo" stands on the page of the session it changed; here only
+            // when there is no such page (every session it touched is gone or a rest day).
             TodayActionsArea()
             Record253TodayArea()   // 2.53: "Marked from Garmin · Undo", then "How hard was it?" once
             WatchExtra254TodayArea()   // 2.54: a watch workout that is not in the plan, offered as an extra workout
@@ -164,6 +163,8 @@ struct TodayView: View {
                 .padding(.bottom, -6)
             }
             // 2.50 (T4, T5): ONE week card; the sports of "Week so far" unfold inside it.
+            // 2.60: from here down each part brings its own gap, so one with nothing to show leaves no hole above Not well.
+            VStack(alignment: .leading, spacing: 0) {
             if weekShown {
                 WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil)
             }
@@ -171,16 +172,19 @@ struct TodayView: View {
             // 2.56 (his ask): past sessions without a mark are not said on Today at all; they show under Sessions › Missed.
             TodayNotes250 { }
             // Takes no room; starts the Garmin read for the zones card (was inside TuningTodayCards).
-            TuningReader(spacing: 14)
+            TuningReader(spacing: 0)
             // Only tomorrow, as he asked: what to think about tonight, not the
             // week — and on its own pale blue ground, so the eye knows at once
             // that everything below the line is no longer today.
             if !tomorrow.isEmpty {
                 // 2.51: Tomorrow is one line on its pale blue ground; a tap unfolds the cards in place.
-                TomorrowLine251(tomorrow: tomorrow, mapping: view.mapping)
+                TomorrowLine251(tomorrow: tomorrow, mapping: view.mapping).padding(.top, 14)
             }
-            // 2.35, his ask: no second question at the foot. "Not well?" is the Unwell face of the
-            // morning question at the top (before, a small grey pill here, the last thing on the page).
+            // 2.60 (his list): Not well is the last thing on the page (before, beside the title).
+            // Its answer (the sick card, or Welcome back) stands at the top: after Save the page goes up to it.
+            NotWellFoot(saved: up)
+            }
+            .padding(.top, weekShown ? 0 : -14)   // no week card: the first part brings its own gap
         }
     }
 
@@ -209,7 +213,7 @@ struct TodayView: View {
             let weatherReady = wantsWeather && weatherModel.snapshot?.day == today
             if weatherReady {
                 VStack(alignment: .leading, spacing: 2) {
-                if weatherReady, let weather, let mapping { TodayWeatherLine(workout: weather, mapping: mapping, inStrip: true) }
+                if weatherReady, let weather, let mapping { TodayWeatherCard(workout: weather, mapping: mapping) }
                 }
                 .task { await health.readMorning() }
                 .task { await garmin.readIfDue(today: today) }
@@ -688,7 +692,8 @@ struct TomorrowLine251: View {
                         ZStack(alignment: .bottomTrailing) {
                             NavigationLink(value: w.key) {
                                 SessionCard(workout: w, mapping: mapping,
-                                            cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4)
+                                            cornerRoom: shots.isEmpty ? 0 : CGFloat(shots.count) * 36 + 4,
+                                            cornerHeight: shots.isEmpty ? 0 : MicroThumb.side)
                             }
                             .accessibilityIdentifier("today-session-\(w.dayKey)-\(w.discipline.id)")
                             .buttonStyle(.plain)

@@ -46,8 +46,8 @@ final class See249Tests: XCTestCase {
         XCTAssertEqual(TodayActions.sentence(kept, canUndo: false),
                        "You kept your plan \u{00B7} the card is closed; it is listed in Settings \u{203A} Suggestions")
         XCTAssertEqual(TodayActions.sentence(missed, canUndo: false),
-                       "Marked missed: Tue run \u{00B7} to change it, open the session and tap \u{201C}Log it after all\u{201D}")
-        XCTAssertEqual(TodayActions.sentence(notDone, canUndo: false), "Marked not done: Tue run \u{00B7} to mark it done again, open the session")
+                       "Marked missed: Tue run \u{00B7} to change it, tap \u{201C}Log it after all\u{201D}")
+        XCTAssertEqual(TodayActions.sentence(notDone, canUndo: false), "Marked not done: Tue run \u{00B7} to mark it done again, tap Mark done or Log details")
         let keptNext = TodayAction(day: today, kind: .kept, subject: "tuning", detail: TodayActions.nextWeekDetail)
         XCTAssertEqual(TodayActions.sentence(keptNext, canUndo: false), "You kept next week as planned \u{00B7} the card is closed")
     }

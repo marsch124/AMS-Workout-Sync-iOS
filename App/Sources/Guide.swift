@@ -87,6 +87,16 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.60 (151)", date: "26 December 2026", headline: "A calmer Today: your seven changes", items: [
+            "Today \u{B7} Not well: Moved (your ask). Before: at the top, beside the title. Now: the last button on the page; after Save the page goes up to the sick card.",
+            "Today \u{B7} Morning numbers: Changed (your ask). Before: four figures in the middle of their columns, with small names under them. Now: three, HRV, Pulse and Battery, each name as a heading above its figure, aligned left. Sleep is gone from the card; a tap on the card still shows it.",
+            "Today \u{B7} Workout card: Changed (your ask). Before: the time and the zone stood at the foot of the card. Now: on the top line, at the right of TODAY and the sport.",
+            "Today \u{B7} Mark done: Gone (your ask). Tap the workout; Mark done is the first button on its page.",
+            "Today \u{B7} Weather: New look (your ask). Before: one grey line of words. Now: a card with four columns, Air, Wind, Rain and Sunset, each with its own coloured icon. When rain is likely, its hours stand there instead of Dry, for example 14\u{2013}16 h; when it feels 3 degrees colder or warmer than it is, Feels stands there instead of Air.",
+            "Today \u{B7} Changed your plan, Undo: Moved (your ask). Before: a line on Today. Now: on the page of the session that was changed, until the end of the day, also after you marked it done. The same for a session you moved, swapped or marked missed. Only when no changed session is left to open does the line stay on Today, so that you can always undo.",
+            "Photos on a card: Fixed. Before: the small photos covered the end of the line above them. Now: they have their own row at the foot of the card, on Today and under Sessions.",
+            "How this works \u{B7} Signs in this app: the words follow the changes, and the four weather icons are listed. The pictures come later.",
+        ]),
         Release(version: "2.59 (150)", date: "26 December 2026", headline: "The glossary lives in this app now", items: [
             "Settings \u{B7} Glossary: New (your pick). Before: the words of the sport were in their own web app, Tri Glossary. Now: all its 450 terms are here, under Settings, right below How this works. Each term has its plain explanation, what an abbreviation stands for, and for 9 terms a sentence that shows how the word is used.",
             "Glossary \u{B7} Search: type a word and the list narrows as you type and starts at its top. A term whose name fits comes first, then terms that mention the word in their explanation. Capitals do not matter.",

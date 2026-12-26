@@ -255,7 +255,8 @@ struct PlanTab: View {
                                 ZStack(alignment: .bottomTrailing) {
                                     NavigationLink(value: w.key) {
                                         SessionCard(workout: w, mapping: view.mapping,
-                                                    cornerRoom: corner(pen: done, shots: shots.count, change: changes))
+                                                    cornerRoom: corner(pen: done, shots: shots.count, change: changes),
+                                                    cornerHeight: shots.isEmpty ? 0 : MicroThumb.side)
                                     }
                                     .accessibilityIdentifier("sessions-session-\(w.dayKey)-\(w.discipline.id)")
                                     .buttonStyle(.plain)
@@ -276,7 +277,8 @@ struct PlanTab: View {
                                 let xShots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
                                 ZStack(alignment: .bottomTrailing) {
                                     Button { openExtra = x } label: {
-                                        ExtraCard(extra: x, cornerRoom: corner(pen: store.canLog, shots: xShots.count))
+                                        ExtraCard(extra: x, cornerRoom: corner(pen: store.canLog, shots: xShots.count),
+                                                  cornerHeight: xShots.isEmpty ? 0 : MicroThumb.side)
                                     }
                                     .accessibilityIdentifier("sessions-extra-\(x.dayKey)-\(x.activity)")
                                     .buttonStyle(.plain)

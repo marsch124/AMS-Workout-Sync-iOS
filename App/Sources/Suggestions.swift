@@ -152,6 +152,22 @@ final class SuggestionKeeper: ObservableObject {
     /* A card taken today: its line with Undo (TodayActionLine) shows until the day ends. */
     var changed: SuggestionEntry? { cardsOn ? keep.changedEntry(on: today) : nil }
 
+    /* 2.60: the sessions a card taken today changed, only those with a page to open (there, and no rest day). */
+    func sessions(ofCard id: String) -> Set<String> {
+        guard let entry = keep.entries.last(where: { $0.id == id }), let store, let book = store.book else { return [] }
+        let ids = Set(entry.changeIDs)
+        return Set(book.changes.filter { ids.contains($0.id) }.map(\.key).filter { k in
+            store.workout(k).map { $0.discipline.id != "rest" } ?? false
+        })
+    }
+
+    /* Why an Undo tapped on a session's page did nothing: said there, so it is taken away from Today. */
+    func takeUndoNotice() -> String? {
+        guard let n = todaysNotice, n.id == "suggestion-gone" || n.id == "suggestion-undo-refused" else { return nil }
+        notice = nil
+        return n.text
+    }
+
     /* The calm line where a card was put away or could not be undone, today only. */
     var todaysNotice: Notice? { notice.flatMap { $0.day == today ? $0 : nil } }
 
@@ -1003,6 +1019,14 @@ final class SuggestionKeeper: ObservableObject {
                 headline: "Long sessions at 80 %: Sat run 100 \u{2192} 80 min, Sun bike 150 \u{2192} 120 min", why: WeekJump.why(v),
                 choices: [[], [], []], tried: [], sessions: [], closesOn: today),
                 otherHeadlines: ["Sat run: 100 \u{2192} 80 min", "Sun bike: 150 \u{2192} 120 min"])
+        }
+        // AMSWS_SUGGEST=real: a card that really changes a session, today's run 10 minutes shorter (2.60: its Undo is on that page).
+        if mode == "real", let input = input(.morning), let run = input.sessions.first(where: { $0.day == today && $0.sport == .run }) {
+            let moves: [Move] = [.shorten(session: run.id, minutes: run.plannedMin - 10)]
+            entry = SuggestionEntry(record: SuggestionRecord(day: today, trigger: .t1, step: 1, key: "sample-real",
+                headline: "Wed run: \(run.plannedMin) \u{2192} \(run.plannedMin - 10) min", why: RuleBookWords.whyPoorMornings,
+                choices: [moves], tried: [], sessions: [run.id], closesOn: today),
+                before: [SuggestionApply.touched(moves, input: input)?.map(RBBefore.init) ?? []])
         }
         let card = entry ?? Self.sample(today)
         keep.add(card, today: today)

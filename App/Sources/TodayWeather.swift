@@ -3,12 +3,11 @@ import CoreLocation
 import WorkoutCore
 
 /*
- * Weather and daylight for today's outdoor session: one calm grey line under
- * its card ("11° · feels 7° · breezy 5 m/s · rain likely 14–16  ·  Light until
- * 16:12"). The forecast comes from Open-Meteo (free, no key — the service AMS
+ * Weather and daylight for today's outdoor session: a card of four columns
+ * under its card (Air, Wind, Rain, Sunset; 2.60). The forecast comes from Open-Meteo (free, no key — the service AMS
  * Packing uses too). Only the coordinates, rounded to one decimal, leave the
  * phone. Location is asked "when in use", reduced accuracy; with no
- * permission, no network or no outdoor session the line is simply absent.
+ * permission, no network or no outdoor session the card is simply absent.
  */
 
 enum WeatherSwitch {
@@ -176,48 +175,58 @@ final class TodayWeatherModel: NSObject, ObservableObject, CLLocationManagerDele
     }
 }
 
-/* The line under today's session card; nothing at all when there is nothing to say. */
-struct TodayWeatherLine: View {
+/*
+ * 2.60 (his list, 26 Dec 2026: "now it looks like AI slop"): the weather of today's outdoor session as a
+ * card built like the morning numbers — Air, Wind, Rain and Sunset in equal columns, aligned left, each
+ * with its own coloured icon. Before: one grey line of words. Nothing at all when there is nothing to say.
+ * The air's thermometer has a sun; the plain thermometer belongs to Not well.
+ */
+struct TodayWeatherCard: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var model = TodayWeatherModel.shared
-    @AppStorage(WeatherSwitch.key) private var on = true
+    @Environment(\.dynamicTypeSize) private var typeSize
     let workout: Workout
     let mapping: Mapping
-    /* 2.51: the first line of Today's morning strip — no gap above, no room when empty. */
-    var inStrip = false
+
+    private struct Item: Identifiable {
+        let id: String
+        let icon: String
+        let colour: Color
+        let figure: String
+        let name: String
+        let spoken: String
+    }
 
     var body: some View {
-        let outdoor = on && OutdoorSession.isOutdoor(disciplineId: workout.discipline.id,
-                                                     text: workout.title + " " + workout.planned.description)
-        let parts = outdoor ? lineParts() : (nil, nil)
-        Group {
-            if parts.0 != nil || parts.1 != nil {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { texts(parts, dot: true) }.fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: 1) { texts(parts, dot: false) }
+        let items = self.items()
+        if !items.isEmpty {
+            // Four beside each other; at the largest text sizes two by two.
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .topLeading), count: typeSize.isAccessibilitySize ? 2 : 4)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+                ForEach(items) { i in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Image(systemName: i.icon).font(.title3.weight(.medium)).foregroundStyle(i.colour)
+                            .frame(height: 26, alignment: .leading)
+                        Text(i.figure).font(.title3.weight(.bold)).foregroundStyle(Theme.text)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(i.name).font(.subheadline).foregroundStyle(Theme.secondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(i.spoken)
+                    .accessibilityIdentifier(i.id)
                 }
-                .font(.footnote).foregroundStyle(Theme.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 2).padding(.top, inStrip ? 0 : -6)
-                .accessibilityElement(children: .contain)
-            } else {
-                // Nothing to show: no room taken either (the page spaces its rows 14 apart).
-                Color.clear.frame(height: 0).padding(.top, inStrip ? 0 : -14).accessibilityHidden(true)
             }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("today-weather-card")
         }
-        .task(id: outdoor) { if outdoor { await model.refresh(day: store.today) } }
     }
 
-    @ViewBuilder
-    private func texts(_ parts: (String?, String?), dot: Bool) -> some View {
-        if let w = parts.0 { Text(w).accessibilityIdentifier("today-weather") }
-        if dot, parts.0 != nil, parts.1 != nil { Text("\u{00B7}").accessibilityHidden(true) }
-        if let d = parts.1 { Text(d).accessibilityIdentifier("today-daylight") }
-    }
-
-    /* (weather words, daylight words) — each nil when unknown. */
-    private func lineParts() -> (String?, String?) {
-        guard let s = model.snapshot, s.day == store.today else { return (nil, nil) }
+    private func items() -> [Item] {
+        guard let s = model.snapshot, s.day == store.today else { return [] }
         let sun = Daylight.times(day: s.day, latitude: s.place.latitude, longitude: s.place.longitude)
         let clock = DateFormatter(); clock.dateFormat = "HH:mm"
         var cal = Calendar.current; cal.timeZone = TimeZone.current
@@ -232,20 +241,37 @@ struct TodayWeatherLine: View {
             let length = Int(((Plan.plannedSeconds(workout, mapping) ?? 3600) / 3600).rounded(.up))
             from = start.hour; to = start.hour + max(1, length)
         }
-        let weather = WeatherLine.text(s.hours, from: from, to: to)
-
-        var daylight: String?
+        var out: [Item] = []
+        if let f = WeatherLine.facts(s.hours, from: from, to: to) {
+            out.append(Item(id: "today-weather", icon: "thermometer.sun", colour: Self.air, figure: "\(f.temp)\u{00B0}",
+                            name: f.feels.map { "Feels \($0)\u{00B0}" } ?? "Air",
+                            spoken: "\(f.temp) degrees" + (f.feels.map { ", feels like \($0)" } ?? "")))
+            out.append(Item(id: "today-wind", icon: "wind", colour: Self.wind, figure: "\(f.wind)\u{00A0}m/s", name: "Wind",
+                            spoken: "Wind \(f.wind) metres per second, \(WeatherLine.windWord(f.windExact))"))
+            out.append(Item(id: "today-rain", icon: "drop", colour: Self.rain, figure: f.rain.map { $0.contains("\u{2013}") ? $0 + "\u{00A0}h" : $0 + ":00" } ?? "Dry", name: "Rain",
+                            spoken: f.rain.map { "Rain likely, hour " + $0.replacingOccurrences(of: "\u{2013}", with: " to ") } ?? "Dry"))
+        }
         if let sun {
             #if DEBUG
             let now = WeatherSwitch.fake ? Date(timeIntervalSince1970: (sun.sunrise.timeIntervalSince1970 + sun.sunset.timeIntervalSince1970) / 2) : Date()
             #else
             let now = Date()
             #endif
-            if now < sun.sunrise { daylight = "Light from " + clock.string(from: sun.sunrise) }
-            else if now < sun.sunset { daylight = "Light until " + clock.string(from: sun.sunset) }
+            if now < sun.sunrise {
+                let t = clock.string(from: sun.sunrise)
+                out.append(Item(id: "today-daylight", icon: "sunrise", colour: Self.sun, figure: t, name: "Sunrise", spoken: "Light from \(t)"))
+            } else if now < sun.sunset {
+                let t = clock.string(from: sun.sunset)
+                out.append(Item(id: "today-daylight", icon: "sunset", colour: Self.sun, figure: t, name: "Sunset", spoken: "Light until \(t)"))
+            }
         }
-        return (weather, daylight)
+        return out
     }
+
+    private static let air = Color.dynamic(light: 0xB8520A, dark: 0xFF9D57)
+    private static let wind = Color.dynamic(light: 0x6A3FD0, dark: 0xB79BFF)
+    private static let rain = Color.dynamic(light: 0x1763C4, dark: 0x74B2FF)
+    private static let sun = Color.dynamic(light: 0x93650A, dark: 0xF2C14E)
 }
 
 /* Settings: the one switch. The permission question comes only when Today first has an outdoor session and this is on. */

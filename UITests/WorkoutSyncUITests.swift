@@ -273,14 +273,14 @@ final class WorkoutSyncUITests: XCTestCase {
         }
         // The pretended Health: slept 7h 24m, resting 48 against a normal of 50,
         // HRV 64 against 58. One row, so one element, read by its label.
-        XCTAssertTrue(line(containing: "7h 24m").waitForExistence(timeout: 20), "the sleep is not shown")
-        XCTAssertTrue(line(containing: "48").exists, "the resting heart rate is not shown")
+        XCTAssertTrue(line(containing: "48").waitForExistence(timeout: 20), "the resting heart rate is not shown")
         XCTAssertTrue(line(containing: "64").exists, "the HRV is not shown")
         // Against his own fortnight, not against anybody else's.
         XCTAssertTrue(line(containing: "your normal").exists, "the numbers have nothing to be measured against")
         // The trend is said, not only shown: 48 against 50 is two below.
         XCTAssertTrue(line(containing: "Resting pulse 48, 2 below your normal").exists, "the resting trend is missing")
-        XCTAssertLessThan(line(containing: "7h 24m").frame.height, 90, "2.56: the morning numbers are one compact card of columns")
+        XCTAssertFalse(line(containing: "7h 24m").exists, "2.60: Sleep is back on the card")
+        XCTAssertLessThan(line(containing: "48").frame.height, 90, "2.56: the morning numbers are one compact card of columns")
     }
 
     /* 16. 2.53 (his pick): the list offers four filters in a row — Upcoming, Done, Missed, All — each with its

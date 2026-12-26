@@ -95,6 +95,32 @@ public enum TodayActions {
         shown(list, today: today).first { $0.subject == key || $0.otherKey == key }
     }
 
+    /*
+     * 2.60: every line of a session's page — what he did to it (never Done: its tick says so), and beside it,
+     * never hidden by it, each card taken today that changed this session: its Undo has no other place.
+     * `cards`: for a taken card (its id), the sessions its change touched.
+     */
+    public static func lines(forSession key: String, in list: [TodayAction], today: String, cards: [String: Set<String>]) -> [TodayAction] {
+        let own = line(forSession: key, in: list, today: today).flatMap { $0.kind == .done ? nil : $0 }
+        let taken = shown(list, today: today).filter { $0.kind == .took && cards[$0.subject]?.contains(key) == true }
+        return (own.map { [$0] } ?? []) + taken
+    }
+
+    /*
+     * 2.60 (his list: "I don't want it here"): what Today itself still shows — only what no session's page can
+     * say: a change that can be undone but left no session to open, and a session that is a rest day again.
+     * `cards` holds only sessions that can be opened.
+     */
+    public static func leftOnToday(_ list: [TodayAction], today: String, cards: [String: Set<String>], canUndo: (TodayAction) -> Bool) -> [TodayAction] {
+        shown(list, today: today).filter { a in
+            switch a.kind {
+            case .took: return (cards[a.subject] ?? []).isEmpty && canUndo(a)
+            case .notDone: return a.detail == restAgainDetail
+            default: return false
+            }
+        }
+    }
+
     // MARK: the words
 
     /* What the app did, in plain words. */
@@ -168,9 +194,9 @@ public enum TodayActions {
     public static func instead(_ a: TodayAction, canUndo: Bool) -> String? {
         guard !canUndo else { return nil }
         switch a.kind {
-        case .missed: return "to change it, open the session and tap \u{201C}Log it after all\u{201D}"
+        case .missed: return "to change it, tap \u{201C}Log it after all\u{201D}"
         // Fix round 2: a session the watch had brought back is a rest day again, so there is no session to open.
-        case .notDone: return a.detail == restAgainDetail ? restAgainWords : "to mark it done again, open the session"
+        case .notDone: return a.detail == restAgainDetail ? restAgainWords : "to mark it done again, tap Mark done or Log details"
         case .kept:
             return a.detail == nextWeekDetail ? "the card is closed" : "the card is closed; it is listed in Settings \u{203A} Suggestions"
         case .done: return "to take it back, open the session and tap \u{201C}Not done after all\u{201D}"

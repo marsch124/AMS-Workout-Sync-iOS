@@ -44,16 +44,44 @@ final class SuggestionUITests: XCTestCase {
         XCTAssertTrue(log.waitForExistence(timeout: 5), "the kept card is not in the log")
     }
 
-    /* Take it: one line under the card's place says "Changed your plan: … · Undo"; Undo takes it back. */
-    func testTakeItShowsChangedUndo() {
-        let app = launch()
-        XCTAssertTrue(app.buttons["suggestion-take"].waitForExistence(timeout: 15), "no card on Today")
-        app.buttons["suggestion-take"].tap()
-        // 2.49: the taken card is one line of today's actions, "Changed your plan: … · Undo".
-        XCTAssertTrue(app.staticTexts["today-action-0"].waitForExistence(timeout: 5), "no Changed line")
+    /* 2.60: Take it leaves no line on Today; "Changed your plan: … · Undo" stands on the changed session's page. */
+    private func takeAndOpen() -> XCUIApplication {
+        let app = launch(suggest: "real")
+        let take = app.buttons["suggestion-take"]
+        XCTAssertTrue(take.waitForExistence(timeout: 15), "no card on Today")
+        for _ in 0..<4 where !take.isHittable { app.swipeUp() }
+        take.tap()
+        XCTAssertTrue(take.waitForNonExistence(timeout: 5), "the card stayed")
+        XCTAssertFalse(app.staticTexts["today-action-0"].exists, "the Changed line is back on Today")
+        let session = app.buttons["today-session-2026-09-16-run"]
+        for _ in 0..<4 where !session.isHittable { app.swipeDown() }
+        session.tap()
+        reveal(app.buttons["today-action-undo-0"], app)
+        XCTAssertTrue(app.staticTexts["today-action-0"].label.hasPrefix("Changed your plan"), "no Changed line on the session's page")
+        return app
+    }
+
+    private func reveal(_ e: XCUIElement, _ app: XCUIApplication) {
+        _ = e.waitForExistence(timeout: 5)
+        for _ in 0..<4 where !(e.exists && e.isHittable) { app.swipeUp() }
+    }
+
+    func testTheChangedSessionsPageHasTheUndo() {
+        let app = takeAndOpen()
+        app.buttons["today-action-undo-0"].tap()
+        XCTAssertTrue(app.staticTexts["today-action-0"].waitForNonExistence(timeout: 5), "Undo left the Changed line")
+        XCTAssertFalse(app.staticTexts["session-undo-said"].exists, "Undo did nothing")
+    }
+
+    /* Marked done, the changed session still offers its Undo; it works or says why not. */
+    func testMarkDoneDoesNotHideTheUndo() {
+        let app = takeAndOpen()
+        app.buttons["session-done-as-planned"].tap()
+        XCTAssertTrue(app.buttons["session-done-as-planned"].waitForNonExistence(timeout: 5))
         let undo = app.buttons["today-action-undo-0"]
-        XCTAssertTrue(undo.exists)
+        reveal(undo, app)
+        XCTAssertTrue(undo.exists, "Mark done hid the card's Undo")
         undo.tap()
-        XCTAssertFalse(app.staticTexts["today-action-0"].waitForExistence(timeout: 2), "Undo left the Changed line")
+        XCTAssertTrue(app.staticTexts["session-undo-said"].waitForExistence(timeout: 3) || !app.staticTexts["today-action-0"].exists, "Undo did nothing and said nothing")
     }
 }
