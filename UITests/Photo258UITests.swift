@@ -12,6 +12,7 @@ final class Photo258UITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
         app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_FAKE_WEATHER"] = "1"   // no question about the location in the middle of a drag
         app.launchEnvironment.merge(env) { $1 }
         app.launch()
         return app
