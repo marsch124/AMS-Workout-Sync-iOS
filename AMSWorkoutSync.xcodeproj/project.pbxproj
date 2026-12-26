@@ -13,6 +13,7 @@
 		03B2295206446CAAF8612BEA /* guide-reminders-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3708D66082BCB6EEAAD2F8BC /* guide-reminders-day.jpg */; };
 		0472DFF26CE85F3ADE7D8932 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A14825F875D7AF6B7EE715C /* Store.swift */; };
 		048CF4ED9569AC41C018B85C /* guide-claude-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2FE2F92AF9CB77759C5AB6D2 /* guide-claude-day.jpg */; };
+		04BCC7E352014B1F3FA26A8D /* Glossary259UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25118BABA7A21367B446CBAD /* Glossary259UITests.swift */; };
 		068842FBE891613A61743D7E /* MorningNumbersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33984951D7E218F08026A8F1 /* MorningNumbersView.swift */; };
 		0728E2D176D07D3C4A98A7AB /* PlanMakerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846054E3CD0AC937ADBEC198 /* PlanMakerView.swift */; };
 		07D58434B0A761F960746582 /* Today250.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BD8121B19D6DB8746ADFD84 /* Today250.swift */; };
@@ -241,6 +242,7 @@
 		B42AEFD786FF0E9255581705 /* plan-done.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 3DD2BBE3B6BF41FAE08429C0 /* plan-done.xlsx */; };
 		B5F2A9FC90530DC225B29C33 /* Score30UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A458B9DC21B3DD4CEC99B536 /* Score30UITests.swift */; };
 		B6AE4161EA0CEB36A6AAC361 /* GearDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = D766DC36D78F83A100E07EC4 /* GearDetail.swift */; };
+		B6B3E5D6E3ECDF648FF949B0 /* GlossaryPage259.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A3DC4C6770E4FAC0D661CC /* GlossaryPage259.swift */; };
 		B8485295ACF910910DB428DF /* guide-bigweek-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E2880BE50F983351E29614BB /* guide-bigweek-day.jpg */; };
 		B8ECADD750A7508B54D0DC88 /* GarminActivityReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B823F9DBC61A22A88D87462 /* GarminActivityReader.swift */; };
 		BC1AAEA424B4821A544FFC91 /* WeekRecap253.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E0AE57750A3264FB15D8AD /* WeekRecap253.swift */; };
@@ -377,6 +379,7 @@
 		21529039FF675C30724FFEDD /* PlanSafePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanSafePage.swift; sourceTree = "<group>"; };
 		21ED90BBE75FBEA1FD5F8DF7 /* ZonesFromSessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZonesFromSessions.swift; sourceTree = "<group>"; };
 		24D49FECF08A2FA2592F5E66 /* guide-month-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-month-night.jpg"; sourceTree = "<group>"; };
+		25118BABA7A21367B446CBAD /* Glossary259UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glossary259UITests.swift; sourceTree = "<group>"; };
 		2532CA17391D16690AEEC717 /* guide-progress-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-progress-night.jpg"; sourceTree = "<group>"; };
 		2581257A8D8AE79F9B5FCD08 /* LogExtrasDebug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogExtrasDebug.swift; sourceTree = "<group>"; };
 		25D11D67C4D17E33FF48EC18 /* BodyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyUITests.swift; sourceTree = "<group>"; };
@@ -576,6 +579,7 @@
 		B41751A442A77D3274F466F4 /* BodyHealthCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyHealthCards.swift; sourceTree = "<group>"; };
 		B529EE232AF8825876FC5F82 /* ClaudeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeClient.swift; sourceTree = "<group>"; };
 		B679E6C0FC66A92C771B3285 /* RepeatSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepeatSession.swift; sourceTree = "<group>"; };
+		B6A3DC4C6770E4FAC0D661CC /* GlossaryPage259.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlossaryPage259.swift; sourceTree = "<group>"; };
 		B6F3020417AA0AFF4B33DE5D /* guide-race-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-race-night.jpg"; sourceTree = "<group>"; };
 		B71A992D42543C308CF9B634 /* ProgressLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressLook.swift; sourceTree = "<group>"; };
 		B81FB8F49AACE5DF3A717FFE /* guide-gear-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-gear-day.jpg"; sourceTree = "<group>"; };
@@ -711,6 +715,7 @@
 				5E029A020B794AB3CDB66BA9 /* GarminTick217UITests.swift */,
 				3D7F4424E6C28ACF1B6CD0DC /* GearLimit230UITests.swift */,
 				A515C13257099C00DE1EF602 /* Glance225UITests.swift */,
+				25118BABA7A21367B446CBAD /* Glossary259UITests.swift */,
 				46A7412BD80B074631F0636C /* Guide222UITests.swift */,
 				955A0DB6F5D3FAD781EEA22F /* Guide250UITests.swift */,
 				9015B22D2F7FB208AE29CED1 /* ICloudNight227UITests.swift */,
@@ -944,6 +949,7 @@
 				D5374ED509DFA72A92B14E34 /* GearLimitCard.swift */,
 				C072FF4A1F6A436264BA5F42 /* GearView.swift */,
 				8768396204258E5475E66EF3 /* GlancePage.swift */,
+				B6A3DC4C6770E4FAC0D661CC /* GlossaryPage259.swift */,
 				874D363C030B897E786F6F58 /* Guide.swift */,
 				43EBE6E3BC28C233AF5FAD67 /* GuideContent.swift */,
 				D2D184AC5B5C261D9D9F2CE1 /* GuideKit.swift */,
@@ -1318,6 +1324,7 @@
 				0C88FD9016B514E03610A394 /* GearLimitCard.swift in Sources */,
 				FA70C6429518AC7BAE1E4FC6 /* GearView.swift in Sources */,
 				093E4B9C14CE62FF637391D1 /* GlancePage.swift in Sources */,
+				B6B3E5D6E3ECDF648FF949B0 /* GlossaryPage259.swift in Sources */,
 				A8D54A1892111BFD679F82AF /* Guide.swift in Sources */,
 				1B8394E50C3E04AFC523FC55 /* GuideContent.swift in Sources */,
 				2AFA78DD39285843964B9ABC /* GuideKit.swift in Sources */,
@@ -1458,6 +1465,7 @@
 				262052E7C125765E04FCCC17 /* GarminTick217UITests.swift in Sources */,
 				8BCF9314C3090647961302B5 /* GearLimit230UITests.swift in Sources */,
 				D73A53CBB143C4C950BD2D5C /* Glance225UITests.swift in Sources */,
+				04BCC7E352014B1F3FA26A8D /* Glossary259UITests.swift in Sources */,
 				450CAA1BB09CAA3C018352A9 /* Guide222UITests.swift in Sources */,
 				42A8505A1244DB0F5869E5D7 /* Guide250UITests.swift in Sources */,
 				5595DB09C84B98D017502CEE /* ICloudNight227UITests.swift in Sources */,
@@ -1550,7 +1558,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 149;
+				CURRENT_PROJECT_VERSION = 150;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1564,7 +1572,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.58.1;
+				MARKETING_VERSION = 2.59;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1610,7 +1618,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 149;
+				CURRENT_PROJECT_VERSION = 150;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1630,7 +1638,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.58.1;
+				MARKETING_VERSION = 2.59;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

@@ -87,6 +87,16 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.59 (150)", date: "26 December 2026", headline: "The glossary lives in this app now", items: [
+            "Settings \u{B7} Glossary: New (your pick). Before: the words of the sport were in their own web app, Tri Glossary. Now: all its 450 terms are here, under Settings, right below How this works. Each term has its plain explanation, what an abbreviation stands for, and for 9 terms a sentence that shows how the word is used.",
+            "Glossary \u{B7} Search: type a word and the list narrows as you type and starts at its top. A term whose name fits comes first, then terms that mention the word in their explanation. Capitals do not matter.",
+            "Glossary \u{B7} Categories: thirteen chips above the list, each in its own colour with its number of terms: General 10, Racing 57, Swim 48, Bike 57, Run 41, Training 26, Physiology 16, Gear 39, Nutrition 8, Strength 41, Workout 29, Ultra 40, Longevity 38. Tap one to see only its terms; tap it again, or All, for every term.",
+            "Glossary \u{B7} Copy: hold a term (on the Mac: right-click) and choose Copy to take its name and explanation along.",
+            "Glossary \u{B7} Works without internet, on iPhone, iPad and Mac.",
+            "Not brought across from the web app: favourites, the quiz, terms you added or changed yourself, the web links on 17 terms, related terms and the longer reference pages. The web app is untouched and still works.",
+            "How this works \u{B7} Settings: the line about The course now says it sits under Glossary.",
+            "Signs in this app: one new line for the glossary\u{2019}s category colours.",
+        ]),
         Release(version: "2.58.1 (149)", date: "26 December 2026", headline: "Dropping a photo: tries harder, and says what went wrong", items: [
             "Photos \u{B7} Drop from the Photos app: Changed. Before: the app asked Photos for one kind of picture, and gave up when that did not come. Now: it asks for every kind Photos offers, at the moment you let go, and takes the first that comes.",
             "Photos \u{B7} When a photo does not come: Changed. Before: a line that it was left out. Now: the line says what to do: open the photo in Photos, then drag it again.",

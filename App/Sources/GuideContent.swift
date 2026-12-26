@@ -353,7 +353,8 @@ enum GuideContent {
             .n(6, "Your plan: Mobility and strength, Drill cards, Favourite sessions, Changes to the plan, Suggestions and Make a new plan."),
             .plain("A tap on Your plan is safe opens Where your plan is kept, with iCloud, Safety copies and the spreadsheet copy."),
             .plain("Further down: Your zones and Sleep need, Extra workouts, Race and kit, Photos, Weather, your two neighbour apps, Colours and shapes, and This app."),
-            .plain("The course, right under How this works, opens the step-by-step practice page in your browser."),
+            .plain("Glossary, right under How this works: 450 triathlon terms in plain words. Type to search, or tap a category. Hold a term to copy it."),
+            .plain("The course, under Glossary, opens the step-by-step practice page in your browser."),
         ]),
         GuideSection(id: "connections", title: "Connections", picture: "connections", lines: [
             .plain("Settings › Connections is the one place for everything the app reads from outside: Garmin, gym sessions, Claude, iCloud, Apple Health, Weather, notes from your neighbour apps, Dropbox, Calendar and Reminders."),
@@ -676,6 +677,7 @@ enum GuideContent {
             .plain("Numbers 1, 2, 3 on a drill card or a swim video check: the order of the steps."),
             .plain("Tiles in many colours on Drill cards: told apart by colour; no sport is meant."),
             .plain("Tick beside a choice on the Sleep need page: the need you chose."),
+            .plain("Glossary: each of the thirteen categories has its own colour, on its chip and on its terms; the colours only tell categories apart. A filled chip: the category shown."),
         ], moreWord: "Signs on the other pages"),
     ]
 }

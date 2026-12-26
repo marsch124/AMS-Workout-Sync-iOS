@@ -290,6 +290,9 @@ struct RootView: View {
             if ProcessInfo.processInfo.environment["AMSWS_CLAUDE_PAGE"] != nil {
                 NavigationStack { ClaudeSettingsView() }.environmentObject(store)
             }
+            if ProcessInfo.processInfo.environment["AMSWS_GLOSSARY"] != nil {
+                NavigationStack { GlossaryPage() }.environmentObject(store)
+            }
             if ClaudeDebug.ask != nil {
                 NavigationStack { ClaudeAskView(inSheet: true) }.environmentObject(store)
             }

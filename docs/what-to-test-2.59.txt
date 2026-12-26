@@ -1,0 +1,11 @@
+2.59: the glossary lives in this app now.
+
+Before: the triathlon terms were in their own web app, Tri Glossary.
+Now: all 450 terms are in this app.
+
+1. Tap the gear, scroll to the foot, tap Glossary.
+2. Type a word, for example brick. The list narrows as you type.
+3. Tap a coloured category, for example Swim 48, to see only its terms. Tap it again for all.
+4. Hold a term and choose Copy.
+
+Not brought across: favourites, the quiz, web links and terms you added or changed yourself in the web app. The web app is untouched.

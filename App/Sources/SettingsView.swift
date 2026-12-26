@@ -191,12 +191,18 @@ struct SettingsView: View {
                     .padding(14)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
 
-                    SectionHeading(text: "This app")
+                    SectionHeading(text: "This app").id("thisapp")
                     NavigationLink { GuideView() } label: {
                         SettingsRow(title: "How this works", sub: "", chevron: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-how-it-works")
+                    // 2.59: Tri Glossary's terms, inside the app.
+                    NavigationLink { GlossaryPage() } label: {
+                        SettingsRow(title: "Glossary", sub: "\(Glossary.terms.count) triathlon terms in plain words", chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-glossary")
                     // 2.28: the course, outside the app — no chevron (a chevron opens a page in the app); the line says so.
                     Button { UIApplication.shared.open(CourseLink.url) } label: {
                         SettingsRow(title: CourseLink.title, sub: CourseLink.sub)
