@@ -5452,6 +5452,12 @@ His words after the guided try of 2.55: "You shall never ask what's wrong with m
 - **Order of sports** (his ask), everywhere they are listed: swim, bike, run, mobility, strength, then the rest (`Disciplines.five`, `Extras.defaultActivities`, `DoneTable.Sport`, `Routes31.sports`, `LookBack253.builtOrder`, `PlanOverview.bySport` — by order, no longer by planned time). `Disciplines.all`, the order words in a plan are matched in, and `WeekShape.sports`, the stored week, keep their old order on purpose.
 - **Bike, never ride** (his ask): all the app's own texts. Names stored in the plan ("Long ride: steady") stay as stored and are shown through `BikeWord.shown` (`String.bikeWords`): ride → bike, rides → bike sessions, riding → biking. The rules read "long ride" and "long bike" alike. The edit form shows bike and saves an untouched name as it was. New plans and the Thursday sessions are still stored with the old words, so older versions on other devices know them.
 
+## New in 2.58.1 (149) — a dropped photo that does not come across (26 Dec 2026)
+- His finding on 2.58, iPhone: green frame, let go, nothing added. Not repeated on simulators (iOS 26.5 and 27.0; plain, HEIC and Live Photo all arrive). Suspected: the original is only in iCloud.
+- `PhotoDrop.start`: every offered image type is asked for as a file inside the drop; the first that opens as a picture wins. When all files fail: as bytes, then a file address. Nothing after 120 s = it did not come.
+- A photo that did not come: "1 photo did not come. Open it in Photos, then drag it again" (on a card 12 s; in the Photos area also "Or use Add photo."). Anything else that fails keeps "could not be read or saved and was left out".
+- The last 20 dropped photos are noted on the device and in `Sync/photo-drops-<device>.txt` of his iCloud folder, from the moment of letting go: time, model, iOS, build, types, seconds, sizes, error domain and number. No picture, name, path or workout. Older versions ignore the file.
+
 ## New in 2.58 (148) — training photos on all his devices (26 Dec 2026)
 
 ### Photos in iCloud (`PhotoCloud258.swift`, `PhotoDoc258.swift`, `Photos.swift`)

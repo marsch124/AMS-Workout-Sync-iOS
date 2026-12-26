@@ -87,6 +87,11 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.58.1 (149)", date: "26 December 2026", headline: "Dropping a photo: tries harder, and says what went wrong", items: [
+            "Photos \u{B7} Drop from the Photos app: Changed. Before: the app asked Photos for one kind of picture, and gave up when that did not come. Now: it asks for every kind Photos offers, at the moment you let go, and takes the first that comes.",
+            "Photos \u{B7} When a photo does not come: Changed. Before: a line that it was left out. Now: the line says what to do: open the photo in Photos, then drag it again.",
+            "Photos \u{B7} A small note of the last 20 dropped photos is kept in your own iCloud, so a fault can be found: time, device, iOS, kinds of picture, sizes, seconds and fault numbers. No photo, no name, no workout.",
+        ]),
         Release(version: "2.58 (148)", date: "26 December 2026", headline: "Your training photos on all your devices", items: [
             "Photos \u{B7} On all your devices: New (your pick). Before: a photo stayed on the device you added it on. Now: your training photos are the same on your iPhone, iPad and Mac, through your own iCloud. Photos you already have come along by themselves. Every device needs this version.",
             "Photos \u{B7} Order, crop, turn and Remove are the same everywhere too. A photo you remove goes from all your devices, and the question before it says so.",

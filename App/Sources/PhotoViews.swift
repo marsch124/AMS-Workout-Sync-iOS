@@ -177,21 +177,25 @@ struct PhotoStrip: View {
     }
 
     /* One after the other, so they are kept in the order he chose or dropped them. */
-    private func keep(_ count: Int, tooMany: Int = 0, taken: Date? = nil, _ load: @escaping (Int) async -> Data?) {
+    private func keep(_ count: Int, tooMany: Int = 0, taken: Date? = nil, photos fromDrop: [Bool] = [], _ load: @escaping (Int) async -> Data?) {
         problem = nil
         adding = true
         let round = photos.draftRound
         Task { @MainActor in
-            var leftOut = 0
+            var leftOut = 0, notCome = 0
             for n in 0..<count {
-                if let data = await load(n), await photos.addInBackground(data, to: owner, round: round, taken: taken) != nil {
+                let data = await load(n)
+                if let data, await photos.addInBackground(data, to: owner, round: round, taken: taken) != nil {
                     onAdded?()
+                } else if data == nil, fromDrop.indices.contains(n), fromDrop[n] {
+                    notCome += 1
                 } else {
                     leftOut += 1
                 }
             }
             var lines: [String] = []
             if leftOut > 0 { lines.append(Self.leftOutLine(leftOut)) }
+            if notCome > 0 { lines.append(Self.notCome(notCome) + ". Or use Add photo.") }
             if tooMany > 0 { lines.append("Only \(Self.mostAtOnce) at a time: \(tooMany) not added. Drop those again.") }
             problem = lines.isEmpty ? nil : lines.joined(separator: " ")
             adding = false
@@ -200,18 +204,27 @@ struct PhotoStrip: View {
 
     /* 2.57: photos dropped on the landing spot, from Photos, Files or the Finder. */
     private func drop(_ providers: [NSItemProvider]) -> Bool {
-        guard !providers.isEmpty else { return false }
+        guard !providers.isEmpty else {
+            PhotoCloud258.shared.noteDrop(UUID(), Date(), ["the drop held nothing"])
+            problem = Self.notCome(1) + ". Or use Add photo."
+            return false
+        }
         guard !adding else {
             problem = "Still adding the last ones. Drop these again in a moment."
             return false
         }
         // The reading starts here, inside the drop: later the other app may no longer hand them over.
         let coming = providers.prefix(Self.mostAtOnce).map(PhotoDrop.start)
-        keep(coming.count, tooMany: providers.count - coming.count) { n in
+        keep(coming.count, tooMany: providers.count - coming.count, photos: providers.map(PhotoDrop.isPhoto)) { n in
             for await data in coming[n] { return data }
             return nil
         }
         return true
+    }
+
+    /* 2.58.1: a photo the other app did not hand over: what to do. */
+    static func notCome(_ n: Int) -> String {
+        n == 1 ? "1 photo did not come. Open it in Photos, then drag it again" : "\(n) photos did not come. Open them in Photos, then drag them again"
     }
 
     /* "1 photo could not be read or saved and was left out." */
@@ -265,34 +278,95 @@ struct PhotoStrip: View {
  * within two minutes, is nil: the strip then says it was left out.
  */
 enum PhotoDrop {
+    /* One dropped thing: the first picture wins, once. What was tried is noted (PhotoCloud258.noteDrop). */
+    private final class Round: @unchecked Sendable {
+        private let lock = NSLock()
+        private var over = false, open: Int, told: [String] = []
+        private let id = UUID(), began = Date()
+        private let out: AsyncStream<Data?>.Continuation
+        init(_ out: AsyncStream<Data?>.Continuation, files: Int) { self.out = out; open = files }
+
+        var isOver: Bool { lock.lock(); defer { lock.unlock() }; return over }
+        func tell(_ words: String) {
+            lock.lock()
+            told.append(String(format: "%.1f s ", Date().timeIntervalSince(began)) + words)
+            let lines = told, id = id, began = began
+            lock.unlock()
+            Task { @MainActor in PhotoCloud258.shared.noteDrop(id, began, lines) }
+        }
+        /* True for the last of the files that failed: only then the slower ways begin. */
+        func fileFailed() -> Bool { lock.lock(); defer { lock.unlock() }; open -= 1; return open <= 0 && !over }
+        func end(_ data: Data?, _ how: String) {
+            lock.lock()
+            let first = !over
+            over = true
+            lock.unlock()
+            guard first else { return }
+            tell("\(how): \(data?.count ?? 0) bytes")
+            out.yield(data); out.finish()
+        }
+    }
+
+    /* Photos and other apps offer a photo as one or more kinds of picture. */
+    static func isPhoto(_ provider: NSItemProvider) -> Bool { !kinds(provider).isEmpty }
+    private static func kinds(_ provider: NSItemProvider) -> [String] {
+        provider.registeredTypeIdentifiers.filter { UTType($0)?.conforms(to: .image) == true }
+    }
+
     static func start(_ provider: NSItemProvider) -> AsyncStream<Data?> {
-        AsyncStream { out in
-            func done(_ data: Data?) { out.yield(data); out.finish() }
+        let kinds = kinds(provider)
+        return AsyncStream { out in
+            let round = Round(out, files: kinds.count)
+            round.tell("offered " + provider.registeredTypeIdentifiers.joined(separator: ", "))
             func address() {
                 // A film is never read: it can be gigabytes, and it is not a photo.
-                guard !provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) else { return done(nil) }
-                guard provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) else { return done(nil) }
+                guard !provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) else { return round.end(nil, "film") }
+                guard provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) else { return round.end(nil, "no way left") }
                 _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                    guard let url, url.isFileURL else { return done(nil) }
+                    guard let url, url.isFileURL else { return round.end(nil, "no file") }
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                    done(try? Data(contentsOf: url, options: .mappedIfSafe))
+                    round.end(try? Data(contentsOf: url, options: .mappedIfSafe), "address")
                 }
             }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 120) { done(nil) }
-            guard let picture = provider.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) == true }) else { return address() }
-            _ = provider.loadFileRepresentation(forTypeIdentifier: picture) { file, _ in
-                let aside = FileManager.default.temporaryDirectory.appendingPathComponent("drop-" + UUID().uuidString)
-                if let file, (try? FileManager.default.copyItem(at: file, to: aside)) != nil,
-                   let data = try? Data(contentsOf: aside, options: .alwaysMapped) {
-                    try? FileManager.default.removeItem(at: aside)   // the mapped bytes stay readable
-                    return done(data)
+            func bytes(_ n: Int) {
+                guard n < kinds.count else { return address() }
+                _ = provider.loadDataRepresentation(forTypeIdentifier: kinds[n]) { data, error in
+                    if let data, isPicture(data) { return round.end(data, "bytes " + kinds[n]) }
+                    round.tell("bytes " + kinds[n] + " failed" + code(error))
+                    bytes(n + 1)
                 }
-                _ = provider.loadDataRepresentation(forTypeIdentifier: picture) { data, _ in
-                    if let data { done(data) } else { address() }
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 120) { round.end(nil, "two minutes over") }
+            guard !kinds.isEmpty else { return address() }
+            // 2.58.1: every kind that is offered is asked for here, inside the drop; later the other app may no longer hand it over.
+            for kind in kinds {
+                _ = provider.loadFileRepresentation(forTypeIdentifier: kind) { file, error in
+                    guard !round.isOver else { return }
+                    let aside = FileManager.default.temporaryDirectory.appendingPathComponent("drop-" + UUID().uuidString)
+                    if let file, (try? FileManager.default.copyItem(at: file, to: aside)) != nil {
+                        let data = try? Data(contentsOf: aside, options: .alwaysMapped)
+                        try? FileManager.default.removeItem(at: aside)   // the mapped bytes stay readable
+                        if let data, isPicture(data) { return round.end(data, "file " + kind) }
+                    }
+                    round.tell("file " + kind + " failed" + code(error))
+                    if round.fileFailed() { bytes(0) }
                 }
             }
         }
+    }
+
+    /* Something that opens as a picture. (A file cut off on the way can still pass.) */
+    private static func isPicture(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else { return false }
+        return CGImageSourceGetStatusAtIndex(source, CGImageSourceGetPrimaryImageIndex(source)) == .statusComplete
+    }
+
+    /* The kind and number of a fault, and of the one behind it: never a name or a path. */
+    private static func code(_ error: Error?) -> String {
+        guard let e = error as NSError? else { return "" }
+        let under = (e.userInfo[NSUnderlyingErrorKey] as? NSError).map { ", \($0.domain) \($0.code)" } ?? ""
+        return " (\(e.domain) \(e.code)\(under))"
     }
 }
 

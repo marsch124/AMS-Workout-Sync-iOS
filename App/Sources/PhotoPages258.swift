@@ -66,18 +66,23 @@ final class PhotoAdder258: ObservableObject {
     private var clearing: Task<Void, Never>?
 
     func take(_ providers: [NSItemProvider], for owner: PhotoOwner) -> Bool {
-        guard !providers.isEmpty else { return false }
+        guard !providers.isEmpty else {
+            PhotoCloud258.shared.noteDrop(UUID(), Date(), ["the drop held nothing"])
+            say(PhotoStrip.notCome(1), owner.key)
+            return false
+        }
         guard busy == nil else { say("Still adding the last ones. Drop these again in a moment.", owner.key); return false }
         // The reading starts here, inside the drop: later the other app may no longer hand them over.
         let coming = providers.prefix(PhotoStrip.mostAtOnce).map(PhotoDrop.start)
-        let more = providers.count - coming.count
+        let more = providers.count - coming.count, isPhoto = providers.map(PhotoDrop.isPhoto)
         busy = owner.key
         let photos = PhotoStore.shared, round = photos.draftRound
         Task {
-            var added = 0, there = 0
-            for one in coming {
+            var added = 0, there = 0, notCome = 0
+            for (n, one) in coming.enumerated() {
                 var data: Data?
                 for await d in one { data = d; break }
+                if data == nil, isPhoto[n] { notCome += 1 }
                 let before = Set(photos.index.map(\.id))
                 if let data, let one = await photos.addInBackground(data, to: owner, round: round) {
                     if before.contains(one.id) { there += 1 } else { added += 1 }
@@ -87,7 +92,9 @@ final class PhotoAdder258: ObservableObject {
             var lines: [String] = []
             if added > 0 { lines.append("\(added) photo\(added == 1 ? "" : "s") added") }
             if there > 0 { lines.append(there == 1 && added == 0 ? "Already there" : "\(there) already there") }
-            if added + there < coming.count { lines.append(PhotoStrip.leftOutLine(coming.count - added - there)) }
+            if notCome > 0 { lines.append(PhotoStrip.notCome(notCome)) }
+            let leftOut = coming.count - added - there - notCome
+            if leftOut > 0 { lines.append(String(PhotoStrip.leftOutLine(leftOut).dropLast())) }
             if more > 0 { lines.append("Only \(PhotoStrip.mostAtOnce) at a time: \(more) not added.") }
             say(lines.joined(separator: ". "), owner.key)
         }
@@ -98,7 +105,7 @@ final class PhotoAdder258: ObservableObject {
         said = (key, words)
         clearing?.cancel()
         clearing = Task {
-            try? await Task.sleep(nanoseconds: words.count > 20 ? 6_000_000_000 : 2_500_000_000)
+            try? await Task.sleep(nanoseconds: words.count > 55 ? 12_000_000_000 : words.count > 20 ? 6_000_000_000 : 2_500_000_000)
             if !Task.isCancelled { said = nil }
         }
     }

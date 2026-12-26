@@ -1,0 +1,11 @@
+2.58.1: dropping a photo from the Photos app onto a workout.
+
+Before: green frame, let go, and nothing was added.
+Now: the app asks Photos for every kind of picture at the moment you let go, and says what to do when a photo does not come.
+
+On the iPhone
+1. In Photos, hold a photo until it lifts, pull it a little, and keep that finger down.
+2. With another finger, change to this app. Let go over a workout when the frame is green.
+3. Wait for "1 photo added". If it says the photo did not come: open it in Photos, then drag it again.
+
+A small note of the last 20 dropped photos (kinds, seconds, fault numbers; no photo, no name) is kept in your own iCloud, so a fault can be found.

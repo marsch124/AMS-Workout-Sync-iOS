@@ -51,11 +51,52 @@ final class PhotoCloud258: ObservableObject {
 
     init() { PhotoStore.shared.onChange = { [weak self] in self?.pause = 20; self?.soon(1) } }
 
+    /*
+     * 2.58.1: how the last 20 dropped photos went. Kept on the device, and copied to Sync/photo-drops-<device>.txt in
+     * his own iCloud folder (each device its own file, so none writes over another's): time, model, iOS, build, the
+     * kinds of picture offered, seconds, sizes and fault numbers. No picture, no name, no workout.
+     */
+    private static let dropsKey = "amsws.photoDrops"
+    private var dropEntries: [(id: UUID, text: String)] = []
+    private var dropWriting: Task<Void, Never>?
+
+    func noteDrop(_ id: UUID, _ began: Date, _ lines: [String]) {
+        if dropEntries.isEmpty { dropEntries = (UserDefaults.standard.stringArray(forKey: Self.dropsKey) ?? []).map { (UUID(), $0) } }
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        let head = "\(ISO8601DateFormatter().string(from: began)) \(UIDevice.current.model) \(UIDevice.current.systemVersion) build \(build)"
+        let text = ([head] + lines).joined(separator: "\n  ")
+        if let at = dropEntries.firstIndex(where: { $0.id == id }) {
+            // The notes of one drop come as separate little tasks: the longest is the newest.
+            guard text.count > dropEntries[at].text.count else { return }
+            dropEntries[at].text = text
+        } else {
+            dropEntries.append((id, text))
+            dropEntries = Array(dropEntries.suffix(20))
+        }
+        UserDefaults.standard.set(dropEntries.map(\.text), forKey: Self.dropsKey)
+        sendDrops()
+    }
+
+    private func sendDrops() {
+        guard let container, dropWriting == nil, let all = UserDefaults.standard.stringArray(forKey: Self.dropsKey), !all.isEmpty else { return }
+        let device = String((UIDevice.current.identifierForVendor?.uuidString ?? "device").prefix(8))
+        let file = container.appendingPathComponent("Sync/photo-drops-\(device).txt")
+        dropWriting = Task {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            let now = UserDefaults.standard.stringArray(forKey: Self.dropsKey) ?? all
+            await Task.detached(priority: .utility) { _ = CloudFiles.write(Data(now.joined(separator: "\n\n").utf8), to: file) }.value
+            dropWriting = nil
+            if UserDefaults.standard.stringArray(forKey: Self.dropsKey) != now { sendDrops() }
+        }
+    }
+
     /* PlanCloud calls this at the end of each of its meetings, once the plan itself is in order. */
     func meet(in container: URL, park: @escaping (Data, String) -> Void) {
         if self.container != container { sent = [] }
+        let first = self.container == nil
         self.container = container
         self.park = park
+        if first { sendDrops() }   // what was dropped before iCloud was there
         go()
     }
 
