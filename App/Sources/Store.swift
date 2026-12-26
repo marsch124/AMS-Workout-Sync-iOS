@@ -319,16 +319,17 @@ final class Store: ObservableObject {
             let raw = readPlanFile()
             // 2.64: a plan that is there but cannot be READ just now is not a broken plan: nothing is moved, nothing is written.
             // Still not after 20 seconds with the device unlocked: then the safety copy below, as for a broken file.
-            let since = unreadSince ?? Date()
-            let given = Date().timeIntervalSince(since) > 20 && UIApplication.shared.isProtectedDataAvailable
+            // The 20 seconds count only from a failed read with the device unlocked.
+            let unlocked = UIApplication.shared.isProtectedDataAvailable
+            let given = unlocked && unreadSince.map { $0 != .distantFuture && Date().timeIntervalSince($0) > 20 } ?? false
             if raw == nil, !given, FileManager.default.fileExists(atPath: bookURL.path) {
-                unreadSince = since
+                if unreadSince == nil || unreadSince == .distantFuture { unreadSince = unlocked ? Date() : .distantFuture }
                 let why = HereWords253.here("Your plan could not be read on this phone just now. Nothing was changed. Close the app and open it again.")
                 lastProblem = why
                 phase = .failed(why)
                 return
             }
-            if unreadSince != nil { unreadSince = nil; lastProblem = nil }
+            if raw != nil, unreadSince != nil { unreadSince = nil; lastProblem = nil }
             if var saved = raw.flatMap({ try? PlanBook.decoded($0) }) {
                 // A plan written by 2.1 (format 1) is copied aside untouched, once, before anything saves over it.
                 let untouched = raw.map { (CloudFiles.formatNumber($0) ?? 1) < 2 } ?? false

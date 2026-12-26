@@ -120,6 +120,7 @@ final class CoachModel: ObservableObject {
         if Self.unread, let held = (try? Data(contentsOf: Self.fileURL)).flatMap({ try? CoachDoc.decoded($0) }) {
             Self.unread = false
             doc = CoachDoc.merged(doc, held)
+            DispatchQueue.main.async { self.onChange?() }   // the other devices get it too
         }
         SaveTrouble264.shared.report("your Coach chat", saved: Self.write(doc))
     }

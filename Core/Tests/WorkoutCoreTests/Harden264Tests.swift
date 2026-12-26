@@ -65,7 +65,8 @@ final class Harden264Tests: XCTestCase {
         var d = try XCTUnwrap(start.draft(of: key)); d.dayKey = PlanView.addDays(was, 1)
         var moved = start
         let change = try XCTUnwrap(try moved.change(key, to: d, now: t))
-        moved.moves[key] = MoveRecord(from: was, to: d.dayKey, disciplineId: "run", at: change.at)
+        // Another device's clock ran ahead: the record is a little later than the change, and Undo still finds it.
+        moved.moves[key] = MoveRecord(from: was, to: d.dayKey, disciplineId: "run", at: change.at.addingTimeInterval(5))
         var back = moved
         try back.undo(change.id, now: t.addingTimeInterval(60))
         for joined in [BookMerge.join(local: back, cloud: [moved], cloudFileThere: true).book, BookMerge.join(local: moved, cloud: [back], cloudFileThere: true).book] {

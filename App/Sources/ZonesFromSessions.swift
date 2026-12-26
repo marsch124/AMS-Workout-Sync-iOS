@@ -103,7 +103,7 @@ final class SessionZonesKeeper: ObservableObject {
         do {
             let list = try await GarminClient.shared.activities(from: PlanView.addDays(today, -SessionZones.lookBackDays), to: today)
             var fetched = 0
-            var misses = 0
+            var misses = 0, lastMiss: Int?
             for a in list where SessionZones.sport(ofGarmin: a.typeKey) != nil && !file.tried.contains(a.id) && !skipped.contains(a.id) {
                 let laps: [GarminLap]
                 if let held = Self.heldLaps(a.id) {
@@ -111,12 +111,14 @@ final class SessionZonesKeeper: ObservableObject {
                 } else {
                     guard fetched < Self.perRead else { break }
                     fetched += 1
-                    let read = try await GarminClient.shared.wholeRecording(activityId: a.id)
+                    var read: (recording: GarminRecording, whole: Bool) = (GarminRecording(), false)
+                    do { read = try await GarminClient.shared.wholeRecording(activityId: a.id) } catch GarminFailure.busy {}
                     if !read.whole, read.recording.laps.isEmpty {
                         // 2.64: one activity Garmin will not hand over never holds up the others; two in a row: Garmin is busy.
-                        skipped.insert(a.id)
                         misses += 1
-                        if misses >= 2 { throw GarminFailure.busy }
+                        if misses >= 2 { if let last = lastMiss { skipped.remove(last) }; throw GarminFailure.busy }
+                        skipped.insert(a.id)
+                        lastMiss = a.id
                         continue
                     }
                     misses = 0

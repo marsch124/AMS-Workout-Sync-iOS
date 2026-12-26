@@ -113,6 +113,7 @@ final class Diary: ObservableObject {
             feel = FeelLog(days: joined.feel); answers = joined.answers; stamps = joined.stamps
             feelFrom = joined.feelFrom; notes = joined.notes
             if found.isEmpty { found = held.found }
+            DispatchQueue.main.async { self.onChange?() }   // the other devices get it too
         }
         if unread {
             guard KeptFile.putAside(fileURL, readsNow: { (try? JSONDecoder().decode(Saved.self, from: $0)) != nil }) else {

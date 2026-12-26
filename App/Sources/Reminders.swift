@@ -111,6 +111,7 @@ final class ReminderCentre: NSObject, ObservableObject, UNUserNotificationCenter
         door.save(new)
         if firstOn { Task { await askPermission() } }
         replan()
+        DayWatch253.shared.look()   // 2.64: the Sunday card follows the new time at once
     }
 
     func closeCard(_ monday: String) {

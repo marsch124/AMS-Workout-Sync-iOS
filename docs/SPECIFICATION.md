@@ -5579,7 +5579,7 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 
 ### Reminders, weather, Garmin, Health, Coach
 - `replan` lays the new reminders over the old by name and removes only those no longer wanted; nothing is removed before the plan is ready. The notification answers are given on the main thread.
-- `PlaceAsker264`: the location is asked on its own thread; 12 seconds for the place, 60 for iOS's question, 75 at most in all. No answer: the last rounded place, kept on the device (`weather.lastPlace`).
+- `PlaceAsker264`: the location is asked on its own thread; 12 seconds for the place, 60 for iOS's question, 75 at most in all. No answer: the last rounded place, kept on the device for 12 hours (`weather.lastPlace`).
 - Garmin: 429 and 5xx at the sign-in and at file downloads are "busy"; a web page is not a pass; 120 seconds at most per call; an activity whose file failed shows its laps and is not kept; outdoor sessions kept without a map before 2.64 are asked for once more. `GarminStrengthTick` runs in its own task; cut off is not "no answer".
 - Health: when a day cannot be read, the shared workouts list stays as it was.
 - Coach: a call cut off after the whole question was sent is booked at the cautious estimate; background time is asked for.

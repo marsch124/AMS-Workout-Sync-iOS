@@ -75,7 +75,9 @@ final class TodayWeatherModel: ObservableObject {
 
     private static let placeKey = "weather.lastPlace"
     private static var lastPlace: WeatherPlace? {
-        guard let d = UserDefaults.standard.array(forKey: placeKey) as? [Double], d.count == 2 else { return nil }
+        guard let d = UserDefaults.standard.array(forKey: placeKey) as? [Double], d.count == 3,
+              // Half a day at most: after a journey the old town's weather would be shown as here.
+              abs(Date().timeIntervalSince1970 - d[2]) < 12 * 3600 else { return nil }
         return WeatherPlace(latitude: d[0], longitude: d[1])
     }
 
@@ -84,7 +86,7 @@ final class TodayWeatherModel: ObservableObject {
         switch await asker.ask() {
         case .place(let p):
             place = p; placeRefused = false
-            UserDefaults.standard.set([p.latitude, p.longitude], forKey: Self.placeKey)
+            UserDefaults.standard.set([p.latitude, p.longitude, Date().timeIntervalSince1970], forKey: Self.placeKey)
         case .refused:
             placeRefused = true
             UserDefaults.standard.removeObject(forKey: Self.placeKey)
