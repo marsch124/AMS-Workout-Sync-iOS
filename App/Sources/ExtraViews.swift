@@ -105,11 +105,10 @@ struct ExtraFormView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    labelled("When") {
-                        DatePicker("When", selection: $date, displayedComponents: .date)
-                            .labelsHidden()
-                            .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
-                    }
+                    // 2.67 (his ask): the date says it by itself; VoiceOver still says When.
+                    DatePicker("When", selection: $date, displayedComponents: .date)
+                        .labelsHidden()
+                        .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
                     // From Apple Health, as on a session's form: Use fills time, distance
                     // and heart rate — never a pace — and nothing is saved until Save.
                     if !healthWorkouts.isEmpty {
@@ -139,7 +138,7 @@ struct ExtraFormView: View {
                     }
                     // 2.65 (his ask): icons, no words, yes first; beside the question, as the When icons on Today.
                     HStack(spacing: 6) {
-                        Text("Counts as training?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                        Text("Counts").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         countsButton(true)
@@ -156,7 +155,7 @@ struct ExtraFormView: View {
                             .lineLimit(3...6).padding(12).background(box(changed: changes.contains(ExtraField.notes)))
                     }
                 }
-                .padding(16).padding(.bottom, 24)
+                .padding(.horizontal, 16).padding(.bottom, 24)   // 2.67: no gap of its own under the title bar
             }
             // 2.66: any swipe takes the keyboard away; before, it stayed and left a small window to scroll in.
             .scrollDismissesKeyboard(.immediately)

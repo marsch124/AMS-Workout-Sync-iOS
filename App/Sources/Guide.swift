@@ -87,6 +87,12 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.67 (158)", date: "27 December 2026", headline: "Extra workout: fewer words, less empty room", items: [
+            "Extra workout: Removed (your ask). The word When above the date, and \"as training?\" after Counts. The tick and the cross work as before.",
+            "Nothing in Apple Health for this day: Changed (your ask). Only this line is left; the second one, which said where to look in Health, is gone here and on Log details.",
+            "Extra workout: Changed (your ask). Less empty room between Cancel and the date.",
+            "The photo box: Changed (your ask). Less empty room above and below Drag photos here. It is the same box on a workout\u{2019}s page and in Log details, so it is lower there too."
+        ]),
         Release(version: "2.66 (157)", date: "27 December 2026", headline: "Extra workout on two rows, Today in a new order", items: [
             "The kind, What it was and Duration: Changed (your ask). Before: the kind had a row of its own, and every box a heading above it. Now: one row, with an icon in each box instead of the heading.",
             "Distance, average heart rate and Effort: Changed (your ask). Before: three rows. Now: one row, with icons. The grey word in an empty box is its unit.",

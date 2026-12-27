@@ -690,17 +690,13 @@ struct HealthOffNote: View {
     }
 }
 
-/* Health is on and had nothing — worth saying where the watch's workouts live. */
+/* Health is on and had nothing. 2.67 (his ask): said in one line; where to look is in Settings and the guide. */
 struct HealthEmptyNote: View {
     let what: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Nothing in Apple Health for \(what).").font(.caption).foregroundStyle(Theme.secondary)
-            Text("If your watch has it, look in Health → your picture → Apps → Triathlon.")
-                .font(.caption2).foregroundStyle(Theme.secondary)
-        }
-        .accessibilityIdentifier("health-empty")
+        Text("Nothing in Apple Health for \(what).").font(.caption).foregroundStyle(Theme.secondary)
+            .accessibilityIdentifier("health-empty")
     }
 }
 

@@ -50,8 +50,8 @@ struct PhotoStrip: View {
                 SectionHeading(text: mine.isEmpty ? "Photos" : "Photos · \(mine.count)")
             }
             if canAdd {
-                VStack(alignment: .leading, spacing: 10) { content }
-                    .padding(12)
+                VStack(alignment: .leading, spacing: 6) { content }   // 2.67 (his ask): less room above, between and below
+                    .padding(.horizontal, 12).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(over ? Theme.today.opacity(0.22) : Theme.surface))
@@ -116,7 +116,7 @@ struct PhotoStrip: View {
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: mine.isEmpty ? 64 : 32)
+            .frame(maxWidth: .infinity)
             .accessibilityIdentifier("photo-drop-words")
             // Removing sits behind a tap on the photo, so the screen says so.
             if !mine.isEmpty {

@@ -599,7 +599,7 @@ Sheet "Move", **Cancel** top-left. Top to bottom:
 * If Health has workouts for the day, a block "FROM APPLE HEALTH" lists each: `<type> · <start time>` and `<duration> · <distance> · <avg bpm> · <source>`, with a small green **Use** button (identifier `health-use-<sport>`). The note: "Everything Health has for this day, the matching sport first. Use fills time, distance and heart rate; the pace is yours to type. Nothing is saved until you press Save."
 * The sport's own workouts come first, then all the others; nothing is hidden. Matching: see 7.1.
 * **Use** fills: duration in whole minutes (rounded); distance (metres for a swim and the unit switch is set to m; kilometres rounded to 2 decimals otherwise, only if > 0); average heart rate rounded. **It never fills pace or speed.** It never saves anything.
-* If Health is in use and returns nothing: "Nothing in Apple Health for this day and sport." and "If your watch has it, look in Health → your picture → Apps → Workout Sync." (identifier `health-empty`).
+* If Health is in use and returns nothing: "Nothing in Apple Health for this day and sport." (identifier `health-empty`).
 * If Health is off: "Apple Health is switched off, so nothing is offered here." with a **Use it** button, or "Apple Health is not connected, so nothing is offered here." with **Connect** (identifier `health-turn-on`). Hidden if Health is not available or was denied.
 * **Is the Garmin data already in?** (`garminIn`, decides whether the session offers **Fill from Garmin**): true if this phone remembers using Health for this session (`HealthMark.used`, key = session key + day), or if the recorded duration is within 1 minute of a matching Health workout **and**, where the watch measured a distance (> 0 m), the recorded distance is within `max(0.02 km, 2 %)` of it (a recorded distance that is missing fails the test).
 
@@ -623,13 +623,13 @@ Sheet. Title "Extra workout" for a new one, "Adjust logged data" when correcting
 
 Top to bottom:
 
-1. **When**: a date picker (UTC, date only), opening on the given day (today when added from Today).
+1. The date (no heading since 2.67; spoken "When"): a date picker (UTC, date only), opening on the given day (today when added from Today).
 2. Apple Health block (as 7.6), with the note "Fills time, distance and heart rate. Nothing is saved until you press Save." The workouts of the chosen day load again when the day changes; the Health sport of this activity comes first. A new extra also takes the Health workout's kind when Health knows it (swim, bike, run, strength, rowing, mobility, walk, hike; since 2.66 any other sport becomes Something else); a saved extra keeps its own kind.
 3. **What kind of thing** (since 2.66 an icon and a small arrow, no words; row one with 4 and 5): a menu of `Extras.offered` (from iOS 27 each with its icon, `MenuWords`). Changing it resets "Counts as training" to the new activity's default. Default activity: **Run** (Walk until 2.65). Not offered: Breathing, Walk, Ski; a saved extra of such a kind, or a walk taken over with Use, keeps it and shows it in the list.
 4. **What it was** (text; on row one).
 5. **Duration** (row one, 96 points wide, growing with the text size; read as before: a number is minutes, or 1:15, 1h20, 90min).
 6. Row two, only for activities that are not "restorative": **Distance (km)**, **Average heart rate (bpm)**, **Effort (1–10)**.
-7. **Counts as training?** — since 2.65 two icons at the right of the question, 44 × 28 points each: a tick (yes), then a cross (no); the chosen one is filled green. Default: yes for activities of kind *training*, no for the others; the user's choice stays.
+7. **Counts** ("Counts as training?" until 2.66) — since 2.65 two icons at the right of the question, 44 × 28 points each: a tick (yes), then a cross (no); the chosen one is filled green. Default: yes for activities of kind *training*, no for the others; the user's choice stays.
 8. When correcting: the photo strip with Add photo.
 9. **Notes** (3–6 lines).
 
@@ -5610,3 +5610,8 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 - Today, the When line (`today-when-line`): a heading in the size and colour of Tomorrow and This week, without its menu (Morning, Midday, Evening, Remove this note). When is chosen the evening before, on the Tomorrow card only.
 - Today, order under the weather: Tomorrow, This week, the notes, Not well (before: This week, the notes, Tomorrow, Not well).
 - Today, the phase card (`today-phase-line`): a grey `info.circle` in place of the orange arrow pill; the whole card still opens Phases.
+
+## New in 2.67 (158) — Extra workout: fewer words, less empty room (27 December 2026)
+- Extra workout: no heading When above the date; the question is the one word Counts. The form has no gap of its own under the title bar (16 before).
+- `HealthEmptyNote`, on Extra workout and Log details: only "Nothing in Apple Health for …"; the line about where to look is gone.
+- `PhotoStrip`, everywhere photos can be added: 8 points above and below inside the frame (12 before), 6 between the lines (10 before), the line Drag photos here only as high as its words (64 before, 32 with photos). The whole frame still takes a drop.

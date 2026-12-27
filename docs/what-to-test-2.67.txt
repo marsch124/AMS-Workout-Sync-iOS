@@ -1,0 +1,6 @@
+2.67: Extra workout, fewer words and less empty room.
+
+iPhone, iPad and Mac:
+1. Today, + Extra workout: the date stands right under Cancel, without the word When; the question is just Counts.
+2. The photo box is lower. Add a photo, and drop one on it: both work as before.
+3. A workout's own page and Log details have the same lower photo box.
