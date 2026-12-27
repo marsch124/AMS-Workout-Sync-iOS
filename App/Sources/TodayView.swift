@@ -11,6 +11,8 @@ struct TodayView: View {
     @Binding var path: NavigationPath
     /* Where the Dropbox button goes: the Settings tab. */
     var goToSettings: () -> Void = {}
+    /* 2.70: goes up by one when Today is tapped while it is open: back to the top of the page. */
+    var toTop = 0
     @EnvironmentObject var store: Store
     /* The extra form and the day it is for, in one piece of state: two would
        let the sheet be built with today's day and yesterday's flag. */
@@ -38,6 +40,7 @@ struct TodayView: View {
                     EmptyWorkbook()
                 }
             }
+            .onChange(of: toTop) { _, _ in withAnimation { reader.scrollTo("today-top", anchor: .top) } }
             }
             .background(Theme.bg.ignoresSafeArea())
             .refreshable { store.refresh() }

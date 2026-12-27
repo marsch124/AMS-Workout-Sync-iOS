@@ -87,6 +87,11 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.70 (161)", date: "27 December 2026", headline: "Back to the top, and effort from a list", items: [
+            "Today: New (your pick). A tap on Today in the bottom bar, or in the side list on iPad and Mac, goes back to the top of the page. Before: it did nothing while Today was already open. If a workout is open on top, the first tap closes it, as before.",
+            "Extra workout: Changed (your pick). A tap on Effort opens a list, from 1 \u{00B7} Easy to 10 \u{00B7} All out. Before: you typed the number. No effort, first in the list, empties it.",
+            "Adjust logged data has the same list."
+        ]),
         Release(version: "2.69 (160)", date: "27 December 2026", headline: "The app icon leads to This week", items: [
             "Today: New (your ask). A tap on the app icon at the top left goes down to This week. It is a hidden link: the icon looks the same as before."
         ]),

@@ -1,0 +1,8 @@
+2.70: back to the top, and effort from a list.
+
+iPhone:
+1. Today: tap the app icon, then Today in the bottom bar. The page goes down to This week and back up.
+2. + Extra workout: tap Effort and choose a number. No effort empties it again.
+
+iPad and Mac:
+3. Today in the side list goes back to the top of the page.

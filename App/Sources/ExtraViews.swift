@@ -132,7 +132,7 @@ struct ExtraFormView: View {
                             row {
                                 field(ExtraField.distance, "ruler", "Distance in kilometres", text: $distance, placeholder: "km", keys: .decimalPad)
                                 field(ExtraField.avgHr, "waveform.path.ecg", "Average heart rate", text: $avgHr, placeholder: "bpm", keys: .numberPad)
-                                field(ExtraField.effort, "gauge.medium", "Effort, 1 to 10", text: $effort, placeholder: "1\u{2013}10", keys: .numberPad)
+                                effortMenu
                             }
                         }
                     }
@@ -363,6 +363,40 @@ struct ExtraFormView: View {
         .accessibilityValue(chosen.label)
         .accessibilityIdentifier("extra-activity")
         .onChange(of: activity) { _, _ in isTraining = nil }
+    }
+
+    /*
+     * 2.70 (his pick): effort is chosen, not typed. A figure kept from before that is not a whole 1 to 10
+     * (6.5 from the workbook) stands in the list too, so opening it never changes it.
+     */
+    private var effortMenu: some View {
+        let now = number(effort).map(jsNumberString) ?? trimmed(effort)   // a word from the workbook is shown too
+        let choices = Extras.effortChoices
+        return Menu {
+            Picker("Effort", selection: Binding(get: { now }, set: { effort = $0 })) {
+                Text("No effort").tag("").accessibilityIdentifier("extra-effort-none")
+                ForEach(choices, id: \.figure) { c in
+                    Text(c.words).tag(c.figure).accessibilityIdentifier("extra-effort-" + c.figure)
+                }
+                if !now.isEmpty, !choices.contains(where: { $0.figure == now }) { Text(now).tag(now) }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "gauge.medium").font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.sportInk(chosen.colorId)).frame(width: iconWidth)
+                Text(now.isEmpty ? "1\u{2013}10" : now)
+                    .foregroundStyle(now.isEmpty ? Color(uiColor: .placeholderText) : Theme.text).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary)
+            }
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44)
+            .background(box(changed: changes.contains(ExtraField.effort)))
+            .contentShape(Rectangle())
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel("Effort, 1 to 10")
+        .accessibilityValue(now.isEmpty ? "None" : choices.first { $0.figure == now }?.words ?? now)
+        .accessibilityIdentifier("extra-field-" + ExtraField.effort)
     }
 
     /* The icon stands for the heading and stays when the box is filled; the grey word is the unit. A tap on the icon types too. */

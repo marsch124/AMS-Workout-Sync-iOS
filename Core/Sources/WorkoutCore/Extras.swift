@@ -156,6 +156,10 @@ public enum Extras {
      * keeps its name, icon and figures; `keeping` leaves such a kind in the list while that extra is being corrected.
      */
     static let notOffered: Set<String> = ["breathing", "walk", "ski"]
+    /* 2.70 (his pick): effort on Extra workout is chosen from this list, "1 · Easy" to "10 · All out". */
+    public static let effortChoices: [(figure: String, words: String)] = (1...10).map { n in
+        (String(n), "\(n) \u{00B7} " + (LogPick.effortStep(String(n))?.word ?? ""))
+    }
     public static let firstChoice = "run"
     public static func offered(keeping kept: [String] = []) -> [Activity] {
         defaultActivities.filter { !notOffered.contains($0.id) || kept.contains($0.id) }

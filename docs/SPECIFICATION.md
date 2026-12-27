@@ -628,7 +628,7 @@ Top to bottom:
 3. **What kind of thing** (since 2.66 an icon and a small arrow, no words; row one with 4 and 5): a menu of `Extras.offered` (from iOS 27 each with its icon, `MenuWords`). Changing it resets "Counts as training" to the new activity's default. Default activity: **Run** (Walk until 2.65). Not offered: Breathing, Walk, Ski; a saved extra of such a kind, or a walk taken over with Use, keeps it and shows it in the list.
 4. **What it was** (text; on row one).
 5. **Duration** (row one, 96 points wide, growing with the text size; read as before: a number is minutes, or 1:15, 1h20, 90min).
-6. Row two, only for activities that are not "restorative": **Distance (km)**, **Average heart rate (bpm)**, **Effort (1–10)**.
+6. Row two, only for activities that are not "restorative": **Distance (km)**, **Average heart rate (bpm)**, **Effort (1–10)** (a list since 2.70, typed until 2.69).
 7. **Counts** ("Counts as training?" until 2.66) — since 2.65 two icons at the right of the question, 44 × 28 points each: a tick (yes), then a cross (no); the chosen one is filled green. Default: yes for activities of kind *training*, no for the others; the user's choice stays.
 8. When correcting: the photo strip with Add photo.
 9. **Notes** (3–6 lines).
@@ -5625,3 +5625,8 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 - The app icon in Today's title row (`today-title`) is a button without any mark of its own (his ask: a hidden link). A tap scrolls the page, animated, until the This week card (`today-week`) stands at the top, or as far as the page goes. If the whole page is on the screen already, nothing moves.
 - With no plan there is no week card, and the icon does nothing.
 - VoiceOver: "Today", button and heading, hint "Goes to This week".
+
+## New in 2.70 (161) — back to the top, and effort from a list (27 December 2026)
+- Tapping Today in the bottom bar (or its row in the side list on iPad and Mac) while Today is open scrolls the page, animated, to its top. With a workout or a day open on top of Today the tap closes that page, as before; with Settings open it closes Settings, as before.
+- Extra workout and Adjust logged data: Effort (`extra-field-` + effort) is a menu with a small arrow: "No effort", then `Extras.effortChoices`, "1 · Easy" to "10 · All out", in this order whichever way the list opens. The words are those of Log details (1–2 Easy, 3–4 Steady, 5–6 Firm, 7–8 Hard, 9–10 All out). The box shows the figure alone, or "1–10" in grey.
+- A stored effort that is not a whole figure from 1 to 10 is shown as it is, stands last in the list, and changes only when another is chosen.

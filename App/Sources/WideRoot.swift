@@ -76,6 +76,7 @@ struct WideRoot: View {
     @State private var weekStart: String = ""
     @State private var month: String = ""
     @State private var todayPath = NavigationPath()
+    @State private var todayTop = 0   // 2.70
     @State private var sessionsPath = NavigationPath()
     @State private var settingsPath = NavigationPath()
     @State private var planPath = NavigationPath()
@@ -173,7 +174,7 @@ struct WideRoot: View {
     @ViewBuilder private var detail: some View {
         switch selection {
         case .today:
-            TodayView(path: $todayPath, goToSettings: { selection = .settings })
+            TodayView(path: $todayPath, goToSettings: { selection = .settings }, toTop: todayTop)
                 .readableWidth(760)
         case .plan:
             // 2.50 (T15): the list of sessions is this page's List view.
@@ -195,7 +196,7 @@ struct WideRoot: View {
     /* Pressing the row already open comes back to its own first screen, as the phone's bar does. 2.53: every row does. */
     private func backToFirstScreen(_ row: SideRow) {
         switch row {
-        case .today: todayPath = NavigationPath()
+        case .today: if todayPath.isEmpty { todayTop += 1 } else { todayPath = NavigationPath() }
         case .plan:
             planPath = NavigationPath()
             sessionsPath = NavigationPath()

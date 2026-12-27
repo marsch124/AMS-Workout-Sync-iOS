@@ -89,6 +89,7 @@ struct RootView: View {
      * bar of our own underneath — the page style has no tab bar of its own.
      */
     @State private var todayPath = NavigationPath()
+    @State private var todayTop = 0   // 2.70
     @State private var planPath = NavigationPath()
     @State private var settingsPath = NavigationPath()
     /* 2.53: five tabs. Settings is the gear on Today and opens over it (Find253Settings.swift). */
@@ -131,7 +132,7 @@ struct RootView: View {
     private var phoneBody: some View {
         ZStack {
             TabView(selection: $tab) {
-                TodayView(path: $todayPath, goToSettings: { settingsDoor.show() })
+                TodayView(path: $todayPath, goToSettings: { settingsDoor.show() }, toTop: todayTop)
                     .tag("today")
                 PlanTab(path: $planPath).tag("plan")
                 ProgressView().id(progressRound).tag("progress")
@@ -165,7 +166,8 @@ struct RootView: View {
             BottomBar(tab: $tab, tint: tint) { which in
                 if settingsDoor.open { settingsDoor.close(); settingsPath = NavigationPath(); return }
                 switch which {
-                case "today": todayPath = NavigationPath()
+                // 2.70: with nothing open on top of Today, its own tab goes back to the top of the page.
+                case "today": if todayPath.isEmpty { todayTop += 1 } else { todayPath = NavigationPath() }
                 case "plan": planPath = NavigationPath()
                 case "progress": progressRound += 1
                 case "body": bodyRound += 1

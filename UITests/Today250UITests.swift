@@ -95,6 +95,23 @@ final class Today250UITests: XCTestCase {
         let moved = expectation(for: NSPredicate { _, _ in line.frame.minY < before - 100 }, evaluatedWith: nil)
         wait(for: [moved], timeout: 5)
         XCTAssertTrue(line.isHittable, "This week is not on the screen")
+        // 2.70: Today in the bar leads back to the top.
+        app.buttons["tab-today"].tap()
+        let back = expectation(for: NSPredicate { _, _ in abs(line.frame.minY - before) < 5 }, evaluatedWith: nil)
+        wait(for: [back], timeout: 5)
+    }
+
+    /* 2.70: effort on Extra workout is chosen from a list. */
+    func testEffortIsChosenFromAList() {
+        let app = launch(["AMSWS_EXTRAFORM": "1"])
+        let effort = app.buttons["extra-field-effort"]
+        XCTAssertTrue(effort.waitForExistence(timeout: 15), "no effort list")
+        effort.tap()
+        let seven = app.buttons["7 \u{00B7} Hard"]
+        XCTAssertTrue(seven.waitForExistence(timeout: 5), "7 is not in the list")
+        seven.tap()
+        let shown = expectation(for: NSPredicate { _, _ in (effort.value as? String) == "7 \u{00B7} Hard" }, evaluatedWith: nil)
+        wait(for: [shown], timeout: 5)
     }
 
     /* One week card: one line, no per cent; the sports unfold behind "Show sports" and fold again. */

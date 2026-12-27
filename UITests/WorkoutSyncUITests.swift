@@ -176,7 +176,7 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertLessThan(yes.frame.maxX, no.frame.minX + 1, "Yes is not first")
         // 2.66: the kind stands on the first row too; distance, heart rate and effort share the second.
         XCTAssertEqual(app.buttons["extra-activity"].frame.midY, minutes.frame.midY, accuracy: 3, "the kind is not on the first row")
-        let second = ["distance", "avgHr", "effort"].map { app.textFields["extra-field-" + $0].frame }
+        let second = [app.textFields["extra-field-distance"], app.textFields["extra-field-avgHr"], app.buttons["extra-field-effort"]].map(\.frame)   // 2.70: effort is a list
         XCTAssertEqual(second[0].midY, second[1].midY, accuracy: 2); XCTAssertEqual(second[1].midY, second[2].midY, accuracy: 2)
         XCTAssertEqual(second[0].width, second[2].width, accuracy: 2, "the second row is not equally wide")
         // 2.66: one swipe up takes the keyboard away, and everything down to the question is in reach.
