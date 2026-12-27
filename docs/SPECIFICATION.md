@@ -5620,3 +5620,8 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 - Today's title row: the app icon (`AppMark`, a small copy of the app icon, 48 by 48 points, corners 11, a thin light edge so it stands out by night) in place of the word Today. Not a button. Identifier `today-title`; VoiceOver says "Today", heading.
 - The row has 2 points above it (12 before) and 8 to what follows (14 before). Everything in it is centred on one line.
 - The tab and the side list still say Today.
+
+## New in 2.69 (160) — the app icon leads to This week (27 December 2026)
+- The app icon in Today's title row (`today-title`) is a button without any mark of its own (his ask: a hidden link). A tap scrolls the page, animated, until the This week card (`today-week`) stands at the top, or as far as the page goes. If the whole page is on the screen already, nothing moves.
+- With no plan there is no week card, and the icon does nothing.
+- VoiceOver: "Today", button and heading, hint "Goes to This week".

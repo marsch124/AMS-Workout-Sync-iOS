@@ -26,7 +26,8 @@ struct TodayView: View {
             ScrollViewReader { reader in
             ScrollView {
                 if let view = store.view, !store.cloud.showingArrival {
-                    content(view, up: { withAnimation { reader.scrollTo("today-top", anchor: .top) } })
+                    content(view, up: { withAnimation { reader.scrollTo("today-top", anchor: .top) } },
+                            toWeek: { withAnimation { reader.scrollTo("today-week", anchor: .top) } })
                         .id("today-top")
                         .padding(.horizontal, 16)
                         .padding(.bottom, 32)
@@ -62,7 +63,7 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func content(_ view: PlanView, up: @escaping () -> Void) -> some View {
+    private func content(_ view: PlanView, up: @escaping () -> Void, toWeek: @escaping () -> Void) -> some View {
         let today = store.today
         let sessions = view.forDay(today)
         let tomorrow = view.forDay(PlanView.addDays(today, 1))
@@ -74,7 +75,7 @@ struct TodayView: View {
             // The title row; under it the morning numbers and the coral card while he is sick (Sick256Views).
             // 2.56 (his pick): the morning numbers stand right under the title, above everything else.
             // 2.62 (his ask): in the title row itself; under it only what has to be said about them.
-            SickTitleRow { header(view, today) } under: { MorningCard256(today: today, part: morningInTitle ? .lines : .card) }
+            SickTitleRow { header(view, today, toWeek: toWeek) } under: { MorningCard256(today: today, part: morningInTitle ? .lines : .card) }
             PhaseLine253()   // 2.53 (E1, lane season): the phase and the kind of week; a tap opens Phases
             // 2.53 (his pick "A Welcome back card"): after four days or more with nothing recorded; also the tests offered again.
             if keeper.back.returned != nil || keeper.back.tests != nil || keeper.breakEndedNote != nil { WelcomeBackCard253() }
@@ -179,6 +180,7 @@ struct TodayView: View {
             if weekShown {
                 WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil,
                          openDay: { path.append(DayRoute263(day: $0)) })
+                    .id("today-week")   // 2.69: where the app icon at the top leads
                     .padding(.top, tomorrow.isEmpty ? 0 : 14)
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
@@ -256,14 +258,21 @@ struct TodayView: View {
     /* No date here: it is always today, and he would rather have the room (v1.0 (18)). */
     private var morningInTitle: Bool { MorningCard256.fitsTheTitleRow(typeSize, planLivesHere: store.planLivesHere) }
 
-    private func header(_ view: PlanView, _ today: String) -> some View {
+    private func header(_ view: PlanView, _ today: String, toWeek: @escaping () -> Void) -> some View {
         HStack(alignment: .center) {
             // 2.68 (his ask): the app icon in place of the word Today; VoiceOver still says Today.
-            Image("AppMark").resizable().frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-                .accessibilityElement().accessibilityLabel("Today").accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("today-title")
+            // 2.69 (his ask): a hidden link; a tap goes down to This week. Without a plan there is no week card and no link.
+            Button(action: toWeek) {
+                Image("AppMark").resizable().frame(width: 48, height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .allowsHitTesting(!view.plan.isEmpty)
+            .accessibilityLabel("Today").accessibilityAddTraits(.isHeader)
+            .accessibilityRemoveTraits(view.plan.isEmpty ? .isButton : [])
+            .accessibilityHint(view.plan.isEmpty ? "" : "Goes to This week")
+            .accessibilityIdentifier("today-title")
             if morningInTitle { MorningCard256(today: today, part: .row).padding(.leading, 10) }
             Spacer(minLength: 4)
             if store.canLog && !store.planLivesHere { PlanChip(name: store.fileName, syncing: store.syncing, waiting: store.queue.count) }

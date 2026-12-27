@@ -9,8 +9,9 @@ import XCTest
 final class Today250UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(_ env: [String: String] = [:]) -> XCUIApplication {
+    private func launch(_ env: [String: String] = [:], arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments += arguments
         let plan = Bundle(for: Self.self).url(forResource: "plan", withExtension: "xlsx")!
         app.launchEnvironment["AMSWS_FILE"] = plan.path
         app.launchEnvironment["AMSWS_HOME"] = "app"
@@ -80,6 +81,20 @@ final class Today250UITests: XCTestCase {
         XCTAssertLessThan(row.frame.maxY, any(app, "week-line").frame.minY, "2.66: Tomorrow is not above This week")
         row.tap()
         XCTAssertTrue(any(app, "session-title").waitForExistence(timeout: 5), "the row did not open the session")
+    }
+
+    /* 2.69: the app icon at the top is a hidden link to This week. */
+    func testTheAppIconLeadsToThisWeek() {
+        // Very large text, so This week starts far down.
+        let app = launch(["AMSWS_NOTES": "1"], arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        let icon = app.buttons["today-title"], line = any(app, "week-line")
+        XCTAssertTrue(icon.waitForExistence(timeout: 15), "no app icon at the top")
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "no week card")
+        let before = line.frame.minY
+        icon.tap()
+        let moved = expectation(for: NSPredicate { _, _ in line.frame.minY < before - 100 }, evaluatedWith: nil)
+        wait(for: [moved], timeout: 5)
+        XCTAssertTrue(line.isHittable, "This week is not on the screen")
     }
 
     /* One week card: one line, no per cent; the sports unfold behind "Show sports" and fold again. */

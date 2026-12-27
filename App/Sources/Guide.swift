@@ -87,6 +87,9 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.69 (160)", date: "27 December 2026", headline: "The app icon leads to This week", items: [
+            "Today: New (your ask). A tap on the app icon at the top left goes down to This week. It is a hidden link: the icon looks the same as before."
+        ]),
         Release(version: "2.68 (159)", date: "27 December 2026", headline: "The app icon at the top of Today", items: [
             "Today: Changed (your ask). The app icon stands at the top left, large. Before: the word Today.",
             "Today: Changed (your ask). Less empty room above and below that row, so the page starts no lower than before."

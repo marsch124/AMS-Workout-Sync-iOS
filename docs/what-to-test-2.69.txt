@@ -1,0 +1,5 @@
+2.69: the app icon leads to This week.
+
+iPhone, iPad and Mac:
+1. Today: tap the app icon at the top left. The page glides down to This week.
+2. If the whole page already fits on the screen (iPad, Mac), nothing moves.
