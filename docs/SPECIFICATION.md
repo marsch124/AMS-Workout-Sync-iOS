@@ -5631,5 +5631,5 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 - Extra workout and Adjust logged data: Effort (`extra-field-` + effort) is a menu with a small arrow: "No effort", then `Extras.effortChoices`, "1 · Easy" to "10 · All out", in this order whichever way the list opens. The words are those of Log details (1–2 Easy, 3–4 Steady, 5–6 Firm, 7–8 Hard, 9–10 All out). The box shows the figure alone, or "1–10" in grey.
 - A stored effort that is not a whole figure from 1 to 10 is shown as it is, stands last in the list, and changes only when another is chosen.
 
-## Waiting for the next version (after 2.70)
-- The cost line under Write my week, Ask about your plan and Claude's look at a draft plan (`costWords`): "Costs a few cents from your Claude credit; never more than 12 US dollars a month." Before: "It counts toward the 12 US dollars a month." (his yes, 27 December 2026). Only the words changed, not the limit.
+## New in 2.71 (162) — what Claude costs, in plain words (27 December 2026)
+- The cost line at Write my week, at Ask about your plan and before Claude's look at a draft plan (`costWords`): "Costs a few cents from your Claude credit; never more than 12 US dollars a month." Before: "It counts toward the 12 US dollars a month." (his yes, 27 December 2026). Only the words changed, not the limit.

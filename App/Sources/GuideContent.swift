@@ -395,7 +395,7 @@ enum GuideContent {
             .plain("Each question sends, straight to Anthropic: the chat, your plan, your done sessions with your notes, your morning answers and Garmin's morning numbers (sleep, HRV, resting pulse, Body Battery, stress). Never your name, photographs, session titles, tests or weight."),
             .plain("The same key writes your Sunday check-in and answers questions about your plan."),
             .plain("Type the key once: it reaches your other devices through iCloud Keychain."),
-            .plain("The switch Sunday check-in is on by default, the same on all devices; it costs a little of the 12 US dollars, shared by all your devices.")
+            .plain("The switch Sunday check-in is on by default, the same on all devices; it costs a little from your Claude credit; all devices together never more than 12 US dollars a month.")
         ]),
         GuideSection(id: "coach", title: "Coach", picture: "coach", lines: [
             .plain("Coach is a chat with Claude about your training, between Body and Progress; its tab mark is a person."),
