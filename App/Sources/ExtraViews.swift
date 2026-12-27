@@ -51,6 +51,9 @@ struct ExtraFormView: View {
     @State private var healthChecked = false
     @State private var loaded = false
     @ObservedObject private var health = HealthImport.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /* 2.65: just wide enough for "90min"; it grows with the text size. */
+    @ScaledMetric(relativeTo: .body) private var durationWidth: CGFloat = 84
 
     init(day: String, editing: ExtraSummary? = nil, onSaved: (() -> Void)? = nil) {
         self.day = day
@@ -141,20 +144,29 @@ struct ExtraFormView: View {
                         .padding(10)
                         .background(box(changed: changes.contains(ExtraField.activity)))
                     }
-                    field("What it was", id: ExtraField.what, text: $what, placeholder: "e.g. Dog walk along the river", keys: .default)
-                    field("Duration", id: ExtraField.duration, text: $duration, placeholder: "e.g. 35", keys: .default,
-                          hint: "Just a number means minutes. Or 1:15, 1h20, 90min.")
+                    // 2.65 (his ask): one row, the duration only as wide as a duration. The largest text sizes keep two rows.
+                    VStack(alignment: .leading, spacing: 6) {
+                        let row = typeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
+                        row {
+                            field("What it was", id: ExtraField.what, text: $what, placeholder: "e.g. Dog walk", keys: .default)
+                            field("Duration", id: ExtraField.duration, text: $duration, placeholder: "e.g. 35", keys: .default)
+                                .frame(width: typeSize.isAccessibilitySize ? nil : durationWidth)
+                        }
+                        Text("Just a number means minutes. Or 1:15, 1h20, 90min.").font(.caption).foregroundStyle(Theme.secondary)
+                    }
                     if Extras.wantsMetrics(activity) {
                         field("Distance (km)", id: ExtraField.distance, text: $distance, placeholder: "e.g. 4.2", keys: .decimalPad)
                         field("Average heart rate (bpm)", id: ExtraField.avgHr, text: $avgHr, placeholder: "e.g. 135", keys: .numberPad)
                         field("Effort (1–10)", id: ExtraField.effort, text: $effort, placeholder: "1 easy — 10 all out", keys: .numberPad)
                     }
-                    labelled("Counts as training?") {
-                        Picker("Counts as training", selection: Binding(get: { training }, set: { isTraining = $0 })) {
-                            Text("No — it does not add load").tag(false).accessibilityIdentifier("extra-counts-no")
-                            Text("Yes — count it as training").tag(true).accessibilityIdentifier("extra-counts-yes")
-                        }
-                        .pickerStyle(.segmented)
+                    // 2.65 (his ask): icons, no words, yes first; beside the question, as the When icons on Today.
+                    HStack(spacing: 6) {
+                        Text("Counts as training?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        countsButton(true)
+                        countsButton(false)
                     }
                     // The landing spot, for a new extra as well (his ask, 25 December 2026: in the same flow as the data).
                     if let editing {
@@ -318,13 +330,30 @@ struct ExtraFormView: View {
         }
     }
 
+    private func countsButton(_ yes: Bool) -> some View {
+        let on = training == yes
+        return Button { isTraining = yes } label: {
+            Image(systemName: yes ? "checkmark" : "xmark").font(.subheadline.weight(.bold))
+                .foregroundStyle(on ? Color.white : Theme.today)
+                .frame(width: 44, height: 28)
+                .background(Capsule().fill(on ? Theme.mainButton : Theme.today.opacity(0.14)))
+                // The finger gets more room than the eye sees.
+                .padding(.vertical, 8).contentShape(Rectangle()).padding(.vertical, -8)
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityLabel(yes ? "Yes, counts as training" : "No, does not count as training")
+        .accessibilityIdentifier(yes ? "extra-counts-yes" : "extra-counts-no")
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityRemoveTraits(on ? [] : .isSelected)
+    }
+
     private func field(_ label: String, id: String, text: Binding<String>, placeholder: String,
-                       keys: UIKeyboardType, hint: String = "") -> some View {
+                       keys: UIKeyboardType) -> some View {
         labelled(label) {
             TextField(placeholder, text: text).keyboardType(keys).autocorrectionDisabled()
                 .padding(12).background(box(changed: changes.contains(id)))
                 .accessibilityIdentifier("extra-field-" + id)
-            if !hint.isEmpty { Text(hint).font(.caption).foregroundStyle(Theme.secondary) }
         }
     }
 

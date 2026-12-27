@@ -1,0 +1,6 @@
+2.65: a shorter Extra workout page.
+
+iPhone, iPad and Mac:
+1. Today, + Extra workout: What it was and Duration stand on one row.
+2. Counts as training?: the tick is yes, the cross is no. Tap both; the filled one is chosen.
+3. Save one, open it again and correct it: the same row and icons.

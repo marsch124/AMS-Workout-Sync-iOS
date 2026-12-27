@@ -147,6 +147,15 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(app.textFields["extra-field-duration"].exists, "the form closed without saving anything")
     }
 
+    /* The spoken "selected" follows the colour a moment later. */
+    private func chosen(_ one: XCUIElement, not other: XCUIElement) -> Bool {
+        for _ in 0..<10 {
+            if one.isSelected && !other.isSelected { return true }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        return false
+    }
+
     /* 9. An extra done yesterday, marked as counting, is in the words under the week's bar today. */
     func testAnExtraDoneYesterdayCountsInThisWeek() {
         let app = launch(canLog: true, extraForm: "2026-09-15")
@@ -159,7 +168,26 @@ final class WorkoutSyncUITests: XCTestCase {
         rowing.tap()
         minutes.tap()
         minutes.typeText("40")
-        app.buttons["extra-counts-yes"].tap()
+        // 2.65: name and duration on one row; yes stands before no, and a tap moves the choice.
+        let what = app.textFields["extra-field-what"], yes = app.buttons["extra-counts-yes"], no = app.buttons["extra-counts-no"]
+        XCTAssertEqual(what.frame.midY, minutes.frame.midY, accuracy: 2, "What it was and Duration are not on one row")
+        XCTAssertLessThan(minutes.frame.width, what.frame.width / 2, "Duration is not the short one")
+        XCTAssertLessThan(yes.frame.maxX, no.frame.minX + 1, "Yes is not first")
+        // Clear of the Save button and the keyboard first: a covered button takes no tap.
+        let save = app.buttons["extra-save"]
+        var up = 0
+        while no.frame.maxY > save.frame.minY - 20 && up < 5 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.45))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2)))
+            up += 1
+        }
+        // A tap on a page still gliding only stops it.
+        var y = no.frame.minY
+        for _ in 0..<10 { Thread.sleep(forTimeInterval: 0.4); if no.frame.minY == y { break }; y = no.frame.minY }
+        no.tap()
+        XCTAssertTrue(chosen(no, not: yes), "No was not chosen: yes \(yes.isSelected), no \(no.isSelected)")
+        yes.tap()
+        XCTAssertTrue(chosen(yes, not: no), "Yes was not chosen: yes \(yes.isSelected), no \(no.isSelected)")
         app.buttons["extra-save"].tap()
 
         // 2.50: the extra time stands in the week card's unfolded part ("Show sports").

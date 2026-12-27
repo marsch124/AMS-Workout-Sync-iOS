@@ -626,10 +626,10 @@ Top to bottom:
 1. **When**: a date picker (UTC, date only), opening on the given day (today when added from Today).
 2. Apple Health block (as 7.6), with the note "Fills time, distance and heart rate. Nothing is saved until you press Save." The workouts of the chosen day load again when the day changes; the Health sport of this activity comes first. A new extra also takes the Health workout's kind when Health knows it (swim, bike, run, strength, rowing, mobility, walk); a saved extra keeps its own kind.
 3. **What kind of thing**: a menu picker of the activities (36-point badge in the activity's own colour). Changing it resets "Counts as training" to the new activity's default. Default activity: **Walk**.
-4. **What it was** (text, e.g. "Dog walk along the river").
-5. **Duration** (hint "Just a number means minutes. Or 1:15, 1h20, 90min.").
+4. **What it was** (text, e.g. "Dog walk"). Since 2.65 on one row with Duration; at the accessibility text sizes the two stand under each other.
+5. **Duration** (84 points wide, growing with the text size; under the row the hint "Just a number means minutes. Or 1:15, 1h20, 90min.").
 6. Only for activities that are not "restorative": **Distance (km)**, **Average heart rate (bpm)**, **Effort (1–10)**.
-7. **Counts as training?** — a two-way switch: "No — it does not add load" / "Yes — count it as training". Default: yes for activities of kind *training*, no for the others; the user's choice stays.
+7. **Counts as training?** — since 2.65 two icons at the right of the question, 44 × 28 points each: a tick (yes), then a cross (no); the chosen one is filled green. Default: yes for activities of kind *training*, no for the others; the user's choice stays.
 8. When correcting: the photo strip with Add photo.
 9. **Notes** (3–6 lines).
 
@@ -5592,3 +5592,9 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 
 ### Tests
 - `Harden264Tests`: numbers, lengths, calendar headings, the entry taken back, the move taken back.
+
+## New in 2.65 (156) — the Extra workout page (27 December 2026)
+- What it was and Duration share one row; Duration is 84 points wide (`durationWidth`, scaled with the text). Before: a row each, full width.
+- Counts as training? has two icons without words beside the question, yes (tick) first, then no (cross). Before: a segmented switch with sentences, No first. Spoken labels: "Yes, counts as training", "No, does not count as training". Identifiers unchanged.
+- The same form serves Adjust logged data. What is saved is unchanged.
+- Test: `WorkoutSyncUITests.testAnExtraDoneYesterdayCountsInThisWeek` taps the tick and checks the row and the order.

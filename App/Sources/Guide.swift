@@ -87,6 +87,11 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.65 (156)", date: "27 December 2026", headline: "Extra workout: a shorter page", items: [
+            "What it was and Duration: Changed (your ask). Before: two rows, each as wide as the page. Now: one row, and Duration is only as wide as a duration.",
+            "Counts as training?: Changed (your ask). Before: two wide buttons with words, No first. Now: two small icons beside the question, a tick for yes first, then a cross for no. The filled one is your choice.",
+            "The same on Adjust logged data, when you correct an extra workout."
+        ]),
         Release(version: "2.64 (155)", date: "27 December 2026", headline: "Sturdier: saving, iCloud, reminders, weather, Garmin", items: [
             "Not saved yet: if this device is full and something you did cannot be written (a log, the diary, a break, the Coach chat), Today says so in a red-edged card and keeps trying. Before, it looked done and was gone after a restart.",
             "iCloud: when your changes cannot be put into iCloud, Settings says it after a few minutes. Before, it said \"On its way\" for ever.",
