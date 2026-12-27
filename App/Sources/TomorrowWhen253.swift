@@ -99,9 +99,9 @@ struct TomorrowWhenRow253: View {
 }
 
 /*
- * On the day itself, above today's session: "This morning: run 48 min". One hook
- * line in TodayView draws it. Only while a session of today is still to do, and
- * never while he rests. The line is a menu: another time of day, or remove the note.
+ * On the day itself, above today's session: "This morning: run 48 min", as large as Tomorrow and This week.
+ * One hook line in TodayView draws it. Only while a session of today is still to do, and never while he rests.
+ * 2.66 (his ask): a heading and nothing to press; before, a small green line that was a menu.
  */
 struct TodayWhenLine253: View {
     @EnvironmentObject var store: Store
@@ -111,38 +111,15 @@ struct TodayWhenLine253: View {
     let mapping: Mapping
 
     var body: some View {
-        let today = store.today
         let open = sessions.filter { $0.discipline.id != "rest" && $0.state == .todo }
-        let resting = SickNow.resting(keeper)
-        if !resting, let part = TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: today),
+        if !SickNow.resting(keeper), let part = TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: store.today),
            let line = TomorrowWhen253.todayLine(part, sessions: TomorrowWhenStore253.words(open, mapping)) {
-            Group {
-                if TomorrowWhenStore253.locked(shelf) {
-                    // A newer version keeps the answer: it is shown, and cannot be changed here.
-                    Text(line).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.today)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    Menu {
-                        ForEach(DayPart253.allCases, id: \.self) { p in
-                            Button(p.word + (p == part ? " (now)" : "")) { TomorrowWhenStore253.set(p, on: today, today: today, shelf: shelf) }
-                        }
-                        Button("Remove this note", role: .destructive) { TomorrowWhenStore253.set(nil, on: today, today: today, shelf: shelf) }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Text(line).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                            Spacer(minLength: 0)
-                        }
-                        .foregroundStyle(Theme.today)
-                        .contentShape(Rectangle())
-                    }
-                }
-            }
-            .padding(.horizontal, 2).padding(.bottom, -6)
-            .accessibilityIdentifier("today-when-line")
-            .accessibilityHint("Your note from yesterday. Opens a menu to change or remove it.")
+            Text(line).font(.headline).foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12).padding(.bottom, -6)   // in line with the words Tomorrow and This week
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("today-when-line")
         }
     }
 }

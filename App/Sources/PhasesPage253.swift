@@ -139,12 +139,10 @@ struct PhaseLine253: View {
                             .multilineTextAlignment(.leading)
                             .lineLimit(1).minimumScaleFactor(0.75)
                         Spacer(minLength: 4)
-                        // 2.56 (his ask): a small filled pill with a white arrow in place of the words "Phases ›".
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.white)
-                            .frame(width: 44, height: 22)
-                            .background(Capsule().fill(Theme.seasonFill))
+                        // 2.66 (his ask): a grey (i), as large as the one beside Today; before, an orange pill with an arrow.
+                        Image(systemName: "info.circle").font(.title3).foregroundStyle(Theme.secondary)
                             .accessibilityHidden(true)
-                            .padding(.trailing, -6).padding(.top, -2)
+                            .padding(.vertical, -2)
                     }
                     if now.phases.count > 1 { SeasonBar254(now: now) }
                     if Phases253.todayHead(now) != nil, let rest = Phases253.todayRest(now, pause: pause) {

@@ -151,6 +151,16 @@ public enum Extras {
         Activity(id: "other", label: "Something else", kind: "everyday", icon: "icon-other", colorId: "rest")
     ]
 
+    /*
+     * 2.66 (his ask): Breathing, Walk and Ski are no longer offered. They stay known above, so an extra saved as one
+     * keeps its name, icon and figures; `keeping` leaves such a kind in the list while that extra is being corrected.
+     */
+    static let notOffered: Set<String> = ["breathing", "walk", "ski"]
+    public static let firstChoice = "run"
+    public static func offered(keeping kept: [String] = []) -> [Activity] {
+        defaultActivities.filter { !notOffered.contains($0.id) || kept.contains($0.id) }
+    }
+
     /* An unknown id resolves to "Something else" rather than failing — an extra
        logged under an activity later deleted still has to render. */
     public static func activity(_ id: String) -> Activity {

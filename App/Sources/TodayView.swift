@@ -173,21 +173,19 @@ struct TodayView: View {
             // 2.50 (T4, T5): ONE week card; the sports of "Week so far" unfold inside it.
             // 2.60: from here down each part brings its own gap, so one with nothing to show leaves no hole above Not well.
             VStack(alignment: .leading, spacing: 0) {
+            // Only tomorrow, as he asked: what to think about tonight, on its own pale blue ground, so the eye knows
+            // at once that it is no longer today. 2.66 (his ask): it stands above This week (before, under it).
+            if !tomorrow.isEmpty { TomorrowCard262(tomorrow: tomorrow, mapping: view.mapping) }
             if weekShown {
                 WeekCard(view: view, today: today, extraButton: store.canLog ? AnyView(extraButton) : nil,
                          openDay: { path.append(DayRoute263(day: $0)) })
+                    .padding(.top, tomorrow.isEmpty ? 0 : 14)
             }
             // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
             // 2.56 (his ask): past sessions without a mark are not said on Today at all; they show under Sessions › Missed.
             TodayNotes250 { }
             // Takes no room; starts the Garmin read for the zones card (was inside TuningTodayCards).
             TuningReader(spacing: 0)
-            // Only tomorrow, as he asked: what to think about tonight, not the
-            // week — and on its own pale blue ground, so the eye knows at once
-            // that everything below the line is no longer today.
-            if !tomorrow.isEmpty {
-                TomorrowCard262(tomorrow: tomorrow, mapping: view.mapping).padding(.top, 14)
-            }
             // 2.60 (his list): Not well is the last thing on the page (before, beside the title).
             // Its answer (the sick card, or Welcome back) stands at the top: after Save the page goes up to it.
             NotWellFoot(saved: up)
@@ -450,6 +448,7 @@ struct WeekCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("week-line")
             }
+            .padding(.leading, 4)   // 2.66: in line with Tomorrow and today's heading
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(days) { day in
                     VStack(spacing: 6) {

@@ -82,7 +82,7 @@ final class Photo253UITests: XCTestCase {
         app.buttons["extra-save"].tap()
         app.buttons["tab-plan"].tap()
         app.buttons["sessions-filter-done"].tap()
-        let extra = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sessions-extra-2026-09-15-walk' AND label CONTAINS '47'")).firstMatch
+        let extra = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sessions-extra-2026-09-15-run' AND label CONTAINS '47'")).firstMatch
         XCTAssertTrue(extra.waitForExistence(timeout: 5), "the extra was not saved")
         extra.tap()
         XCTAssertTrue(any(app, "photo-thumb-2").waitForExistence(timeout: 5), "the saved extra lost its photos")

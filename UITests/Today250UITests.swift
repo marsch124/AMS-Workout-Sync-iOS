@@ -77,6 +77,7 @@ final class Today250UITests: XCTestCase {
         reveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 15), "tomorrow's run is not on Today")
         XCTAssertTrue(any(app, "tomorrow-line").exists, "no Tomorrow heading")
+        XCTAssertLessThan(row.frame.maxY, any(app, "week-line").frame.minY, "2.66: Tomorrow is not above This week")
         row.tap()
         XCTAssertTrue(any(app, "session-title").waitForExistence(timeout: 5), "the row did not open the session")
     }

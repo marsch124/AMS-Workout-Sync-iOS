@@ -87,6 +87,18 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.66 (157)", date: "27 December 2026", headline: "Extra workout on two rows, Today in a new order", items: [
+            "The kind, What it was and Duration: Changed (your ask). Before: the kind had a row of its own, and every box a heading above it. Now: one row, with an icon in each box instead of the heading.",
+            "Distance, average heart rate and Effort: Changed (your ask). Before: three rows. Now: one row, with icons. The grey word in an empty box is its unit.",
+            "The list of kinds: Changed (your ask). Breathing, Walk and Ski are gone: ten kinds instead of thirteen. Workouts already saved as one of the three keep their name.",
+            "A new extra workout starts on Run. Before: Walk. So Counts as training? starts on yes.",
+            "Scrolling: Fixed. A swipe now takes the keyboard away; before, it stayed and left only a small window to scroll in. The page is shorter and Save is slimmer.",
+            "Duration opens the keyboard with the numbers. Before: the letters.",
+            "Use, from Apple Health: a hike is now saved as Hike (before: Walk), and a sport without a name here as Something else.",
+            "Today \u{B7} This evening: bike 55 min: Changed (your ask). Before: a small green line with an arrow that opened a menu. Now: a heading as large as Tomorrow and This week, with nothing to press.",
+            "Today \u{B7} Tomorrow and This week: Changed (your ask). Before: This week stood above Tomorrow. Now: Tomorrow first, This week under it.",
+            "Today \u{B7} The phase card: Changed (your ask). Before: an orange pill with a white arrow. Now: a grey (i). A tap on the card still opens Phases."
+        ]),
         Release(version: "2.65 (156)", date: "27 December 2026", headline: "Extra workout: a shorter page", items: [
             "What it was and Duration: Changed (your ask). Before: two rows, each as wide as the page. Now: one row, and Duration is only as wide as a duration.",
             "Counts as training?: Changed (your ask). Before: two wide buttons with words, No first. Now: two small icons beside the question, a tick for yes first, then a cross for no. The filled one is your choice.",

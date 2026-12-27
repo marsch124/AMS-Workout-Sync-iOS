@@ -624,11 +624,11 @@ Sheet. Title "Extra workout" for a new one, "Adjust logged data" when correcting
 Top to bottom:
 
 1. **When**: a date picker (UTC, date only), opening on the given day (today when added from Today).
-2. Apple Health block (as 7.6), with the note "Fills time, distance and heart rate. Nothing is saved until you press Save." The workouts of the chosen day load again when the day changes; the Health sport of this activity comes first. A new extra also takes the Health workout's kind when Health knows it (swim, bike, run, strength, rowing, mobility, walk); a saved extra keeps its own kind.
-3. **What kind of thing**: a menu picker of the activities (36-point badge in the activity's own colour). Changing it resets "Counts as training" to the new activity's default. Default activity: **Walk**.
-4. **What it was** (text, e.g. "Dog walk"). Since 2.65 on one row with Duration; at the accessibility text sizes the two stand under each other.
-5. **Duration** (84 points wide, growing with the text size; under the row the hint "Just a number means minutes. Or 1:15, 1h20, 90min.").
-6. Only for activities that are not "restorative": **Distance (km)**, **Average heart rate (bpm)**, **Effort (1–10)**.
+2. Apple Health block (as 7.6), with the note "Fills time, distance and heart rate. Nothing is saved until you press Save." The workouts of the chosen day load again when the day changes; the Health sport of this activity comes first. A new extra also takes the Health workout's kind when Health knows it (swim, bike, run, strength, rowing, mobility, walk, hike; since 2.66 any other sport becomes Something else); a saved extra keeps its own kind.
+3. **What kind of thing** (since 2.66 an icon and a small arrow, no words; row one with 4 and 5): a menu of `Extras.offered` (from iOS 27 each with its icon, `MenuWords`). Changing it resets "Counts as training" to the new activity's default. Default activity: **Run** (Walk until 2.65). Not offered: Breathing, Walk, Ski; a saved extra of such a kind, or a walk taken over with Use, keeps it and shows it in the list.
+4. **What it was** (text; on row one).
+5. **Duration** (row one, 96 points wide, growing with the text size; read as before: a number is minutes, or 1:15, 1h20, 90min).
+6. Row two, only for activities that are not "restorative": **Distance (km)**, **Average heart rate (bpm)**, **Effort (1–10)**.
 7. **Counts as training?** — since 2.65 two icons at the right of the question, 44 × 28 points each: a tick (yes), then a cross (no); the chosen one is filled green. Default: yes for activities of kind *training*, no for the others; the user's choice stays.
 8. When correcting: the photo strip with Add photo.
 9. **Notes** (3–6 lines).
@@ -5187,7 +5187,7 @@ Rule: Core `WeekRecapRule253`; screens `App/Sources/WeekRecap253.swift`.
 - Since 2.57 (his ask) nothing stands under the buttons, answered or not; the filled button is the answer. Before: `Tomorrow morning: run 48 min.` (also `Tomorrow at midday: …`, `Tomorrow evening: …`) and small: "Tomorrow Today starts with this line. Tap your choice again to take it back." (Mac: "Click …").
 - Not shown when tomorrow is a rest day, and not while he rests ill.
 
-**On the day**, above today's sessions (id `today-when-line`), green: `This morning: run 48 min` / `At midday: strength 30 min, run 45 min` / `This evening: swim` with a small chevron: a menu with Morning, Midday, Evening and **Remove this note**. Shown only while a session of today is still to do; never while he rests.
+**On the day** (until 2.65; since 2.66 a heading without a menu), above today's sessions (id `today-when-line`), green: `This morning: run 48 min` / `At midday: strength 30 min, run 45 min` / `This evening: swim` with a small chevron: a menu with Morning, Midday, Evening and **Remove this note**. Shown only while a session of today is still to do; never while he rests.
 
 - One answer a day, the same on all devices; yesterday's and older answers are dropped the next time an answer is given. It changes no plan.
 - **Reminders: left alone.** The answer times no reminder; the reminders keep the times from Settings › Reminders.
@@ -5405,7 +5405,7 @@ His words after the guided try of 2.55: "You shall never ask what's wrong with m
 
 ### Today, his graphical asks
 - **Morning numbers** (`MorningCard256`; `morning-garmin` when Garmin's numbers show, a tap opens the page; else `morning-line`): a white card under the title, above the sick card and the phase card. Equal columns HRV · Sleep · Pulse · Battery, the figure in title-3 bold, its name under it, the difference from his normal in brackets in its colour. With no normal yet one line "Your normal: in N days". Nothing is drawn without numbers. Before: one grey line under the session card. The weather line stays under the session card.
-- **Phase card:** the words "Phases ›" are a filled pill of 44 by 22 with a white chevron to the right, in the card's top right corner (`Theme.seasonFill`, by night `C2570A`); the heading is one line.
+- **Phase card** (until 2.65; since 2.66 a grey (i))**:** the words "Phases ›" are a filled pill of 44 by 22 with a white chevron to the right, in the card's top right corner (`Theme.seasonFill`, by night `C2570A`); the heading is one line.
 - **Session cards** (`CardWords256.title / why / facts`): the sport is said once. A title that starts with the sport's own name and a colon loses it ("Mobility: hips…" → "Hips…"); a Why line that starts with the sport and a dash loses it. Stored titles are unchanged. The pills "30m" and "Easy" are one plain grey line "30m · Easy" (`session-facts`; the app's usual form, "1h 15m"), on every session card.
 - The (i) beside Today's title: title-2 → title-3; the tap area stays 32 by 32.
 - **This week:** "+ Extra workout" in subheadline, in the card's top right corner, less padding in the head.
@@ -5598,3 +5598,15 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 - Counts as training? has two icons without words beside the question, yes (tick) first, then no (cross). Before: a segmented switch with sentences, No first. Spoken labels: "Yes, counts as training", "No, does not count as training". Identifiers unchanged.
 - The same form serves Adjust logged data. What is saved is unchanged.
 - Test: `WorkoutSyncUITests.testAnExtraDoneYesterdayCountsInThisWeek` taps the tick and checks the row and the order.
+
+## New in 2.66 (157) — Extra workout on two rows, Today in a new order (27 December 2026)
+- Row one: kind (`extra-activity`), What it was, Duration (96 points wide, `durationWidth`). Row two: Distance, Average heart rate, Effort, equally wide; not shown for restorative kinds. At the accessibility text sizes the boxes stand under each other.
+- No headings. SF Symbols: `text.alignleft`, `stopwatch`, `ruler`, `waveform.path.ecg`, `gauge.medium`, in the colour of the kind. The heart stays Apple Health's sign. Placeholders: What it was, min, km, bpm, 1–10. The hint under Duration is gone; lengths are read as before, and a length that cannot be read is said at Save. Every box has a spoken name.
+- `Extras.offered(keeping:)`: Breathing, Walk and Ski are left out of the list; `defaultActivities` still knows them, so saved extras, Excel rows and watch workouts read as before.
+- `Extras.firstChoice` = run, so Counts as training? starts on yes.
+- Scrolling: `scrollDismissesKeyboard(.immediately)`: any swipe takes the keyboard away; Save 48 points high with 10 above and below (52 and 16 before) and a fade above it; 24 points under the last box (90 before).
+- Duration opens the numbers-and-punctuation keyboard.
+- Tests: `Extra266Tests`; `WorkoutSyncUITests.testAnExtraDoneYesterdayCountsInThisWeek` checks both rows and the list, `testExtraFormOffersGarminFromHealth` that a walk from Health stays one.
+- Today, the When line (`today-when-line`): a heading in the size and colour of Tomorrow and This week, without its menu (Morning, Midday, Evening, Remove this note). When is chosen the evening before, on the Tomorrow card only.
+- Today, order under the weather: Tomorrow, This week, the notes, Not well (before: This week, the notes, Tomorrow, Not well).
+- Today, the phase card (`today-phase-line`): a grey `info.circle` in place of the orange arrow pill; the whole card still opens Phases.

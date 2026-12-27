@@ -87,7 +87,8 @@ final class Season253UITests: XCTestCase {
     /* E4: the next morning Today starts with the line. */
     func testTodaySaysWhen() {
         let app = launch(["AMSWS_WHEN": "morning"])
-        XCTAssertTrue(app.descendants(matching: .any)["today-when-line"].waitForExistence(timeout: 20), "no This morning line on Today")
+        XCTAssertTrue(app.staticTexts["today-when-line"].waitForExistence(timeout: 20), "no This morning heading on Today")
+        XCTAssertFalse(app.buttons["today-when-line"].exists, "2.66: the heading is still a menu")
     }
 
     /* E5: the Race result page with a result, and the page for entering one with Cancel and Save. */

@@ -52,15 +52,17 @@ struct ExtraFormView: View {
     @State private var loaded = false
     @ObservedObject private var health = HealthImport.shared
     @Environment(\.dynamicTypeSize) private var typeSize
-    /* 2.65: just wide enough for "90min"; it grows with the text size. */
-    @ScaledMetric(relativeTo: .body) private var durationWidth: CGFloat = 84
+    @FocusState private var typing: String?
+    /* Just wide enough for its icon and "90min"; it grows with the text size. */
+    @ScaledMetric(relativeTo: .body) private var durationWidth: CGFloat = 96
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 20
 
     init(day: String, editing: ExtraSummary? = nil, onSaved: (() -> Void)? = nil) {
         self.day = day
         self.editing = editing
         self.onSaved = onSaved
         _date = State(initialValue: parseDayKey(editing?.dayKey ?? day) ?? Date())
-        _activity = State(initialValue: editing?.activity ?? "walk")
+        _activity = State(initialValue: editing?.activity ?? Extras.firstChoice)
         _what = State(initialValue: editing?.what ?? "")
         _duration = State(initialValue: editing?.minutes.map(jsNumberString) ?? "")
         _distance = State(initialValue: editing?.distance ?? "")
@@ -119,46 +121,21 @@ struct ExtraFormView: View {
                     } else {
                         HealthOffNote()
                     }
-                    labelled("What kind of thing") {
-                        // A field like the others, wearing the activity's own
-                        // badge: bare green words beside boxed fields looked
-                        // unfinished (his picture, 2026-09-30).
-                        HStack(spacing: 12) {
-                            ZStack {
-                                Circle().fill(Theme.sport(chosen.colorId).opacity(0.22))
-                                Glyph(name: chosen.icon, size: 19)
-                                    .foregroundStyle(Theme.sportInk(chosen.colorId))
-                            }
-                            .frame(width: 36, height: 36)
-                            Picker("Activity", selection: $activity) {
-                                ForEach(Extras.defaultActivities) {
-                                    Text($0.label).tag($0.id).accessibilityIdentifier("extra-activity-" + $0.id)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .tint(Theme.sportInk(chosen.colorId))
-                            .accessibilityIdentifier("extra-activity")
-                            .onChange(of: activity) { _, _ in isTraining = nil }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(10)
-                        .background(box(changed: changes.contains(ExtraField.activity)))
-                    }
-                    // 2.65 (his ask): one row, the duration only as wide as a duration. The largest text sizes keep two rows.
-                    VStack(alignment: .leading, spacing: 6) {
-                        let row = typeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
+                    // 2.66 (his ask): six boxes on two rows, an icon in each instead of a heading. Largest text: one under the other.
+                    VStack(alignment: .leading, spacing: 8) {
                         row {
-                            field("What it was", id: ExtraField.what, text: $what, placeholder: "e.g. Dog walk", keys: .default)
-                            field("Duration", id: ExtraField.duration, text: $duration, placeholder: "e.g. 35", keys: .default)
+                            kindMenu
+                            field(ExtraField.what, "text.alignleft", "What it was", text: $what, placeholder: "What it was", keys: .default)
+                            field(ExtraField.duration, "stopwatch", "Duration", text: $duration, placeholder: "min", keys: .numbersAndPunctuation)
                                 .frame(width: typeSize.isAccessibilitySize ? nil : durationWidth)
                         }
-                        Text("Just a number means minutes. Or 1:15, 1h20, 90min.").font(.caption).foregroundStyle(Theme.secondary)
-                    }
-                    if Extras.wantsMetrics(activity) {
-                        field("Distance (km)", id: ExtraField.distance, text: $distance, placeholder: "e.g. 4.2", keys: .decimalPad)
-                        field("Average heart rate (bpm)", id: ExtraField.avgHr, text: $avgHr, placeholder: "e.g. 135", keys: .numberPad)
-                        field("Effort (1–10)", id: ExtraField.effort, text: $effort, placeholder: "1 easy — 10 all out", keys: .numberPad)
+                        if Extras.wantsMetrics(activity) {
+                            row {
+                                field(ExtraField.distance, "ruler", "Distance in kilometres", text: $distance, placeholder: "km", keys: .decimalPad)
+                                field(ExtraField.avgHr, "waveform.path.ecg", "Average heart rate", text: $avgHr, placeholder: "bpm", keys: .numberPad)
+                                field(ExtraField.effort, "gauge.medium", "Effort, 1 to 10", text: $effort, placeholder: "1\u{2013}10", keys: .numberPad)
+                            }
+                        }
                     }
                     // 2.65 (his ask): icons, no words, yes first; beside the question, as the When icons on Today.
                     HStack(spacing: 6) {
@@ -179,8 +156,10 @@ struct ExtraFormView: View {
                             .lineLimit(3...6).padding(12).background(box(changed: changes.contains(ExtraField.notes)))
                     }
                 }
-                .padding(16).padding(.bottom, 90)
+                .padding(16).padding(.bottom, 24)
             }
+            // 2.66: any swipe takes the keyboard away; before, it stayed and left a small window to scroll in.
+            .scrollDismissesKeyboard(.immediately)
             .background(Theme.bg.ignoresSafeArea())
             .task(id: (dayKey(date) ?? "") + (health.inUse ? " on" : " off")) { await loadHealth() }
             .navigationTitle(editing == nil ? "Extra workout" : "Adjust logged data")
@@ -215,12 +194,18 @@ struct ExtraFormView: View {
                             .accessibilityIdentifier("extra-problem")
                     }
                     Button(action: save) {
-                        Text(saveLabel).font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                        Text(saveLabel).font(.headline).frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(.borderedProminent).tint(Theme.mainButton)
                     .accessibilityIdentifier("extra-save")
                 }
-                .padding(16).background(Theme.bg)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(Theme.bg)
+                // As on Log details: a soft fade above Save reads as "more below".
+                .background(alignment: .top) {
+                    LinearGradient(colors: [Theme.bg.opacity(0), Theme.bg], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 28).offset(y: -28).allowsHitTesting(false)
+                }
             }
         }
     }
@@ -260,8 +245,10 @@ struct ExtraFormView: View {
     private func useHealth(_ w: HealthWorkout) {
         if editing == nil {
             switch w.sport {
-            case "swim", "bike", "run", "strength", "rowing", "mobility", "walk": activity = w.sport
-            default: break
+            case "swim", "bike", "run", "strength", "rowing", "mobility": activity = w.sport
+            case "walk": activity = w.typeName == "Hike" ? "hike" : "walk"
+            // 2.66: a new form starts on Run, and a sport Health has no name for is not a run.
+            default: activity = "other"
             }
         }
         duration = String(Int((w.seconds / 60).rounded()))
@@ -348,13 +335,53 @@ struct ExtraFormView: View {
         .accessibilityRemoveTraits(on ? [] : .isSelected)
     }
 
-    private func field(_ label: String, id: String, text: Binding<String>, placeholder: String,
+    private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout { content() }.fixedSize(horizontal: false, vertical: true)
+    }
+
+    /* The kind: its own badge and a small arrow; the list behind it says the names. */
+    private var kindMenu: some View {
+        Menu {
+            Picker("What kind of thing", selection: $activity) {
+                ForEach(Extras.offered(keeping: [activity, editing?.activity ?? ""])) {
+                    MenuWords(words: $0.label, glyph: $0.icon).tag($0.id).accessibilityIdentifier("extra-activity-" + $0.id)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Glyph(name: chosen.icon, size: 22).foregroundStyle(Theme.sportInk(chosen.colorId))
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Theme.sport(chosen.colorId).opacity(0.22)))
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Theme.secondary)
+            }
+            .padding(.horizontal, 8).frame(maxHeight: .infinity).frame(minHeight: 44)
+            .background(box(changed: changes.contains(ExtraField.activity)))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("What kind of thing")
+        .accessibilityValue(chosen.label)
+        .accessibilityIdentifier("extra-activity")
+        .onChange(of: activity) { _, _ in isTraining = nil }
+    }
+
+    /* The icon stands for the heading and stays when the box is filled; the grey word is the unit. A tap on the icon types too. */
+    private func field(_ id: String, _ icon: String, _ spoken: String, text: Binding<String>, placeholder: String,
                        keys: UIKeyboardType) -> some View {
-        labelled(label) {
+        HStack(spacing: 5) {
+            Image(systemName: icon).font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.sportInk(chosen.colorId)).frame(width: iconWidth)
+                .accessibilityHidden(true)
             TextField(placeholder, text: text).keyboardType(keys).autocorrectionDisabled()
-                .padding(12).background(box(changed: changes.contains(id)))
+                .focused($typing, equals: id)
+                .accessibilityLabel(spoken)
                 .accessibilityIdentifier("extra-field-" + id)
         }
+        .padding(.horizontal, 8).frame(minHeight: 44)
+        .background(box(changed: changes.contains(id)))
+        .contentShape(Rectangle())
+        .onTapGesture { typing = id }
     }
 
     /* A box you have altered is edged in the app's green, as the log form's is. */

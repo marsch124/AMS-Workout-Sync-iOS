@@ -1,0 +1,9 @@
+2.66: Extra workout on two rows, Today in a new order.
+
+iPhone, iPad and Mac:
+1. Today, + Extra workout: it starts on Run; tap the icon for the list (no Breathing, Walk or Ski).
+2. Row one: kind, what it was, duration. Row two: distance, heart rate, effort.
+3. Type a duration, then swipe up: the keyboard goes away and the page scrolls freely.
+4. Open an old walk and correct it: it is still a walk.
+5. Today: Tomorrow stands above This week; the phase card has a grey (i) and still opens Phases.
+6. Choose cup, sun or lamp on Tomorrow: the next day says it as a heading, nothing to press.

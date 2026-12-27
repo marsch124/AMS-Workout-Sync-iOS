@@ -165,6 +165,7 @@ final class WorkoutSyncUITests: XCTestCase {
         app.buttons["extra-activity"].tap()
         let rowing = app.buttons["extra-activity-rowing"]
         XCTAssertTrue(rowing.waitForExistence(timeout: 5), "Rowing is not among the activities")
+        XCTAssertFalse(app.buttons["extra-activity-walk"].exists, "Walk is still offered")
         rowing.tap()
         minutes.tap()
         minutes.typeText("40")
@@ -173,14 +174,16 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertEqual(what.frame.midY, minutes.frame.midY, accuracy: 2, "What it was and Duration are not on one row")
         XCTAssertLessThan(minutes.frame.width, what.frame.width / 2, "Duration is not the short one")
         XCTAssertLessThan(yes.frame.maxX, no.frame.minX + 1, "Yes is not first")
-        // Clear of the Save button and the keyboard first: a covered button takes no tap.
-        let save = app.buttons["extra-save"]
-        var up = 0
-        while no.frame.maxY > save.frame.minY - 20 && up < 5 {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.45))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2)))
-            up += 1
-        }
+        // 2.66: the kind stands on the first row too; distance, heart rate and effort share the second.
+        XCTAssertEqual(app.buttons["extra-activity"].frame.midY, minutes.frame.midY, accuracy: 3, "the kind is not on the first row")
+        let second = ["distance", "avgHr", "effort"].map { app.textFields["extra-field-" + $0].frame }
+        XCTAssertEqual(second[0].midY, second[1].midY, accuracy: 2); XCTAssertEqual(second[1].midY, second[2].midY, accuracy: 2)
+        XCTAssertEqual(second[0].width, second[2].width, accuracy: 2, "the second row is not equally wide")
+        // 2.66: one swipe up takes the keyboard away, and everything down to the question is in reach.
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "no keyboard to take away")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.45))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3)))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "a swipe up leaves the keyboard standing")
         // A tap on a page still gliding only stops it.
         var y = no.frame.minY
         for _ in 0..<10 { Thread.sleep(forTimeInterval: 0.4); if no.frame.minY == y { break }; y = no.frame.minY }
@@ -248,6 +251,7 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(minutes.waitForExistence(timeout: 5))
         use.tap()
         XCTAssertEqual(minutes.value as? String, "35", "Use should fill the walk's 35 minutes")
+        XCTAssertEqual(app.buttons["extra-activity"].value as? String, "Walk", "a walk from Health did not stay a walk")
     }
 
     /* 5. The app never works out a pace: Use fills time, distance and heart rate, and the pace stays his. */
