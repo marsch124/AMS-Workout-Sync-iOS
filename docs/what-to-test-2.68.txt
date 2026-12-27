@@ -1,0 +1,5 @@
+2.68: the app icon at the top of Today.
+
+iPhone, iPad and Mac:
+1. Today: the app icon stands at the top left in place of the word Today, large, with less empty room around the row.
+2. The morning numbers, Key and the gear in the same row work as before.

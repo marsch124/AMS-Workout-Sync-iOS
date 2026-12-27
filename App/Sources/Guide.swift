@@ -87,6 +87,10 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.68 (159)", date: "27 December 2026", headline: "The app icon at the top of Today", items: [
+            "Today: Changed (your ask). The app icon stands at the top left, large. Before: the word Today.",
+            "Today: Changed (your ask). Less empty room above and below that row, so the page starts no lower than before."
+        ]),
         Release(version: "2.67 (158)", date: "27 December 2026", headline: "Extra workout: fewer words, less empty room", items: [
             "Extra workout: Removed (your ask). The word When above the date, and \"as training?\" after Counts. The tick and the cross work as before.",
             "Nothing in Apple Health for this day: Changed (your ask). Only this line is left; the second one, which said where to look in Health, is gone here and on Log details.",

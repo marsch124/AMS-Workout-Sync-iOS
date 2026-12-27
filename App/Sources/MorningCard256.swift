@@ -56,7 +56,7 @@ struct MorningCard256: View {
             case .lines:
                 if wait != nil || (g != nil && !fresh) || (g == nil && shown.from != nil) {
                     VStack(alignment: .leading, spacing: 4) { lines(g, fresh: fresh, wait: wait, from: shown.from) }
-                        .padding(.horizontal, 2).padding(.top, -6)
+                        .padding(.horizontal, 2)   // 2.68: the title row above brings the lines close itself
                 }
             case .card:
                 opens(VStack(alignment: .leading, spacing: 4) {

@@ -257,9 +257,13 @@ struct TodayView: View {
     private var morningInTitle: Bool { MorningCard256.fitsTheTitleRow(typeSize, planLivesHere: store.planLivesHere) }
 
     private func header(_ view: PlanView, _ today: String) -> some View {
-        HStack(alignment: morningInTitle ? .center : .firstTextBaseline) {
-            Text("Today").font(.title3.weight(.bold)).foregroundStyle(Theme.today)   // 2.53 (E1, lane season): always "Today"; the phase is the line under it
-                .fixedSize()
+        HStack(alignment: .center) {
+            // 2.68 (his ask): the app icon in place of the word Today; VoiceOver still says Today.
+            Image("AppMark").resizable().frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                .accessibilityElement().accessibilityLabel("Today").accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("today-title")
             if morningInTitle { MorningCard256(today: today, part: .row).padding(.leading, 10) }
             Spacer(minLength: 4)
             if store.canLog && !store.planLivesHere { PlanChip(name: store.fileName, syncing: store.syncing, waiting: store.queue.count) }
@@ -271,7 +275,8 @@ struct TodayView: View {
             else if !store.planLivesHere && !store.canLog { DropboxChip(action: goToSettings) }
             TodayTools253()   // 2.53 lane find: "Key" and, on the iPhone, the Settings gear (Find253Settings.swift)
         }
-        .padding(.top, 12)
+        // 2.68: the row is taller than the word was, so the room above and below it went.
+        .padding(.top, 2).padding(.bottom, -6)
     }
 }
 
