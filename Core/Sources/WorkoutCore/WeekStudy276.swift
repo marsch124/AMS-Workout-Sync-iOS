@@ -304,9 +304,12 @@ public struct WeekStudy276: Equatable, Sendable {
         if !earlier.isEmpty, let this = spent[3] {
             // Next week without its days off, against the full weeks before it.
             let most = byWeek.filter { $0.key < nextMonday }.map { $0.value.reduce(0) { $0 + $1.plannedMin } }.max() ?? 0, next = plan(nextMonday)
-            add("F9", "Minutes trained, the 3 weeks before, oldest first: " + spent.dropLast().map { $0.map(String.init) ?? "not known" }.joined(separator: ", ")
-                + "; this week \(this)" + (openToday.isEmpty ? "" : " so far, today is not over") + ". Minutes planned: the week before \(plan(week(1))), this week \(plan(monday)), next week \(next)."
-                + (next > most && next > 0 ? " Next week is the biggest of the plan so far." : ""))
+            let weeksBefore: String = spent.dropLast().map { $0.map(String.init) ?? "not known" }.joined(separator: ", ")
+            let soFar: String = openToday.isEmpty ? "" : " so far, today is not over"
+            var f9 = "Minutes trained, the 3 weeks before, oldest first: \(weeksBefore); this week \(this)\(soFar)."
+            f9 += " Minutes planned: the week before \(plan(week(1))), this week \(plan(monday)), next week \(next)."
+            if next > most && next > 0 { f9 += " Next week is the biggest of the plan so far." }
+            add("F9", f9)
             let top = Double(max(1, spent.compactMap { $0 }.max() ?? 1))
             let chart = WeekChart276(bars: spent.enumerated().map { i, m in
                 .init(label: i == 3 ? "now" : "", text: m.map { String(format: "%d:%02d", $0 / 60, $0 % 60) } ?? "\u{2013}", height: Double(m ?? 0) / top, strong: i == 3)
