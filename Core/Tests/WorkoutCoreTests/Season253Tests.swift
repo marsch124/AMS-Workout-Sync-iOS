@@ -214,11 +214,6 @@ final class TomorrowWhen253Tests: XCTestCase {
     }
 
     func testWordsAndANewerBuildsValueIsLeftAlone() throws {
-        XCTAssertEqual(TomorrowWhen253.todayLine(.morning, sessions: [(sport: "Run", seconds: 48.0 * 60)]), "This morning: run 48 min")
-        XCTAssertEqual(TomorrowWhen253.todayLine(.midday, sessions: [(sport: "Strength", seconds: 1800), (sport: "Run", seconds: 2700)]),
-                       "At midday: strength 30 min and run 45 min")
-        XCTAssertEqual(TomorrowWhen253.tomorrowLine(.evening, sessions: [(sport: "Swim", seconds: nil)]), "Tomorrow evening: swim")
-        XCTAssertNil(TomorrowWhen253.todayLine(.morning, sessions: []))
         let newer = try JSONDecoder().decode(DayPartPlan253.self, from: Data(#"{"format":2,"days":{"2026-11-11":"dawn","2026-11-12":"morning"},"more":true}"#.utf8))
         XCTAssertTrue(newer.isNewer)
         XCTAssertNil(newer.part(on: "2026-11-11"))                 // a word this build does not know is not shown

@@ -148,7 +148,7 @@ private struct TomorrowRow262: View {
                                 pulse: Stats.actualsOf(workout, mapping).hr)
             : CardWords256.facts(day: nil, seconds: Plan.plannedSeconds(workout, mapping), intensity: workout.planned.intensity)
         // Long words (what he did, an effort in words) and the largest text go under the title, so it is never squeezed.
-        let title = CardWords256.title(workout.title.bikeWords, sport: workout.discipline.label), length = facts?.count ?? 0
+        let title = ShortName273.short(workout.title.bikeWords, sport: workout.discipline.label), length = facts?.count ?? 0
         let under = look == .done || typeSize >= .xxxLarge || length > 14 || title.count + length > 40
         HStack(spacing: 8) {
             Glyph(name: Theme.icon(workout.discipline), size: 22)

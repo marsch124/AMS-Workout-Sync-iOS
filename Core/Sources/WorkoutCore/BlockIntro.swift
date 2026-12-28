@@ -22,10 +22,16 @@ public struct BlockIntroText: Equatable, Sendable {
 public struct BlockSpan: Equatable, Sendable {
     public let kind: BlockKind
     public let name: String
+    /* 2.73: what the plan calls it after its dash, "Aerobic endurance"; "" when it says nothing more. */
+    public let about: String
     public let first: String
     public let last: String
-    public init(kind: BlockKind, name: String, first: String, last: String) {
-        self.kind = kind; self.name = name; self.first = first; self.last = last
+    public init(kind: BlockKind, name: String, about: String = "", first: String, last: String) {
+        self.kind = kind; self.name = name; self.about = about; self.first = first; self.last = last
+    }
+    /* 2.73 (his ask): never the bare number: "Base 3 \u{00B7} Aerobic endurance", as at the top of Today. */
+    public var title: String {
+        about.isEmpty || about.lowercased() == name.lowercased() ? name : name + " \u{00B7} " + about
     }
 }
 
@@ -118,7 +124,7 @@ public enum BlockIntro {
                 continue
             }
             if starts, let kind = kind(ofPhase: phase) {
-                out.append(BlockSpan(kind: kind, name: shortName(phase), first: w.monday, last: end))
+                out.append(BlockSpan(kind: kind, name: shortName(phase), about: Phases253.about(phase), first: w.monday, last: end))
             } else if w.isEasy {
                 out.append(BlockSpan(kind: .easyWeek, name: "Easy week", first: w.monday, last: end))
             }
@@ -139,7 +145,7 @@ public enum BlockIntro {
         for w in phaseOf.reversed() where w.monday <= week.monday {
             if shortName(w.phase) == name { start = w.monday } else { break }
         }
-        return BlockSpan(kind: kind, name: name, first: start, last: PlanView.addDays(week.monday, 6))
+        return BlockSpan(kind: kind, name: name, about: Phases253.about(week.phase), first: start, last: PlanView.addDays(week.monday, 6))
     }
 
     /* How many days into the block a day is (0 on its first day), or nil before it. */

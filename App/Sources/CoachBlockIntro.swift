@@ -49,7 +49,7 @@ enum CoachBlocks {
         case .postSeason: name = "Post-season"
         case .easyWeek: name = "Easy week"
         }
-        return BlockSpan(kind: kind, name: name, first: today, last: PlanView.addDays(today, 6))
+        return BlockSpan(kind: kind, name: name, about: kind == .base ? "Aerobic endurance" : "", first: today, last: PlanView.addDays(today, 6))
         #else
         return nil
         #endif
@@ -94,7 +94,7 @@ struct BlockIntroCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("NEW BLOCK").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
-                    Text(block.name).font(.title3.weight(.semibold))
+                    Text(block.title).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("block-intro-title")
                 }
                 .foregroundStyle(.white)
@@ -133,7 +133,7 @@ struct BlockIntroSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("BLOCK").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
-                        Text(block.name).font(.title2.weight(.bold))
+                        Text(block.title).font(.title2.weight(.bold)).fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,7 +167,7 @@ struct BlockNameTap: ViewModifier {
             content
                 .contentShape(Rectangle().inset(by: -6))
                 .onTapGesture {
-                    open = BlockSpan(kind: kind, name: BlockIntro.shortName(phase), first: "", last: "")
+                    open = BlockSpan(kind: kind, name: BlockIntro.shortName(phase), about: Phases253.about(phase), first: "", last: "")
                 }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("season-block-" + BlockIntro.shortName(phase).lowercased().replacingOccurrences(of: " ", with: "-"))

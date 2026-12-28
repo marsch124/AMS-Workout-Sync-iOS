@@ -84,11 +84,25 @@ final class Season253UITests: XCTestCase {
         XCTAssertFalse(morning.isSelected, "a second tap did not take the answer back")
     }
 
-    /* E4: the next morning Today starts with the line. */
+    /* 2.73: today's card says when he trains, and no heading above it says the card's words again. */
     func testTodaySaysWhen() {
-        let app = launch(["AMSWS_WHEN": "morning"])
-        XCTAssertTrue(app.staticTexts["today-when-line"].waitForExistence(timeout: 20), "no This morning heading on Today")
-        XCTAssertFalse(app.buttons["today-when-line"].exists, "2.66: the heading is still a menu")
+        let app = launch(["AMSWS_WHEN": "evening"])
+        let card = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today-session-'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no card on Today")
+        XCTAssertTrue(card.label.contains("EVENING"), "the card does not say when: \(card.label)")
+        XCTAssertFalse(app.staticTexts["today-when-line"].exists, "the heading is back")
+    }
+
+    /* 2.73: a test's long instruction is short on the card and whole on its page. */
+    func testALongNameIsShortOnTheCardAndWholeOnItsPage() {
+        let app = launch(plan: "plan-long")
+        let card = app.buttons["today-session-2026-09-16-swim"]
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no swim today")
+        XCTAssertTrue(card.label.contains("Test: 400 m + 200 m"), card.label)
+        card.tap()
+        let whole = app.staticTexts["session-full-name"]
+        XCTAssertTrue(whole.waitForExistence(timeout: 10), "What to do is missing")
+        XCTAssertTrue(whole.label.contains("full recovery between"), whole.label)
     }
 
     /* E5: the Race result page with a result, and the page for entering one with Cancel and Save. */

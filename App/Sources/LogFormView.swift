@@ -90,7 +90,7 @@ struct LogFormView: View {
                     Text(workout.discipline.label.uppercased() + " · " + Dates.short(workout.dayKey))
                         .font(.caption.weight(.bold)).tracking(0.6)
                         .foregroundStyle(Theme.sportInk(workout.discipline.id))
-                    Text(workout.title.bikeWords).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
+                    Text(ShortName273.short(workout.title.bikeWords, sport: workout.discipline.label)).font(.headline).foregroundStyle(Theme.secondary).lineLimit(2)
 
                     if let fromGarmin {
                         Text(Self.garminLine(fromGarmin, sport: workout.discipline.id))

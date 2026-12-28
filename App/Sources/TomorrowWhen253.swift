@@ -5,7 +5,7 @@ import WorkoutCore
  * 2.53 (E4): "Plan tomorrow tonight". In Today's Tomorrow line: "When? Morning \u{00B7}
  * Midday \u{00B7} Evening". His answer is for that one day, the same on every device
  * (the shelf, `today/when253`), and gone when the day is over. The next morning
- * Today says "This morning: run 48 min" above the session.
+ * Today's cards say "MORNING \u{00B7} RUN" in place of "TODAY \u{00B7} RUN" (2.73).
  *
  * It is a note for him and nothing else: it changes no plan and times no
  * reminder (the reminders keep the times set in Settings \u{203A} Reminders).
@@ -26,10 +26,6 @@ enum TomorrowWhenStore253 {
         let old = plan(shelf)
         let new = old.setting(part, on: day, today: today)
         if new != old { shelf.set(new, for: DayPartPlan253.shelfKey) }
-    }
-
-    static func words(_ sessions: [Workout], _ mapping: Mapping) -> [(sport: String, seconds: Double?)] {
-        sessions.map { (sport: $0.discipline.label, seconds: Plan.plannedSeconds($0, mapping)) }
     }
 }
 
@@ -99,27 +95,17 @@ struct TomorrowWhenRow253: View {
 }
 
 /*
- * On the day itself, above today's session: "This morning: run 48 min", as large as Tomorrow and This week.
- * One hook line in TodayView draws it. Only while a session of today is still to do, and never while he rests.
- * 2.66 (his ask): a heading and nothing to press; before, a small green line that was a menu.
+ * On the day itself: the first word of a card's top line, "EVENING \u{00B7} SWIM"; TODAY when he has not said when.
+ * 2.73 (his ask): before, a heading above the cards ("This evening: swim 45 min \u{2026}") that said their words again.
  */
-struct TodayWhenLine253: View {
+struct TodayWord273: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var keeper = SuggestionKeeper.shared
-    let sessions: [Workout]
-    let mapping: Mapping
+    let sport: String
 
     var body: some View {
-        let open = sessions.filter { $0.discipline.id != "rest" && $0.state == .todo }
-        if !SickNow.resting(keeper), let part = TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: store.today),
-           let line = TomorrowWhen253.todayLine(part, sessions: TomorrowWhenStore253.words(open, mapping)) {
-            Text(line).font(.headline).foregroundStyle(Theme.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12).padding(.bottom, -6)   // in line with the words Tomorrow and This week
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("today-when-line")
-        }
+        let part = SickNow.resting(keeper) ? nil : TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: store.today)
+        Text((part?.word ?? "Today").uppercased() + " \u{00B7} " + sport.uppercased())
     }
 }

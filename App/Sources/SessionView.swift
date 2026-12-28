@@ -63,7 +63,7 @@ struct SessionView: View {
                     // 2.57: a pen changes what it stands beside. Here the workout itself (day, sport, words, length, zone,
                     // purpose, out of the plan); the one beside What you did changes what he logged.
                     HStack(alignment: .top, spacing: 8) {
-                        Text(w.title.bikeWords).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
+                        Text(ShortName273.short(w.title.bikeWords, sport: w.discipline.label)).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("session-title")
                         Spacer(minLength: 0)
@@ -409,7 +409,7 @@ struct SessionView: View {
             if w.discipline.id != "rest", let block = CoachBlocks.block(store, on: w.dayKey) {
                 Button { moreSheet = .block(block) } label: {
                     HStack(spacing: 5) {
-                        Text(block.name)
+                        Text(block.title)
                         Image(systemName: "chevron.right").imageScale(.small)
                     }
                     .font(.footnote.weight(.semibold)).foregroundStyle(.white)
@@ -418,8 +418,9 @@ struct SessionView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("session-block-intro")
-                .accessibilityLabel("This block: \(block.name), what it is for")
-                if !w.phase.isEmpty, w.phase.caseInsensitiveCompare(block.name) != .orderedSame { Pill(text: w.phase) }
+                .accessibilityLabel("This block: \(block.title), what it is for")
+                // 2.73: the plan's own name again only when the block is another one (an easy week or the race week inside a phase).
+                if !w.phase.isEmpty, BlockIntro.shortName(w.phase).caseInsensitiveCompare(block.name) != .orderedSame { Pill(text: w.phase) }
             } else if !w.phase.isEmpty { Pill(text: w.phase) }
             AwayChip(workout: w)
         }
@@ -427,6 +428,20 @@ struct SessionView: View {
 
     /* The plan's own words, and what goes with them. */
     @ViewBuilder private func planText(_ w: Workout, _ mapping: Mapping) -> some View {
+        // 2.73: the name above is short; the plan's whole name stands here, so no instruction is lost.
+        // Not when the plan's own words below (or the Why line above) already are that name.
+        let whole = CardWords256.title(w.title.bikeWords, sport: w.discipline.label).trimmingCharacters(in: .whitespacesAndNewlines)
+        if ShortName273.short(whole) != whole, !w.sections.contains(where: { $0.text.contains(w.title) }) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("WHAT TO DO").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(Theme.secondary)
+                Text(whole).font(.body).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("session-full-name")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+        }
         // The plan's "Purpose" block is in the Why line above (T15), so it is not said twice.
         ForEach(Array(w.sections.filter { !SessionWhy.isWhyHeading($0.label) }.enumerated()), id: \.offset) { _, section in
             VStack(alignment: .leading, spacing: 6) {

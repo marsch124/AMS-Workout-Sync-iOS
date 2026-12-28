@@ -264,7 +264,7 @@ struct CoachSessionRows: View {
                         .accessibilityIdentifier("session-swim-check")
                 }
                 if let block {
-                    Button { showBlock = block } label: { Text("This block: " + block.name + " \u{2014} what it is for") }
+                    Button { showBlock = block } label: { Text("This block: " + block.title + " \u{2014} what it is for") }
                         .settingsButton(tint: Theme.season)
                         .accessibilityIdentifier("session-block-intro")
                 }

@@ -87,6 +87,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.73 (164)", date: "28 December 2026", headline: "Less to read on Today", items: [
+            "Workout names: Changed (your ask). A long name is short on the cards, for example Test: 400 m + 200 m. Before: the whole instruction stood there, up to five lines, and was cut off.",
+            "A workout\u{2019}s page: New. When its name was shortened, What to do shows every word from your plan; once the workout is done, it is inside the folded plan.",
+            "Today: Removed (your ask). The line This evening: swim 45 min and mobility 30 min is gone; the cards under it say the same.",
+            "Today: Changed. If you chose when to train, the card says EVENING \u{B7} SWIM. Before: TODAY \u{B7} SWIM.",
+            "New block: Changed (your ask). The card says Base 3 \u{B7} Aerobic endurance. Before: only Base 3. The same on a workout\u{2019}s page, on the page about a block, in the week heading of Sessions, and on At a glance."
+        ]),
         Release(version: "2.72 (163)", date: "28 December 2026", headline: "Tomorrow looks like another day", items: [
             "Today: Changed (your pick of three looks). Tomorrow has a blue calendar leaf with the day and date at the left, for example TUE 15. Before: its workouts stood on the same cards as today's.",
             "Each workout of tomorrow is one short row: the sport's sign, the name, how long and how hard. The sport no longer stands there as a word. A tap opens the workout, as before.",

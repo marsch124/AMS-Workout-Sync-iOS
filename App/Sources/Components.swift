@@ -96,7 +96,8 @@ struct SessionCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 topLine
                 // 2.56: the sport is said once, in the line above; a title "Mobility: …" shows without it.
-                Text(CardWords256.title(workout.title.bikeWords, sport: workout.discipline.label))
+                // 2.73: a whole instruction as a name shows short here; its page has every word.
+                Text(ShortName273.short(workout.title.bikeWords, sport: workout.discipline.label))
                     .font(standsOut ? .title3.weight(.bold) : .headline)
                     .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)
@@ -178,7 +179,9 @@ struct SessionCard: View {
     }
 
     private var sportLine: some View {
-        Text((standsOut ? "TODAY \u{00B7} " : "") + workout.discipline.label.uppercased())
+        Group {
+            if standsOut { TodayWord273(sport: workout.discipline.label) } else { Text(workout.discipline.label.uppercased()) }
+        }
             .font(.caption.weight(.bold)).tracking(0.6)
             .foregroundStyle(standsOut ? Theme.todayInk(workout.discipline.id) : Theme.sportInk(workout.discipline.id))
     }

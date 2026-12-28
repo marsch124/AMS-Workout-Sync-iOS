@@ -158,6 +158,7 @@
 		6D2D8136CF05C0724679989D /* GarminStrengthTick.swift in Sources */ = {isa = PBXBuildFile; fileRef = 027895096FE128DA39ABE57A /* GarminStrengthTick.swift */; };
 		6D64915B9B1ED487D09D0CF0 /* Record253Today.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1772AB4759E2DE434CA5D19F /* Record253Today.swift */; };
 		6E37BB24282C77D5B743C4F0 /* guide-settings-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 037DA916893707D89FEEF870 /* guide-settings-day.jpg */; };
+		6E3B0DC0B96B8BF1CC0AF058 /* plan-long.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 5F144C4D9C034D492A50E020 /* plan-long.xlsx */; };
 		6FB51DEA6D74F107E1E949AF /* guide-planlist-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A4BC6B47E6E57C1D73C3E522 /* guide-planlist-night.jpg */; };
 		6FBB6AE874DF51D5DCB6B6F1 /* HealthMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = D792EDD85C5F7F7301F60490 /* HealthMark.swift */; };
 		70B3D04296C720981FE2AD87 /* Harden264UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA98769D6965E4B489C98B6D /* Harden264UITests.swift */; };
@@ -469,6 +470,7 @@
 		5C20C294BEA9F6076C092542 /* BodyMonthWorkouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMonthWorkouts.swift; sourceTree = "<group>"; };
 		5D2BD8A70242934CFF875BDF /* AwayViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayViews.swift; sourceTree = "<group>"; };
 		5E029A020B794AB3CDB66BA9 /* GarminTick217UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminTick217UITests.swift; sourceTree = "<group>"; };
+		5F144C4D9C034D492A50E020 /* plan-long.xlsx */ = {isa = PBXFileReference; path = "plan-long.xlsx"; sourceTree = "<group>"; };
 		5F484F3C1B78321B17F6E474 /* CoachDrillCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachDrillCards.swift; sourceTree = "<group>"; };
 		5F5E4336B0943D9252631B11 /* MenuWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuWords.swift; sourceTree = "<group>"; };
 		5FB3EA79897DF5373E89E936 /* Nav250UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nav250UITests.swift; sourceTree = "<group>"; };
@@ -1086,6 +1088,7 @@
 			isa = PBXGroup;
 			children = (
 				3DD2BBE3B6BF41FAE08429C0 /* plan-done.xlsx */,
+				5F144C4D9C034D492A50E020 /* plan-long.xlsx */,
 				727F13AC6FACE0F75894E10A /* plan.xlsx */,
 			);
 			path = Fixtures;
@@ -1278,6 +1281,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B42AEFD786FF0E9255581705 /* plan-done.xlsx in Resources */,
+				6E3B0DC0B96B8BF1CC0AF058 /* plan-long.xlsx in Resources */,
 				6951774C8A2ED04539AE4CAC /* plan.xlsx in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1582,7 +1586,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 163;
+				CURRENT_PROJECT_VERSION = 164;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1596,7 +1600,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.72;
+				MARKETING_VERSION = 2.73;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1642,7 +1646,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 163;
+				CURRENT_PROJECT_VERSION = 164;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1662,7 +1666,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.72;
+				MARKETING_VERSION = 2.73;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

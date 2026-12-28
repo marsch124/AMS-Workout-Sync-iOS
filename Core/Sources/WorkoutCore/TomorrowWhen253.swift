@@ -2,8 +2,8 @@ import Foundation
 
 /*
  * 2.53 (E4): "Plan tomorrow tonight". The Tomorrow line on Today asks
- * "When? Morning \u{00B7} Midday \u{00B7} Evening"; the next morning Today says
- * "This morning: run 48 min".
+ * "When? Morning \u{00B7} Midday \u{00B7} Evening"; the next morning Today's
+ * cards say "MORNING \u{00B7} RUN" (2.73; before, a heading above them).
  *
  * The answer is for one day, is the same on every device (one entry on the
  * shelf, `today/when253`), and is gone when the day is over: a day before today
@@ -57,41 +57,5 @@ public struct DayPartPlan253: Codable, Equatable, Sendable {
         out.days = days.filter { $0.key >= today }
         out.days[day] = part?.rawValue
         return out
-    }
-}
-
-public enum TomorrowWhen253 {
-    /* "run 48 min", "strength 30 min and run 45 min". */
-    static func sessionsWords(_ sessions: [(sport: String, seconds: Double?)]) -> String {
-        let parts = sessions.map { s -> String in
-            if let t = s.seconds, t > 0 { return s.sport.lowercased() + " " + Words253.length(t) }
-            return s.sport.lowercased()
-        }
-        if parts.count <= 1 { return parts.first ?? "" }
-        return parts.dropLast().joined(separator: ", ") + " and " + parts[parts.count - 1]
-    }
-
-    /* On the day itself: "This morning: run 48 min", "At midday: \u{2026}", "This evening: \u{2026}". Nil without a session. */
-    public static func todayLine(_ part: DayPart253, sessions: [(sport: String, seconds: Double?)]) -> String? {
-        guard !sessions.isEmpty else { return nil }
-        let head: String
-        switch part {
-        case .morning: head = "This morning"
-        case .midday: head = "At midday"
-        case .evening: head = "This evening"
-        }
-        return head + ": " + sessionsWords(sessions)
-    }
-
-    /* The evening before, once he has answered: "Tomorrow morning: run 48 min". */
-    public static func tomorrowLine(_ part: DayPart253, sessions: [(sport: String, seconds: Double?)]) -> String? {
-        guard !sessions.isEmpty else { return nil }
-        let head: String
-        switch part {
-        case .morning: head = "Tomorrow morning"
-        case .midday: head = "Tomorrow at midday"
-        case .evening: head = "Tomorrow evening"
-        }
-        return head + ": " + sessionsWords(sessions)
     }
 }

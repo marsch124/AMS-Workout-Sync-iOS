@@ -161,7 +161,11 @@ struct WeekBoard: View {
             return Dates.short(monday) + " \u{2013} " + Dates.short(PlanView.addDays(monday, 6))
         }
         var parts = ["Week \(week.number)"]
-        if !week.phase.isEmpty { parts.append(SeasonData.shortName(week.phase)) }
+        if !week.phase.isEmpty { 
+            let name = SeasonData.shortName(week.phase), about = Phases253.about(week.phase)
+            parts.append(name)
+            if !about.isEmpty, about.lowercased() != name.lowercased() { parts.append(about) }   // 2.73: never the bare "Base 3"
+        }
         if week.isTest { parts.append("Test week") }
         else if week.isEasy { parts.append("Easy week") }
         else if !week.tag.isEmpty { parts.append(week.tag.capitalized) }

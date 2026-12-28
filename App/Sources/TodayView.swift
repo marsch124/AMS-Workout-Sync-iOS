@@ -88,7 +88,6 @@ struct TodayView: View {
 
             // 2.50 (T1): today's session comes first, right under the title.
             // 2.56: on a sick day the cards show as on any break (grey, "Ill").
-            TodayWhenLine253(sessions: sessions, mapping: view.mapping)   // 2.53 (E4, lane season): "This morning: run 48 min"
             if view.plan.isEmpty {
                 // First run, no plan yet: no empty week drawing, one plain line saying where it comes from.
                 Text("No plan yet — Settings › Your plan brings it in.")

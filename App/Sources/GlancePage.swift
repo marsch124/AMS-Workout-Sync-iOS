@@ -103,7 +103,7 @@ struct SeasonParts: View {
                     RoundedRectangle(cornerRadius: 2).fill(p.colour).frame(width: 10, height: 10)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 6) {
-                            Text(p.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                            Text(p.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                             if p.isNow { Text("now").font(.caption2.weight(.bold)).foregroundStyle(Theme.today) }
                         }
                         Text(p.line).font(.caption).foregroundStyle(Theme.secondary)
@@ -422,6 +422,8 @@ struct GlanceData {
     struct Phase: Identifiable {
         let id: Int
         let name: String
+        /* 2.73: "Base 3 \u{00B7} Aerobic endurance", for the list; the bars have room for the short name only. */
+        let title: String
         let colour: Color
         let weeks: Int
         let line: String
@@ -484,6 +486,8 @@ struct GlanceData {
             let line = "W\(own.first?.number ?? 0)\u{2013}\(own.last?.number ?? 0) \u{00B7} " + dayMonth(p.first) + " \u{2013} " + dayMonth(p.last)
                 + String(format: " \u{00B7} %.1f\u{2013}%.1f h", range.0, range.1)
             return Phase(id: p.index, name: SeasonData.shortName(p.name).isEmpty ? "Phase \(p.index + 1)" : SeasonData.shortName(p.name),
+                         title: SeasonData.shortName(p.name).isEmpty ? "Phase \(p.index + 1)"
+                            : BlockSpan(kind: .base, name: SeasonData.shortName(p.name), about: Phases253.about(p.name), first: "", last: "").title,
                          colour: Theme.phase(p.index, of: n), weeks: p.weeks, line: line, planned: planned, done: done,
                          isNow: current.map { weeks[$0].phaseIndex == p.index } ?? false)
         }
@@ -511,7 +515,10 @@ struct GlanceData {
             let w = weeks[i]
             let kind = w.isTest ? "test week" : w.isEasy ? "easy week" : w.hasRace ? "race week" : "build week"
             tiles.append(Tile(id: "phase", figure: phases.first { $0.id == w.phaseIndex }?.name ?? "\u{2014}",
-                              label: "now \u{00B7} week \(w.number) of \(weeks.count)", note: kind))
+                              label: "now \u{00B7} week \(w.number) of \(weeks.count)",
+                              // 2.73: what the phase is for stands under its short name.
+                              note: [season.phases.first { $0.index == w.phaseIndex }.map { Phases253.about($0.name) } ?? "", kind]
+                                  .filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")))
         } else {
             tiles.append(Tile(id: "phase", figure: "\u{2014}", label: "now", note: today < (weeks.first?.monday ?? "") ? "the plan has not started" : "after the plan"))
         }
