@@ -1,0 +1,6 @@
+2.77: Claude's advice also stands on the session it is about.
+
+1. Ask Claude about your week (Sunday from 17:00, or Monday).
+2. See which session stands under Next week, and open that session: Claude's advice is in a blue box on its page.
+3. Mark the session done: the box is gone.
+A week written with a version before 2.76 has no advice to show.

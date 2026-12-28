@@ -40,6 +40,25 @@ public struct WeekLetter276: Codable, Equatable, Sendable {
     }
 }
 
+/*
+ * 2.77: what Claude said about the one session of next week, for that session's own page. Only while it is still
+ * the session Claude spoke of: open, today or later, in the week it was meant for, the same sport and kind, and
+ * not on a day off. The app's own words (they stand in when Claude's failed the check) are in the Why line already.
+ */
+public enum WeekAdvice277 {
+    public static func words(for s: RBSession, in reviews: [ClaudeSavedReview], today: String, offDays: Set<String> = []) -> String? {
+        guard s.status == .open, s.day >= today, !offDays.contains(s.day) else { return nil }
+        let week = PlanView.addDays(PlanView.weekStart(s.day), -7)
+        // A star given or taken away does not make it another session.
+        var other = s
+        other.star.toggle()
+        guard let letter = reviews.first(where: { $0.week == week })?.letter, let next = letter.next, !letter.how.isEmpty,
+              next.session == s.id, next.sport == s.sport.rawValue, [WeekStudy276.kindName(s), WeekStudy276.kindName(other)].contains(next.name),
+              letter.how.lowercased() != next.purpose?.lowercased() else { return nil }
+        return letter.how
+    }
+}
+
 public enum WeekAsk276 {
     public static let maxTokens = 6000
 

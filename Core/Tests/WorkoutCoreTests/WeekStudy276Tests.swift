@@ -203,6 +203,26 @@ final class WeekStudy276Tests: XCTestCase {
         XCTAssertEqual(got("Ride easily and talk."), "Bike easily and talk.")
     }
 
+    /* 2.77: the advice on the session's page, only while it is still that session. */
+    func testTheAdviceStandsOnItsOwnSessionOnly() {
+        let i = input(), run = i.sessions.first { $0.id == "w7d1" }!, bike = i.sessions.first { $0.id == "w7d2" }!
+        var letter = WeekAsk276.invented
+        letter.next = WeekNext276(number: "N2", session: "w7d1", day: run.day, sport: "run", name: "easy run", purpose: "builds endurance")
+        func words(_ s: RBSession, today: String? = nil, off: Set<String> = [], _ l: WeekLetter276? = nil) -> String? {
+            WeekAdvice277.words(for: s, in: [ClaudeSavedReview(week: monday(6), writtenAt: Date(), letter: l ?? letter)], today: today ?? monday(7), offDays: off)
+        }
+        XCTAssertEqual(words(run), letter.how)
+        XCTAssertNil(words(bike))
+        XCTAssertNil(words(run, off: [run.day]))
+        XCTAssertNil(words(run, today: PlanView.addDays(run.day, 1)))
+        var s = run; s.star = true; XCTAssertEqual(words(s), letter.how, "a star changes nothing")
+        s = run; s.status = .done; XCTAssertNil(words(s))
+        s = run; s.day = PlanView.addDays(run.day, 1); XCTAssertEqual(words(s), letter.how, "moved within its week")
+        s = run; s.day = PlanView.addDays(run.day, 7); XCTAssertNil(words(s), "moved out of its week")
+        s = run; s.intensity = "Z4"; s.title = "Hard intervals"; XCTAssertNil(words(s), "another kind of run now")
+        var own = letter; own.how = "Builds endurance"; XCTAssertNil(words(run, own), "the app's own words are in the Why line")
+    }
+
     // MARK: week to week, device to device
 
     func testTwoDevicesThatWroteTheSameWeekEndUpWithOne() {

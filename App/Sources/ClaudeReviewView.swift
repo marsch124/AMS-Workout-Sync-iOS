@@ -99,6 +99,22 @@ final class ClaudeReviewKeeper: ObservableObject {
         }
     }
 
+    /* 2.77: Claude's words for this one session, for its page. */
+    func advice(for key: String, today: String) -> String? {
+        let keeper = SuggestionKeeper.shared
+        guard ClaudeClient.shared.canWrite else { return nil }
+        #if DEBUG
+        // Picture: AMSWS_CLAUDE_ADVICE=1, the invented words on whatever session is open.
+        if ClaudeKey.isFake, ProcessInfo.processInfo.environment["AMSWS_CLAUDE_ADVICE"] != nil {
+            return keeper.input(.evening)?.sessions.first(where: { $0.id == key })?.status == .open ? WeekAsk276.invented.how : nil
+        }
+        #endif
+        // Most pages have none: that is known before the plan is looked at.
+        let named = saved.filter { $0.letter?.next?.session == key }
+        guard !named.isEmpty, let s = keeper.input(.evening)?.sessions.first(where: { $0.id == key }) else { return nil }
+        return WeekAdvice277.words(for: s, in: named, today: today, offDays: Set(keeper.breaks.flatMap { $0.days(today: s.day) }))
+    }
+
     /* `lookFirst` meets iCloud: a week another device has just written is shown, not paid for again. */
     func write(week: String, lookFirst: () async -> Void) async {
         guard !busy else { return }
@@ -429,6 +445,30 @@ struct ClaudeReviewCard: View {
             inside()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/* 2.77: the same blue box as NEXT WEEK on the card, on the page of the session it is about, until that is done. */
+struct ClaudeAdviceBox: View {
+    @EnvironmentObject var store: Store
+    @ObservedObject private var client = ClaudeClient.shared
+    @ObservedObject private var keeper = ClaudeReviewKeeper.shared
+    @ObservedObject private var shelf = ShelfStore.shared
+    /* A day off entered while the page is open takes the box away at once. */
+    @ObservedObject private var suggestions = SuggestionKeeper.shared
+    let key: String
+
+    var body: some View {
+        if let words = keeper.advice(for: key, today: store.today) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("CLAUDE\u{2019}S ADVICE").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Theme.plan)
+                Text(words).font(.subheadline).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(10).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.tomorrow))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("session-claude-advice")
+        }
     }
 }
 

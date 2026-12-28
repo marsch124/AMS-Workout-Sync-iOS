@@ -63,6 +63,15 @@ final class ClaudeReviewUITests: XCTestCase {
         XCTAssertFalse(any(app, "claude-review-write").exists)
     }
 
+    /* 2.77: Claude's advice stands on the page of the session it is about. */
+    func testTheAdviceIsOnTheSessionsPage() {
+        let app = launch(["AMSWS_CLAUDE_ADVICE": "1", "AMSWS_HOME": "app"])
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'today-session-' OR identifier BEGINSWITH 'workout-card'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "no session on Today")
+        card.tap()
+        XCTAssertTrue(any(app, "session-claude-advice").waitForExistence(timeout: 10), "no advice on the page")
+    }
+
     /* The page with one invented question and answer, and Clear takes them away. */
     func testTheAskPageShowsAnAnswerAndClears() {
         let app = launch(["AMSWS_CLAUDE_ASK": "1"])
