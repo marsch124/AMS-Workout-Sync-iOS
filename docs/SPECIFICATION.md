@@ -5633,3 +5633,10 @@ No new feature and no change of look. Found by attacking the app: bad numbers, n
 
 ## New in 2.71 (162) — what Claude costs, in plain words (27 December 2026)
 - The cost line at Write my week, at Ask about your plan and before Claude's look at a draft plan (`costWords`): "Costs a few cents from your Claude credit; never more than 12 US dollars a month." Before: "It counts toward the 12 US dollars a month." (his yes, 27 December 2026). Only the words changed, not the limit.
+
+## New in 2.72 (163) — Tomorrow looks like another day (28 December 2026)
+- His ask: Tomorrow had the same style as today. His pick of three looks: the calendar leaf.
+- At the left of the Tomorrow card a blue leaf (`Theme.tomorrowLeaf`, white words), 50 points wide and at most 76 high: the weekday in three capitals over the date, for example TUE 15. It stays that size with several workouts.
+- Each workout is a flat row with a thin line above it: the sport's sign in its colour (22 points, no round ground), the title on up to two lines, how long and how hard in grey at the right (under the title when that is longer than 14 characters, or 40 together with the title), and the arrow. Before: a card on the page's card colour with the sport's name in words. VoiceOver still says the sport.
+- A workout done already shows what he did under the title, with the tick. Pills (paused, Missed, waiting, away, source) and photos stand under the title.
+- The date stood beside the heading where there was room; now it is on the leaf. From text size xxxLarge on there is no leaf, the row has the whole width, and the date stands in the heading. VoiceOver reads the date with the heading at every size.

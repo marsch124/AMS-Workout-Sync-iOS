@@ -7,6 +7,8 @@ import WorkoutCore
  * session on the page's card colour: the sport's mark, its name, the title, and at the right how long and how hard.
  * A tap on a row opens the session. Nothing to unfold any more: before (2.51) it was one line,
  * "Tomorrow  Run 45m", that opened into full cards. Beside the heading: when he will train (TomorrowWhenRow253).
+ * 2.72 (his ask, 27 Dec 2026: "Tomorrow has the same style as today"; his pick of three looks): a blue calendar
+ * leaf with the day and date at the left, and one short row per session. No cards inside, no sport's name in words.
  */
 struct TomorrowCard262: View {
     let tomorrow: [Workout]
@@ -14,6 +16,10 @@ struct TomorrowCard262: View {
     @ObservedObject private var photos = PhotoStore.shared   // 2.58: a photo dropped here shows at once
     @ObservedObject private var keeper = SuggestionKeeper.shared
     @ObservedObject private var shelf = ShelfStore.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /* From xxxLarge on the text needs the whole width: no leaf there, the date stands in the heading instead. */
+    private var leaf: Bool { typeSize < .xxxLarge }
 
     var body: some View {
         let training = tomorrow.filter { $0.discipline.id != "rest" }
@@ -21,11 +27,13 @@ struct TomorrowCard262: View {
         let sick = keeper.sickDaysAhead.contains(day)
         let asked = !sick && !training.isEmpty && !SickNow.resting(keeper)
         let part = asked ? TomorrowWhenRow253.debugPart ?? TomorrowWhenStore253.plan(shelf).part(on: day) : nil
-        VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .top, spacing: 8) {
+        if leaf, parseDayKey(day) != nil { DayLeaf272(day: day) }
+        VStack(alignment: .leading, spacing: 2) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { heading(day, part: part, dated: true); Spacer(minLength: 4); when(sick) }
-                HStack(spacing: 8) { heading(day, part: part, dated: false); Spacer(minLength: 4); when(sick) }
-                VStack(alignment: .leading, spacing: 4) { heading(day, part: part, dated: false, lines: 2); when(sick) }
+                if !leaf { HStack(spacing: 8) { heading(day, part: part, dated: true); Spacer(minLength: 4); when(sick) } }
+                if leaf { HStack(spacing: 6) { heading(day, part: part, dated: false); Spacer(minLength: 0); when(sick) } }
+                VStack(alignment: .leading, spacing: 4) { heading(day, part: part, dated: !leaf, lines: 2); when(sick) }
             }
             if asked, TomorrowWhenStore253.locked(shelf) {
                 Text("A newer version of the app keeps when you train. Update the app on this \(Device.word) to change it here.")
@@ -40,8 +48,8 @@ struct TomorrowCard262: View {
                     .accessibilityIdentifier("tomorrow-sick")
             }
             if training.isEmpty {
-                HStack(spacing: 10) {
-                    SportBadge(discipline: Disciplines.rest, size: 34)
+                HStack(spacing: 8) {
+                    Glyph(name: Theme.icon(Disciplines.rest), size: 22).foregroundStyle(Theme.sportInk("rest"))
                     Text(TomorrowWords251.summary([], restTitle: (tomorrow.first?.title ?? "").bikeWords))
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
@@ -61,6 +69,8 @@ struct TomorrowCard262: View {
                 }
             }
         }
+        }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tomorrow))
@@ -71,7 +81,9 @@ struct TomorrowCard262: View {
         ZStack(alignment: .leading) {
             // Room for the longest heading from the start, so a tap never sends the icons to another row.
             if lines == 1 { Text("Tomorrow morning").font(.headline).hidden() }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // Beside each other in one line; in the tall version the date has its own line, so no word is cut.
+            let row = lines == 1 ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            row {
                 Text(part.map { "Tomorrow " + $0.word.lowercased() } ?? "Tomorrow").font(.headline).foregroundStyle(Theme.text)
                 if dated { Text(Dates.short(day)).font(.subheadline).foregroundStyle(Theme.secondary) }
             }
@@ -79,7 +91,8 @@ struct TomorrowCard262: View {
         .lineLimit(lines)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.leading, 4)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel((part.map { "Tomorrow " + $0.word.lowercased() } ?? "Tomorrow") + ", " + Dates.short(day))
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("tomorrow-line")
     }
@@ -89,12 +102,32 @@ struct TomorrowCard262: View {
     }
 }
 
+/* 2.72: a leaf from a calendar: the weekday over the date. The heading says the same to VoiceOver. */
+private struct DayLeaf272: View {
+    let day: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(Dates.short(day).prefix(3).uppercased()).font(.caption.weight(.bold))
+            Text(Int(day.suffix(2)).map(String.init) ?? "").font(.title.weight(.bold)).monospacedDigit()
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .foregroundStyle(.white)
+        .padding(.vertical, 6)
+        .frame(width: 50)
+        .frame(maxHeight: 76)   // several sessions: it stays a leaf, never a tall bar
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.tomorrowLeaf))
+        .accessibilityHidden(true)
+    }
+}
+
+/* 2.72: a flat row with a thin line above it. Before: a card like today's own, so the two days looked alike. */
 private struct TomorrowTile262: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, 8).padding(.vertical, 5)
+            .padding(.horizontal, 4).padding(.vertical, 7)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+            .overlay(alignment: .top) { Rectangle().fill(Theme.secondary.opacity(0.3)).frame(height: 1) }
             .contentShape(Rectangle())
     }
 }
@@ -114,37 +147,37 @@ private struct TomorrowRow262: View {
                                 distance: workout.results["actualDistance"].map { $0.text + " " + mapping.units.distance },
                                 pulse: Stats.actualsOf(workout, mapping).hr)
             : CardWords256.facts(day: nil, seconds: Plan.plannedSeconds(workout, mapping), intensity: workout.planned.intensity)
-        HStack(spacing: 10) {
-            SportBadge(discipline: workout.discipline, size: 34).opacity(look == .onBreak ? 0.5 : 1)
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(workout.discipline.label.uppercased())
-                        .font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(Theme.sportInk(workout.discipline.id))
-                        .lineLimit(1).fixedSize()
+        // Long words (what he did, an effort in words) and the largest text go under the title, so it is never squeezed.
+        let title = CardWords256.title(workout.title.bikeWords, sport: workout.discipline.label), length = facts?.count ?? 0
+        let under = look == .done || typeSize >= .xxxLarge || length > 14 || title.count + length > 40
+        HStack(spacing: 8) {
+            Glyph(name: Theme.icon(workout.discipline), size: 22)
+                .foregroundStyle(Theme.sportInk(workout.discipline.id)).opacity(look == .onBreak ? 0.5 : 1)
+                .accessibilityElement().accessibilityLabel(workout.discipline.label)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(look == .onBreak ? Theme.secondary : Theme.text)
+                        .multilineTextAlignment(.leading).lineLimit(2)
                     Spacer(minLength: 0)
-                    if !under, let facts { factsText(facts) }
+                    if !under, let facts { factsText(facts, lines: 1).layoutPriority(1) }
                 }
-                Text(CardWords256.title(workout.title.bikeWords, sport: workout.discipline.label))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(look == .onBreak ? Theme.secondary : Theme.text)
-                    .multilineTextAlignment(.leading).lineLimit(2)
-                if under, let facts { factsText(facts) }
+                if under, let facts { factsText(facts, lines: 2) }
                 if look == .onBreak { Pill(text: BreakDays253.word(), tint: Theme.missed) }
                 if look == .missed { Pill(text: "Missed", tint: Theme.missed) }
                 if let label = workout.waitingLabel { Pill(text: label, tint: Theme.secondary) }
                 AwayChip(workout: workout)
                 SourcePill(workout: workout)
+                if !shots.isEmpty { HStack(spacing: 4) { ForEach(shots, id: \.self) { MicroThumb(id: $0) } } }
             }
-            if !shots.isEmpty { HStack(spacing: 4) { ForEach(shots, id: \.self) { MicroThumb(id: $0) } } }
             if look == .done { DoneTick() }
             else { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.plan).accessibilityHidden(true) }
         }
         .modifier(TomorrowTile262())
     }
 
-    private func factsText(_ words: String) -> some View {
-        Text(words).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-            .lineLimit(under ? 2 : 1).minimumScaleFactor(0.8)
+    private func factsText(_ words: String, lines: Int) -> some View {
+        Text(words).font(.subheadline).foregroundStyle(Theme.secondary)
+            .lineLimit(lines).minimumScaleFactor(0.8)
     }
-    /* The largest text: the facts go under the title, so neither is squeezed. */
-    private var under: Bool { typeSize.isAccessibilitySize }
 }

@@ -87,6 +87,11 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.72 (163)", date: "28 December 2026", headline: "Tomorrow looks like another day", items: [
+            "Today: Changed (your pick of three looks). Tomorrow has a blue calendar leaf with the day and date at the left, for example TUE 15. Before: its workouts stood on the same cards as today's.",
+            "Each workout of tomorrow is one short row: the sport's sign, the name, how long and how hard. The sport no longer stands there as a word. A tap opens the workout, as before.",
+            "The date always shows now. Before: it could be missing once you had chosen when to train."
+        ]),
         Release(version: "2.71 (162)", date: "27 December 2026", headline: "What Claude costs, in plain words", items: [
             "Claude: Changed (your ask). The line about the cost now says: Costs a few cents from your Claude credit; never more than 12 US dollars a month. Before: It counts toward the 12 US dollars a month.",
             "It stands where you ask Claude: at Write my week, at a question about your plan, and before Claude looks at a draft plan. The limit itself is the same."

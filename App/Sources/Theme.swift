@@ -86,6 +86,7 @@ enum Theme {
     /* The ground under Tomorrow: pale blue by day, a deep quiet blue at night —
        a place, not a state, so it never competes with a sport's colour. */
     static let tomorrow = Color.dynamic(light: 0xe8f1fb, dark: 0x122b3d)
+    static let tomorrowLeaf = Color.dynamic(light: 0x2b62b8, dark: 0x2b62b8)   // 2.72: the calendar leaf, white on it
 
     static func sportHex(_ id: String) -> UInt32 {
         switch id {

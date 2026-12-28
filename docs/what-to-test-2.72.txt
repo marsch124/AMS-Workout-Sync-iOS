@@ -1,0 +1,6 @@
+2.72: Tomorrow looks like another day.
+
+iPhone, iPad and Mac:
+1. Today, card Tomorrow: a blue calendar leaf with the day and date at the left, and one short row per workout.
+2. Tap a row: the workout opens.
+3. Tap the cup, the sun or the lamp: the heading says Tomorrow morning, midday or evening, and the date stays on the leaf.
