@@ -185,7 +185,7 @@ struct TodayView: View {
                     .id("today-week")   // 2.69: where the app icon at the top leads
                     .padding(.top, tomorrow.isEmpty ? 0 : 14)
             }
-            // 2.50 (T6): one note at a time. The most important one is open, the others wait behind "3 more notes".
+            // 2.50 (T6): one note at a time. The most important one is open, the others wait as buttons with their names (2.75).
             // 2.56 (his ask): past sessions without a mark are not said on Today at all; they show under Sessions › Missed.
             TodayNotes250 { }
             // Takes no room; starts the Garmin read for the zones card (was inside TuningTodayCards).
@@ -241,16 +241,15 @@ struct TodayView: View {
     /* A small pill, the size of the week card's Key button: an extra is today's, not a plan. */
     private var extraButton: some View {
         Button { addingExtra = ExtraDay(key: store.today) } label: {
-            HStack(spacing: 4) {
-                Glyph(name: "icon-plus", size: 13)
-                Text("Extra workout")
-            }
-            .foregroundStyle(Theme.today)
-            // 2.63: the words keep the size he asked for in 2.56; the room around them is his limit (28 high, 9 at the sides).
-            .padding(.horizontal, 9).frame(minHeight: 28)
-            .background(Capsule().fill(Theme.today.opacity(0.14)))
-            .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)
+            // 2.75 (his ask): only the plus. Before: "+ Extra workout". The room to tap is larger than the mark.
+            Glyph(name: "icon-plus", size: 18)
+                .foregroundStyle(Theme.today)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Theme.today.opacity(0.14)))
+                .padding(8).contentShape(Rectangle()).padding(-8)
         }
+        .accessibilityLabel("Extra workout")
+        .help("Extra workout")
         // 2.56 (his ask): a little larger, in the week card's top right corner.
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.plain)

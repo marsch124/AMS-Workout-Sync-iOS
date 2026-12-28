@@ -170,8 +170,7 @@ private struct TomorrowRow262: View {
                 SourcePill(workout: workout)
                 if !shots.isEmpty { HStack(spacing: 4) { ForEach(shots, id: \.self) { MicroThumb(id: $0) } } }
             }
-            if look == .done { DoneTick() }
-            else { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.plan).accessibilityHidden(true) }
+            if look == .done { DoneTick() }   // 2.75 (his ask): no blue arrow any more; a tap still opens the workout
         }
         .modifier(TomorrowTile262())
     }

@@ -267,10 +267,7 @@ public protocol ClaudeReviewStoring {
     func save(_ reviews: [ClaudeSavedReview])
 }
 
-/*
- * Per device for now: the reviews are kept in UserDefaults. A shared store that
- * follows him between devices can sit behind this protocol later.
- */
+/* This device's own copy, in UserDefaults. Since 2.75 each review is also on the shelf and follows him between devices. */
 public struct UserDefaultsReviewStore: ClaudeReviewStoring {
     static let key = "claude-reviews"
     let defaults: UserDefaults
@@ -283,6 +280,24 @@ public struct UserDefaultsReviewStore: ClaudeReviewStoring {
 
     public func save(_ reviews: [ClaudeSavedReview]) {
         if let data = try? JSONEncoder().encode(reviews) { defaults.set(data, forKey: Self.key) }
+    }
+}
+
+/* 2.75: one shelf key per week, so two devices never write over each other's other weeks. */
+public enum ClaudeReviewShare {
+    public static let prefix = "claude/review/"
+    public static func key(_ week: String) -> String { prefix + week }
+
+    /* What every device shows: its own and the shared ones, newest week first, the last twelve. For the same week the shared one counts. */
+    public static func joined(own: [ClaudeSavedReview], shared: [ClaudeSavedReview]) -> [ClaudeSavedReview] {
+        shared.reduce(own.reduce([]) { $0.adding($1) }) { $0.adding($1) }
+    }
+
+    /* What this device still has to share, and which shared weeks are older than the last twelve. */
+    public static func changes(own: [ClaudeSavedReview], shared: [ClaudeSavedReview]) -> (add: [ClaudeSavedReview], remove: [String]) {
+        let all = joined(own: own, shared: shared)
+        let there = Set(shared.map(\.week)), keep = Set(all.map(\.week))
+        return (all.filter { !there.contains($0.week) }, there.subtracting(keep).sorted())
     }
 }
 

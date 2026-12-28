@@ -3,7 +3,7 @@ import Foundation
 /*
  * 2.50 Today, simpler. Two small rules of the page, kept here so a test can
  * hold them: the ONE line of the week card, and which of Today's note-like
- * cards is open while the others wait behind "3 more notes".
+ * cards is open while the others wait as small buttons with their names.
  */
 
 /* The week card's one line: "1h 15m of 3h 40m" (2.61, his pick: no "less than planned" after it; nothing is owed). */
@@ -21,7 +21,7 @@ public enum WeekLine250 {
 
 /*
  * Today's note-like cards, most important first (the raw value is the rank).
- * Only the first one present is open; the others wait behind one line.
+ * Only the first one present is open; the others wait as buttons under it.
  * `health` (the illness card and the way-back band) is never folded: it
  * stands at the top of Today by its own rules and is here only so the order
  * says so.
@@ -68,13 +68,25 @@ public enum TodayCard250: Int, CaseIterable, Comparable, Hashable, Sendable {
     /* The one note that is open: the most important one that can fold. */
     public static func first(_ cards: [TodayCard250]) -> TodayCard250? { order(cards).first(where: \.folds) }
 
-    /* The notes that wait behind the line, in order. */
+    /* The notes that wait as buttons, in order. */
     public static func waiting(_ cards: [TodayCard250]) -> [TodayCard250] { Array(order(cards).filter(\.folds).dropFirst()) }
 
-    /* "1 more note", "3 more notes"; nothing with none waiting. */
-    public static func moreWords(_ count: Int) -> String? {
-        count <= 0 ? nil : (count == 1 ? "1 more note" : "\(count) more notes")
+    /* 2.75: the name on a waiting note's own button (before: "1 more note", which did not say what waits). */
+    public var name: String {
+        switch self {
+        case .health: return "Not well"
+        case .stillSore: return "Still sore?"
+        case .suggestion: return "Suggestion"
+        case .race: return "Race"
+        case .sinceYesterday: return "Since last time"           // the card itself says since which day
+        case .coachCheckin: return "Changes for next week"
+        case .nextWeek: return "Next week"
+        case .weekReview: return "Your week with Claude"
+        case .newBlock: return "New block"
+        case .earlierDays: return "Earlier days"
+        case .zones: return "New zones"
+        case .garminOld: return "Garmin not read"
+        case .gear: return "Shoes and bikes"
+        }
     }
-
-    public static let fewerWords = "Show fewer"
 }

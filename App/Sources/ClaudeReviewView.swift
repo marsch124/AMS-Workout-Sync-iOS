@@ -36,12 +36,12 @@ extension ClaudeClient {
     }
 }
 
-/* The reviews kept on this device, one per week. */
+/* The reviews, one per week: a copy on this device, and since 2.75 on the shelf, so all his devices show the same ones. */
 @MainActor
 final class ClaudeReviewKeeper: ObservableObject {
     static let shared = ClaudeReviewKeeper()
 
-    @Published private(set) var saved: [ClaudeSavedReview]
+    @Published private var own: [ClaudeSavedReview]
     @Published private(set) var busy = false
     @Published private(set) var message: String?
     private let storing: ClaudeReviewStoring
@@ -50,35 +50,69 @@ final class ClaudeReviewKeeper: ObservableObject {
 
     init(storing: ClaudeReviewStoring = UserDefaultsReviewStore()) {
         self.storing = storing
-        saved = storing.load()
+        own = storing.load()
+    }
+
+    private var shared: [ClaudeSavedReview] {
+        if inMemory { return [] }
+        let shelf = ShelfStore.shared
+        return shelf.keys(prefix: ClaudeReviewShare.prefix).compactMap { shelf.value(ClaudeSavedReview.self, for: $0) }
+    }
+
+    /* Views that read this also observe the shelf, so a week written on another device appears by itself. */
+    var saved: [ClaudeSavedReview] { ClaudeReviewShare.joined(own: own, shared: shared) }
+
+    /*
+     * Weeks written before 2.75 go on the shelf, after the first meeting with iCloud, so a week that is there
+     * already stays. Once per launch: when nothing can be saved he is not told again at every meeting.
+     */
+    private var sharedOwn = false
+    func shareOwn() {
+        guard !sharedOwn, !inMemory else { return }
+        sharedOwn = true
+        share()
+    }
+
+    private func share() {
+        let shelf = ShelfStore.shared
+        let todo = ClaudeReviewShare.changes(own: own, shared: shared)
+        for r in todo.add { guard shelf.set(r, for: ClaudeReviewShare.key(r.week)) else { return } }
+        for week in todo.remove { shelf.remove(for: ClaudeReviewShare.key(week)) }
     }
 
     func review(for week: String) -> ClaudeSavedReview? {
         if ClaudeDebug.review == "1" {
-            return saved.first { $0.week == week } ?? ClaudeSavedReview(week: week, writtenAt: Date(), answer: ClaudeReview.invented)
+            return own.first { $0.week == week } ?? ClaudeSavedReview(week: week, writtenAt: Date(), answer: ClaudeReview.invented)
         }
-        return saved.first { $0.week == week }
+        if !inMemory, let r = ShelfStore.shared.value(ClaudeSavedReview.self, for: ClaudeReviewShare.key(week)) { return r }
+        return own.first { $0.week == week }
     }
 
-    func write(week: String, input: RuleBookInput?) async {
+    /* `lookFirst` meets iCloud: a week another device has just written is shown, not paid for again. */
+    func write(week: String, input: () -> RuleBookInput?, lookFirst: () async -> Void) async {
         guard !busy else { return }
         let client = ClaudeClient.shared
-        let facts = input.map { ClaudeReview.userText(from: $0, monday: week) } ?? ""
+        busy = true
+        message = nil
+        await lookFirst()
+        guard review(for: week) == nil else { busy = false; return }
+        // Read after the look, so what another device has just brought is in the numbers.
+        let facts = input().map { ClaudeReview.userText(from: $0, monday: week) } ?? ""
         guard !facts.isEmpty || ClaudeKey.isFake else {
+            busy = false
             message = "The plan is not ready yet. Try again in a moment."
             return
         }
-        busy = true
-        message = nil
         let result = await client.run(kind: "review", label: "Wrote the week review",
                                       body: ClaudeReview.body(system: ClaudeReview.system, user: facts),
                                       fake: ClaudeReview.invented, read: { ClaudeReview.read($0, facts: facts) })
         busy = false
         switch result {
         case .answer(let answer):
-            let item = ClaudeSavedReview(week: week, writtenAt: Date(), answer: answer)
-            saved = saved.adding(item)
-            if !inMemory { storing.save(saved) }
+            // Another device's week that came in meanwhile stays: the words never change under his eyes.
+            guard review(for: week) == nil else { return }
+            own = own.adding(ClaudeSavedReview(week: week, writtenAt: Date(), answer: answer))
+            if !inMemory { storing.save(own); share() }
         case .notPassed(let why):
             message = why
         case .none:
@@ -97,6 +131,7 @@ struct ClaudeReviewCard: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var client = ClaudeClient.shared
     @ObservedObject private var keeper = ClaudeReviewKeeper.shared
+    @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var coach = CoachModel.shared
 
     var body: some View {
@@ -143,7 +178,8 @@ struct ClaudeReviewCard: View {
                             .accessibilityIdentifier("claude-review-trouble")
                     } else {
                         Button {
-                            Task { await keeper.write(week: week, input: SuggestionKeeper.shared.input(.evening)) }
+                            Task { await keeper.write(week: week, input: { SuggestionKeeper.shared.input(.evening) },
+                                                      lookFirst: { await store.cloud.lookNow() }) }
                         } label: {
                             Text(keeper.busy ? "Writing\u{2026}" : "Write my week").font(.body.weight(.semibold))
                                 .frame(maxWidth: .infinity)
@@ -197,11 +233,13 @@ extension ClaudeReviewCard {
 /* Settings → Claude, under the log: every week Claude has written about, newest first. */
 struct ClaudeReviewList: View {
     @ObservedObject private var keeper = ClaudeReviewKeeper.shared
+    @ObservedObject private var shelf = ShelfStore.shared
 
     var body: some View {
         SectionHeading(text: "Your weeks with Claude")
-        let all = ClaudeDebug.review != nil && keeper.saved.isEmpty
-            ? [ClaudeSavedReview(week: "2026-09-14", writtenAt: Date(), answer: ClaudeReview.invented)] : keeper.saved
+        let saved = keeper.saved
+        let all = ClaudeDebug.review != nil && saved.isEmpty
+            ? [ClaudeSavedReview(week: "2026-09-14", writtenAt: Date(), answer: ClaudeReview.invented)] : saved
         if all.isEmpty {
             Text("Nothing yet. On Sunday evening Today offers to write your week.")
                 .font(.footnote).foregroundStyle(Theme.secondary).padding(.horizontal, 2)

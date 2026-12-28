@@ -3,7 +3,7 @@ import XCTest
 /*
  * 2.50 Today, simpler: today's session first with its own Done, one week card
  * with one line and the sports behind "Show sports", and one note open with
- * the others behind "n more notes". Invented data (the fixture plan, 16
+ * the others behind a button each. Invented data (the fixture plan, 16
  * September 2026, AMSWS_SUGGEST and AMSWS_NOTES). Found by identifier only.
  */
 final class Today250UITests: XCTestCase {
@@ -136,26 +136,27 @@ final class Today250UITests: XCTestCase {
         XCTAssertFalse(any(app, "week-so-far").waitForExistence(timeout: 2), "Hide sports did not fold them")
     }
 
-    /* The suggestion is the open note; the others wait behind "n more notes", open in place, and fold again. */
-    func testOneNoteIsOpenAndTheOthersWaitBehindALine() {
+    /* The suggestion is the open note; each other note has a button with its name, which opens and folds just that one. */
+    func testOneNoteIsOpenAndTheOthersHaveAButtonEach() {
         let app = launch(["AMSWS_SUGGEST": "card", "AMSWS_NOTES": "3"])
-        let more = app.buttons["today-more-notes"]
-        reveal(more, in: app)
-        XCTAssertTrue(more.waitForExistence(timeout: 15), "no more-notes line")
-        XCTAssertTrue(more.label.contains("more note"), "the line does not count the notes: \(more.label)")
+        let since = app.buttons["today-note-sinceYesterday"], gear = app.buttons["today-note-gear"]
+        reveal(gear, in: app)
+        XCTAssertTrue(gear.waitForExistence(timeout: 15), "no button for the shoes")
+        XCTAssertTrue(since.exists, "no button for Since yesterday")
+        XCTAssertEqual(since.label, "Since last time")
         XCTAssertTrue(any(app, "suggestion-headline").exists, "the suggestion is not the open note")
+        XCTAssertFalse(app.buttons["today-note-suggestion"].exists, "the open note has a button too")
         // A folded note is still built at no height (the page measures which notes have something); it is disabled.
-        let since = any(app, "since-yesterday")
-        XCTAssertFalse(since.exists && since.isEnabled, "a waiting note is open")
+        let note = any(app, "since-yesterday")
+        XCTAssertFalse(note.exists && note.isEnabled, "a waiting note is open")
         XCTAssertFalse(any(app, "today-notes-open").exists)
 
-        more.tap()
-        XCTAssertTrue(any(app, "today-notes-open").waitForExistence(timeout: 5), "the notes did not open")
+        since.tap()
+        XCTAssertTrue(any(app, "today-notes-open").waitForExistence(timeout: 5), "the note did not open")
         XCTAssertTrue(any(app, "since-yesterday").waitForExistence(timeout: 5), "Since yesterday did not open")
-        let fewer = app.buttons["today-notes-fewer"]
-        reveal(fewer, in: app)
-        XCTAssertTrue(fewer.exists, "no Show fewer")
-        fewer.tap()
-        XCTAssertTrue(app.buttons["today-more-notes"].waitForExistence(timeout: 5), "Show fewer did not fold the notes")
+        XCTAssertEqual(since.value as? String, "open")
+        XCTAssertEqual(gear.value as? String, "closed")
+        since.tap()
+        XCTAssertTrue(any(app, "today-notes").waitForExistence(timeout: 5), "a second tap did not fold the note")
     }
 }

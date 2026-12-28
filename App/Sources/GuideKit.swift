@@ -219,7 +219,7 @@ struct GuidePartView: View {
 }
 
 /// 2.50 (T13): one row that unfolds in place — a chevron that turns down when open, and its words.
-/// The sign "chevron + word = unfolds" is the same as Show sports and "3 more notes" on Today.
+/// The sign "chevron + word = unfolds" is the same as Show sports on Today.
 struct GuideFoldRow: View {
     let word: String
     let open: Bool

@@ -530,6 +530,29 @@ final class PlanCloud: ObservableObject {
         }
     }
 
+    /*
+     * 2.75: a look at iCloud before something is paid for: waits for the folder and its list (just after the app
+     * opened), then meets until the shelf was read in its newest version. At most 8 seconds: without a connection he does not
+     * wait longer. With iCloud off it ends at once.
+     */
+    func lookNow() async {
+        let until = Date().addingTimeInterval(8)
+        func pause() async { try? await Task.sleep(nanoseconds: 200_000_000) }
+        while !gathered, looking || root != nil, Date() < until { await pause() }
+        guard root != nil, gathered else { return }
+        // A meeting under way may be past the shelf already: it ends first, then a new one starts.
+        while running, Date() < until { await pause() }
+        while Date() < until {
+            shelfWasCurrent = false
+            sync()
+            while running, Date() < until { await pause() }
+            if shelfWasCurrent { return }
+            await pause()
+        }
+    }
+    /* The last meeting read the shelf in iCloud's newest version, not an older one while the newer was on its way. */
+    private var shelfWasCurrent = false
+
     private func meet() async {
         guard let root else { return }
         switch status {
@@ -942,8 +965,15 @@ final class PlanCloud: ObservableObject {
      */
     private func shelf(_ url: URL) async -> Bool {
         let shelf = ShelfStore.shared
-        guard shelf.travels else { return true }
-        let read = await Task.detached(priority: .utility) { CloudFiles.read(url) }.value
+        guard shelf.travels else { shelfWasCurrent = true; return true }
+        // Asked before the read: a newer version that lands in between is then met once more, never missed.
+        let (current, read) = await Task.detached(priority: .utility) { () -> (Bool, CloudFiles.Read) in
+            var fresh = url
+            fresh.removeAllCachedResourceValues()
+            let state = (try? fresh.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus
+            return (state == nil || state == .current, CloudFiles.read(url))
+        }.value
+        if read != .waiting { shelfWasCurrent = current }
         var cloud: [ShelfDoc] = []
         var there = false
         var merged: [Data] = []
@@ -958,6 +988,7 @@ final class PlanCloud: ObservableObject {
         }
         let join = ShelfDoc.join(local: shelf.doc, cloud: cloud, cloudFileThere: there)
         if join.changesLocal { shelf.takeFromCloud(join.doc) }
+        ClaudeReviewKeeper.shared.shareOwn()   // 2.75: its change goes up with the next meeting, a moment later
         guard join.changesCloud else { return true }
         let doc = join.doc
         let written = await Task.detached(priority: .utility) { () -> Date? in

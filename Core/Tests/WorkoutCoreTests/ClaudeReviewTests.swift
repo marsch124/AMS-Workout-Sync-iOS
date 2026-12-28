@@ -167,4 +167,37 @@ final class ClaudeReviewTests: XCTestCase {
         let root = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
         XCTAssertEqual(root?["model"] as? String, ClaudePick.model)
     }
+
+    // 2.75: the written week follows him between devices.
+    func testAWeekWrittenOnOneDeviceIsThereOnTheOther() throws {
+        func week(_ n: Int, _ text: String) -> ClaudeSavedReview {
+            ClaudeSavedReview(week: String(format: "2030-%02d-01", n), writtenAt: Date(timeIntervalSince1970: 1_000),
+                              answer: ClaudeReviewAnswer(lines: [text], question: ""))
+        }
+        func shared(_ doc: ShelfDoc) -> [ClaudeSavedReview] {
+            doc.keys(prefix: ClaudeReviewShare.prefix).compactMap { doc.get(ClaudeSavedReview.self, for: $0) }
+        }
+        func share(_ own: [ClaudeSavedReview], _ doc: inout ShelfDoc, _ device: String) throws {
+            let todo = ClaudeReviewShare.changes(own: own, shared: shared(doc))
+            for r in todo.add { try doc.set(r, for: ClaudeReviewShare.key(r.week), device: device) }
+            for w in todo.remove { doc.remove(ClaudeReviewShare.key(w), device: device) }
+        }
+        // The phone wrote weeks 1 and 2, the Mac weeks 2 and 3, before there was sharing.
+        let phone = [week(2, "phone"), week(1, "phone")], mac = [week(3, "mac"), week(2, "mac")]
+        var doc = ShelfDoc()
+        try share(phone, &doc, "phone")
+        try share(mac, &doc, "mac")
+        let onPhone = ClaudeReviewShare.joined(own: phone, shared: shared(doc))
+        XCTAssertEqual(onPhone.map(\.week), ["2030-03-01", "2030-02-01", "2030-01-01"])
+        XCTAssertEqual(onPhone, ClaudeReviewShare.joined(own: mac, shared: shared(doc)))   // the same on both
+        XCTAssertEqual(onPhone[1].answer.lines, ["phone"])                                // the shared one counts
+        // Nothing left to share, so it does not go round and round.
+        let still = ClaudeReviewShare.changes(own: mac, shared: shared(doc))
+        XCTAssertTrue(still.add.isEmpty && still.remove.isEmpty)
+        // Twelve newer weeks: the shelf holds twelve, and the old ones do not come back from a device's own copy.
+        try share((1...12).map { ClaudeSavedReview(week: String(format: "2031-%02d-01", $0), writtenAt: Date(), answer: week(1, "new").answer) }, &doc, "mac")
+        try share(phone, &doc, "phone")
+        XCTAssertEqual(shared(doc).count, 12)
+        XCTAssertTrue(shared(doc).allSatisfy { $0.week.hasPrefix("2031") })
+    }
 }

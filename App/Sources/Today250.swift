@@ -7,7 +7,8 @@ import WorkoutCore
  *
  * T6 — one note at a time. Today's note-like cards keep their own rules for
  * when they show; here only the most important one that IS showing stays
- * open, and the others wait behind one line, "3 more notes". The order is
+ * open, and the others wait under it, each as a small button with its own sign,
+ * colour and name (2.75, his ask; before: one line, "3 more notes"). The order is
  * Core's (TodayCard250). The illness card and the way-back band are not notes:
  * they stand at the top of Today and are never folded.
  */
@@ -23,16 +24,16 @@ private struct NoteHeights250: PreferenceKey {
 /*
  * Today's notes. Every note is built once and keeps deciding for itself
  * whether it has something to show; this view only measures which ones do,
- * leaves the first of them (TodayCard250's order) open and folds the rest
- * to nothing until "3 more notes" is tapped. `earlier` is the page's own list
+ * leaves the first of them (TodayCard250's order) open and folds each other
+ * one to nothing until its button is tapped. `earlier` is the page's own list
  * "Earlier days, not marked".
  */
 struct TodayNotes250<Earlier: View>: View {
     @ViewBuilder var earlier: () -> Earlier
     /* The notes that show something now, most important first. */
     @State private var present: [TodayCard250] = []
-    /* Opened by a tap; folded again at the next start. */
-    @State private var open = TodayNotes250.startOpen
+    /* Opened by a tap on their buttons; folded again at the next start. */
+    @State private var open: Set<TodayCard250> = TodayNotes250.startOpen ? Set(TodayCard250.notes) : []
 
     /* DEBUG only: AMSWS_NOTES_OPEN=1 starts with the notes opened, for a picture. */
     private static var startOpen: Bool {
@@ -46,15 +47,17 @@ struct TodayNotes250<Earlier: View>: View {
     var body: some View {
         let first = TodayCard250.first(present)
         let waiting = TodayCard250.waiting(present)
-        let opened = open && !waiting.isEmpty
+        let opened = !open.isDisjoint(with: waiting)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(TodayCard250.notes, id: \.self) { kind in
-                slot(kind, shown: kind == first || (opened && waiting.contains(kind)), top: kind != first)
-                if kind == first, !opened, let words = TodayCard250.moreWords(waiting.count) {
-                    foldLine(words, up: false, id: "today-more-notes")
+                slot(kind, shown: kind == first || (waiting.contains(kind) && open.contains(kind)), top: kind != first)
+                if kind == first, !waiting.isEmpty {
+                    FlowRow { ForEach(waiting, id: \.self) { button($0) } }
+                        .padding(.top, 8)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("today-notes-waiting")
                 }
             }
-            if opened { foldLine(TodayCard250.fewerWords, up: true, id: "today-notes-fewer") }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // No note at all: no room taken either (2.60: the notes bring their own gap).
@@ -103,20 +106,59 @@ struct TodayNotes250<Earlier: View>: View {
         }
     }
 
-    /* A chevron and a word, in Today's green: it opens the waiting notes in place, or folds them again. */
-    private func foldLine(_ words: String, up: Bool, id: String) -> some View {
-        Button { withAnimation(.easeInOut(duration: 0.15)) { open = !up } } label: {
-            HStack(spacing: 5) {
-                Image(systemName: up ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
-                Text(words).font(.footnote.weight(.semibold))
-                Spacer(minLength: 0)
+    /* A waiting note's button: its sign on its colour, its name, a chevron. Filled with its colour while the note is open. */
+    private func button(_ kind: TodayCard250) -> some View {
+        let isOpen = open.contains(kind)
+        let hue = kind.hue
+        return Button {
+            withAnimation(.easeInOut(duration: 0.15)) { if isOpen { open.remove(kind) } else { open.insert(kind) } }
+        } label: {
+            HStack(spacing: 6) {
+                Glyph(name: kind.icon, size: 16).foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(hue))
+                    .accessibilityHidden(true)
+                Text(kind.name).font(.footnote.weight(.semibold)).foregroundStyle(isOpen ? .white : Theme.text)
+                Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.caption2.weight(.bold))
+                    .foregroundStyle(isOpen ? .white : Theme.secondary)
             }
-            .foregroundStyle(Theme.today)
-            .padding(.horizontal, 2).padding(.top, 10)
-            .contentShape(Rectangle())
+            .padding(.leading, 3).padding(.trailing, 8).padding(.vertical, 3)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(isOpen ? hue : Theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(hue, lineWidth: 1))
+            .contentShape(Rectangle().inset(by: -4))   // more room for the finger than for the eye
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
+        .accessibilityLabel(kind.name)
+        .accessibilityValue(isOpen ? "open" : "closed")
+        .accessibilityIdentifier("today-note-\(kind)")
+    }
+}
+
+/* The sign and the colour of a waiting note: those of the part of the app it belongs to. White stands on every one. */
+private extension TodayCard250 {
+    var icon: String {
+        switch self {
+        case .health, .stillSore: return "icon-body"
+        case .suggestion, .nextWeek, .newBlock: return "icon-plan"
+        case .race: return "icon-race"
+        case .sinceYesterday, .earlierDays: return "icon-clock"
+        case .coachCheckin: return "icon-walk"           // the Coach's mark
+        case .weekReview, .zones: return "icon-progress"
+        case .garminOld: return "icon-sync"
+        case .gear: return "icon-run"
+        }
+    }
+
+    var hue: Color {
+        switch self {
+        case .health, .stillSore, .weekReview: return Theme.mainButton
+        case .suggestion, .sinceYesterday, .nextWeek: return Theme.plan.deepHead
+        case .race, .newBlock: return Theme.seasonFill
+        case .coachCheckin: return Theme.coachFill
+        case .zones: return Theme.progress.deepHead
+        case .earlierDays, .garminOld: return Theme.settings.deepHead
+        case .gear: return GearLook.fill
+        }
     }
 }
 
@@ -125,7 +167,7 @@ struct TodayNotes250<Earlier: View>: View {
  * Pictures only. AMSWS_NOTES=<n> turns on up to four invented notes through their own switches, in this
  * order: Since yesterday (AMSWS_SINCE), Next week's sessions (AMSWS_SUNDAY_CARD), a pair of shoes past its
  * limit (AMSWS_GEAR_LIMIT), Garmin not read (AMSWS_GARMIN_OLD=30, shows only with Garmin switched on).
- * Together with AMSWS_SUGGEST=card the suggestion is the open note and these wait behind "n more notes";
+ * Together with AMSWS_SUGGEST=card the suggestion is the open note and these wait as buttons under it;
  * AMSWS_NOTES_OPEN=1 shows them opened. Set before anything reads the switches (the app's init).
  */
 enum Today250Debug {

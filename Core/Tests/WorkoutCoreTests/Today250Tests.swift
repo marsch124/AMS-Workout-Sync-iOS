@@ -41,12 +41,11 @@ final class Today250Tests: XCTestCase {
         XCTAssertNil(TodayCard250.first([.health]))
     }
 
-    func testTheCountWords() {
-        XCTAssertNil(TodayCard250.moreWords(0))
-        XCTAssertEqual(TodayCard250.moreWords(1), "1 more note")
-        XCTAssertEqual(TodayCard250.moreWords(3), "3 more notes")
-        XCTAssertEqual(TodayCard250.moreWords(TodayCard250.waiting([.suggestion]).count), nil)
-        XCTAssertEqual(TodayCard250.fewerWords, "Show fewer")
+    /* 2.75 (his ask): a waiting note says what it is, never only a number. */
+    func testEveryNoteHasItsOwnName() {
+        let names = TodayCard250.notes.map(\.name)
+        XCTAssertEqual(Set(names).count, TodayCard250.notes.count)
+        XCTAssertTrue(names.allSatisfy { !$0.isEmpty && $0.count <= 21 && $0.rangeOfCharacter(from: .decimalDigits) == nil })
     }
 
     /* 2.57 (his ask): sports are listed swim, bike, run, mobility, strength; reading the plan's words is unchanged. */

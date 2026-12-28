@@ -1,0 +1,8 @@
+2.75: your written week on all your devices.
+
+Update every device first. iPhone, iPad and Mac:
+1. On the device where you wrote your week: open the app once.
+2. On another device: Settings, Connections, Claude, Your weeks with Claude. The same week stands there.
+3. Until Monday night it also stands on Today if Claude is switched on there, without the button Write my week.
+4. Today, under This week: when more than one note is there, each other one has a small button with its name. A tap opens it, another folds it.
+5. Today: no blue arrow under Tomorrow, and only a plus beside This week for an extra workout.

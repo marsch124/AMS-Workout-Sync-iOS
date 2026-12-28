@@ -87,6 +87,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.75 (166)", date: "28 December 2026", headline: "Your written week on all devices, and notes with names", items: [
+            "Your week with Claude: New. A week written on one device shows on your iPhone, iPad and Mac, through iCloud: under Settings, Connections, Claude, and on Today where Claude is switched on. Before: it stayed on the device where you tapped, and another device offered the button again.",
+            "Your week with Claude: Write my week first looks in iCloud, at most 8 seconds. If the week from another device is there, it shows that one and you do not pay again.",
+            "Your week with Claude: Weeks you wrote before this version are shared too, the last twelve.",
+            "Today, the notes under This week: Changed. Each waiting note has its own small button with a sign, its colour and its name, such as New block. A tap opens just that note, a second tap folds it. Before: one line, 1 more note, that did not say what was waiting and opened all of them.",
+            "Today, Tomorrow: Changed. The blue arrow at the end of each workout is gone; a tap on the row still opens the workout.",
+            "Today, This week: Changed. Extra workout is only a plus now. Before: the plus and the words."
+        ]),
         Release(version: "2.74 (165)", date: "28 December 2026", headline: "Write my week answers again", items: [
             "Your week with Claude: Fixed. Claude\u{2019}s answer could be cut off, because its thinking takes from the same space as the words. It has more than three times the space now.",
             "Your week with Claude: Changed. If a line does not pass the app\u{2019}s check, only that line is left out; with fewer than three good lines nothing is shown. Before: one such line threw the whole answer away, and you had paid for it.",

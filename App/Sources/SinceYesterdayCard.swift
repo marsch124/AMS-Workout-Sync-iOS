@@ -163,7 +163,7 @@ struct SinceYesterdayCard: View {
                 Color.clear.frame(height: 0).padding(.top, -14).accessibilityHidden(true)
             }
         }
-        // 2.50: only a card he could see counts as looked at (folded behind "more notes" it does not).
+        // 2.50: only a card he could see counts as looked at (folded behind its button it does not).
         .task(id: "\(today)-\(noteShown)") { if noteShown { keeper.looked(today: today) } }
         .onChange(of: scenePhase) { _, phase in if noteShown { keeper.looked(today: store.today) } }   // also on leaving: what he watched happen is not news tomorrow
     }
