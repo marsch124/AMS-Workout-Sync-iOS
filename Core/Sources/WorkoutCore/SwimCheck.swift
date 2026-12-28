@@ -33,7 +33,7 @@ public enum SwimCheck {
     public static let tipCount = 3
     /* Two short lines on a phone. */
     public static let longestTip = 140
-    public static let maxTokens = 900
+    public static let maxTokens = 4000   // 2.74: thinking counts toward it too (before: 900)
     /* The longest side of a picture sent, in pixels: small enough to be cheap. */
     public static let pictureSide = 768
 

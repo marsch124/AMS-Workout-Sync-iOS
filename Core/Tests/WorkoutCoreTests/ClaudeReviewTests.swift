@@ -59,17 +59,27 @@ final class ClaudeReviewTests: XCTestCase {
 
     func testAnythingOffIsNotShown() {
         let q = "What made Thursday feel hard?"
-        XCTAssertNil(ClaudeReview.accepted(lines: lines(4), question: q, facts: ""), "four lines")
-        XCTAssertNil(ClaudeReview.accepted(lines: lines(6), question: q, facts: ""), "six lines")
+        XCTAssertNil(ClaudeReview.accepted(lines: lines(2), question: q, facts: ""), "two lines")
+        XCTAssertEqual(ClaudeReview.accepted(lines: lines(6), question: q, facts: "")?.lines.count, 5, "six lines")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, String(repeating: "x", count: 141)), question: q, facts: ""), "too long")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, "Well done, an excellent week."), question: q, facts: ""), "praise")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, "A poor night of sleep explains it."), question: q, facts: ""), "sleep")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, "Ask your doctor about the pain."), question: q, facts: ""), "medical talk")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, "You stayed healthy all week."), question: q, facts: ""), "the rule book's own word check")
-        XCTAssertNil(ClaudeReview.accepted(lines: lines(), question: "Think about Thursday.", facts: ""), "the question must be a question")
+        XCTAssertEqual(ClaudeReview.accepted(lines: lines(), question: "Think about Thursday.", facts: "")?.question, "", "the question must be a question")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, "See **bold** here."), question: q, facts: ""), "markup")
         XCTAssertNil(ClaudeReview.accepted(lines: lines(5, "You did 999 minutes of bike."), question: q, facts: "bike 150"), "a number that was not given")
         XCTAssertNotNil(ClaudeReview.accepted(lines: lines(5, "You did 150 minutes of bike."), question: q, facts: "bike 150"))
+    }
+
+    /* 2.74: one bad line no longer throws a paid answer away; the bad line itself is never shown. */
+    func testOnlyTheBadLinesAreLeftOut() {
+        let good = lines(3)
+        let a = ClaudeReview.accepted(lines: good + ["The bike did not fit on Tuesday.", "You did 999 minutes."], question: "Did 999 feel long?", facts: "bike 150")
+        XCTAssertEqual(a, ClaudeReviewAnswer(lines: good, question: ""))
+        XCTAssertNil(ClaudeReview.accepted(lines: lines(2) + ["The bike did not fit on Tuesday."], question: "Why?", facts: ""))
+        XCTAssertTrue(ClaudeWords.whyUnused(Data(#"{"stop_reason":"max_tokens"}"#.utf8)).contains("cut off"))
+        XCTAssertTrue(ClaudeWords.whyUnused(Data("x".utf8)).contains("did not pass"))
     }
 
     func testTheAnswerIsReadOnlyAfterAnOrdinaryEnd() {
@@ -90,7 +100,8 @@ final class ClaudeReviewTests: XCTestCase {
         let root = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         XCTAssertEqual(root["model"] as? String, ClaudePick.model)
         XCTAssertEqual(root["max_tokens"] as? Int, ClaudeReview.maxTokens)
-        XCTAssertLessThanOrEqual(ClaudeReview.maxTokens, 1500)
+        XCTAssertGreaterThanOrEqual(ClaudeReview.maxTokens, 4000, "thinking counts toward the limit")
+        XCTAssertTrue(ClaudeReview.system.contains("fit"), "Claude is told the words the check refuses")
         XCTAssertEqual((root["output_config"] as? [String: Any])?["effort"] as? String, "low")
         XCTAssertNil(root["tools"], "no tools, no way to change anything")
     }

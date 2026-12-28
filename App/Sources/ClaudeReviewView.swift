@@ -79,8 +79,8 @@ final class ClaudeReviewKeeper: ObservableObject {
             let item = ClaudeSavedReview(week: week, writtenAt: Date(), answer: answer)
             saved = saved.adding(item)
             if !inMemory { storing.save(saved) }
-        case .notPassed:
-            message = ClaudeReview.didNotPass
+        case .notPassed(let why):
+            message = why
         case .none:
             // A refusal only he can set right is said by the card's own calm line; a hiccup is said here.
             message = client.trouble == nil ? ClaudeReview.nothingCame : nil
@@ -91,7 +91,7 @@ final class ClaudeReviewKeeper: ObservableObject {
 /*
  * "Your week with Claude" on Today, from Sunday 17:00 until Monday night.
  * Off and invisible without a saved key and the switch on. The head is filled
- * with Today's green and holds the one question; the five lines stand under it.
+ * with Today's green and holds the one question; the three to five lines stand under it.
  */
 struct ClaudeReviewCard: View {
     @EnvironmentObject var store: Store
@@ -112,7 +112,7 @@ struct ClaudeReviewCard: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("YOUR WEEK WITH CLAUDE").font(.caption.weight(.bold)).tracking(1).opacity(0.85)
-                if let review {
+                if let review, !review.answer.question.isEmpty {   // 2.74: a question that failed the check is left out
                     Text(review.answer.question).font(.title3.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("claude-review-question")
@@ -214,7 +214,7 @@ struct ClaudeReviewList: View {
                         ForEach(Array(r.answer.lines.enumerated()), id: \.offset) { _, line in
                             Text(line).font(.footnote).foregroundStyle(Theme.text)
                         }
-                        Text(r.answer.question).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
+                        if !r.answer.question.isEmpty { Text(r.answer.question).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text) }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }

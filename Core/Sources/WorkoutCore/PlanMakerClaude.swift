@@ -21,7 +21,7 @@ public enum PlanMakerClaude {
     public static let lineCount = 3
     public static let longestLine = 120
     public static let mostPicks = 2
-    public static let maxTokens = 1200
+    public static let maxTokens = 4000   // 2.74: thinking counts toward it too (before: 1200)
 
     /* What the card says before the first use. */
     public static let sentWords = "The draft\u{2019}s weeks, hours and week shape \u{2014} no names, no notes."

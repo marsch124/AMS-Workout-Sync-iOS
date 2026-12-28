@@ -635,12 +635,19 @@ struct PlanDraftPage: View {
         busy = false
         switch result {
         case .answer(let a):
+            // 2.74: the wait is longer now; a draft made again or removed meanwhile is never written over.
+            let now = PlanDraftShelf.meta
+            var same = now?.id == meta.id && now?.tweaks == meta.tweaks
+            #if DEBUG
+            if PlanDraftShelf.picture != nil { same = true }   // an invented draft is never stored
+            #endif
+            guard same else { message = "The draft changed while Claude looked at it. Ask again."; return }
             var m = meta
             m.note = a.note
             m.offered = a.picks
             if !PlanDraftShelf.saveMeta(m) { message = "Claude\u{2019}s look could not be kept on this \(Device.word)." }
-        case .notPassed:
-            message = ClaudeReview.didNotPass
+        case .notPassed(let why):
+            message = why
         case .none:
             message = client.trouble == nil ? ClaudeReview.nothingCame : nil
         }

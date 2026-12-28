@@ -37,7 +37,8 @@ struct ClaudeLogEntry: Codable, Identifiable, Equatable {
 /* What came of a review or a question: an answer that passed, one that did not, or nothing. */
 enum ClaudeRun<T> {
     case answer(T)
-    case notPassed
+    /* 2.74: with the true reason, as the log says it. */
+    case notPassed(String)
     case none
 }
 
@@ -340,10 +341,10 @@ final class ClaudeClient: ObservableObject {
     /*
      * The week review and "Ask about your plan" go through here and nowhere else:
      * the same key, the same month meter and cap, the same log, the same refused
-     * state, the same 20-second single try. `read` is the answer check; what it
+     * state, one single try of at most 75 seconds (2.74; before 20: he asked and waits, nothing changes under his finger). `read` is the answer check; what it
      * refuses is paid for and logged, and nothing is shown.
      */
-    func run<T>(kind: String, label: String, detail: String = "", body: Data, fake: T, timeout: TimeInterval = ClaudePick.requestTimeout,
+    func run<T>(kind: String, label: String, detail: String = "", body: Data, fake: T, timeout: TimeInterval = ClaudeCoach.requestTimeout,
                 read: (Data) -> T?) async -> ClaudeRun<T> {
         #if DEBUG
         if ClaudeKey.isFake { return .answer(fake) }
@@ -371,18 +372,19 @@ final class ClaudeClient: ObservableObject {
         notUnderstoodInARow = 0
         setRefused(nil)
         let value = read(data)
+        let why = value == nil ? ClaudeWords.whyUnused(data) : nil
         // 2.48: an answer without its usage is booked at the cautious guess, not at 0.
         let usage = ClaudePick.usage(in: data) ?? estimate
         book(usage)
         let entry = ClaudeLogEntry(at: Date(), menu: [], pick: nil, why: detail,
                                    inputTokens: usage.input + usage.cacheCreation + usage.cacheRead,
                                    outputTokens: usage.output, dollars: usage.dollars,
-                                   failure: value == nil ? "The answer did not pass the app\u{2019}s check, nothing shown" : nil,
+                                   failure: why,
                                    kind: kind, label: label)
         log = Array(([entry] + log).prefix(200))
         save(log, to: Self.logURL)
         if let value { return .answer(value) }
-        return .notPassed
+        return .notPassed((why ?? "") + ".")
     }
 
     /* One line in the log for an ask that brought no answer. */
@@ -406,7 +408,7 @@ final class ClaudeClient: ObservableObject {
         }
     }
 
-    /* One try, no retry, at most 20 seconds: a late answer must not change the card under his finger. nil: nothing came back. */
+    /* One try, no retry; a pick waits 20 seconds (a late answer must not change the card under his finger), an answer he asked for up to 75. nil: nothing came back. */
     /* Whether the whole question left the device. */
     private final class Sent: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         private let lock = NSLock()

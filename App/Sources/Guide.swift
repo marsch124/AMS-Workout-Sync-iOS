@@ -87,6 +87,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.74 (165)", date: "28 December 2026", headline: "Write my week answers again", items: [
+            "Your week with Claude: Fixed. Claude\u{2019}s answer could be cut off, because its thinking takes from the same space as the words. It has more than three times the space now.",
+            "Your week with Claude: Changed. If a line does not pass the app\u{2019}s check, only that line is left out; with fewer than three good lines nothing is shown. Before: one such line threw the whole answer away, and you had paid for it.",
+            "Your week with Claude: Claude is told which words the app does not show. Before: it could not know.",
+            "Ask about your plan, Claude\u{2019}s look at a draft plan and the swim video check: Fixed. They have the same larger space, and up to 75 seconds to answer. Before: 20 seconds.",
+            "Settings, Connections, Claude: the list, and the card itself, say when an answer was cut off. The limit of 12 US dollars a month is the same."
+        ]),
         Release(version: "2.73 (164)", date: "28 December 2026", headline: "Less to read on Today", items: [
             "Workout names: Changed (your ask). A long name is short on the cards, for example Test: 400 m + 200 m. Before: the whole instruction stood there, up to five lines, and was cut off.",
             "A workout\u{2019}s page: New. When its name was shortened, What to do shows every word from your plan; once the workout is done, it is inside the folded plan.",

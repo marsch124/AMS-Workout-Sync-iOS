@@ -48,7 +48,7 @@ public struct ClaudeAskItem: Codable, Equatable, Identifiable, Sendable {
 }
 
 public enum ClaudeAsk {
-    public static let maxTokens = 1200
+    public static let maxTokens = 4000   // 2.74: thinking counts toward it too (before: 1200)
     public static let longestQuestion = 300
     public static let longestAnswer = 900
     public static let kept = 5

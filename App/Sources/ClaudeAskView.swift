@@ -80,8 +80,8 @@ final class ClaudeAskModel: ObservableObject {
             let under = pointer && !answer.contains(ClaudeAsk.doctorPointer) ? "\n\n" + ClaudeAsk.doctorPointer : ""
             keep(ClaudeAskItem(at: Date(), question: question, answer: answer + under))
             text = ""
-        case .notPassed:
-            message = ClaudeAsk.didNotPass
+        case .notPassed(let why):
+            message = why
         case .none:
             message = client.trouble == nil ? ClaudeAsk.nothingCame : nil
         }

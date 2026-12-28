@@ -6,7 +6,7 @@ import Foundation
  * From Sunday 17:00 until the end of Monday one card on Today may ask Claude to
  * look back at the week: five short lines (facts and patterns) and ONE question
  * for him to think about. Everything Claude sends back is checked here, line by
- * line; anything off gives nil and nothing is shown. Nothing in this file
+ * line; a line that fails is left out, and with fewer than three nothing is shown (2.74). Nothing in this file
  * touches the network, the Keychain or the disk (except the small stores at the
  * foot, which only read and write their own preference key).
  */
@@ -26,6 +26,19 @@ public enum ClaudeWords {
         if !allowPraise, praise.contains(where: { lower.contains($0) }) { return false }
         guard !text.unicodeScalars.contains(where: { ClaudePick.markup.contains($0) || CharacterSet.controlCharacters.contains($0) }) else { return false }
         return RuleBook.l13Words([text]) == nil
+    }
+
+    /* 2.74: the words Claude is told not to write; the check is the same as before, but now it knows them. */
+    static var avoid: String { (ClaudePick.blocked + RuleBook.doctorWords + praise).joined(separator: ", ") }
+
+    /* 2.74: why an answer could not be used, for the log on Settings \u{203A} Claude; never the answer itself. */
+    public static func whyUnused(_ data: Data) -> String {
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        switch root?["stop_reason"] as? String {
+        case "max_tokens"?: return "The answer was longer than allowed and was cut off, nothing shown"
+        case "refusal"?: return "Claude declined to answer, nothing shown"
+        default: return "The answer did not pass the app\u{2019}s check, nothing shown"
+        }
     }
 
     /* The digit runs of a text ("120 / 150 min" gives 120, 150). */
@@ -66,8 +79,13 @@ public enum ClaudeReview {
     public static let lineCount = 5
     public static let longestLine = 140
     public static let longestQuestion = 160
-    /* Small on purpose: five lines and a question are well under 300 tokens. */
-    public static let maxTokens = 1200
+    /* 2.74: fewer clean lines than this and nothing is shown. */
+    public static let fewestLines = 3
+    /*
+     * 2.74: the model may think before it writes, and that counts toward this limit too.
+     * Before: 1200, sized for the five lines alone, so an answer could be cut off and thrown away. Only what is used is paid.
+     */
+    public static let maxTokens = 4000
 
     /* What the card says before the first use, word for word. */
     public static let sentWords = "This week\u{2019}s training numbers and your answers to the two questions \u{2014} no names, no notes."
@@ -81,6 +99,7 @@ public enum ClaudeReview {
     Reply with the JSON only: {"lines": ["...", "...", "...", "...", "..."], "question": "..."}.
     Exactly five lines. Each line is ONE plain sentence in British English, at most 120 characters: a fact or a pattern from the numbers (planned against done, how the mornings were, how hard sessions felt against the plan, what was missed or moved, what comes next week). No praise and no blame, no cheering words, no medical talk. Never mention sleep or say anything was caused by sleep. Use only numbers that appear in the week's numbers; do not add up or work out new ones.
     Then ONE question for him to think about: a question, not advice, ending with a question mark, at most 140 characters.
+    The app takes out any line with one of these words, also inside a longer word, so never write them: \(ClaudeWords.avoid). It also takes out links and signs such as # or *.
     """
 
     // MARK: when
@@ -208,16 +227,16 @@ public enum ClaudeReview {
     }
 
     /*
-     * Five clean lines and one clean question, and no number that was not in the
-     * week's numbers (`facts`); otherwise nil.
+     * 2.74: the clean lines, at most five; a line that fails the word check, is too long or holds a number that is
+     * not in the week's numbers (`facts`) is left out. Nil with fewer than three clean lines. A question that fails
+     * is left out too ("" = no question). Before: one bad line threw the whole paid answer away.
      */
     public static func accepted(lines: [String], question: String, facts: String) -> ClaudeReviewAnswer? {
-        guard lines.count == lineCount else { return nil }
-        let cleaned = lines.compactMap(cleanLine)
-        guard cleaned.count == lineCount, let q = cleanQuestion(question) else { return nil }
         let known = ClaudeWords.numbers(in: facts)
-        guard (cleaned + [q]).allSatisfy({ ClaudeWords.numbers(in: $0).isSubset(of: known) }) else { return nil }
-        return ClaudeReviewAnswer(lines: cleaned, question: q)
+        func given(_ text: String) -> Bool { ClaudeWords.numbers(in: text).isSubset(of: known) }
+        let cleaned = lines.compactMap(cleanLine).filter(given).prefix(lineCount)
+        guard cleaned.count >= fewestLines else { return nil }
+        return ClaudeReviewAnswer(lines: Array(cleaned), question: cleanQuestion(question).flatMap { given($0) ? $0 : nil } ?? "")
     }
 
     /* The answer, or nil whenever anything is off (a refusal or a cut-off is never read). */

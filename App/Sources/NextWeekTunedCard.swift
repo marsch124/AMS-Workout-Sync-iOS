@@ -191,6 +191,7 @@ final class NextWeekTuner: ObservableObject {
         Task { @MainActor [weak self] in
             let run = await client.run(kind: "tune", label: NextWeekTune.title, detail: card.lines.joined(separator: "; "), body: body,
                                        fake: ClaudeAnswer(pick: min(2, n), why: "Why: a calmer week after the hard sessions suits the plan."),
+                                       timeout: ClaudePick.requestTimeout,   // a later answer is not used (`mayUse`)
                                        read: { ClaudePick.read($0, menuCount: n) })
             guard let self else { return }
             self.asking.remove(key)

@@ -92,7 +92,7 @@ final class SwimCheckModel: ObservableObject {
         case .answer(let t):
             tips = t
             keep(t, day: day)
-        case .notPassed: message = SwimCheck.didNotPass
+        case .notPassed(let why): message = why
         case .none: message = client.trouble == nil ? SwimCheck.nothingCame : nil
         }
     }
