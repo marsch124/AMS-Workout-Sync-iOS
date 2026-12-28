@@ -192,30 +192,7 @@ final class Coach242Tests: XCTestCase {
         XCTAssertNil(phone.unreadCheckin)
     }
 
-    func testWhoWritesItAndWhen() {
-        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Stockholm")!
-        func at(_ y: Int, _ mo: Int, _ d: Int, _ h: Int) -> Date { cal.date(from: DateComponents(year: y, month: mo, day: d, hour: h))! }
-        // Sun 13 Dec 2026 18:00: the iPhone writes, the Mac waits; Monday 07:00 the Mac may; Tuesday nobody.
-        XCTAssertTrue(CoachCheckin.due(now: at(2026, 12, 13, 18), isPhone: true, calendar: cal))
-        XCTAssertFalse(CoachCheckin.due(now: at(2026, 12, 13, 18), isPhone: false, calendar: cal))
-        XCTAssertTrue(CoachCheckin.due(now: at(2026, 12, 14, 7), isPhone: false, calendar: cal))
-        XCTAssertFalse(CoachCheckin.due(now: at(2026, 12, 13, 16), isPhone: true, calendar: cal))
-        XCTAssertFalse(CoachCheckin.due(now: at(2026, 12, 15, 9), isPhone: true, calendar: cal))
-    }
-
-    func testSkipsSayWhyOnlyWhenHeCanDoSomething() {
-        XCTAssertEqual(CoachCheckin.skip(switchOn: false, claudeOn: true, capReached: true, hasPlan: true), .switchOff)
-        XCTAssertNil(CoachCheckin.Skip.switchOff.words)
-        XCTAssertEqual(CoachCheckin.skip(switchOn: true, claudeOn: true, capReached: true, hasPlan: true), .capReached)
-        XCTAssertNotNil(CoachCheckin.Skip.capReached.words)
-        XCTAssertEqual(CoachCheckin.skip(switchOn: true, claudeOn: true, capReached: false, hasPlan: false), .noPlan)
-        XCTAssertNil(CoachCheckin.skip(switchOn: true, claudeOn: true, capReached: false, hasPlan: true))
-    }
-
     func testUnwellOrPainMeansLighterOnly() throws {
-        XCTAssertTrue(CoachCheckin.lighterOnly(unwellToday: true, recentNotes: []))
-        XCTAssertTrue(CoachCheckin.lighterOnly(unwellToday: false, recentNotes: ["knee pain after the run"]))
-        XCTAssertFalse(CoachCheckin.lighterOnly(unwellToday: false, recentNotes: ["felt strong"]))
         let f = Fixture.standard()
         let input = f.input(Fixture.day(2, 6))
         let next = Fixture.day(3, 0)
@@ -227,7 +204,6 @@ final class Coach242Tests: XCTestCase {
             .contains("not well or sore") ?? false)
         XCTAssertFalse(longer.canApply)
         XCTAssertNil(CoachCheckin.problem([.shorten(session: ride, minutes: 60)], input: input, nextMonday: next, lighter: true))
-        XCTAssertTrue(CoachCheckin.question(nextMonday: next, cardAllowed: true, lighter: true).contains("lighter only"))
     }
 
     func testTheCheckinOnlyChangesNextWeek() {
@@ -239,15 +215,6 @@ final class Coach242Tests: XCTestCase {
         XCTAssertNotNil(CoachCheckin.problem([.shorten(session: thisWeek, minutes: 60)], input: input, nextMonday: next, lighter: false))
         XCTAssertNotNil(CoachCheckin.problem([.shorten(session: later, minutes: 20)], input: input, nextMonday: next, lighter: false))
         XCTAssertNotNil(CoachCheckin.problem([.extraRestDay(day: Fixture.day(4, 2))], input: input, nextMonday: next, lighter: false))
-    }
-
-    func testRaceOrTaperWeekGetsWordsOnly() {
-        var f = Fixture.standard()
-        f.weeks[2].isTaper = true
-        let input = f.input(Fixture.day(2, 6))
-        XCTAssertFalse(CoachCheckin.cardAllowed(input: input, nextMonday: Fixture.day(3, 0)))
-        XCTAssertTrue(CoachCheckin.cardAllowed(input: input, nextMonday: Fixture.day(2, 0)))
-        XCTAssertTrue(CoachCheckin.question(nextMonday: Fixture.day(3, 0), cardAllowed: false, lighter: false).contains("no change card"))
     }
 
     func testClaudeSeesItsOwnCheckinInTheNextTurns() {

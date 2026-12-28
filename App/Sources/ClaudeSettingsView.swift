@@ -11,7 +11,6 @@ import WorkoutCore
 struct ClaudeSettingsView: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var client = ClaudeClient.shared
-    @ObservedObject private var coach = CoachModel.shared
     @Environment(\.dismiss) private var dismiss
     @State private var typed = ""
     @State private var problem: String?
@@ -27,7 +26,6 @@ struct ClaudeSettingsView: View {
                 Color.clear.frame(height: 0).id("claude-keyarea")
                 if client.keySaved { keySaved } else { keyField }
                 switchRow
-                checkinRow
                 month
                 answered
                 ClaudeReviewList()
@@ -79,7 +77,7 @@ struct ClaudeSettingsView: View {
                 Text("For each suggestion, one question goes from your iPhone to Anthropic. It holds: the choices on the card and the rule book\u{2019}s reason; today\u{2019}s date; for each of the last 14 days, the minutes planned and done, how hard the hardest session felt, how you felt that morning, and any extras, such as a walk or hike of 30 minutes or more your watch recorded; and the next 7 days of your plan, each session\u{2019}s sport, minutes and effort. Your key goes with it, so Anthropic knows the question is yours.")
                 Text("For a suggestion, nothing else is sent: not your name, notes, session titles, photographs, tests, zones, weight, or the Health and Garmin morning numbers. Only the Coach, below, also sends your notes and the morning numbers.")
                     .accessibilityIdentifier("claude-sent")
-                Text(HereWords253.here("The same key can also write your week on Sunday evening (Today shows a card with a button) and answer a question about your plan (a button on the Plan and Sessions pages). Each only when you tap, and each page says first what it sends."))
+                Text(HereWords253.here("The same key can also tell you what your week means, on Sunday evening and Monday (Today shows a card with a button; tap an answer to its question and Claude replies), and answer a question about your plan (a button on the Plan and Sessions pages). Each only when you tap, and each page says first what it sends."))
                 Text("The Coach tab (2.38) is a chat you start yourself. " + ClaudeCoach.sentWords)
                     .accessibilityIdentifier("claude-coach-sent")
                 Text("It costs about a dollar a month without the Coach; with daily Coach chats perhaps 5 to 10. Never more than 12 US dollars a month, counted over all your devices together: the app stops asking when the month reaches it.")
@@ -144,22 +142,6 @@ struct ClaudeSettingsView: View {
                 if !client.keySaved {
                     Text("Needs a key first.").font(.footnote).foregroundStyle(Theme.secondary)
                 }
-            }
-        }
-    }
-
-    /* 2.42: the Sunday check-in, on by default; the same setting on every device. */
-    private var checkinRow: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Sunday check-in", isOn: Binding(get: { !coach.doc.checkinOff }, set: { coach.setCheckin(on: $0) }))
-                    .font(.body.weight(.semibold))
-                    .tint(Theme.coach)
-                    .disabled(!client.keySaved)
-                    .accessibilityIdentifier("claude-checkin")
-                Text("Each Sunday evening the Coach writes one message: your week, what next week should focus on, and at most one change for next week. Same on all your devices.")
-                    .font(.footnote).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

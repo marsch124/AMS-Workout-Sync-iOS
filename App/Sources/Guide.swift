@@ -87,6 +87,21 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.76 (167)", date: "28 December 2026", headline: "Your week with Claude: one insight, and a question you answer with a tap", items: [
+            "Your week with Claude: Changed (your ask). Claude now tells you ONE thing you may not have seen, not your numbers again. Before: three to five lines that repeated the week\u{2019}s figures, because Claude got only one week and was not allowed to compare.",
+            "Your week with Claude: New. The app itself compares the week with the weeks before: how hard sessions felt against the plan, which sport gives way, tired mornings, long sessions and hours trained. Claude explains what stands out.",
+            "Your week with Claude: New. A small chart, drawn by the app from your own figures, shows this week beside the three weeks before, or your sports side by side.",
+            "Your week with Claude: New. Why it matters says what the week means for the block you are in.",
+            "Your week with Claude: New. Next week names the one session where it counts and how it should feel. Your plan is not changed.",
+            "Your week with Claude: New. Claude asks you one question with two or three ready answers. Tap one, or write your own under Something else\u{2026}; Claude replies on the card. Before: only a question, with no way to answer it.",
+            "Your week with Claude: New. Talk more in Coach opens the chat, and the Coach knows what Claude wrote and what you answered.",
+            "Your week with Claude: New. Next Sunday Claude knows its last advice, your answer and whether you did that session.",
+            "Your week with Claude: New. With too little to compare, or four or more days off, the card says so in one line. No button, nothing to pay.",
+            "Your week with Claude: Changed. What is sent: your training numbers of the last 6 weeks instead of 1, your morning answers, the name of your block, next week\u{2019}s plan and your answers to Claude\u{2019}s questions. No names, no notes, no pulse, sleep or other health numbers from Garmin; the minutes of a session may come from your watch.",
+            "Your week with Claude: An answer in which the app finds pain or illness is not sent; the app answers it itself. It knows the usual words, not every way of saying it.",
+            "Your week with Claude: Your answer and Claude\u{2019}s reply show on all your devices. Update them all first; an older version shows the words only.",
+            "Coach: Gone (your pick). The Sunday check-in is no longer written, and its switch under Settings, Connections, Claude is gone; Your week with Claude takes its place. Earlier check-ins stay in the chat. For a change to next week, ask the Coach.",
+        ]),
         Release(version: "2.75 (166)", date: "28 December 2026", headline: "Your written week on all devices, and notes with names", items: [
             "Your week with Claude: New. A week written on one device shows on your iPhone, iPad and Mac, through iCloud: under Settings, Connections, Claude, and on Today where Claude is switched on. Before: it stayed on the device where you tapped, and another device offered the button again.",
             "Your week with Claude: Write my week first looks in iCloud, at most 8 seconds. If the week from another device is there, it shows that one and you do not pay again.",

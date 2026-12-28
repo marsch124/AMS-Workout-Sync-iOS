@@ -24,25 +24,43 @@ final class ClaudeReviewUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
-    /* The card shows five lines and the question; there is no button once the week is written. */
-    func testTheReviewCardShowsFiveLinesAndAQuestion() {
-        let app = launch(["AMSWS_CLAUDE_REVIEW": "1"])
-        XCTAssertTrue(any(app, "claude-review-card").waitForExistence(timeout: 15), "the card did not show")
-        XCTAssertTrue(any(app, "claude-review-question").exists)
-        for n in 1...5 { XCTAssertTrue(any(app, "claude-review-line-\(n)").exists, "line \(n) missing") }
-        XCTAssertFalse(any(app, "claude-review-line-6").exists)
-        XCTAssertFalse(any(app, "claude-review-write").exists)
+    /* 2.76: before it, what is sent is one tap away; Ask Claude brings the insight; a tap on an answer brings the reply; Coach goes on from there. */
+    func testAskAnswerAndGoOnInCoach() {
+        let app = launch(["AMSWS_CLAUDE_REVIEW": "write"])
+        let ask = any(app, "claude-review-write")
+        XCTAssertTrue(ask.waitForExistence(timeout: 15), "the button did not show")
+        any(app, "claude-review-what").tap()
+        XCTAssertTrue(any(app, "claude-review-sent").waitForExistence(timeout: 5))
+        XCTAssertTrue(any(app, "claude-review-sent").label.contains("no names, no notes"))
+        ask.tap()
+        XCTAssertTrue(any(app, "claude-review-chip-2").waitForExistence(timeout: 15), "no answer after the tap")
+        for id in ["claude-review-chart", "claude-review-matters", "claude-review-next", "claude-review-question"] { XCTAssertTrue(any(app, id).exists, id) }
+        XCTAssertFalse(ask.exists)
+        any(app, "claude-review-chip-2").tap()
+        XCTAssertTrue(any(app, "claude-review-reply").waitForExistence(timeout: 10), "no reply on the card")
+        any(app, "claude-review-open-coach").tap()
+        XCTAssertTrue(any(app, "coach-focus-label").waitForExistence(timeout: 10), "the Coach does not know what it is about")
     }
 
-    /* Before it is written: what is sent, and the one full-colour button; the tap brings the answer. */
-    func testWriteMyWeekBringsTheAnswer() {
-        let app = launch(["AMSWS_CLAUDE_REVIEW": "write"])
-        let write = any(app, "claude-review-write")
-        XCTAssertTrue(write.waitForExistence(timeout: 15), "the button did not show")
-        XCTAssertTrue(any(app, "claude-review-sent").label.contains("no names, no notes"))
-        write.tap()
-        XCTAssertTrue(any(app, "claude-review-question").waitForExistence(timeout: 10), "no answer after the tap")
-        XCTAssertTrue(any(app, "claude-review-line-5").exists)
+    /* 2.76: his own words; pain is answered by the app and nothing is sent. */
+    func testHisOwnWordsAboutPainStayHere() {
+        let app = launch(["AMSWS_CLAUDE_REVIEW": "1"])
+        let own = any(app, "claude-review-own")
+        XCTAssertTrue(own.waitForExistence(timeout: 15))
+        own.tap()
+        let field = any(app, "claude-review-field")
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap(); field.typeText("My knee hurts")
+        any(app, "claude-review-send").tap()
+        XCTAssertTrue(any(app, "claude-review-reply").waitForExistence(timeout: 10))
+        XCTAssertTrue(any(app, "claude-review-reply").label.contains("doctor"))
+    }
+
+    /* 2.76: too little to compare: one line, no button, nothing to pay. */
+    func testTooLittleHasNoButton() {
+        let app = launch(["AMSWS_CLAUDE_REVIEW": "little"])
+        XCTAssertTrue(any(app, "claude-review-little").waitForExistence(timeout: 15))
+        XCTAssertFalse(any(app, "claude-review-write").exists)
     }
 
     /* The page with one invented question and answer, and Clear takes them away. */

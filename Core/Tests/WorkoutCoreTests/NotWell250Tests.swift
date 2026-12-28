@@ -8,7 +8,7 @@ final class NotWell250Tests: XCTestCase {
         XCTAssertTrue(ClaudeAsk.isAboutIllness("Not well today, can I still ride?"))
         XCTAssertTrue(ClaudeAsk.isAboutIllness("I\u{2019}m ill"))
         XCTAssertFalse(ClaudeAsk.isAboutIllness("Went well, legs fresh"))
-        XCTAssertTrue(CoachCheckin.lighterOnly(unwellToday: false, recentNotes: ["not well since Tuesday"]))
-        XCTAssertFalse(CoachCheckin.lighterOnly(unwellToday: false, recentNotes: ["swim went well"]))
+        XCTAssertTrue(ClaudeAsk.isAboutIllness("not well since Tuesday"))
+        XCTAssertFalse(ClaudeAsk.isAboutIllness("swim went well"))
     }
 }

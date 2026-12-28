@@ -56,9 +56,6 @@ struct AMSWorkoutSyncApp: App {
                         // appeared only after a visit to Settings forced a
                         // second read).
                         Task { await HealthImport.shared.readMorning() }
-                        // 2.42: without iCloud there is no other device to wait for: the Sunday check-in may be written now.
-                        // Only once iCloud is known to be off: at launch it is still being looked for.
-                        if store.cloud.planState == .off { Task { await CoachModel.shared.checkinIfDue(store: store) } }
                         // The hikes and gym sessions outside the plan, for Load.
                         Task { await Diary.shared.readHealth(today: store.today) }
                         Neighbours.shared.cameToFront(today: store.today)

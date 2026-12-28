@@ -1,6 +1,6 @@
 import XCTest
 
-/* 2.42: Ask the Coach from a session, the Sunday check-in with its dot, the switch, Open in Coach. Fake key, no network. */
+/* 2.42: Ask the Coach from a session, an earlier Sunday check-in with its dot (none is written since 2.76). Fake key, no network. */
 final class Coach242UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
@@ -40,18 +40,5 @@ final class Coach242UITests: XCTestCase {
         let gone = NSPredicate(format: "value == ''")
         expectation(for: gone, evaluatedWith: tab)
         waitForExpectations(timeout: 5)
-    }
-
-    func testSettingsHasTheCheckinSwitch() {
-        let app = app(["AMSWS_CLAUDE_PAGE": "1"])
-        XCTAssertTrue(find(app, "claude-checkin").waitForExistence(timeout: 20), "no Sunday check-in switch")
-    }
-
-    func testTodaysWeekCardOpensTheCoach() {
-        let app = app(["AMSWS_CLAUDE_REVIEW": "1"])
-        let open = find(app, "claude-review-open-coach")
-        XCTAssertTrue(open.waitForExistence(timeout: 20), "no Open in Coach on the week card")
-        open.tap()
-        XCTAssertTrue(find(app, "coach-field").waitForExistence(timeout: 10), "the Coach did not open")
     }
 }

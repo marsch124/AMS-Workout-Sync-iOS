@@ -17,21 +17,16 @@ final class CoachModel: ObservableObject {
     /* Where 2.38–2.41 kept the chat on this device only: taken over once by 2.42, then left as a backup. */
     static let key = "coach-chat"
     static let takenOverKey = "coach-taken-over-242"
-    static let triesKey = "coach-checkin-tries"
 
     @Published private(set) var doc: CoachDoc
     @Published var text = ""
     /* Waiting for Claude: this device only. */
     @Published private(set) var busy = false
-    @Published private(set) var writingCheckin = false
     @Published var message: String?
     /* 2.42: the session he came from with "Ask the Coach"; its chips show above the field. */
     @Published var focus: CoachFocus?
     /* 2.42: counts up when something asks for the Coach to open (a session page, Today's week card). */
     @Published private(set) var openRequest = 0
-    /* 2.42: why there is no Sunday check-in this week, for Today's week card. */
-    @Published private(set) var checkinSkip: CoachCheckin.Skip?
-
     /* A change here: iCloud is met a moment later. */
     var onChange: (() -> Void)?
     /* Pictures show invented chats and never keep them. */
@@ -53,7 +48,6 @@ final class CoachModel: ObservableObject {
         if env["AMSWS_RESET"] != nil {
             UserDefaults.standard.removeObject(forKey: Self.key)
             UserDefaults.standard.removeObject(forKey: Self.takenOverKey)
-            UserDefaults.standard.removeObject(forKey: Self.triesKey)
             try? FileManager.default.removeItem(at: Self.fileURL)
         }
         if ClaudeKey.isFake, env["AMSWS_COACH"] == "ill" {
@@ -149,11 +143,6 @@ final class CoachModel: ObservableObject {
     func seen() {
         guard let w = doc.unreadCheckin else { return }
         doc.markSeen(w)
-        keep()
-    }
-
-    func setCheckin(on: Bool) {
-        doc.setCheckin(on: on)
         keep()
     }
 
@@ -332,64 +321,14 @@ final class CoachModel: ObservableObject {
         }
     }
 
-    // MARK: 2.42 Sunday check-in
-
     /*
-     * Called after this device has met iCloud (so it knows whether another
-     * device wrote this week's check-in already), or at the front when iCloud
-     * is off. Writes at most one check-in per week; a few tries when no answer came.
+     * 2.76: "Your week with Claude" on Today took the place of the Sunday check-in. Its shared switch goes off
+     * once, so a device that still has an older version stops writing (and paying for) one. Old ones stay in the chat.
      */
-    func checkinIfDue(store: Store, now: Date = Date()) async {
-        guard !inMemory, !busy, !writingCheckin, CoachCheckin.due(now: now, isPhone: Device.isPhone) else { return }
-        let week = ClaudeReview.week(today: store.today)
-        guard doc.checkin(week: week) == nil else { checkinSkip = nil; return }
-        let client = ClaudeClient.shared
-        if let skip = CoachCheckin.skip(switchOn: !doc.checkinOff, claudeOn: client.isOn,
-                                        capReached: client.trouble == .capReached, hasPlan: store.book != nil) {
-            checkinSkip = skip
-            return
-        }
-        guard let input = SuggestionKeeper.shared.input(.evening) else { checkinSkip = .noPlan; return }
-        checkinSkip = nil
-        var tries = UserDefaults.standard.dictionary(forKey: Self.triesKey) as? [String: Int] ?? [:]
-        guard tries[week, default: 0] < CoachCheckin.triesPerWeek else { return }
-        tries = tries.filter { $0.key >= PlanView.addDays(week, -21) }
-        tries[week, default: 0] += 1
-        UserDefaults.standard.set(tries, forKey: Self.triesKey)
-
-        let next = CoachCheckin.nextMonday(week: week)
-        let allowed = CoachCheckin.cardAllowed(input: input, nextMonday: next)
-        let today = store.today
-        var notes = (0..<3).compactMap { Diary.shared.notes[PlanView.addDays(today, -$0)] }
-        if let v = store.view {
-            notes += DoneTable.rows(v).filter { $0.dayKey > PlanView.addDays(today, -3) && $0.dayKey <= today }.map(\.notes)
-        }
-        let lighter = CoachCheckin.lighterOnly(unwellToday: Diary.shared.feel.answer(on: today) == .unwell, recentNotes: notes)
-        let question = CoachCheckin.question(nextMonday: next, cardAllowed: allowed, lighter: lighter)
-
-        let pointer = CoachBreak253Now.needsDoctorLine()
-        writingCheckin = true
-        defer { writingCheckin = false }
-        let background = await background(store: store)
-        let body = ClaudeCoach.body(chat: chat + [CoachMessage(role: .you, text: question)], background: background)
-        let result = await client.run(kind: "checkin", label: "Wrote the Sunday check-in", body: body,
-                                      fake: CoachCheckin.inventedText, timeout: ClaudeCoach.requestTimeout, read: ClaudeCoach.read)
-        guard case .answer(let answer) = result else {
-            if client.trouble == .capReached { checkinSkip = .capReached }
-            return
-        }
-        let (words, block) = CoachChange.split(answer)
-        var card: CoachCard?
-        if allowed, let block, let parsed = CoachChange.parse(block), let fresh = CoachBreak253Now.input(.morning) {
-            card = CoachCheckin.card(headline: parsed.headline, moves: parsed.moves, input: fresh, why: parsed.why,
-                                     nextMonday: next, lighter: lighter)
-        }
-        var text = words.isEmpty ? (card?.headline ?? ClaudeCoach.didNotPass) : words
-        if lighter, !text.contains(ClaudeAsk.doctorLine) { text += "\n\n" + ClaudeAsk.doctorLine }
-        else if pointer, !text.contains(ClaudeAsk.doctorPointer) { text += "\n\n" + ClaudeAsk.doctorPointer }
-        // Another device's may have arrived while this one was writing: the first one stays.
-        guard doc.checkin(week: week) == nil else { return }
-        put(CoachCheckin.message(week: week, text: text, card: card))
+    func retireCheckin() {
+        guard !inMemory, !doc.checkinOff else { return }
+        doc.setCheckin(on: false)
+        keep()
     }
 }
 
@@ -422,13 +361,6 @@ struct CoachView: View {
                                                                   cancel: { model.cancel(m.id) },
                                                                   apply: { model.apply(m.id, store: store) },
                                                                   undo: { model.undo(m.id, store: store) }) }
-                            }
-                            if model.writingCheckin {
-                                HStack(spacing: 8) {
-                                    SwiftUI.ProgressView().tint(Theme.coach)
-                                    Text("The Coach is writing your Sunday check-in\u{2026}").font(.footnote).foregroundStyle(Theme.secondary)
-                                }
-                                .accessibilityIdentifier("coach-checkin-busy")
                             }
                             if model.busy {
                                 HStack(spacing: 8) {
@@ -624,7 +556,7 @@ struct CoachView: View {
                 .buttonStyle(.bordered).tint(Theme.coach).controlSize(.small)
                 .accessibilityIdentifier("coach-focus-clear")
             }
-            ScrollView(.horizontal, showsIndicators: false) {
+            if !f.chips.isEmpty { ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(Array(f.chips.enumerated()), id: \.offset) { i, chip in
                         Button {
@@ -639,7 +571,7 @@ struct CoachView: View {
                         .accessibilityIdentifier("coach-chip-\(i + 1)")
                     }
                 }
-            }
+            } }
             if f.state != .open {
                 Text("Words only: this session can no longer be changed.").font(.caption).foregroundStyle(Theme.secondary)
             }

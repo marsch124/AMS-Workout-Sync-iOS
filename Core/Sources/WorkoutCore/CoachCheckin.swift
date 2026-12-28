@@ -1,24 +1,14 @@
 import Foundation
 
 /*
- * 2.42 Sunday Coach check-in. Once a week, in the same window as "Your week
- * with Claude" (Sunday 17:00 until Monday night), the Coach writes one message
- * into the chat: a look back at the week and what next week should focus on,
- * with at most one change card, for NEXT week only.
- *
- * Written once for all his devices: the message's id comes from the week, so
- * when two devices both write it before they meet, the join keeps one. The
- * iPhone writes from Sunday 17:00; an iPad or Mac waits until Monday 06:00, so
- * the iPhone usually has written it already and the other devices just show it.
+ * The Sunday Coach check-in (2.42 – 2.75). Since 2.76 none is written: "Your week with Claude" on Today took its
+ * place. What stays here lets the ones already in the chat, with their change cards, be read as before.
  */
 public enum CoachCheckin {
     public static let kind = "checkin"
     public static let title = "Sunday check-in"
     /* Stands in for his question when the chat is sent on: Claude sees what it wrote. */
     public static let standIn = "Sunday check-in, please: look back at my week and tell me what next week should focus on."
-    /* Tries per week on one device when no answer came (network, a hiccup). */
-    public static let triesPerWeek = 3
-
     /* The same id on every device for one week: "C4EC1000-0000-4000-8000-0000yyyymmdd". */
     public static func id(week: String) -> UUID {
         let digits = week.filter(\.isNumber)
@@ -28,61 +18,6 @@ public enum CoachCheckin {
 
     /* The Monday the card may change from: the week after the one looked back at. */
     public static func nextMonday(week: String) -> String { PlanView.addDays(week, 7) }
-
-    /* Is this device the one to write it now? The iPhone from Sunday 17:00, the others from Monday 06:00; never after Monday. */
-    public static func due(now: Date, isPhone: Bool, calendar: Calendar = .current) -> Bool {
-        guard ClaudeReview.inWindow(now: now, calendar: calendar) else { return false }
-        if isPhone { return true }
-        return calendar.component(.weekday, from: now) == 2 && calendar.component(.hour, from: now) >= 6
-    }
-
-    // MARK: when there is none
-
-    public enum Skip: Equatable, Sendable {
-        case switchOff, claudeOff, capReached, noPlan
-        /* The line on Today's week card; nil = say nothing (he turned it off, or Claude is off and the card is hidden anyway). */
-        public var words: String? {
-            switch self {
-            case .switchOff, .claudeOff: return nil
-            case .capReached: return "No Sunday check-in this week: this month\u{2019}s Claude limit is reached."
-            case .noPlan: return "No Sunday check-in this week: the plan is not on this device yet."
-            }
-        }
-    }
-
-    public static func skip(switchOn: Bool, claudeOn: Bool, capReached: Bool, hasPlan: Bool) -> Skip? {
-        if !switchOn { return .switchOff }
-        if !claudeOn { return .claudeOff }
-        if !hasPlan { return .noPlan }
-        if capReached { return .capReached }
-        return nil
-    }
-
-    // MARK: what may come with it
-
-    /* Next week is a race or taper week: words only, no card. */
-    public static func cardAllowed(input: RuleBookInput, nextMonday: String) -> Bool {
-        guard let w = input.weeks.first(where: { $0.number == input.week(of: nextMonday) }) else { return true }
-        return !(w.isTaper || w.tag == .race || w.tag == .wrapup)
-    }
-
-    /* Unwell this morning, or pain words in his notes of the last three days: only lighter cards. */
-    public static func lighterOnly(unwellToday: Bool, recentNotes: [String]) -> Bool {
-        unwellToday || recentNotes.contains { ClaudeAsk.isAboutIllness($0) }
-    }
-
-    /* The words that go to Claude in his place. */
-    public static func question(nextMonday: String, cardAllowed: Bool, lighter: Bool) -> String {
-        var s = "Sunday check-in. In at most 120 words: what went well this week, what to watch, and what next week (from Monday \(nextMonday)) should focus on."
-        if !cardAllowed {
-            s += " Next week is a race or taper week: give no change card."
-        } else if lighter {
-            s += " He is not well or sore: if a change helps, make next week lighter only (drop, shorten, easier, a rest day), never longer, harder or a new session, and say that pain or illness is a question for a doctor."
-        } else {
-            s += " If one change to next week would clearly help, add ONE change card for sessions from \(nextMonday) to \(PlanView.addDays(nextMonday, 6)) only; otherwise no card."
-        }
-        return s
-    }
 
     /* Why a check-in card may not be applied, in plain words; nil when it may (on top of the rule book's own check). */
     public static func problem(_ moves: [Move], input: RuleBookInput, nextMonday: String, lighter: Bool) -> String? {

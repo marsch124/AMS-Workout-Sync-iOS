@@ -664,12 +664,12 @@ final class PlanCloud: ObservableObject {
             if why.isEmpty { settled = false } else { problem = problem ?? why }
         }
 
-        // 2b. The Coach chat (2.42): every device writes; then this week's Sunday check-in, once for all of them.
+        // 2b. The Coach chat (2.42): every device writes; the old Sunday check-in is switched off for all of them (2.76).
         let coachRead = await coach(root.appendingPathComponent(CoachDoc.fileName))
         if let why = coachRead {
             if why.isEmpty { settled = false } else { problem = problem ?? why }
         } else {
-            Task { await CoachModel.shared.checkinIfDue(store: store) }
+            CoachModel.shared.retireCheckin()
         }
 
         // 3. Health: the iPhone writes, the others read.

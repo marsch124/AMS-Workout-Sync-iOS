@@ -17,9 +17,9 @@ public struct CoachFocus: Equatable, Sendable {
     public var state: State
     public var chips: [String]
 
-    public init(key: String, label: String, about: String, state: State) {
+    public init(key: String, label: String, about: String, state: State, chips: [String]? = nil) {
         self.key = key; self.label = label; self.about = about; self.state = state
-        self.chips = CoachAsk.chips(state)
+        self.chips = chips ?? CoachAsk.chips(state)
     }
 }
 
