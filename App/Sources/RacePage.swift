@@ -52,11 +52,15 @@ struct RacePage: View {
 
     var body: some View {
         Group {
-            if let race = RaceInfo.current(store) { content(race) } else { noRace }
+            if let race = RaceInfo.current(store) {
+                switch ProcessInfo.processInfo.environment["AMSWS_FRONT"] {
+                case "kit": RaceKit280(race: race).task { seedForPicture(race) }
+                case "food": RaceFood280(race: race).task { seedForPicture(race) }
+                case "front": RaceFront280(race: race).task { seedForPicture(race) }
+                default: content(race)
+                }
+            } else { noRace }
         }
-        .background(RaceLook.ground.ignoresSafeArea())
-        .navigationTitle("Race")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if inSheet {
                 ToolbarItem(placement: .confirmationAction) {
