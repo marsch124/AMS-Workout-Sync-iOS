@@ -2,20 +2,19 @@ import SwiftUI
 import WorkoutCore
 
 /*
- * The Race page (round 28, pick 25): his race day, written by him. A head card
- * in the race's own red with the countdown, then his plan for the five parts of
- * the day, his fuel plan and his kit checklist. Nothing here is worked out by
- * the app: it adds up the times he typed and divides his own grams by his own
- * hours. All of it lives on the shelf (race/<race day>/pacing|fuel|checklist),
- * so it follows him between his devices. Red means the race, here as everywhere;
- * nothing else on this page is red (a packed tick is green, as every tick is).
+ * The Race page (round 28, pick 25; laid out as a grouped list since 2.80): the race and its days to go; one table of
+ * the likely times beside his own; then a row for each thing to get ready, with its page behind it. His times, food and
+ * kit live on the shelf (race/<race day>/pacing|fuel|checklist), so they follow him between his devices. The likely
+ * times are worked out by Core (RaceForecastRules). Red means the race, here as everywhere.
  */
 enum RaceLook {
     /* The race's own red, as everywhere in the app. */
     static let fill = Theme.sport("race")
     static let ink = Theme.sportInk("race")
     static let tile = Color.dynamic(light: 0xFDE8E8, dark: 0x3B1B1B)
-    static let ground = Color.dynamic(light: 0xFEF5F5, dark: 0x1F1111)
+    static let ground = Color(uiColor: .systemGroupedBackground)
+    /* A white box on the ground, as a row of a list. */
+    static let box = Color(uiColor: .secondarySystemGroupedBackground)
 }
 
 /* The race the plan holds: its day and its name. */
@@ -40,21 +39,35 @@ struct RaceInfo: Equatable {
 struct RacePage: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var shelf = ShelfStore.shared
+    @ObservedObject private var reader = RaceplanReader.shared
+    @ObservedObject private var reports = RaceReportReader.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     /* Opened over another page (a sheet): it gets a Done. */
     var inSheet = false
 
-    @State private var editingPacing = false
-    @State private var editingFuel = false
-    @State private var addingFuel = false
-    @State private var editingList = false
-    @State private var askUntick = false
+    /* What opens over the page. One sheet for the whole list: a sheet on a row goes when the row does. */
+    private enum Over: Identifiable {
+        case times, rehearsalDay, week(RaceWeekTarget), report(RaceWeekTarget), result(RaceWeekTarget)
+        var id: String {
+            switch self {
+            case .times: return "times"
+            case .rehearsalDay: return "day"
+            case .week(let t): return "week" + t.id
+            case .report(let t): return "report" + t.id
+            case .result(let t): return "result" + t.id
+            }
+        }
+    }
+    @State private var over: Over?
+    #if DEBUG
+    @State private var part: String?
+    #endif
 
     var body: some View {
         Group {
             if let race = RaceInfo.current(store) { content(race) } else { noRace }
         }
-        .background(RaceLook.ground.ignoresSafeArea())
         .navigationTitle("Race")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -71,290 +84,270 @@ struct RacePage: View {
 
     private var noRace: some View {
         Text("Your plan has no race day yet. When it has, your race page is here.")
-            .font(.body).foregroundStyle(Theme.secondary)
-            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(.secondary)
+            .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             .accessibilityIdentifier("race-none")
     }
 
     // MARK: the page
 
     private func content(_ race: RaceInfo) -> some View {
-        let pacing = shelf.value(RacePacing.self, for: RaceKeys.pacing(race.day)) ?? RacePacing()
-        let fuel = shelf.value(RaceFuel.self, for: RaceKeys.fuel(race.day)) ?? RaceFuel()
-        let list = shelf.value(RaceChecklist.self, for: RaceKeys.checklist(race.day)) ?? .starting
-        return ScrollViewReader { proxy in ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                head(race)
-                RaceplanSection(race: race)
-                RaceExtras().id("race-extras")
-                dayPlan(race, pacing)
-                fuelPlan(race, fuel, pacing).id("race-fuel-part")
-                kit(race, list).id("race-kit-part")
-            }
-            .padding(.horizontal, 12).padding(.bottom, 16).padding(.top, 6)
-            .frame(maxWidth: 1000).frame(maxWidth: .infinity)
-        }
-        #if DEBUG
-        .task {
-            // Pictures: AMSWS_RACE_SCROLL=fuel|kit scrolls down; AMSWS_RACE_OPEN=pacing|fuel|fuelrow|list opens an editing page.
-            let env = ProcessInfo.processInfo.environment
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            if let w = env["AMSWS_RACE_SCROLL"] { proxy.scrollTo(w == "extras" ? "race-extras" : w == "gap" ? "race-gap-card" : w == "kit" ? "race-kit-part" : "race-fuel-part", anchor: w == "gap" ? .center : .top) }
-            switch env["AMSWS_RACE_OPEN"] {
-            case "pacing": editingPacing = true
-            case "fuel": editingFuel = true
-            case "fuelrow": addingFuel = true
-            case "list": editingList = true
-            default: break
-            }
-        }
-        #endif
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("race-page")
-        .sheet(isPresented: $editingPacing) { RacePacingEdit(race: race) }
-        .sheet(isPresented: $editingFuel) { RaceFuelEdit(race: race) }
-        .sheet(isPresented: $addingFuel) { RaceFuelRowEditor(row: RaceFuelRow(), isNew: true) { row in
-            var f = fuel; f.rows.append(row); shelf.set(f, for: RaceKeys.fuel(race.day))
-        } }
-        .sheet(isPresented: $editingList) { RaceChecklistEdit(race: race) }
-        .confirmationDialog("Untick all \(list.packedCount) packed items?", isPresented: $askUntick, titleVisibility: .visible) {
-            Button("Untick all") { shelf.set(list.unticked(), for: RaceKeys.checklist(race.day)) }
-            Button("Keep them", role: .cancel) {}
-        }
-        #if DEBUG
-        .task { seedForPicture(race) }
-        #endif
-    }
-
-    // MARK: head card
-
-    private func head(_ race: RaceInfo) -> some View {
-        let days = Stats.daysBetween(store.today, race.day)
-        var date = Dates.short(race.day)
-        if let d = parseDayKey(race.day) { date += " " + String(utc.component(.year, from: d)) }
-        let clock = RaceCountdown.make(days: days, doneDate: Dates.short(race.day))
-        return VStack(alignment: .leading, spacing: 3) {
-            Text("RACE").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
-            Text(race.title).font(.title2.weight(.bold)).foregroundStyle(.white)
-            Text(date).font(.subheadline).foregroundStyle(.white.opacity(0.9))
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(clock.figure)
-                    .font(clock.phase == .done ? .title.weight(.bold) : .largeTitle.weight(.bold))
-                    .foregroundStyle(.white)
-                if let beside = clock.beside {
-                    Text(beside).font(.headline).foregroundStyle(.white.opacity(0.9))
-                }
-            }
-            .padding(.top, 4)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("race-countdown")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(RaceLook.fill))
-    }
-
-    // MARK: your plan for the day
-
-    private func heading(_ text: String) -> some View {
-        Text(text).font(.headline).foregroundStyle(RaceLook.ink).padding(.top, 6)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private func dayPlan(_ race: RaceInfo, _ p: RacePacing) -> some View {
-        let words = RaceKind.distances(fromTitle: race.title)
-        return VStack(alignment: .leading, spacing: 8) {
-            heading("Your plan for the day")
-            finishLine(p)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
-                ForEach(RaceLeg.allCases, id: \.self) { leg in legTile(leg, p, words?[leg]) }
-            }
-            fullButton("Type your times", id: "race-edit-pacing") { editingPacing = true }
-        }
-    }
-
-    private func finishLine(_ p: RacePacing) -> some View {
-        Group {
-            if let f = p.finish {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(f.complete ? "Planned finish" : "So far").font(.subheadline).foregroundStyle(Theme.secondary)
-                    Text(formatDuration(Double(f.seconds))).font(.title2.weight(.bold)).foregroundStyle(Theme.text)
-                    if !f.complete {
-                        Text("\(f.typed) of 5 times typed").font(.caption).foregroundStyle(Theme.secondary)
-                    }
-                }
-            } else {
-                Text("Type your five times to see your planned finish.").font(.subheadline).foregroundStyle(Theme.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("race-finish")
-    }
-
-    private func legTile(_ leg: RaceLeg, _ p: RacePacing, _ distance: String?) -> some View {
-        Button { editingPacing = true } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(leg.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
-                if let s = p.seconds(leg) {
-                    Text(RacePacing.words(s, changeOver: leg.isChangeOver)).font(.title3.weight(.bold)).foregroundStyle(Theme.text)
-                } else {
-                    Text("Not typed").font(.subheadline).foregroundStyle(Theme.secondary)
-                }
-                if let distance { Text(distance).font(.caption).foregroundStyle(Theme.secondary) }
-                if !p.note(leg).isEmpty { Text(p.note(leg)).font(.footnote).foregroundStyle(Theme.text) }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.tile))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("race-leg-" + leg.rawValue)
-    }
-
-    // MARK: fuel plan
-
-    private func fuelPlan(_ race: RaceInfo, _ f: RaceFuel, _ p: RacePacing) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            heading("Fuel plan")
-            if f.rows.isEmpty {
-                Text("Add what you will eat and drink, and when. The grams are added up for each part.")
-                    .font(.subheadline).foregroundStyle(Theme.secondary)
-            } else {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ForEach(RaceFuelLeg.allCases, id: \.self) { leg in sumTile(leg, f, p) }
-                }
-                VStack(spacing: 6) {
-                    ForEach(Array(f.rows.enumerated()), id: \.element.id) { i, row in
-                        fuelRow(row, i)
-                    }
-                }
-            }
-            HStack(spacing: 8) {
-                fullButton("Add a row", id: "race-fuel-add") { addingFuel = true }
-                if f.rows.count > 0 {
-                    plainButton("Arrange or change", id: "race-fuel-edit") { editingFuel = true }
-                }
-            }
-        }
-    }
-
-    private func sumTile(_ leg: RaceFuelLeg, _ f: RaceFuel, _ p: RacePacing) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(leg.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
-            Text("\(f.grams(leg)) g").font(.title3.weight(.bold)).foregroundStyle(Theme.text)
-            if leg != .before {
-                if let ph = f.gramsPerHour(leg, pacing: p) {
-                    Text("\(ph) g an hour").font(.caption.weight(.semibold)).foregroundStyle(Theme.text)
-                    Text("from your times").font(.caption2).foregroundStyle(Theme.secondary)
-                } else {
-                    Text(f.grams(leg) == 0 ? "No grams yet" : "Type your \(leg == .bike ? "bike" : "run") time for grams an hour")
-                        .font(.caption2).foregroundStyle(Theme.secondary)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.tile))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("race-fuel-sum-" + leg.rawValue)
-    }
-
-    private func fuelRow(_ row: RaceFuelRow, _ n: Int) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(row.carbs) g").font(.body.weight(.bold)).foregroundStyle(Theme.text)
-                Text(row.what.isEmpty ? "—" : row.what).font(.body).foregroundStyle(Theme.text)
-            }
-            Text(row.when.isEmpty ? row.leg.word : row.leg.word + " · " + row.when)
-                .font(.caption).foregroundStyle(Theme.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.tile))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("race-fuel-row-\(n)")
-    }
-
-    // MARK: kit checklist
-
-    private func kit(_ race: RaceInfo, _ list: RaceChecklist) -> some View {
-        let ordered = list.ordered
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                heading("Kit checklist")
-                Text("packed \(list.packedCount) of \(ordered.count)")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                    .accessibilityIdentifier("race-checklist-count")
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8, alignment: .top)], alignment: .leading, spacing: 8) {
-            ForEach(RaceKitGroup.allCases, id: \.self) { g in
-                let items = ordered.enumerated().filter { $0.element.group == g }
-                if !items.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(g.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
-                            .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
-                        ForEach(items, id: \.element.id) { n, item in
-                            tickRow(item, n) { shelf.set(list.toggled(item.id), for: RaceKeys.checklist(race.day)) }
+        let likely = RaceLikely(store: store, race: race, reader: reader, shelf: shelf)
+        let changes = RehearsalRules.changes(RehearsalNow.answers(race.day))
+        return List {
+            Section { head(race) }
+            races(race)
+            times(race, likely)
+            if !changes.isEmpty {
+                Section {
+                    ForEach(changes, id: \.part) { p, a in
+                        RaceTickRow(on: a.done, name: p.word, sub: a.change, id: "rehearsal-change-" + p.rawValue, words: ("done", "not done")) {
+                            var b = a; b.done.toggle()
+                            shelf.set(b, for: RehearsalKeys.answer(race.day, p))
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.tile))
+                } header: { Text("Change before the race").textCase(nil) }
+            }
+            ready(race)
+        }
+        .raceList()
+        .accessibilityIdentifier("race-page")
+        // On their own, so that opening a page behind a row does not cut a read off.
+        .task { Task { await reader.readIfDue(today: store.today, raceDay: race.day) } }
+        .task(id: [store.today] + RaceWeekTarget.past(store).map(\.day)) {
+            let days = RaceWeekTarget.past(store).map(\.day)
+            Task { for d in days { await reports.read(day: d) } }
+        }
+        .task(id: likely.forecast.total?.mid) { likely.keep() }
+        .sheet(item: $over) { o in
+            switch o {
+            case .times: RacePacingEdit(race: race)
+            case .rehearsalDay: RehearsalPick(race: race).environmentObject(store)
+            // Looked up again at every change: the start time is changed on that very page.
+            case .week(let t): NavigationStack { RaceWeekPage(target: RaceWeekTarget.all(store).first { $0.id == t.id } ?? t) }.environmentObject(store)
+            case .report(let t): NavigationStack { RaceReportPage(target: t) }.environmentObject(store)
+            case .result(let t): NavigationStack { RaceResultPage253(target: t) }.environmentObject(store)
+            }
+        }
+        #if DEBUG
+        .navigationDestination(item: $part) { p in
+            switch p {
+            case "kit": RaceKitPage(race: race)
+            case "food": RaceFoodPage(race: race)
+            case "age": RaceAgePage(race: race)
+            case "tuneups": TuneUpsPage()
+            case "rehearsal": RehearsalPage(onRacePage: true)
+            default: CoursePacingPage(race: race)
+            }
+        }
+        .task { seedForPicture(race); openForPicture() }
+        #endif
+    }
+
+    // MARK: the race
+
+    private func head(_ race: RaceInfo) -> some View {
+        let clock = RaceCountdown.make(days: Stats.daysBetween(store.today, race.day), doneDate: Dates.short(race.day))
+        let days = Text(clock.phase == .done ? "Done" : clock.figure).font(.title2.weight(.semibold)).monospacedDigit()
+        return HStack(spacing: 12) {
+            RaceTile(icon: "flag.checkered", colour: RaceLook.fill, side: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(race.title).font(.headline)
+                Text(Dates.short(race.day) + " " + year(race.day)).font(.subheadline).foregroundStyle(.secondary)
+                if let weeks = clock.beside { Text(weeks).font(.subheadline).foregroundStyle(.secondary) }
+                if typeSize.isAccessibilitySize { days }
+            }
+            Spacer(minLength: 4)
+            if !typeSize.isAccessibilitySize { days }
+        }
+        .raceRow(8)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("race-countdown")
+    }
+
+    /* Race week while it is on; the report and the result of every race that is over. */
+    @ViewBuilder private func races(_ race: RaceInfo) -> some View {
+        let week = RaceWeekTarget.inRaceWeek(store)
+        // A report has its row once it is there, or once Garmin answered that it holds nothing for that day.
+        let run = RaceWeekTarget.past(store), results = RaceResults253.targets(store)
+        let past = run.filter { RaceReportRow.isThere($0) || reports.empty.contains($0.day) }
+        if week != nil || !past.isEmpty || !results.isEmpty {
+            Section {
+                if let t = week {
+                    let ticks = shelf.value([String].self, for: RaceWeekKeys.ticks(t.day)) ?? []
+                    let total = RaceWeek.allItems(raceDay: t.day, size: t.size).count
+                    Button { over = .week(t) } label: {
+                        RaceRow(icon: "calendar", colour: RaceWeekLook.weekFill, name: "Race week",
+                                value: "\(RaceWeek.tickedCount(ticks, raceDay: t.day, size: t.size)) of \(total)",
+                                sub: t.isTuneUp ? t.title : nil, chevron: true)
+                    }
+                    .buttonStyle(.plain).raceRow()
+                    .accessibilityIdentifier("raceweek-card")
                 }
-            }
-            }
-            HStack(spacing: 8) {
-                plainButton("Untick all", id: "race-untick-all", danger: true) { askUntick = true }
-                    .disabled(list.packedCount == 0)
-                plainButton("Change the list", id: "race-check-edit") { editingList = true }
+                ForEach(past) { t in
+                    RaceReportRow(target: t, named: t.isTuneUp || run.count > 1) { over = .report(t) }
+                }
+                ForEach(results) { t in
+                    Button { over = .result(t) } label: {
+                        RaceRow(icon: "stopwatch", colour: RaceLook.fill, name: "Race result",
+                                sub: t.title + "\n" + RaceResults253.rowWords(t, shelf: shelf), chevron: true)
+                    }
+                    .buttonStyle(.plain).raceRow()
+                    .accessibilityIdentifier("race-result-card-" + t.day)
+                }
             }
         }
     }
 
-    private func tickRow(_ item: RaceKitItem, _ n: Int, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
-            HStack(spacing: 10) {
-                ZStack {
-                    Circle().stroke(Theme.secondary.opacity(0.7), lineWidth: 1.5).opacity(item.packed ? 0 : 1)
-                    Circle().fill(Theme.mainButton).opacity(item.packed ? 1 : 0)
-                    if item.packed { Glyph(name: "icon-check", size: 13).foregroundStyle(.white) }
-                }
-                .frame(width: 22, height: 22)
-                Text(item.name).font(.body).foregroundStyle(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+    // MARK: the times
+
+    private func times(_ race: RaceInfo, _ l: RaceLikely) -> some View {
+        let p = shelf.value(RacePacing.self, for: RaceKeys.pacing(race.day)) ?? RacePacing()
+        let f = l.forecast, km = RaceKind.distances(fromTitle: race.title), finish = p.finish
+        return Section {
+            ForEach(RaceLeg.allCases, id: \.self) { leg in
+                line(icon: Self.icon(leg), colour: Self.colour(leg), name: leg.word, sub: km?[leg], note: p.note(leg),
+                     likely: f.leg(leg).map { RaceForecastRules.words($0, changeOver: leg.isChangeOver) },
+                     yours: p.seconds(leg).map { RacePacing.words($0, changeOver: leg.isChangeOver) }, id: "race-leg-" + leg.rawValue)
             }
-            .padding(.horizontal, 10).padding(.vertical, 6)
+            line(icon: "flag.checkered", colour: RaceLook.ink, name: "Finish",
+                 sub: finish.flatMap { $0.complete ? nil : "so far, \($0.typed) of 5 typed" }, note: "",
+                 likely: f.total.map { RaceForecastRules.words($0) },
+                 yours: finish.map { formatDuration(Double($0.seconds)) }, bold: true, id: "race-finish")
+            Button(p.isEmpty ? "Type your times" : "Change your times") { over = .times }
+                .raceRow().accessibilityIdentifier("race-edit-pacing")
+            NavigationLink { CoursePacingPage(race: race) } label: { Text("Course pacing") }
+                .raceRow().accessibilityIdentifier("race-pacing-open")
+            NavigationLink { RaceAgePage(race: race) } label: { RaceRow(name: "Against your age group", value: l.ageWords) }
+                .raceRow().accessibilityIdentifier("race-gap-open")
+        } header: {
+            HStack(spacing: 10) {
+                Text("Times")
+                Spacer()
+                if !typeSize.isAccessibilitySize {
+                    Text("Likely").frame(width: Self.likelyWidth, alignment: .trailing)
+                    Text("Yours").frame(width: Self.yoursWidth, alignment: .trailing)
+                }
+            }
+            .textCase(nil)
+        } footer: {
+            Text(l.missingWords ?? "Likely: worked out \(Dates.short(f.workedOut))" + (race.day > store.today ? ", narrows as the race gets closer." : "."))
+                .accessibilityIdentifier("race-forecast-note")
+        }
+    }
+
+    private static let likelyWidth: CGFloat = 118, yoursWidth: CGFloat = 62
+
+    /* One part of the day: the likely range and his own time side by side; his note under them. A tap opens his times. */
+    private func line(icon: String, colour: Color, name: String, sub: String?, note: String, likely: String?, yours: String?, bold: Bool = false, id: String) -> some View {
+        let none = "\u{2013}"
+        return Button { over = .times } label: {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: icon).font(.body.weight(.semibold)).foregroundStyle(colour).frame(width: 26)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(name).fontWeight(bold ? .semibold : .regular)
+                            if typeSize.isAccessibilitySize {
+                                Text("Likely " + (likely ?? none)).font(.footnote).foregroundStyle(.secondary)
+                                Text("Yours " + (yours ?? none)).fontWeight(bold ? .semibold : .regular)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        if !typeSize.isAccessibilitySize {
+                            Text(likely ?? none).font(.footnote).foregroundStyle(.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.6).frame(width: Self.likelyWidth, alignment: .trailing)
+                            Text(yours ?? none).fontWeight(bold ? .semibold : .regular)
+                                .lineLimit(1).minimumScaleFactor(0.6).frame(width: Self.yoursWidth, alignment: .trailing)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    let under = [sub ?? "", note].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+                    if !under.isEmpty { Text(under).font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+            .foregroundStyle(Color.primary)
+            .monospacedDigit()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(item.packed ? "packed" : "not packed")
-        .accessibilityIdentifier("race-check-\(n)")
-    }
-
-    // MARK: buttons
-
-    /* The page's main buttons are full colour. */
-    private func fullButton(_ title: String, id: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                .padding(.horizontal, 14).frame(minHeight: 36)
-                .background(Capsule().fill(Theme.plan))
-        }
-        .buttonStyle(.plain)
+        .raceRow(4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([name, sub, "likely " + (likely ?? "not yet"), "yours " + (yours ?? "not typed"), note].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier(id)
     }
 
-    private func plainButton(_ title: String, id: String, danger: Bool = false, _ action: @escaping () -> Void) -> some View {
-        let c = danger ? Theme.danger : Theme.plan
-        return Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(c)
-                .padding(.horizontal, 14).frame(minHeight: 36)
-                .background(Capsule().stroke(c.opacity(0.6), lineWidth: 1.2))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
+    static func icon(_ l: RaceLeg) -> String {
+        switch l { case .swim: return "figure.pool.swim"; case .bike: return "bicycle"; case .run: return "figure.run"; default: return "arrow.left.arrow.right" }
     }
+    static func colour(_ l: RaceLeg) -> Color {
+        switch l { case .swim: return Theme.sportInk("swim"); case .bike: return Theme.sportInk("bike"); case .run: return Theme.sportInk("run"); default: return .secondary }
+    }
+
+    // MARK: get ready
+
+    private func ready(_ race: RaceInfo) -> some View {
+        let fuel = shelf.value(RaceFuel.self, for: RaceKeys.fuel(race.day)) ?? RaceFuel()
+        let kit = shelf.value(RaceChecklist.self, for: RaceKeys.checklist(race.day)) ?? .starting
+        let tuneUps = TuneUpList.sorted(shelf.value([TuneUp].self, for: RaceWeekKeys.tuneups) ?? [])
+        return Section {
+            rehearsal(race)
+            NavigationLink { RaceFoodPage(race: race) } label: {
+                RaceRow(icon: "fork.knife", colour: .orange, name: "Food and drink",
+                        value: fuel.rows.isEmpty ? "Add" : "\(RaceFuelLeg.allCases.reduce(0) { $0 + fuel.grams($1) }) g")
+            }
+            .raceRow().accessibilityIdentifier("race-food-open")
+            NavigationLink { RaceKitPage(race: race) } label: {
+                RaceRow(icon: "checklist", colour: Theme.mainButton, name: "Kit", value: "\(kit.packedCount) of \(kit.items.count)")
+            }
+            .raceRow().accessibilityIdentifier("race-kit-open")
+            NavigationLink { TuneUpsPage() } label: {
+                RaceRow(icon: "figure.run", colour: Theme.plan, name: "Tune-up races",
+                        value: tuneUps.isEmpty ? "Add" : tuneUps.count == 1 ? Dates.short(tuneUps[0].day) : "\(tuneUps.count)")
+            }
+            .raceRow().accessibilityIdentifier("tuneup-open")
+        } header: { Text("Get ready").textCase(nil) }
+    }
+
+    @ViewBuilder private func rehearsal(_ race: RaceInfo) -> some View {
+        let name = "Dress rehearsal", icon = "calendar.badge.checkmark"
+        if let now = RehearsalNow.current(store) {
+            NavigationLink { RehearsalPage(onRacePage: true) } label: { RaceRow(icon: icon, colour: RehearsalLook.fill, name: name, value: now.rowWords) }
+                .raceRow().accessibilityIdentifier("rehearsal-card")
+        } else if race.day > store.today {
+            // The page to choose says so itself when no day suits.
+            Button { over = .rehearsalDay } label: { RaceRow(icon: icon, colour: RehearsalLook.fill, name: name, value: "Choose", chevron: true) }
+                .buttonStyle(.plain).raceRow().accessibilityIdentifier("rehearsal-choose")
+        }
+    }
+
+    #if DEBUG
+    /* Pictures: AMSWS_RACE_OPEN=pacing (his times) | food | fuel | fuelrow | kit | list | age | course | tuneups | rehearsal opens that page. */
+    private func openForPicture() {
+        let env = ProcessInfo.processInfo.environment
+        if env["AMSWS_REHEARSAL_PICK"] != nil { over = .rehearsalDay }
+        if env["AMSWS_REHEARSAL_OPEN"] != nil { part = "rehearsal" }
+        if env["AMSWS_TUNEUP_ROOM"] != nil {
+            if !shelf.has(RaceWeekKeys.tuneups) { _ = shelf.set([TuneUpDebug.invented(store.today)], for: RaceWeekKeys.tuneups) }
+            part = "tuneups"
+        }
+        if env["AMSWS_TUNEUP_EDIT"] != nil { part = "tuneups" }
+        switch env["AMSWS_RACEPLAN_OPEN"] {
+        case "pacing": part = "course"
+        case "agegroup": part = "age"
+        default: break
+        }
+        switch env["AMSWS_RACE_OPEN"] {
+        case "pacing": over = .times
+        case "fuel", "fuelrow": part = "food"
+        case "list": part = "kit"
+        case let p?: part = p
+        default: break
+        }
+    }
+    #endif
 
     #if DEBUG
     /* For a picture: invented targets, fuel rows and a part-ticked list, when the shelf holds none. */

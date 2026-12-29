@@ -9,21 +9,7 @@ import WorkoutCore
  */
 enum RehearsalLook {
     /* Its own colour: fuchsia. It only tells the card apart from race week (indigo) and the report (purple). */
-    static let hue = BodyHue.resting
     static let fill = Color(hex: 0xA21CAF)
-    static let ground = Color.dynamic(light: 0xFDF4FE, dark: 0x240E29)
-
-    static func hue(_ p: RehearsalPart) -> BodyHue {
-        switch p {
-        case .breakfast: return .stress
-        case .kit: return .sleep
-        case .swim: return BodyHue(accent: Theme.sportInk("swim"), tile: Theme.sport("swim").opacity(0.13))
-        case .changeovers: return .load
-        case .bike: return BodyHue(accent: Theme.sportInk("bike"), tile: Theme.sport("bike").opacity(0.13))
-        case .fuel: return .workouts
-        case .run: return BodyHue(accent: Theme.sportInk("run"), tile: Theme.sport("run").opacity(0.13))
-        }
-    }
 }
 
 /* Everything about his rehearsal just now, read in one place. */
@@ -39,6 +25,12 @@ struct RehearsalNow {
     var answered: Int { RehearsalRules.answered(answers, of: pick) }
     var missed: Bool { session?.missed ?? false }
     var title: String { ShortName273.short((session?.title ?? pick.title).bikeWords) }
+    /* The race page's row: its day, or how far his answers are once the day has come. */
+    var rowWords: String {
+        if missed { return "Missed" }
+        if case .ahead = phase { return Dates.short(day) }
+        return "\(answered) of \(RehearsalPart.allCases.count) answered"
+    }
     var isOnToday: Bool { RehearsalRules.isOnToday(phase, answered: answered, missed: missed) }
 
     static func answers(_ raceDay: String) -> [RehearsalPart: RehearsalAnswer] {
@@ -57,12 +49,10 @@ struct RehearsalNow {
     }
 }
 
-/* The filled card: on the race page, on the session's page, and on Today the day before, the day itself and after. */
+/* The filled card: on the session's page, and on Today the day before, the day itself and after. */
 struct RehearsalCard: View {
     @EnvironmentObject var store: Store
     let now: RehearsalNow
-    /* On the race page itself the page offers no way to the race page again. */
-    var onRacePage = false
     /* Held by who shows the card, so the page stays open when the last answer takes the card away. */
     @Binding var open: Bool
 
@@ -92,7 +82,7 @@ struct RehearsalCard: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("rehearsal-card")
-        .sheet(isPresented: $open) { NavigationStack { RehearsalPage(onRacePage: onRacePage) }.environmentObject(store)
+        .sheet(isPresented: $open) { NavigationStack { RehearsalPage() }.environmentObject(store)
             // Removed while the page was open: the next rehearsal chosen must not open by itself.
             .onDisappear { if RehearsalNow.current(store) == nil { open = false } }
         }
@@ -114,79 +104,6 @@ struct RehearsalOnSession: View {
     @State private var open = false
     var body: some View {
         if let now = RehearsalNow.current(store), now.session?.key == key || open { RehearsalCard(now: now, open: $open) }
-    }
-}
-
-/* On the race page: choose the day, the card, and what to change before the race. */
-struct RehearsalSection: View {
-    @EnvironmentObject var store: Store
-    @ObservedObject private var shelf = ShelfStore.shared
-    @State private var choosing = false
-    @State private var open = false
-
-    var body: some View {
-        if let race = RaceInfo.current(store) {
-            let now = RehearsalNow.current(store)
-            let changes = RehearsalRules.changes(RehearsalNow.answers(race.day))
-            if now != nil || !changes.isEmpty || race.day > store.today {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Dress rehearsal").font(.headline).foregroundStyle(RaceLook.ink).padding(.top, 6)
-                        .accessibilityAddTraits(.isHeader)
-                    if let now {
-                        RehearsalCard(now: now, onRacePage: true, open: $open)
-                    } else if race.day > store.today {
-                        if RehearsalPick.candidates(store, race: race).isEmpty {
-                            Text("Your plan has no long day left at least two weeks before your race.")
-                                .font(.subheadline).foregroundStyle(Theme.secondary).accessibilityIdentifier("rehearsal-none")
-                        } else {
-                            Text("One day of your plan, done like race day: same start, breakfast, kit, food and pace.")
-                                .font(.subheadline).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-                            FullButton(title: "Choose the day", colour: Theme.plan, id: "rehearsal-choose") { choosing = true }
-                        }
-                    }
-                    if !changes.isEmpty { changeList(changes, race: race) }
-                }
-                .sheet(isPresented: $choosing) { RehearsalPick(race: race).environmentObject(store) }
-                #if DEBUG
-                .task { if ProcessInfo.processInfo.environment["AMSWS_REHEARSAL_PICK"] != nil { choosing = true } }
-                #endif
-            }
-        }
-    }
-
-    private func changeList(_ list: [(part: RehearsalPart, answer: RehearsalAnswer)], race: RaceInfo) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("CHANGE BEFORE THE RACE").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RehearsalLook.hue.accent)
-            ForEach(list, id: \.part) { p, a in
-                Button {
-                    var b = a; b.done.toggle()
-                    shelf.set(b, for: RehearsalKeys.answer(race.day, p))
-                } label: {
-                    HStack(alignment: .top, spacing: 10) {
-                        ZStack {
-                            Circle().stroke(Theme.secondary.opacity(0.7), lineWidth: 1.5).opacity(a.done ? 0 : 1)
-                            Circle().fill(Theme.mainButton).opacity(a.done ? 1 : 0)
-                            if a.done { Glyph(name: "icon-check", size: 13).foregroundStyle(.white) }
-                        }
-                        .frame(width: 22, height: 22)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(p.word).font(.body.weight(.semibold)).foregroundStyle(Theme.text)
-                            if let words = a.change, !words.isEmpty { Text(words).font(.subheadline).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true) }
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 4)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(a.done ? "done" : "not done")
-                .accessibilityIdentifier("rehearsal-change-" + p.rawValue)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RehearsalLook.hue.tile))
     }
 }
 
@@ -227,20 +144,27 @@ struct RehearsalPick: View {
         let now = RehearsalNow.current(store)
         let list = Self.with(now, offered, race: race, sessions: store.displayed)
         let best = RehearsalRules.suggested(offered)
-        SaveFrame(title: "Dress rehearsal", idPrefix: "rehearsal-pick", ground: RehearsalLook.ground,
+        SaveFrame(title: "Dress rehearsal", idPrefix: "rehearsal-pick", ground: RaceLook.ground,
                   canSave: startOK && list.contains { $0.day == chosen }, save: { save(list, now) }) {
-            labelled("Which day", ink: RehearsalLook.hue.accent) {
+            Text("One day of your plan, done like race day: same start, breakfast, kit, food and pace. Your plan is not changed.")
+                .font(.footnote).foregroundStyle(.secondary)
+            labelled("Which day") {
                 if list.isEmpty {
                     Text("Your plan has no long day left at least two weeks before your race.").font(.subheadline).foregroundStyle(Theme.secondary)
                 }
-                ForEach(list) { c in row(c, best: c.day == best?.day) }
+                VStack(spacing: 0) {
+                    ForEach(list) { c in
+                        if c.day != list.first?.day { Divider().padding(.leading, 12) }
+                        row(c, best: c.day == best?.day)
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.box))
             }
-            labelled("Start time", ink: RehearsalLook.hue.accent) {
+            labelled("Start time") {
                 textBox(raceStart ?? RaceWeek.defaultStart, $start, id: "rehearsal-start", keyboard: .numbersAndPunctuation)
                 if !startOK { Text("Type the time as 07:30.").font(.caption).foregroundStyle(Theme.secondary) }
                 else if let raceStart { Text("Empty means as your race, \(raceStart).").font(.caption).foregroundStyle(Theme.secondary) }
             }
-            Text("Your plan is not changed.").font(.caption).foregroundStyle(Theme.secondary)
             if now != nil {
                 OutlineButton(title: "Remove the rehearsal", colour: Theme.danger, id: "rehearsal-remove") { askRemove = true }.padding(.top, 6)
             }
@@ -266,19 +190,20 @@ struct RehearsalPick: View {
     private func row(_ c: RehearsalRules.Candidate, best: Bool) -> some View {
         let on = c.day == chosen
         return Button { chosen = c.day } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) { VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(Dates.short(c.day) + " " + year(c.day)).font(.headline)
+                    Text(Dates.short(c.day) + " " + year(c.day)).font(.body.weight(.semibold))
                     Spacer(minLength: 8)
-                    if best { Text("Suits best").font(.caption.weight(.bold)) }
+                    if best { Text("Suits best").font(.footnote).foregroundStyle(.secondary) }
                 }
                 Text(c.words.bikeWords).font(.subheadline).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Text((c.isSimulation && !c.words.lowercased().contains("sim") ? "Race simulation \u{00B7} " : "") + RehearsalRules.distanceWords(c.daysToRace)).font(.caption)
+                Text((c.isSimulation && !c.words.lowercased().contains("sim") ? "Race simulation \u{00B7} " : "") + RehearsalRules.distanceWords(c.daysToRace)).font(.footnote).foregroundStyle(.secondary)
             }
-            .foregroundStyle(on ? .white : Theme.text)
+                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Theme.plan).opacity(on ? 1 : 0).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? RehearsalLook.fill : RehearsalLook.hue.tile))
+            .padding(.horizontal, 12).padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -309,12 +234,14 @@ struct RehearsalPage: View {
         Group {
             if let now = RehearsalNow.current(store) { content(now) } else { Color.clear.onAppear { dismiss() } }
         }
-        .background(RehearsalLook.ground.ignoresSafeArea())
         .navigationTitle("Dress rehearsal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("rehearsal-done")
+            // From the race page it is a page further in: Back is there already.
+            if !onRacePage {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("rehearsal-done")
+                }
             }
         }
         .tint(Theme.plan)
@@ -326,35 +253,39 @@ struct RehearsalPage: View {
         let kit = shelf.value(RaceChecklist.self, for: RaceKeys.checklist(now.race.day)) ?? .starting
         var asks = false
         if case .ahead = now.phase {} else { asks = !now.missed }
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                HeadCard(label: "Dress rehearsal", title: now.missed ? "Marked missed" : RehearsalRules.phaseWords(now.phase),
-                         line: now.title + " \u{00B7} " + Dates.short(now.day) + " " + year(now.day), colour: RehearsalLook.fill)
-                    .accessibilityIdentifier("rehearsal-head")
-                if !now.missed {
-                    if !asks || now.phase == .today { morning(now) }
-                    if asks {
-                        Text("How did each part go?").font(.headline).foregroundStyle(RehearsalLook.hue.accent).accessibilityAddTraits(.isHeader)
+        return List {
+            Section {
+                HStack(spacing: 12) {
+                    RaceTile(icon: "calendar.badge.checkmark", colour: RehearsalLook.fill, side: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(now.title).font(.headline)
+                        Text(Dates.short(now.day) + " " + year(now.day)).font(.subheadline).foregroundStyle(.secondary)
                     }
-                    ForEach(RehearsalPart.allCases) { p in
-                        part(p, now, lines: RehearsalRules.plan(p, pacing: pacing, fuel: fuel, kit: kit), asks: asks)
-                    }
+                    Spacer(minLength: 4)
+                    Text(now.missed ? "Missed" : RehearsalRules.phaseWords(now.phase)).font(.headline).multilineTextAlignment(.trailing)
                 }
-                HStack(spacing: 8) {
-                    if now.missed {
-                        FullButton(title: "Choose another day", colour: Theme.plan, id: "rehearsal-change-day") { choosing = true }
-                    } else if !onRacePage {
-                        FullButton(title: "Open your race page", colour: Theme.plan, id: "rehearsal-race-page") { racePage = true }
-                    }
-                    if !now.missed { OutlineButton(title: "Change the day", colour: Theme.plan, id: "rehearsal-change-day") { choosing = true } }
-                }
-                .padding(.top, 2)
+                .raceRow(8)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("rehearsal-head")
             }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: 720).frame(maxWidth: .infinity)
+            if !now.missed {
+                if !asks || now.phase == .today { morning(now) }
+                if asks {
+                    Section { } header: { Text("How did each part go?").textCase(nil).font(.headline).foregroundStyle(Color.primary) }
+                }
+                ForEach(RehearsalPart.allCases) { p in
+                    part(p, now, lines: RehearsalRules.plan(p, pacing: pacing, fuel: fuel, kit: kit), asks: asks)
+                }
+            }
+            Section {
+                if !now.missed, !onRacePage {
+                    Button("Open your race page") { racePage = true }.raceRow().accessibilityIdentifier("rehearsal-race-page")
+                }
+                Button(now.missed ? "Choose another day" : "Change the day") { choosing = true }.raceRow().accessibilityIdentifier("rehearsal-change-day")
+            }
         }
+        .raceList()
         .scrollDismissesKeyboard(.interactively)
-        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("rehearsal-page")
         .sheet(isPresented: $choosing) { RehearsalPick(race: now.race).environmentObject(store) }
         .sheet(isPresented: $racePage) { NavigationStack { RacePage(inSheet: true) }.environmentObject(store) }
@@ -363,63 +294,54 @@ struct RehearsalPage: View {
     private func morning(_ now: RehearsalNow) -> some View {
         let raceStart = shelf.value(String.self, for: RaceWeekKeys.start(now.race.day)) ?? ""
         let start = now.pick.start.isEmpty ? raceStart : now.pick.start
-        let hue = BodyHue.gym
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("THE MORNING").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(hue.accent)
+        return Section {
             ForEach(RehearsalRules.morning(start: start)) { step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(step.clock).font(.body.weight(.bold)).foregroundStyle(Theme.text).frame(minWidth: 52, alignment: .leading)
-                    Text(step.text).font(.body).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(step.clock).foregroundStyle(.secondary).monospacedDigit()
+                    Text(step.text)
                 }
+                .raceRow(4)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("rehearsal-morning-" + step.clock)
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hue.tile))
+        } header: { Text("The morning").textCase(nil) }
     }
 
     @ViewBuilder private func part(_ p: RehearsalPart, _ now: RehearsalNow, lines: [String], asks: Bool) -> some View {
-        let hue = RehearsalLook.hue(p)
         let saved = now.answers[p]
         let mine = saved?.rehearsal == now.pick.id ? saved : nil
-        VStack(alignment: .leading, spacing: 4) {
-            Text(p.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(hue.accent)
-            if lines.isEmpty {
-                Text("Not on your race page yet").font(.subheadline).foregroundStyle(Theme.secondary)
+        Section {
+            VStack(alignment: .leading, spacing: 3) {
+                if lines.isEmpty { Text("Not on your race page yet").foregroundStyle(.secondary) }
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, l in Text(l).fixedSize(horizontal: false, vertical: true) }
+                if let saved, mine == nil, saved.verdict == .works || saved.change != nil {
+                    let words = saved.change ?? ""
+                    Text("Last time: " + (saved.verdict == .works ? RehearsalAnswer.Verdict.works : .change).word + (words.isEmpty ? "" : " \u{00B7} " + words))
+                        .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("rehearsal-last-" + p.rawValue)
+                }
             }
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
-                Text(l).font(.body).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-            }
-            if let saved, mine == nil, saved.verdict == .works || saved.change != nil {
-                let words = saved.change ?? ""
-                Text("Last time: " + (saved.verdict == .works ? RehearsalAnswer.Verdict.works : .change).word + (words.isEmpty ? "" : " \u{00B7} " + words))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("rehearsal-last-" + p.rawValue)
-            }
+            .raceRow()
             if asks {
-                HStack(spacing: 6) {
-                    ForEach(RehearsalAnswer.Verdict.allCases, id: \.self) { v in
-                        ChoiceWord(word: v.word, chosen: mine?.verdict == v, id: "rehearsal-\(p.rawValue)-\(v.rawValue)") {
-                            guard mine?.verdict != v else { return }
-                            let key = RehearsalKeys.answer(now.race.day, p)
-                            shelf.set(RehearsalRules.answer(v, in: now.pick.id, over: shelf.value(RehearsalAnswer.self, for: key)), for: key)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        ForEach(RehearsalAnswer.Verdict.allCases, id: \.self) { v in
+                            ChoiceWord(word: v.word, chosen: mine?.verdict == v, id: "rehearsal-\(p.rawValue)-\(v.rawValue)") {
+                                guard mine?.verdict != v else { return }
+                                let key = RehearsalKeys.answer(now.race.day, p)
+                                shelf.set(RehearsalRules.answer(v, in: now.pick.id, over: shelf.value(RehearsalAnswer.self, for: key)), for: key)
+                            }
+                            .accessibilityLabel(p.word + ": " + v.word)
                         }
-                        .accessibilityLabel(p.word + ": " + v.word)
+                    }
+                    if mine?.verdict == .change {
+                        RehearsalNote(key: RehearsalKeys.answer(now.race.day, p), rehearsal: now.pick.id, saved: mine?.note ?? "", id: "rehearsal-note-" + p.rawValue)
+                            .id(now.pick.id + p.rawValue)
                     }
                 }
-                if mine?.verdict == .change {
-                    RehearsalNote(key: RehearsalKeys.answer(now.race.day, p), rehearsal: now.pick.id, saved: mine?.note ?? "", id: "rehearsal-note-" + p.rawValue)
-                        .id(now.pick.id + p.rawValue)
-                }
+                .raceRow()
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hue.tile))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("rehearsal-part-" + p.rawValue)
+        } header: { Text(p.word).textCase(nil).accessibilityIdentifier("rehearsal-part-" + p.rawValue) }
     }
 }
 
@@ -441,8 +363,8 @@ private struct RehearsalNote: View {
     var body: some View {
         TextField("What will you change?", text: $text, axis: .vertical)
             .textFieldStyle(.plain).lineLimit(1...6).focused($typing)
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.neutralSurface))
+            .padding(8)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
             .accessibilityIdentifier(id)
             .task(id: text) {
                 try? await Task.sleep(nanoseconds: 800_000_000)

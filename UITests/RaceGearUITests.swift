@@ -53,40 +53,47 @@ final class RaceGearUITests: XCTestCase {
         return app
     }
 
-    func testTheRacePageShowsTheCountdownTheLegsTheFuelAndTheKit() {
+    /* 2.80: one table of times, and a row with a page behind it for food and kit. */
+    func testTheRacePageShowsTheCountdownTheTimesTheFoodAndTheKit() {
         let app = launch("AMSWS_RACE_PAGE")
         XCTAssertTrue(any(app, "race-page").waitForExistence(timeout: 15), "the race page did not open")
         XCTAssertTrue(any(app, "race-countdown").exists)
-        for leg in ["swim", "t1", "bike", "t2", "run"] { XCTAssertTrue(reveal(app, "race-leg-" + leg).exists, "no tile for \(leg)") }
-        let finish = reveal(app, "race-finish")
-        XCTAssertTrue(finish.label.contains("Planned finish"), "finish said \(finish.label)")
-        XCTAssertTrue(reveal(app, "race-fuel-row-0").exists)
-        XCTAssertTrue(reveal(app, "race-fuel-add").exists)
+        for leg in ["swim", "t1", "bike", "t2", "run"] { XCTAssertTrue(any(app, "race-leg-" + leg).label.contains("yours"), "no row for \(leg)") }
+        XCTAssertTrue(any(app, "race-leg-swim").label.contains("40m"), "his own time is not in the row: \(any(app, "race-leg-swim").label)")
+        XCTAssertTrue(any(app, "race-finish").label.replacingOccurrences(of: "\u{00A0}", with: " ").contains("6h 07m"), "finish said \(any(app, "race-finish").label)")
 
-        // Ticking a kit item changes the count.
-        let count = reveal(app, "race-checklist-count")
-        let before = count.label
-        reveal(app, "race-check-2").tap()
-        XCTAssertNotEqual(count.label, before, "the tick did not change the count")
+        // Food and drink has its own page.
+        reveal(app, "race-food-open").tap()
+        XCTAssertTrue(any(app, "race-fuel-row-0").waitForExistence(timeout: 5))
+        XCTAssertTrue(any(app, "race-fuel-sum-bike").label.contains("an hour"))
+        any(app, "race-fuel-add").tap()
+        XCTAssertTrue(any(app, "race-fuel-row-cancel").waitForExistence(timeout: 5), "no Cancel")
+        any(app, "race-fuel-what").tap(); any(app, "race-fuel-what").typeText("Cola")
+        any(app, "race-fuel-row-save").tap()
+        XCTAssertTrue(app.staticTexts["Cola"].waitForExistence(timeout: 5) || app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Cola'")).firstMatch.exists, "the new row is not there")
+        app.navigationBars.buttons.firstMatch.tap()
 
-        // Untick all asks first.
+        // Ticking a kit item changes the count in the title.
+        reveal(app, "race-kit-open").tap()
+        XCTAssertTrue(app.navigationBars["Kit, 8 of 21 packed"].waitForExistence(timeout: 5))
+        any(app, "race-check-2").tap()
+        XCTAssertTrue(app.navigationBars["Kit, 9 of 21 packed"].waitForExistence(timeout: 5), "the tick did not change the count")
+
+        // Untick all asks first; a tap beside the question keeps the ticks.
         reveal(app, "race-untick-all").tap()
-        // (The page's own button is also labelled "Untick all", so the question is found by its title.)
-        let afterTick = count.label
         let question = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'packed items?'")).firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 5), "no question")
-        // The question is a small sheet with no Cancel button on this iOS: a tap outside keeps the ticks.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5)).tap()
-        Thread.sleep(forTimeInterval: 1.5)
-        XCTAssertFalse(question.exists, "the question did not close")
-        XCTAssertEqual(count.label, afterTick, "keeping them should leave the ticks")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.3)).tap()
+        XCTAssertTrue(question.waitForNonExistence(timeout: 5), "the question did not close")
+        XCTAssertTrue(app.navigationBars["Kit, 9 of 21 packed"].exists, "keeping them should leave the ticks")
+        app.navigationBars.buttons.firstMatch.tap()
 
         // The times page has Cancel and Save.
         reveal(app, "race-edit-pacing").tap()
         XCTAssertTrue(any(app, "race-pacing-swim").waitForExistence(timeout: 5))
         XCTAssertTrue(any(app, "race-pacing-save").exists)
         any(app, "race-pacing-cancel").tap()
-        XCTAssertTrue(any(app, "race-page").waitForExistence(timeout: 5))
+        XCTAssertTrue(any(app, "race-countdown").waitForExistence(timeout: 5))
     }
 
     func testTheGearPageShowsTilesAndAddHasCancelAndSave() {

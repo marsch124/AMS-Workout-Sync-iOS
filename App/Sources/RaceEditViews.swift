@@ -136,12 +136,12 @@ private struct EditFrame<Content: View>: View {
 private func field(_ label: String, text: Binding<String>, prompt: String, id: String,
                    keyboard: UIKeyboardType = .default) -> some View {
     VStack(alignment: .leading, spacing: 3) {
-        Text(label.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
+        Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         TextField(prompt, text: text)
             .keyboardType(keyboard)
             .textFieldStyle(.plain)
             .padding(10)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box))
             .accessibilityIdentifier(id)
     }
 }
@@ -180,7 +180,7 @@ struct RacePacingEdit: View {
                         TextField("How you will hold it, e.g. pulse Z2, power 150–160 W, by feel", text: bind($notes, leg))
                             .textFieldStyle(.plain).font(.subheadline)
                             .padding(8)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box))
                             .accessibilityIdentifier("race-pacing-note-" + leg.rawValue)
                     }
                     if unreadable.contains(leg) {
@@ -236,10 +236,10 @@ struct RacePacingEdit: View {
 struct RaceFuelRowEditor: View {
     @State var row: RaceFuelRow
     let isNew: Bool
-    let onSave: (RaceFuelRow) -> Void
+    let onSave: (RaceFuelRow) -> Bool
     @State private var grams = ""
 
-    init(row: RaceFuelRow, isNew: Bool, onSave: @escaping (RaceFuelRow) -> Void) {
+    init(row: RaceFuelRow, isNew: Bool, onSave: @escaping (RaceFuelRow) -> Bool) {
         _row = State(initialValue: row)
         _grams = State(initialValue: row.carbs > 0 ? String(row.carbs) : "")
         self.isNew = isNew
@@ -247,10 +247,9 @@ struct RaceFuelRowEditor: View {
     }
 
     var body: some View {
-        EditFrame(title: isNew ? "New fuel row" : "Fuel row", idPrefix: "race-fuel-row", canSave: true, save: {
+        EditFrame(title: isNew ? "Add food or drink" : "Food or drink", idPrefix: "race-fuel-row", canSave: true, save: {
             row.carbs = min(max(Int(grams.trimmingCharacters(in: .whitespaces)) ?? 0, 0), RaceFuelRow.mostCarbs)
-            onSave(row)
-            return true
+            return onSave(row)
         }) {
             Picker("Part", selection: $row.leg) {
                 ForEach(RaceFuelLeg.allCases, id: \.self) { Text($0.word).tag($0) }
@@ -275,7 +274,7 @@ struct RaceFuelEdit: View {
     @State private var changing: RaceFuelRow?
 
     var body: some View {
-        EditFrame(title: "Fuel plan", idPrefix: "race-fuel", canSave: true, save: {
+        EditFrame(title: "Food and drink", idPrefix: "race-fuel", canSave: true, save: {
             if rows.isEmpty { shelf.remove(for: RaceKeys.fuel(race.day)); return true }
             return shelf.set(RaceFuel(rows: rows), for: RaceKeys.fuel(race.day))
         }) {
@@ -298,7 +297,7 @@ struct RaceFuelEdit: View {
                         .accessibilityIdentifier("race-fuel-remove-\(n)")
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.tile))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.box))
         }
         .onAppear {
             guard !loaded else { return }
@@ -308,6 +307,7 @@ struct RaceFuelEdit: View {
         .sheet(item: $changing) { r in
             RaceFuelRowEditor(row: r, isNew: false) { changed in
                 if let i = rows.firstIndex(where: { $0.id == changed.id }) { rows[i] = changed }
+                return true
             }
         }
     }
@@ -332,14 +332,14 @@ struct RaceChecklistEdit: View {
     }
 
     var body: some View {
-        EditFrame(title: "Kit checklist", idPrefix: "race-check", canSave: true, save: {
+        EditFrame(title: "Kit", idPrefix: "race-check", canSave: true, save: {
             var kept = list
             kept.items.removeAll { $0.name.trimmingCharacters(in: .whitespaces).isEmpty }
             return shelf.set(kept, for: RaceKeys.checklist(race.day))
         }) {
             ForEach(RaceKitGroup.allCases, id: \.self) { g in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(g.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
+                    Text(g.word).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                         .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
                     ReorderColumn(items: group(g), firstNumber: firstNumber(g), tint: Theme.plan) { $item, n in
                         HStack(spacing: 8) {
@@ -358,7 +358,7 @@ struct RaceChecklistEdit: View {
                     .padding(.horizontal, 10).padding(.vertical, 8)
                     .accessibilityIdentifier("race-check-add-" + g.rawValue)
                 }
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.tile))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.box))
             }
         }
         .onAppear {

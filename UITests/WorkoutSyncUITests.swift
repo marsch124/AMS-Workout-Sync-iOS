@@ -182,9 +182,12 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertEqual(second[0].width, second[2].width, accuracy: 2, "the second row is not equally wide")
         // 2.66: one swipe up takes the keyboard away, and everything down to the question is in reach.
         XCTAssertTrue(app.keyboards.firstMatch.exists, "no keyboard to take away")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.45))
-            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3)))
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "a swipe up leaves the keyboard standing")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        // iOS 27 keeps a keyboard that slid away in the tree, below the screen's edge.
+        let keys = app.keyboards.firstMatch, foot = app.windows.firstMatch.frame.maxY
+        for _ in 0..<10 where keys.exists && keys.frame.minY < foot { Thread.sleep(forTimeInterval: 0.5) }
+        XCTAssertTrue(!keys.exists || keys.frame.minY >= foot, "a swipe up leaves the keyboard standing")
         // A tap on a page still gliding only stops it.
         var y = no.frame.minY
         for _ in 0..<10 { Thread.sleep(forTimeInterval: 0.4); if no.frame.minY == y { break }; y = no.frame.minY }

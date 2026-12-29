@@ -1,0 +1,5 @@
+2.80: a calmer race page (Settings, Race and kit, Race).
+
+1. The race page: likely times and yours side by side. Tap a line to change your times.
+2. Get ready: open Dress rehearsal, Food and drink, Kit and Tune-up races. Is all you typed still there?
+3. Against your age group and Course pacing: pages of their own.

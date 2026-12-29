@@ -87,6 +87,19 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.80 (171)", date: "29 December 2026", headline: "A calmer race page", items: [
+            "Race page: Changed (your ask). Plain lists, as in Apple\u{2019}s Settings. Before: boxes in five colours with headings in capitals, about five screens long. Now: about one screen.",
+            "Race page: Changed. One table for the five parts and the finish: the likely time beside yours, with the distance and your note under it. Before: two sets of boxes, one for each. Tap a line to change your times.",
+            "Race page: New. Get ready: Dress rehearsal, Food and drink, Kit and Tune-up races are one row each, with where you stand beside it, and their own page behind it.",
+            "Food and drink: Changed. A page of its own, with the grams for each part and for each hour at its heading. Before: Fuel plan, further down the race page.",
+            "Kit: Changed. A page of its own; its title counts what is packed. Untick all shows only when something is ticked.",
+            "Against your age group: Changed. A page of its own: each part against the middle and the fastest quarter, your age group, and your likely finish week by week. Before: Where you would gain most, an orange box, and small bars. The race page shows the part with most to gain.",
+            "Course pacing: Changed. A list; each section has its pulse and power on the right, and the colour of its kind as a dot.",
+            "Dress rehearsal: Changed. Its page and the page to choose the day are lists too. A tap on the race page opens it as a page, with Back.",
+            "Tune-up races: Changed. A page of their own, with Make room for the tune-up under each race.",
+            "Race week, Race report and Race result: one row each on the race page while there is something to show. The pages behind them are as before.",
+            "Your times, food, kit, answers and tune-up races are all kept.",
+        ]),
         Release(version: "2.79 (170)", date: "29 December 2026", headline: "Smoother scrolling", items: [
             "Sessions: Fixed. Only the workouts on the screen are drawn. Before: the whole list, hundreds of cards, was drawn again with every small piece of news.",
             "Progress: Fixed. Scrolling no longer works out the page\u{2019}s sums again each time another part comes on the screen.",

@@ -35,7 +35,7 @@ final class Rehearsal278UITests: XCTestCase {
         any(app, "rehearsal-pick-save").tap()
         reach(app, "rehearsal-card").tap()
         XCTAssertTrue(any(app, "rehearsal-morning-05:00").waitForExistence(timeout: 5), "awake 3 hours before 08:00")
-        XCTAssertTrue(any(app, "rehearsal-part-breakfast").exists)
+        XCTAssertTrue(reach(app, "rehearsal-part-breakfast").exists)
         XCTAssertFalse(any(app, "rehearsal-breakfast-works").exists, "nothing to answer before the day")
         // Removed and chosen again: the page never opens by itself.
         reach(app, "rehearsal-change-day").tap()
@@ -55,7 +55,7 @@ final class Rehearsal278UITests: XCTestCase {
         let note = reach(app, "rehearsal-note-run")
         note.tap()
         note.typeText("Start slower")
-        any(app, "rehearsal-done").tap()
+        app.navigationBars.buttons.firstMatch.tap()   // 2.80: a page further in, so Back
         let row = reach(app, "rehearsal-change-run")
         XCTAssertTrue(row.label.contains("Start slower"), row.label)
         XCTAssertEqual(row.value as? String, "not done")

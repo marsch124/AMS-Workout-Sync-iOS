@@ -110,8 +110,9 @@ struct OutlineButton: View {
     var body: some View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(colour)
-                .padding(.horizontal, 14).frame(minHeight: 36)
+                .padding(.horizontal, 10).frame(minHeight: 28)
                 .background(Capsule().stroke(colour.opacity(0.6), lineWidth: 1.2))
+                .padding(.vertical, 6).contentShape(Rectangle()).padding(.vertical, -6)   // slim to look at, roomy to tap
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
@@ -149,9 +150,9 @@ struct SaveFrame<Content: View>: View {
     }
 }
 
-func labelled(_ label: String, ink: Color, @ViewBuilder _ content: () -> some View) -> some View {
+func labelled(_ label: String, @ViewBuilder _ content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 3) {
-        Text(label.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(ink)
+        Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         content()
     }
 }
@@ -161,7 +162,7 @@ func textBox(_ prompt: String, _ text: Binding<String>, id: String, keyboard: UI
         .keyboardType(keyboard)
         .textFieldStyle(.plain)
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.neutralSurface))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box))
         .accessibilityIdentifier(id)
 }
 
@@ -171,73 +172,16 @@ func year(_ day: String) -> String {
 
 // MARK: - 12 · the tune-up race on the race page
 
-/* Under the countdown on the race page: race week, the report, and his tune-up races. */
-struct RaceExtras: View {
-    @EnvironmentObject var store: Store
-    @ObservedObject private var shelf = ShelfStore.shared
-    @State private var editing: TuneUp?
-    @State private var adding = false
-
-    var body: some View {
-        let list = TuneUpList.sorted(shelf.value([TuneUp].self, for: RaceWeekKeys.tuneups) ?? [])
-        VStack(alignment: .leading, spacing: 10) {
-            RaceWeekCard()
-            ForEach(RaceWeekTarget.past(store)) { RaceReportCard(target: $0) }
-            // 2.53 (E5): his own result page for every race that is over.
-            ForEach(RaceResults253.targets(store)) { RaceResultCard253(target: $0) }
-            RehearsalSection()   // 2.78
-            tuneUps(list)
-        }
-        .sheet(isPresented: $adding) { TuneUpEdit(tuneUp: nil, today: store.today) }
-        .sheet(item: $editing) { TuneUpEdit(tuneUp: $0, today: store.today) }
-        #if DEBUG
-        .task {
-            if ProcessInfo.processInfo.environment["AMSWS_TUNEUP_EDIT"] != nil { adding = true }
-            if ProcessInfo.processInfo.environment["AMSWS_TUNEUP_ROOM"] != nil, list.isEmpty {
-                _ = shelf.set([TuneUpDebug.invented(store.today)], for: RaceWeekKeys.tuneups)
-            }
-        }
-        #endif
-    }
-
-    private func tuneUps(_ list: [TuneUp]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Tune-up races").font(.headline).foregroundStyle(RaceLook.ink).padding(.top, 6)
-                .accessibilityAddTraits(.isHeader)
-            if list.isEmpty {
-                Text("A short race in May or June. The plan can make room around it.")
-                    .font(.subheadline).foregroundStyle(Theme.secondary)
-            }
-            ForEach(list) { t in
-                VStack(alignment: .leading, spacing: 6) {
-                    TuneUpTile(tuneUp: t) { editing = t }
-                    TuneUpRoomCard(tuneUp: t)
-                }
-            }
-            FullButton(title: "Add a tune-up race", colour: Theme.plan, id: "tuneup-add") { adding = true }
-        }
-    }
-}
-
+/* A tune-up on its page: a tap opens it to change. */
 struct TuneUpTile: View {
-    @EnvironmentObject var store: Store
     let tuneUp: TuneUp
     let open: () -> Void
 
     var body: some View {
         Button(action: open) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("TUNE-UP RACE").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
-                Text(tuneUp.title).font(.title3.weight(.bold)).foregroundStyle(Theme.text)
-                Text(Dates.short(tuneUp.day) + " " + year(tuneUp.day) + (tuneUp.start.isEmpty ? "" : " \u{00B7} start " + tuneUp.start))
-                    .font(.subheadline).foregroundStyle(Theme.text)
-                Text([tuneUp.distanceWords, tuneUp.place].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
-                    .font(.caption).foregroundStyle(Theme.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RaceLook.tile))
-            .contentShape(Rectangle())
+            RaceRow(name: tuneUp.title, value: Dates.short(tuneUp.day) + " " + year(tuneUp.day),
+                    sub: [tuneUp.distanceWords, tuneUp.place, tuneUp.start.isEmpty ? "" : "start " + tuneUp.start].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "),
+                    chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -266,21 +210,21 @@ struct TuneUpEdit: View {
 
     var body: some View {
         SaveFrame(title: tuneUp == nil ? "Add a tune-up race" : "Tune-up race", idPrefix: "tuneup", ground: RaceLook.ground, canSave: canSave, save: save) {
-            labelled("Name", ink: RaceLook.ink) { textBox("Tune-up race", $name, id: "tuneup-name") }
-            labelled("Date", ink: RaceLook.ink) {
+            labelled("Name") { textBox("Tune-up race", $name, id: "tuneup-name") }
+            labelled("Date") {
                 DatePicker("Date", selection: $date, displayedComponents: .date).labelsHidden()
                     .environment(\.timeZone, TimeZone(secondsFromGMT: 0) ?? .current)
                     .accessibilityIdentifier("tuneup-date")
             }
-            labelled("Distance", ink: RaceLook.ink) {
+            labelled("Distance") {
                 Picker("Distance", selection: $size) {
                     ForEach([RaceSize.sprint, .olympic, .other], id: \.self) { Text($0.word).tag($0) }
                 }
                 .pickerStyle(.segmented).accessibilityIdentifier("tuneup-size")
                 if size == .other { textBox("Kilometres in all, e.g. 30", $km, id: "tuneup-km", keyboard: .decimalPad) }
             }
-            labelled("Place", ink: RaceLook.ink) { textBox("Where it is", $place, id: "tuneup-place") }
-            labelled("Start time", ink: RaceLook.ink) {
+            labelled("Place") { textBox("Where it is", $place, id: "tuneup-place") }
+            labelled("Start time") {
                 textBox("07:30", $start, id: "tuneup-start", keyboard: .numbersAndPunctuation)
                 if !startOK { Text("Type the time as 07:30.").font(.caption).foregroundStyle(Theme.secondary) }
             }
@@ -389,7 +333,7 @@ struct TuneUpRoomCard: View {
 
     private func card(headline: String, lines: [String], take c: TuneUpRoom.Change?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(headline).font(.headline).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+            Text(headline).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("tuneup-room-headline")
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
@@ -405,9 +349,8 @@ struct TuneUpRoomCard: View {
                 }
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.neutralSurface))
+        .padding(.bottom, 4)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tuneup-room-card")
     }
@@ -419,8 +362,7 @@ struct TuneUpRoomCard: View {
                 .tint(Theme.danger).accessibilityIdentifier("tuneup-room-undo")
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.neutralSurface))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tuneup-room-changed")
     }
 
@@ -634,7 +576,7 @@ struct StartTimeEdit: View {
 
     var body: some View {
         SaveFrame(title: "Start time", idPrefix: "raceweek-start", ground: RaceWeekLook.ground, canSave: ok, save: save) {
-            labelled("Start time", ink: RaceWeekLook.week.accent) { textBox("07:30", $text, id: "raceweek-start-field", keyboard: .numbersAndPunctuation) }
+            labelled("Start time") { textBox("07:30", $text, id: "raceweek-start-field", keyboard: .numbersAndPunctuation) }
             if !ok { Text("Type the time as 07:30.").font(.caption).foregroundStyle(Theme.secondary) }
         }
         .onAppear { if !loaded { loaded = true; text = target.start ?? "" } }
@@ -691,7 +633,8 @@ final class RaceReportReader: ObservableObject {
                 _ = shelf.set(RaceReport(day: day, legs: legs), for: RaceWeekKeys.report(day))
             }
         } catch {
-            // No connection or no key: the card says nothing new.
+            // No connection or no key: the card says nothing new. Cut off by leaving the page: the next look reads again.
+            if Task.isCancelled { tried[day] = nil }
         }
     }
 
@@ -704,7 +647,28 @@ final class RaceReportReader: ObservableObject {
     }
 }
 
-/* The card on the race page and on Today. */
+/* The report's row on the race page; it says so when Garmin holds nothing yet. */
+struct RaceReportRow: View {
+    let target: RaceWeekTarget
+    let named: Bool
+    let open: () -> Void
+    var body: some View {
+        let there = Self.isThere(target)
+        Button(action: open) {
+            RaceRow(icon: "doc.text", colour: RaceWeekLook.reportFill, name: "Race report",
+                    value: there ? Dates.short(target.day) : "Not on Garmin yet",
+                    sub: named ? target.title : nil, chevron: there)
+        }
+        .buttonStyle(.plain).disabled(!there).raceRow()
+        .accessibilityIdentifier(there ? "race-report-card" : "race-report-none")
+    }
+
+    @MainActor static func isThere(_ t: RaceWeekTarget) -> Bool {
+        ShelfStore.shared.value(RaceReport.self, for: RaceWeekKeys.report(t.day)).map { !$0.legs.isEmpty } ?? false
+    }
+}
+
+/* The card on Today. */
 struct RaceReportCard: View {
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var reader = RaceReportReader.shared
@@ -988,13 +952,8 @@ struct RaceWeekDebugScreens: View {
             TuneUpEdit(tuneUp: nil, today: store.today).environmentObject(store)
         }
         if env["AMSWS_RACE_PAGE"] == nil, env["AMSWS_TUNEUP_ROOM"] != nil {
-            ScrollView {
-                VStack(spacing: 8) {
-                    TuneUpTile(tuneUp: TuneUpDebug.invented(store.today)) {}
-                    TuneUpRoomCard(tuneUp: TuneUpDebug.invented(store.today))
-                }.padding(12)
-            }
-            .background(RaceLook.ground.ignoresSafeArea()).environmentObject(store)
+            NavigationStack { TuneUpsPage() }.environmentObject(store)
+                .onAppear { _ = ShelfStore.shared.set([TuneUpDebug.invented(store.today)], for: RaceWeekKeys.tuneups) }
         }
         if env["AMSWS_RACEWEEK"] != nil {
             NavigationStack { RaceWeekPage(target: .invented(today: store.today)) }.environmentObject(store)

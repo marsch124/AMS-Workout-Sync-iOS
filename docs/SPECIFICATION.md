@@ -5699,6 +5699,22 @@ Replaces everything said earlier about what the week card sends, shows and check
 - The words come from the shared weeks, so every device with this version, where Claude is switched on (a switch per device), shows them. A device may stay on an older one: 2.75 reads a shared week and never writes over it. A week asked for on the older device itself is written in the old way, as lines, on all devices.
 - Tests: `WeekStudy276Tests.testTheAdviceStandsOnItsOwnSessionOnly`, `ClaudeReviewUITests.testTheAdviceIsOnTheSessionsPage`. Picture switch: AMSWS_CLAUDE_ADVICE=1 with AMSWS_FAKE_CLAUDE and AMSWS_SESSION.
 
+## New in 2.80 (171) — the race page as lists (29 December 2026)
+- His ask: "Settings / Race and Kit / Race looks like AI slop. Make it more like Apple design rules." Picture shown, his answer: "Build it". This part goes before every older line in this file about the looks of the race page.
+- **Measures** (`raceList()`, `RaceParts280.swift`): inset grouped lists, rows at least 34 pt, 5 pt above and below the words, 6 pt between groups, at most 720 pt wide on iPad and Mac, Apple's grouped ground. No pink or fuchsia ground, no capitals.
+- **Race page** (`RacePage`), from the top: the race with a red tile and the days to go (`race-countdown`; after the race "Done"); then, only while there is something, rows Race week "3 of 15" (`raceweek-card`), Race report (`race-report-card`; `race-report-none` "Not on Garmin yet"), Race result (`race-result-card-<day>`). Each opens its page as before.
+- **Times:** one row for each part (`race-leg-<part>`) and Finish (`race-finish`): likely range, his time, and under the name the distance and his note. A tap opens Your times. Finish says "so far, 3 of 5 typed" until all are typed. Then Type/Change your times (`race-edit-pacing`), Course pacing (`race-pacing-open`), Against your age group (`race-gap-open`, "Bike +28 min" = the part with most to gain). The footer (`race-forecast-note`) says when the likely times were worked out, or what they still need. At the largest text sizes the two times stand under the name.
+- **Change before the race** (`rehearsal-change-<part>`): as in 2.78, above Get ready.
+- **Get ready:** Dress rehearsal (`rehearsal-card`: its day, "2 of 7 answered" from the day on, "Missed"; `rehearsal-choose` "Choose"), Food and drink (`race-food-open`), Kit (`race-kit-open`), Tune-up races (`tuneup-open`). Each pushes its page: `RaceFoodPage`, `RaceKitPage`, `TuneUpsPage`, `RehearsalPage(onRacePage: true)` (Back, no Done).
+- **Against your age group** (`RaceAgePage`): each part against the middle ("28 min behind", "Level" within a minute) and the fastest quarter, the age group and where it comes from, and the likely finish week by week (up to 12 weeks, newest first).
+- **Course pacing:** a list; the bar of the whole course stays, each section's colour is a dot beside its word, so the legend is gone. A lowest power of 0 reads "up to 126 W".
+- **Adding food:** a failed save now says so (before, the page closed as if it were saved).
+- Reads from Garmin (likely times, race report) run on when a page behind a row is opened; a read of the report that was cut off is tried again at the next look.
+- `RaceLikely` works out the likely times for both pages; the snapshot of the week is kept as before. Nothing kept on the shelf changed its form: a version before 2.80 reads the same data.
+- Outlined buttons (`OutlineButton`: race week, tune-ups, rehearsal) are 28 pt high, before 36; the room to tap is 40.
+- Otherwise not changed: the pages Race week, Race report and Race result; the rehearsal's card on Today and on its workout.
+- Tests: `RaceGearUITests`, `Raceplan30UITests`, `Rehearsal278UITests` follow the new page. Pictures: AMSWS_RACE_OPEN=pacing, food, fuel, fuelrow, kit, list, age, course, tuneups, rehearsal.
+
 ## New in 2.79 (170) — smoother scrolling (29 December 2026)
 - His finding: "Scrolling is lagging almost through the entire app." Measured with an invented year (636 sessions) on the simulator at full optimisation; `DebugLagProbe` (DEBUG, AMSWS_LAGPROBE=<seconds>, AMSWS_LAGFILE=<path>) scrolls the page on screen and writes how long each frame took, what one redraw costs, and the number of layers.
 - **Sessions, List:** headings and cards are rows of the `LazyVStack` itself, so only what is on screen is made. One redraw 190 → 47 ms, layers 1163 → 115.

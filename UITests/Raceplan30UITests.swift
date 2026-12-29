@@ -34,16 +34,20 @@ final class Raceplan30UITests: XCTestCase {
         return app
     }
 
-    func testTheForecastAndTheAgeGroupCardsShowARangePerPart() {
+    func testEveryPartHasALikelyRangeAndTheAgeGroupItsPage() {
         let app = launch()
-        XCTAssertTrue(any(app, "race-forecast").waitForExistence(timeout: 15), "no forecast card")
-        XCTAssertTrue(any(app, "race-forecast-total").label.contains("\u{2013}"), "the total is not a range: \(any(app, "race-forecast-total").label)")
-        for leg in ["swim", "t1", "bike", "t2", "run"] { XCTAssertTrue(any(app, "race-forecast-" + leg).exists, "no range for \(leg)") }
-        XCTAssertTrue(any(app, "race-forecast-note").label.contains("Narrows as the race gets closer"))
-        XCTAssertTrue(any(app, "race-forecast-trend").exists)
-        XCTAssertTrue(any(app, "race-gap-bike").label.contains("age group"), "no bike line")
-        XCTAssertTrue(any(app, "race-agegroup").exists)
+        XCTAssertTrue(any(app, "race-leg-swim").waitForExistence(timeout: 15), "no table of times")
+        for leg in ["leg-swim", "leg-t1", "leg-bike", "leg-t2", "leg-run", "finish"] {
+            XCTAssertTrue(any(app, "race-" + leg).label.contains("\u{2013}"), "no range for \(leg): \(any(app, "race-" + leg).label)")
+        }
+        XCTAssertTrue(any(app, "race-forecast-note").label.contains("narrows as the race gets closer"))
         XCTAssertTrue(any(app, "race-pacing-open").exists)
+        any(app, "race-gap-open").tap()
+        XCTAssertTrue(any(app, "race-gap-bike").waitForExistence(timeout: 5), "no bike line")
+        XCTAssertTrue(any(app, "race-gap-bike").label.contains("most to gain"), any(app, "race-gap-bike").label)
+        XCTAssertTrue(any(app, "race-forecast-trend").exists)
+        any(app, "race-agegroup-change").tap()
+        XCTAssertTrue(any(app, "race-agegroup-save").waitForExistence(timeout: 5))
     }
 
     func testTheAgeGroupPageHasCancelAndSave() {
@@ -61,6 +65,5 @@ final class Raceplan30UITests: XCTestCase {
         XCTAssertTrue(any(app, "race-pacing-bike-0").exists, "no first bike section")
         XCTAssertTrue(any(app, "race-pacing-bike-1").label.contains("bpm"), "no pulse on a bike section")
         XCTAssertTrue(scrollTo(app, "race-pacing-run-0").exists, "no first run lap")
-        XCTAssertTrue(scrollTo(app, "race-pacing-legend").exists)
     }
 }
