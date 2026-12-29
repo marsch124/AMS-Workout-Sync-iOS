@@ -87,6 +87,18 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.78 (169)", date: "29 December 2026", headline: "A dress rehearsal for your race", items: [
+            "Race page: New (your pick). Dress rehearsal: choose one day of your plan and do it like race day, with the same start, breakfast, kit, food and pace. Your plan is not changed.",
+            "Choose the day: the app offers the race simulations in your plan that are at least two weeks before the race, and marks the one that suits best. Without a simulation it offers your long days of the last twelve weeks. The start time is the one of your race, or your own.",
+            "Before the day: a page with the morning by the clock and each part in your own words from the race page: breakfast, kit, swim, changeovers, bike, food and drink on the way, run.",
+            "On the day and after: each part asks Works, Change or Not tried. For Change you write what you will do differently.",
+            "Race page: Change before the race lists what you want to change. Tap a line when you have done it.",
+            "A second rehearsal shows what you said last time beside each part.",
+            "Today: the rehearsal has a card the day before, on the day, and for a week after until every part has its answer. Its workout shows the card too, and a moved workout takes the rehearsal along.",
+            "It follows you between your devices through iCloud.",
+            "Small buttons: Fixed. A chosen answer (Stomach OK?, Wetsuit, the side of a niggle) and the small main buttons in Settings and other pages are filled with their colour again. Before: they looked like the buttons beside them. VoiceOver now says which answer is chosen.",
+            "Race page: Changed. The line under Tune-up races says a short race, no longer a short rehearsal race, so the two are not mixed up.",
+        ]),
         Release(version: "2.77 (168)", date: "28 December 2026", headline: "Claude\u{2019}s advice stands on the session it is about", items: [
             "A session\u{2019}s page: New (your ask). The session Claude named under Next week shows Claude\u{2019}s advice on its own page, in a blue box under the plan\u{2019}s length and zone. Before: only on Your week with Claude, which is gone by Tuesday.",
             "A session\u{2019}s page: The advice shows until the session is done or its day has passed, on every device with this version where Claude is switched on. It also leaves when you mark the session missed, change it into another kind, move it out of its week, or the day becomes a day off.",

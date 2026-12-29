@@ -69,7 +69,7 @@ struct RaceWeekTarget: Equatable, Identifiable {
 
 // MARK: - small pieces
 
-private struct HeadCard: View {
+struct HeadCard: View {
     let label: String
     let title: String
     var line: String?
@@ -86,7 +86,7 @@ private struct HeadCard: View {
     }
 }
 
-private struct FullButton: View {
+struct FullButton: View {
     let title: String
     let colour: Color
     let id: String
@@ -102,7 +102,7 @@ private struct FullButton: View {
     }
 }
 
-private struct OutlineButton: View {
+struct OutlineButton: View {
     let title: String
     let colour: Color
     let id: String
@@ -119,7 +119,7 @@ private struct OutlineButton: View {
 }
 
 /* A page with Cancel and Save (Escape = Cancel). */
-private struct SaveFrame<Content: View>: View {
+struct SaveFrame<Content: View>: View {
     let title: String
     let idPrefix: String
     let ground: Color
@@ -149,14 +149,14 @@ private struct SaveFrame<Content: View>: View {
     }
 }
 
-private func labelled(_ label: String, ink: Color, @ViewBuilder _ content: () -> some View) -> some View {
+func labelled(_ label: String, ink: Color, @ViewBuilder _ content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 3) {
         Text(label.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(ink)
         content()
     }
 }
 
-private func textBox(_ prompt: String, _ text: Binding<String>, id: String, keyboard: UIKeyboardType = .default) -> some View {
+func textBox(_ prompt: String, _ text: Binding<String>, id: String, keyboard: UIKeyboardType = .default) -> some View {
     TextField(prompt, text: text)
         .keyboardType(keyboard)
         .textFieldStyle(.plain)
@@ -165,7 +165,7 @@ private func textBox(_ prompt: String, _ text: Binding<String>, id: String, keyb
         .accessibilityIdentifier(id)
 }
 
-private func year(_ day: String) -> String {
+func year(_ day: String) -> String {
     parseDayKey(day).map { String(utc.component(.year, from: $0)) } ?? ""
 }
 
@@ -185,6 +185,7 @@ struct RaceExtras: View {
             ForEach(RaceWeekTarget.past(store)) { RaceReportCard(target: $0) }
             // 2.53 (E5): his own result page for every race that is over.
             ForEach(RaceResults253.targets(store)) { RaceResultCard253(target: $0) }
+            RehearsalSection()   // 2.78
             tuneUps(list)
         }
         .sheet(isPresented: $adding) { TuneUpEdit(tuneUp: nil, today: store.today) }
@@ -204,7 +205,7 @@ struct RaceExtras: View {
             Text("Tune-up races").font(.headline).foregroundStyle(RaceLook.ink).padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
             if list.isEmpty {
-                Text("A short rehearsal race in May or June. The plan can make room around it.")
+                Text("A short race in May or June. The plan can make room around it.")
                     .font(.subheadline).foregroundStyle(Theme.secondary)
             }
             ForEach(list) { t in
@@ -939,15 +940,18 @@ private struct RaceReportPrintPage: View {
 struct RaceTodayCards: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var shelf = ShelfStore.shared
+    @State private var rehearsalOpen = false
 
     var body: some View {
         let tuneUps = TuneUpList.sorted(shelf.value([TuneUp].self, for: RaceWeekKeys.tuneups) ?? []).filter { $0.day > store.today }
         let recent = RaceWeekTarget.past(store, within: 7)
-        if !tuneUps.isEmpty || RaceWeekTarget.inRaceWeek(store) != nil || !recent.isEmpty {
+        let rehearsal = RehearsalNow.current(store).flatMap { $0.isOnToday || rehearsalOpen ? $0 : nil }   // 2.78
+        if rehearsal != nil || !tuneUps.isEmpty || RaceWeekTarget.inRaceWeek(store) != nil || !recent.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(tuneUps) { t in
                     if shelf.value(TuneUpRoomState.self, for: RaceWeekKeys.room(t.id)) == nil { TuneUpRoomCard(tuneUp: t) }
                 }
+                if let rehearsal { RehearsalCard(now: rehearsal, open: $rehearsalOpen) }
                 RaceWeekCard()
                 ForEach(recent) { RaceReportCard(target: $0) }
                 // 2.53 (E5): for a week after the race, the way to his result page.
@@ -1009,6 +1013,10 @@ struct RaceWeekDebugScreens: View {
             }
         }
         RaceResultDebugScreens253().environmentObject(store)
+        if env["AMSWS_REHEARSAL"] != nil {
+            Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                .task(id: store.displayed.count) { if !store.displayed.isEmpty { RehearsalDebug.seed(store) } }
+        }
     }
 }
 #endif

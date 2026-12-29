@@ -110,6 +110,7 @@ struct ChoiceWord: View {
     var body: some View {
         Button(word, action: action)
             .settingsButton(tint: Theme.plan, filled: chosen)
+            .accessibilityAddTraits(chosen ? .isSelected : [])
             .accessibilityIdentifier(id)
     }
 }

@@ -403,22 +403,19 @@ extension View {
 
     func settingsButton(tint: Color, filled: Bool = false) -> some View {
         font(.caption.weight(.semibold))
-            .buttonStyle(.bordered)
-            .controlSize(.mini)
-            .tint(tint)
             .modifier(FilledSettingsButton(on: filled, tint: tint))
     }
 }
 
-/* The one or two that start something carry their colour; the size is the same. */
+/* The one or two that start something carry their colour; the size is the same. 2.78: one style only; a button keeps the innermost one, so with both the colour never showed. */
 struct FilledSettingsButton: ViewModifier {
     let on: Bool
     let tint: Color
     func body(content: Content) -> some View {
         if on {
-            content.buttonStyle(.borderedProminent).controlSize(.mini).tint(tint)
+            content.buttonStyle(.borderedProminent).controlSize(.mini).tint(tint.deepHead)   // white words stay readable at night
         } else {
-            content
+            content.buttonStyle(.bordered).controlSize(.mini).tint(tint)
         }
     }
 }

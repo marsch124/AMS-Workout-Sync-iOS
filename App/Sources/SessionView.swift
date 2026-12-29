@@ -80,6 +80,7 @@ struct SessionView: View {
                      */
                     let done = w.state == .done && w.discipline.id != "rest"
                     if !done { planTop(w, mapping); ClaudeAdviceBox(key: key) }   // 2.77 (his ask)
+                    RehearsalOnSession(key: key)   // 2.78
                     if done { figuresBlock(w, mapping) }
                     // 2.50 (T14): the watch's line in minutes and zones ("Pulse: 32 of 45 min in zone 2"), never "hard".
                     if w.state == .done { SessionPulseLine(workout: w, mapping: mapping) }
