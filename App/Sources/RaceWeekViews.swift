@@ -13,19 +13,9 @@ import WorkoutCore
 // MARK: - colours
 
 enum RaceWeekLook {
-    /* Race week's own colour: indigo. */
-    static let week = BodyHue.sleep
-    /* The race report's: Progress purple. */
-    static let report = BodyHue(accent: Theme.progress, tile: .dynamic(light: 0xEEE5FD, dark: 0x352259))
     /* Filled cards carry white words, so their fill is the same deep colour by day and night. */
     static let weekFill = Color(hex: 0x4F46E5)
     static let reportFill = Color(hex: 0x7C3AED)
-    static let ground = Color.dynamic(light: 0xF3F3FD, dark: 0x14132B)
-    static let reportGround = Color.dynamic(light: 0xF6F1FE, dark: 0x1C1230)
-    /* Days of race week, one colour each. */
-    static let days: [BodyHue] = [.sleep, .stress, .resting, .gym, .intensity, .load, .workouts]
-    /* "What to keep". */
-    static let keep = BodyHue.stress
 }
 
 // MARK: - what is coming up
@@ -44,7 +34,7 @@ struct RaceWeekTarget: Equatable, Identifiable {
         var out: [RaceWeekTarget] = []
         if let r = RaceInfo.current(store) {
             let start = shelf.value(String.self, for: RaceWeekKeys.start(r.day))
-            out.append(RaceWeekTarget(id: "main-" + r.day, day: r.day, title: r.title, size: RaceSize.from(title: r.title), start: start, isTuneUp: false))
+            out.append(RaceWeekTarget(id: "main-" + r.day, day: r.day, title: r.words.name, size: RaceSize.from(title: r.title), start: start, isTuneUp: false))
         }
         for t in TuneUpList.sorted(shelf.value([TuneUp].self, for: RaceWeekKeys.tuneups) ?? []) {
             out.append(RaceWeekTarget(id: t.id, day: t.day, title: t.title, size: t.size, start: t.start.isEmpty ? nil : t.start, isTuneUp: true))
@@ -63,44 +53,11 @@ struct RaceWeekTarget: Equatable, Identifiable {
     }
 
     static func invented(today: String) -> RaceWeekTarget {
-        RaceWeekTarget(id: "invented", day: PlanView.addDays(today, 5), title: "Half-distance triathlon", size: .half, start: "07:30", isTuneUp: false)
+        RaceWeekTarget(id: "invented", day: PlanView.addDays(today, 5), title: RaceWords281(RaceLook.sample).name, size: .half, start: "07:30", isTuneUp: false)
     }
 }
 
 // MARK: - small pieces
-
-struct HeadCard: View {
-    let label: String
-    let title: String
-    var line: String?
-    let colour: Color
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label.uppercased()).font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
-            Text(title).font(.title2.weight(.bold)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            if let line { Text(line).font(.subheadline).foregroundStyle(.white.opacity(0.9)) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colour))
-    }
-}
-
-struct FullButton: View {
-    let title: String
-    let colour: Color
-    let id: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                .padding(.horizontal, 14).frame(minHeight: 36)
-                .background(Capsule().fill(colour))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
-    }
-}
 
 struct OutlineButton: View {
     let title: String
@@ -445,7 +402,6 @@ struct RaceWeekPage: View {
     @ObservedObject private var shelf = ShelfStore.shared
     @Environment(\.dismiss) private var dismiss
     let target: RaceWeekTarget
-    @State private var kit = false
     @State private var editingStart = false
 
     private var start: String { target.start ?? RaceWeek.defaultStart }
@@ -453,23 +409,23 @@ struct RaceWeekPage: View {
     var body: some View {
         let ticks = shelf.value([String].self, for: RaceWeekKeys.ticks(target.day)) ?? []
         let days = Stats.daysBetween(store.today, target.day)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                HeadCard(label: target.isTuneUp ? "Tune-up race" : "Race", title: target.title,
-                         line: Dates.short(target.day) + " " + year(target.day) + " \u{00B7} " + RaceWeek.cardWords(days: max(0, days)).replacingOccurrences(of: "Race week \u{00B7} ", with: ""),
-                         colour: RaceWeekLook.weekFill)
+        let total = RaceWeek.allItems(raceDay: target.day, size: target.size).count
+        List {
+            Section {
+                RaceHead(icon: "calendar", colour: RaceWeekLook.weekFill, name: target.title,
+                         line: Dates.short(target.day) + " " + year(target.day),
+                         detail: [(target.isTuneUp ? "Tune-up race \u{00B7} " : "") + "\(RaceWeek.tickedCount(ticks, raceDay: target.day, size: target.size)) of \(total) things done"],
+                         figure: RaceWeek.cardWords(days: max(0, days)).replacingOccurrences(of: "Race week \u{00B7} ", with: ""))
                     .accessibilityIdentifier("raceweek-head")
-                ForEach(Array(RaceWeek.days(raceDay: target.day, size: target.size).enumerated()), id: \.element.id) { i, d in
-                    dayCard(d, hue: RaceWeekLook.days[i % RaceWeekLook.days.count], ticks: ticks)
+                if let race = RaceInfo.current(store) {
+                    NavigationLink { RaceKitPage(race: race) } label: { RaceRow(icon: "checklist", colour: Theme.mainButton, name: "Kit", sub: target.isTuneUp ? "The list for " + race.words.name : nil) }
+                        .raceRow().accessibilityIdentifier("raceweek-kit")
                 }
-                morning()
-                FullButton(title: "Open your kit list", colour: RaceWeekLook.weekFill, id: "raceweek-kit") { kit = true }
-                    .padding(.top, 2)
             }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: 720).frame(maxWidth: .infinity)
+            ForEach(RaceWeek.days(raceDay: target.day, size: target.size).filter { !$0.items.isEmpty }) { daySection($0, ticks: ticks) }
+            morning()
         }
-        .background(RaceWeekLook.ground.ignoresSafeArea())
+        .raceList()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("raceweek-page")
         .navigationTitle("Race week")
@@ -479,9 +435,8 @@ struct RaceWeekPage: View {
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("raceweek-done")
             }
         }
-        .sheet(isPresented: $kit) { NavigationStack { RacePage(inSheet: true) }.environmentObject(store) }
+        .tint(Theme.plan)
         .sheet(isPresented: $editingStart) { StartTimeEdit(target: target) }
-        .tint(RaceWeekLook.week.accent)
         #if DEBUG
         .task {
             if target.id == "invented", !shelf.has(RaceWeekKeys.ticks(target.day)) {
@@ -491,78 +446,47 @@ struct RaceWeekPage: View {
         #endif
     }
 
-    private func dayCard(_ d: RaceWeekDay, hue: BodyHue, ticks: [String]) -> some View {
-        let isToday = d.day == store.today
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(Dates.short(d.day).uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(hue.accent)
-                Text(d.before == 1 ? "the day before" : "\(d.before) days before").font(.caption).foregroundStyle(Theme.secondary)
-                if isToday { Text("Today").font(.caption.weight(.bold)).foregroundStyle(Theme.today) }
-            }
+    private func daySection(_ d: RaceWeekDay, ticks: [String]) -> some View {
+        Section {
             ForEach(d.items) { item in
-                tickRow(item, hue: hue, done: ticks.contains(item.id)) {
+                RaceTickRow(on: ticks.contains(item.id), name: item.text, id: "raceweek-item-" + item.id, words: ("done", "not done")) {
                     var now = ticks
                     if let i = now.firstIndex(of: item.id) { now.remove(at: i) } else { now.append(item.id) }
                     _ = shelf.set(now, for: RaceWeekKeys.ticks(target.day))
                 }
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hue.tile))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("raceweek-day-\(d.before)")
-    }
-
-    private func tickRow(_ item: RaceWeekItem, hue: BodyHue, done: Bool, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
-            HStack(spacing: 10) {
-                ZStack {
-                    Circle().stroke(Theme.secondary.opacity(0.7), lineWidth: 1.5).opacity(done ? 0 : 1)
-                    Circle().fill(Theme.mainButton).opacity(done ? 1 : 0)
-                    if done { Glyph(name: "icon-check", size: 13).foregroundStyle(.white) }
-                }
-                .frame(width: 22, height: 22)
-                Text(item.text).font(.body).foregroundStyle(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
+        } header: {
+            HStack {
+                Text(Dates.short(d.day))
+                Spacer()
+                Text(d.day == store.today ? "Today" : d.before == 1 ? "the day before" : "\(d.before) days before").fontWeight(d.day == store.today ? .semibold : .regular)
+                    .foregroundStyle(d.day == store.today ? Theme.today : Color.secondary)
             }
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
+            .textCase(nil)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("raceweek-day-\(d.before)")
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(done ? "done" : "not done")
-        .accessibilityIdentifier("raceweek-item-" + item.id)
     }
 
     private func morning() -> some View {
-        let hue = BodyHue.gym
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("RACE MORNING").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(hue.accent)
-                Text(Dates.short(target.day)).font(.caption).foregroundStyle(Theme.secondary)
-            }
+        Section {
             ForEach(RaceWeek.morning(start: start)) { step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(step.clock).font(.body.weight(.bold)).foregroundStyle(Theme.text).frame(width: 52, alignment: .leading)
-                    Text(step.text).font(.body).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(step.clock).monospacedDigit().foregroundStyle(.secondary)
+                    Text(step.text)
+                    Spacer(minLength: 0)
                 }
+                .raceRow()
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("raceweek-morning-" + step.clock)
             }
-            Text(target.start == nil ? "Worked back from an assumed start at \(RaceWeek.defaultStart). Type your own start time." : "Worked back from your start at \(start). Check the race guide for when transition opens and closes.")
-                .font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("raceweek-morning-note")
             if !target.isTuneUp {
-                OutlineButton(title: "Change the start time", colour: hue.accent, id: "raceweek-start-edit") { editingStart = true }
-                    .padding(.top, 2)
+                Button("Change the start time") { editingStart = true }.raceRow().accessibilityIdentifier("raceweek-start-edit")
             }
+        } header: { Text("Race morning").textCase(nil).accessibilityIdentifier("raceweek-morning") } footer: {
+            Text(target.start == nil ? "Counted back from an assumed start at \(RaceWeek.defaultStart)." : "Counted back from your start at \(start). Check in the race guide when transition opens and closes.")
+                .accessibilityIdentifier("raceweek-morning-note")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hue.tile))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("raceweek-morning")
     }
 }
 
@@ -575,7 +499,7 @@ struct StartTimeEdit: View {
     private var ok: Bool { text.trimmingCharacters(in: .whitespaces).isEmpty || ClockText.minutes(text) != nil }
 
     var body: some View {
-        SaveFrame(title: "Start time", idPrefix: "raceweek-start", ground: RaceWeekLook.ground, canSave: ok, save: save) {
+        SaveFrame(title: "Start time", idPrefix: "raceweek-start", ground: RaceLook.ground, canSave: ok, save: save) {
             labelled("Start time") { textBox("07:30", $text, id: "raceweek-start-field", keyboard: .numbersAndPunctuation) }
             if !ok { Text("Type the time as 07:30.").font(.caption).foregroundStyle(Theme.secondary) }
         }
@@ -715,6 +639,7 @@ struct RaceReportPage: View {
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var reader = RaceReportReader.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let target: RaceWeekTarget
     @State private var payload: SharePayload?
 
@@ -724,36 +649,37 @@ struct RaceReportPage: View {
         let report = shelf.value(RaceReport.self, for: RaceWeekKeys.report(target.day)) ?? RaceReport(day: target.day, legs: [])
         let rows = report.rows(plan: plan)
         let total = report.legs.reduce(0) { $0 + $1.seconds }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("RACE REPORT").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
-                    Text(target.title).font(.title2.weight(.bold)).foregroundStyle(.white)
-                    Text(Dates.short(target.day) + " " + year(target.day)).font(.subheadline).foregroundStyle(.white.opacity(0.9))
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(formatDuration(total)).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
-                        Text("all five parts").font(.headline).foregroundStyle(.white.opacity(0.9))
-                    }
-                    .padding(.top, 4)
-                    .accessibilityElement(children: .combine)
+        List {
+            Section {
+                RaceHead(icon: "doc.text", colour: RaceWeekLook.reportFill, name: target.title,
+                         line: Dates.short(target.day) + " " + year(target.day), detail: ["All five parts, from Garmin"], figure: formatDuration(total))
                     .accessibilityIdentifier("race-report-total")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(RaceWeekLook.reportFill))
-                if plan.isEmpty {
-                    Text("Type your times on the race page to see each leg against your plan.").font(.footnote).foregroundStyle(Theme.secondary)
-                }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8, alignment: .top)], spacing: 8) {
-                    ForEach(rows, id: \.leg) { legTile($0, firstPlanned: rows.first(where: { $0.planned != nil })?.leg) }
-                }
-                keepCard(report)
-                FullButton(title: "Share as PDF", colour: RaceWeekLook.reportFill, id: "race-report-share") { share(report, rows) }
             }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: 800).frame(maxWidth: .infinity)
+            Section {
+                ForEach(rows, id: \.leg) { legRow($0) }
+            } header: {
+                HStack(spacing: 10) {
+                    Text("Times")
+                    Spacer()
+                    if !typeSize.isAccessibilitySize {
+                        if !plan.isEmpty { Text("Planned").frame(width: 76, alignment: .trailing) }
+                        Text("Raced").frame(width: 76, alignment: .trailing)
+                    }
+                }
+                .textCase(nil)
+            } footer: {
+                if plan.isEmpty { Text("Type your times on the race page to see each part against your plan.") }
+            }
+            if !plan.isEmpty {
+                Section {
+                    ForEach(Array(report.keep(plan: plan).enumerated()), id: \.offset) { i, line in
+                        Text(line).raceRow().accessibilityIdentifier("race-report-keep-\(i)")
+                    }
+                } header: { Text("What to keep").textCase(nil).accessibilityIdentifier("race-report-keep") }
+            }
+            Section { Button("Share as PDF") { share(report, rows) }.raceRow().accessibilityIdentifier("race-report-share") }
         }
-        .background(RaceWeekLook.reportGround.ignoresSafeArea())
+        .raceList()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("race-report-page")
         .navigationTitle("Race report")
@@ -763,8 +689,8 @@ struct RaceReportPage: View {
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("race-report-done")
             }
         }
+        .tint(Theme.plan)
         .sheet(item: $payload) { ActivitySheet(items: $0.items) }
-        .tint(RaceWeekLook.report.accent)
         .task {
             #if DEBUG
             if target.id == "invented-report", !shelf.has(RaceKeys.pacing(target.day)) {
@@ -775,59 +701,38 @@ struct RaceReportPage: View {
         }
     }
 
-    private func hue(_ leg: RaceLeg) -> Color {
-        switch leg {
-        case .swim: return Theme.sport("swim")
-        case .bike: return Theme.sport("bike")
-        case .run: return Theme.sport("run")
-        default: return Theme.settings
-        }
-    }
-
-    private func legTile(_ r: RaceReport.Row, firstPlanned: RaceLeg? = nil) -> some View {
-        let colour = hue(r.leg)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(r.leg.word.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(colour)
-            Text(RaceReport.line(r)).font(.headline).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(colour.opacity(0.18))
-                    Capsule().fill(colour).frame(width: max(6, g.size.width * r.fillFraction))
-                    if let p = r.plannedFraction {
-                        Rectangle().fill(Theme.text).frame(width: 2, height: 12).offset(x: max(0, g.size.width * p - 1))
+    /* One part: planned and raced side by side, as Likely and Yours on the race page; how it went under the name. */
+    private func legRow(_ r: RaceReport.Row) -> some View {
+        let raced = RacePacing.words(Int(r.actual.rounded()), changeOver: r.leg.isChangeOver)
+        let planned = r.planned.map { RacePacing.words($0, changeOver: r.leg.isChangeOver) } ?? "\u{2013}"
+        let facts = [r.metres.map { $0 >= 1000 ? String(format: "%.1f km", $0 / 1000) : "\(Int($0)) m" },
+                     RaceReport.speedWords(r.leg, mps: r.speedMps), r.avgHr.map { "pulse \(Int($0.rounded()))" }].compactMap { $0 }
+        return HStack(spacing: 10) {
+            Image(systemName: RacePage.icon(r.leg)).font(.body.weight(.semibold)).foregroundStyle(RacePage.colour(r.leg)).frame(width: 26)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(r.leg.word)
+                        if typeSize.isAccessibilitySize {
+                            if !plan.isEmpty { Text("Planned " + planned).font(.footnote).foregroundStyle(.secondary) }
+                            Text("Raced " + raced)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if !typeSize.isAccessibilitySize {
+                        if !plan.isEmpty { Text(planned).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6).frame(width: 76, alignment: .trailing) }
+                        Text(raced).lineLimit(1).minimumScaleFactor(0.6).frame(width: 76, alignment: .trailing)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                if !facts.isEmpty { Text(facts.joined(separator: " \u{00B7} ")).font(.caption).foregroundStyle(.secondary) }
             }
-            .frame(height: 8)
-            let facts = [r.metres.map { $0 >= 1000 ? String(format: "%.1f km", $0 / 1000) : "\(Int($0)) m" },
-                         RaceReport.speedWords(r.leg, mps: r.speedMps),
-                         r.avgHr.map { "pulse \(Int($0.rounded()))" }].compactMap { $0 }
-            if !facts.isEmpty {
-                Text(facts.joined(separator: " \u{00B7} ")).font(.caption).foregroundStyle(Theme.secondary)
-            }
-            if r.planned != nil, r.leg == firstPlanned { Text("The dark mark on the bar is your plan.").font(.caption2).foregroundStyle(Theme.secondary) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colour.opacity(0.12)))
-        .accessibilityElement(children: .combine)
+        .monospacedDigit()
+        .raceRow(4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel((["\(r.leg.word), raced \(raced)"] + (r.planned == nil ? [] : ["planned " + planned]) + facts).joined(separator: ", "))
         .accessibilityIdentifier("race-report-leg-" + r.leg.rawValue)
-    }
-
-    private func keepCard(_ report: RaceReport) -> some View {
-        let hue = RaceWeekLook.keep
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("WHAT TO KEEP").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(hue.accent)
-            ForEach(Array(report.keep(plan: plan).enumerated()), id: \.offset) { i, line in
-                Text(line).font(.body).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("race-report-keep-\(i)")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hue.tile))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("race-report-keep")
     }
 
     // MARK: PDF (A4, black on white, as the plan print is)
@@ -963,7 +868,7 @@ struct RaceWeekDebugScreens: View {
                 .background(Theme.bg.ignoresSafeArea()).environmentObject(store)
         }
         if env["AMSWS_RACE_REPORT"] != nil || env["AMSWS_RACE_REPORT_CARD"] != nil {
-            let t = RaceWeekTarget(id: "invented-report", day: PlanView.addDays(store.today, -1), title: "Half-distance triathlon", size: .half, start: nil, isTuneUp: false)
+            let t = RaceWeekTarget(id: "invented-report", day: PlanView.addDays(store.today, -1), title: RaceWords281(RaceLook.sample).name, size: .half, start: nil, isTuneUp: false)
             let _ = ShelfStore.shared.set(RaceReport(day: t.day, legs: RaceReportReader.inventedLegs), for: RaceWeekKeys.report(t.day))
             if env["AMSWS_RACE_REPORT"] != nil {
                 NavigationStack { RaceReportPage(target: t) }.environmentObject(store)

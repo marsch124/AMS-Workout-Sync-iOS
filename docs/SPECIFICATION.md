@@ -5739,3 +5739,17 @@ Replaces everything said earlier about what the week card sends, shows and check
 - **Small buttons** (`settingsButton(filled:)`): the filled style never showed, because a button keeps its innermost style. Now one style only, in the darkened colour (`deepHead`) so white words stay readable at night; the chosen `ChoiceWord` is also marked selected for VoiceOver.
 - Tune-up races: the line under the heading says "A short race in May or June", before "A short rehearsal race".
 - Tests: `Rehearsal278Tests` (8), `Rehearsal278UITests` (4). Picture switches: AMSWS_REHEARSAL=pick, ahead, today, after; AMSWS_REHEARSAL_OPEN, AMSWS_REHEARSAL_PICK, AMSWS_RACE_SCROLL=extras.
+
+## New in 2.81 (172) — a short name for the race (29 December 2026)
+- His words: "One heading (short). Some describing text. Some more detail in grey text." and "do Race week, Race report and Race result too". This part goes before every older line about the looks of these pages.
+- **The cause:** a plan writes the race's name, date, course and the day's instructions into one cell, and the pages printed that cell as the heading.
+- **The name** (`RaceWords281`, Core): "RACE —", "Race day:" in front goes; so do "A race:" and a date with a mark after it; the name ends at the first comma, colon, line break, end of a sentence, dash, slash or bracket ("St. Pölten" is not an end); at most 40 letters. Nothing left: "Race day". The whole cell is still what finds the distance and the course.
+- **The course:** the first words in brackets after each part, at most three ("Lake · rolling hills · lakeside"). **The day:** what stands after the first full stop, without a lead like "Execute the plan:", at most 110 letters. Either is left out when the plan has none.
+- **The heading** (`RaceHead`) of the race page, Race week, Race report and Race result: the name (two lines at most), alone on its line; under it the date and the figure (days to go, or the total time); then small grey lines over the whole width (on the race page: weeks to go, course, the day).
+- The same name stands on the race day's own card and session page (its whole text stays on that page), Today's cards, Progress (The race), Season, At a glance, the PDF and the photos' names.
+- **Race week** (`RaceWeekPage`): a list; Kit on top (`raceweek-kit`, opens the kit page itself; before, the whole race page), a group for each day (`raceweek-day-<n>`) with round ticks, then Race morning (`raceweek-morning-<clock>`) and Change the start time.
+- **Race report:** Planned and Raced side by side (`race-report-leg-<part>`), distance, speed and pulse under the name; the bars are only in the PDF now. What to keep appears when there are planned times to compare with. Share as PDF as before.
+- **Race result:** the total on the right, Enter/Change the result under it, then Times, Place, Conditions, Comments and photos. The coloured bar of the five parts is gone.
+- **Your result** (typing it) keeps its form; headings are no longer in capitals.
+- The lists stand on the app's own ground (`Theme.bg`): Apple's grey stood as a band down the middle of a wide window.
+- Nothing kept on the shelf changed its form.

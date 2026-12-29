@@ -411,8 +411,12 @@ struct RoadCard: View {
                 .accessibilityLabel(raceOpen ? "Hide what the race is" : "What the race is")
             }
             if raceOpen {
-                Text(road.raceTitle).font(.subheadline).foregroundStyle(Theme.text)
+                let words = RaceWords281(road.raceTitle)
+                Text(road.isRace ? words.name : road.raceTitle).font(.headline).foregroundStyle(Theme.text)
                     .accessibilityIdentifier("race-title")
+                if road.isRace {
+                    ForEach(Array([words.course, words.plan].compactMap { $0 }.enumerated()), id: \.offset) { Text($1).font(.footnote).foregroundStyle(Theme.secondary) }
+                }
                 if road.isRace {
                     RaceSheetLink { Text("Open your race page \u{203A}").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.plan) }
                         .accessibilityIdentifier("race-page-link")

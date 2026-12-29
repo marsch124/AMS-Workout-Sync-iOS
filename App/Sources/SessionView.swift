@@ -432,7 +432,7 @@ struct SessionView: View {
         // 2.73: the name above is short; the plan's whole name stands here, so no instruction is lost.
         // Not when the plan's own words below (or the Why line above) already are that name.
         let whole = CardWords256.title(w.title.bikeWords, sport: w.discipline.label).trimmingCharacters(in: .whitespacesAndNewlines)
-        if ShortName273.short(whole) != whole, !w.sections.contains(where: { $0.text.contains(w.title) }) {
+        if ShortName273.short(whole, sport: w.discipline.label) != whole, !w.sections.contains(where: { $0.text.contains(w.title) }) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("WHAT TO DO").font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(Theme.secondary)
                 Text(whole).font(.body).foregroundStyle(Theme.text)

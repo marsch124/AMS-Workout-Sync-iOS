@@ -12,24 +12,39 @@ enum RaceLook {
     static let fill = Theme.sport("race")
     static let ink = Theme.sportInk("race")
     static let tile = Color.dynamic(light: 0xFDE8E8, dark: 0x3B1B1B)
-    static let ground = Color(uiColor: .systemGroupedBackground)
+    static let ground = Theme.bg
     /* A white box on the ground, as a row of a list. */
-    static let box = Color(uiColor: .secondarySystemGroupedBackground)
+    static let box = Theme.surface
+    /* The invented race of a picture or a test; AMSWS_RACE_TITLE gives it a text as long as a real plan's. */
+    static var sample: String {
+        #if DEBUG
+        if let t = ProcessInfo.processInfo.environment["AMSWS_RACE_TITLE"] { return t }
+        #endif
+        return "Half-distance triathlon"
+    }
 }
 
-/* The race the plan holds: its day and its name. */
+/* The race the plan holds: its day and all the plan wrote about it. */
 struct RaceInfo: Equatable {
     let day: String
+    /* The whole cell of the plan: for finding the distance and the course, never printed (2.81). */
     let title: String
+    /* What a page prints: the short name, the course and the day's words. */
+    var words: RaceWords281 { RaceWords281(title) }
 
     @MainActor static func current(_ store: Store) -> RaceInfo? {
+        #if DEBUG
+        // A picture with a race text as long as a real plan's.
+        if let long = ProcessInfo.processInfo.environment["AMSWS_RACE_TITLE"], let v = store.view,
+           let road = Stats.road(v.visible, today: store.today, mapping: v.mapping), road.isRace { return RaceInfo(day: road.raceDay, title: long) }
+        #endif
         if let v = store.view, let road = Stats.road(v.visible, today: store.today, mapping: v.mapping), road.isRace {
             return RaceInfo(day: road.raceDay, title: road.raceTitle)
         }
         #if DEBUG
         // A picture without a plan: an invented half-distance race.
-        if ["AMSWS_RACE_PAGE", "AMSWS_REHEARSAL"].contains(where: { ProcessInfo.processInfo.environment[$0] != nil }) {
-            return RaceInfo(day: PlanView.addDays(store.today, 228), title: "Half-distance triathlon")
+        if ["AMSWS_RACE_PAGE", "AMSWS_REHEARSAL", "AMSWS_RACEWEEK"].contains(where: { ProcessInfo.processInfo.environment[$0] != nil }) {
+            return RaceInfo(day: PlanView.addDays(store.today, 228), title: RaceLook.sample)
         }
         #endif
         return nil
@@ -86,7 +101,7 @@ struct RacePage: View {
         Text("Your plan has no race day yet. When it has, your race page is here.")
             .foregroundStyle(.secondary)
             .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            .background(RaceLook.ground.ignoresSafeArea())
             .accessibilityIdentifier("race-none")
     }
 
@@ -149,21 +164,11 @@ struct RacePage: View {
 
     private func head(_ race: RaceInfo) -> some View {
         let clock = RaceCountdown.make(days: Stats.daysBetween(store.today, race.day), doneDate: Dates.short(race.day))
-        let days = Text(clock.phase == .done ? "Done" : clock.figure).font(.title2.weight(.semibold)).monospacedDigit()
-        return HStack(spacing: 12) {
-            RaceTile(icon: "flag.checkered", colour: RaceLook.fill, side: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(race.title).font(.headline)
-                Text(Dates.short(race.day) + " " + year(race.day)).font(.subheadline).foregroundStyle(.secondary)
-                if let weeks = clock.beside { Text(weeks).font(.subheadline).foregroundStyle(.secondary) }
-                if typeSize.isAccessibilitySize { days }
-            }
-            Spacer(minLength: 4)
-            if !typeSize.isAccessibilitySize { days }
-        }
-        .raceRow(8)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("race-countdown")
+        let words = race.words
+        return RaceHead(icon: "flag.checkered", colour: RaceLook.fill, name: words.name,
+                        line: Dates.short(race.day) + " " + year(race.day),
+                        detail: [clock.beside, words.course, words.plan].compactMap { $0 }, figure: clock.phase == .done ? "Done" : clock.figure)
+            .accessibilityIdentifier("race-countdown")
     }
 
     /* Race week while it is on; the report and the result of every race that is over. */

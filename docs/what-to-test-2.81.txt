@@ -1,0 +1,5 @@
+2.81: a short name for your race, and three more pages as calm lists.
+
+1. Race page: a short heading, the date under it, then small grey words.
+2. On the Mac: no grey band down the middle of the race page any more.
+3. Race week, Race report and Race result appear when their time comes; they look the same way.

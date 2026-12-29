@@ -87,6 +87,15 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.81 (172)", date: "29 December 2026", headline: "A short name for your race", items: [
+            "Race: Fixed (your find). The heading is the race\u{2019}s short name, with the date and the days to go under it, then the weeks, the course and the plan for the day in small grey words. Before: everything your plan says about the race stood there as one big heading.",
+            "The same short name now stands on the race day\u{2019}s own card and page, Today, Progress, Season, At a glance and in the PDF of the race report.",
+            "Race week: Changed (your ask). A plain list: one group for each day with its ticks, then race morning by the clock. Kit stands at the top and opens your kit list itself. Before: a coloured box for each day, and the button opened the whole race page.",
+            "Race report: Changed (your ask). Planned and raced stand side by side for each part. Before: a coloured box with a bar for each. The PDF keeps the bars.",
+            "Race result: Changed (your ask). Your total time stands beside the race\u{2019}s name, then times, place, conditions, comments and photos as plain lists.",
+            "Mac and iPad: Fixed. No grey band down the middle of the race pages any more.",
+            "Your ticks, times, results and photos are all kept.",
+        ]),
         Release(version: "2.80 (171)", date: "29 December 2026", headline: "A calmer race page", items: [
             "Race page: Changed (your ask). Plain lists, as in Apple\u{2019}s Settings. Before: boxes in five colours with headings in capitals, about five screens long. Now: about one screen.",
             "Race page: Changed. One table for the five parts and the finish: the likely time beside yours, with the distance and your note under it. Before: two sets of boxes, one for each. Tap a line to change your times.",

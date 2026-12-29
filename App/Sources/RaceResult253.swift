@@ -84,7 +84,7 @@ enum RaceResults253 {
     @MainActor static func owners(_ store: Store) -> [PhotoOwner] { RaceWeekTarget.past(store).map(owner) }
 
     static func invented(today: String) -> RaceWeekTarget {
-        RaceWeekTarget(id: "invented-result", day: PlanView.addDays(today, -1), title: "Half-distance triathlon", size: .half, start: nil, isTuneUp: false)
+        RaceWeekTarget(id: "invented-result", day: PlanView.addDays(today, -1), title: RaceWords281(RaceLook.sample).name, size: .half, start: nil, isTuneUp: false)
     }
 
     #if DEBUG
@@ -153,47 +153,38 @@ struct RaceResultPage253: View {
     var body: some View {
         let kept = RaceResults253.kept(target.day, shelf: shelf)
         let r = kept.result ?? RaceResult253()
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+        List {
+            Section {
                 head(r)
-                if case .newer = kept {
-                    note("This result was saved by a newer version of the app. Update the app on this \(Device.word) to change it.", id: "race-result-newer")
-                }
-                if kept == .unreadable {
-                    note("This result was saved by a newer version of the app and cannot be shown here. Update the app on this \(Device.word). Nothing was changed.", id: "race-result-unreadable")
-                }
-                if r.isEmpty, !kept.locked {
-                    Text("No result yet. Enter your times, your place and how the day was.")
-                        .font(.body).foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("race-result-empty")
-                }
-                if !r.bar.isEmpty { splits(r) }
-                places(r)
-                if let c = r.conditionsLine { block("Conditions", c, id: "race-result-conditions") }
-                if !r.comments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    block("Comments", r.comments, id: "race-result-comments")
-                }
-                if photos.count(for: RaceResults253.owner(target)) > 0 {
-                    PhotoStrip(owner: RaceResults253.owner(target))
-                        .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-                }
                 if !kept.locked {
-                    Button { editing = true } label: {
-                        Text(r.isEmpty ? "Enter your result" : "Change the result")
-                            .font(.headline).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.plan.deepHead))
+                    Button(r.isEmpty ? "Enter your result" : "Change the result") { editing = true }
+                        .raceRow().accessibilityIdentifier("race-result-edit")
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if case .newer = kept {
+                        Text("This result was saved by a newer version of the app. Update the app on this \(Device.word) to change it.").accessibilityIdentifier("race-result-newer")
+                    } else if kept == .unreadable {
+                        Text("This result was saved by a newer version of the app and cannot be shown here. Update the app on this \(Device.word). Nothing was changed.").accessibilityIdentifier("race-result-unreadable")
+                    } else if r.isEmpty {
+                        Text("Your times, your place and how the day was.").accessibilityIdentifier("race-result-empty")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("race-result-edit")
+                    if let n = r.totalNote { Text(n).accessibilityIdentifier("race-result-total-note") }
                 }
             }
-            .padding(.horizontal, 12).padding(.bottom, 16).padding(.top, 6)
-            .frame(maxWidth: 760).frame(maxWidth: .infinity)
+            if !r.bar.isEmpty { splits(r) }
+            places(r)
+            if let c = r.conditionsLine {
+                Section { Text(c).raceRow().accessibilityIdentifier("race-result-conditions") } header: { Text("Conditions").textCase(nil) }
+            }
+            if !r.comments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Section { Text(r.comments).raceRow().accessibilityIdentifier("race-result-comments") } header: { Text("Comments").textCase(nil) }
+            }
+            if photos.count(for: RaceResults253.owner(target)) > 0 {
+                Section { PhotoStrip(owner: RaceResults253.owner(target)).raceRow(8) }
+            }
         }
-        .background(RaceLook.ground.ignoresSafeArea())
+        .raceList()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("race-result-page")
         .navigationTitle("Race result")
@@ -216,72 +207,26 @@ struct RaceResultPage253: View {
     private func head(_ r: RaceResult253) -> some View {
         var date = Dates.short(target.day)
         if let d = parseDayKey(target.day) { date += " " + String(utc.component(.year, from: d)) }
-        return VStack(alignment: .leading, spacing: 3) {
-            Text("RACE RESULT").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
-            Text(target.title).font(.title2.weight(.bold)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-            Text(date).font(.subheadline).foregroundStyle(.white.opacity(0.9))
-            if let t = r.shownTotal {
-                Text(RaceResult253.words(t.seconds))
-                    .font(.largeTitle.weight(.bold).monospacedDigit()).foregroundStyle(.white)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.top, 4)
-                    .accessibilityIdentifier("race-result-total")
-                Text(t.kind == .entered ? "Your total time" : "Total time").font(.subheadline).foregroundStyle(.white.opacity(0.9))
-            }
-            if let n = r.totalNote {
-                Text(n).font(.footnote).foregroundStyle(.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("race-result-total-note")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(RaceLook.fill))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("race-result-head")
+        return RaceHead(icon: "stopwatch", colour: RaceLook.fill, name: target.title, line: date,
+                        detail: r.shownTotal.map { [$0.kind == .entered ? "Your total time" : "Total time, the parts added up"] } ?? [],
+                        figure: r.shownTotal.map { RaceResult253.words($0.seconds) })
+            .accessibilityIdentifier(r.shownTotal == nil ? "race-result-head" : "race-result-total")
     }
 
-    private func heading(_ text: String) -> some View {
-        Text(text.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /* The five parts as one bar, then a row each (a part he did not enter says so in grey). */
+    /* The five parts, a row each (a part he did not enter has a dash). */
     private func splits(_ r: RaceResult253) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            heading("The five parts")
-            GeometryReader { geo in
-                let gaps = CGFloat(max(0, r.bar.count - 1)) * 2
-                HStack(spacing: 2) {
-                    ForEach(r.bar, id: \.leg) { part in
-                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(legColour(part.leg))
-                            .frame(width: max(3, (geo.size.width - gaps) * CGFloat(part.share)))
-                    }
+        Section {
+            ForEach(RaceLeg.allCases, id: \.self) { leg in
+                HStack(spacing: 10) {
+                    Image(systemName: RacePage.icon(leg)).font(.body.weight(.semibold)).foregroundStyle(RacePage.colour(leg)).frame(width: 26)
+                    RaceRow(name: leg.word, value: r.seconds(leg).map { RaceResult253.words($0) } ?? "\u{2013}")
                 }
+                .raceRow()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(leg.word + ", " + (r.seconds(leg).map { RaceResult253.words($0) } ?? "not entered"))
+                .accessibilityIdentifier("race-result-leg-" + leg.rawValue)
             }
-            .frame(height: 18)
-            .accessibilityHidden(true)
-            VStack(spacing: 5) {
-                ForEach(RaceLeg.allCases, id: \.self) { leg in
-                    HStack(spacing: 8) {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(legColour(leg)).frame(width: 14, height: 10)
-                        Text(leg.word).font(.body.weight(.semibold)).foregroundStyle(Theme.text)
-                        Spacer(minLength: 8)
-                        if let s = r.seconds(leg) {
-                            Text(RaceResult253.words(s)).font(.body.weight(.bold).monospacedDigit()).foregroundStyle(Theme.text)
-                        } else {
-                            Text("not entered").font(.subheadline).foregroundStyle(Theme.secondary)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("race-result-leg-" + leg.rawValue)
-                }
-            }
-        }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("race-result-splits")
+        } header: { Text("Times").textCase(nil) }
     }
 
     @ViewBuilder private func places(_ r: RaceResult253) -> some View {
@@ -289,45 +234,17 @@ struct RaceResultPage253: View {
         let group = RaceResult253.placeWords(r.placeAgeGroup, of: r.fieldAgeGroup)
         let groupName = r.ageGroup.trimmingCharacters(in: .whitespaces)
         if overall != nil || group != nil {
-            HStack(alignment: .top, spacing: 8) {
-                if let overall { tile("Place overall", overall, id: "race-result-place-overall") }
-                if let group { tile(groupName.isEmpty ? "Place in age group" : "Place in " + groupName, group, id: "race-result-place-group") }
-            }
+            Section {
+                if let overall {
+                    RaceRow(name: "Overall", value: overall).raceRow()
+                        .accessibilityElement(children: .combine).accessibilityIdentifier("race-result-place-overall")
+                }
+                if let group {
+                    RaceRow(name: groupName.isEmpty ? "Age group" : groupName, value: group).raceRow()
+                        .accessibilityElement(children: .combine).accessibilityIdentifier("race-result-place-group")
+                }
+            } header: { Text("Place").textCase(nil) }
         }
-    }
-
-    private func tile(_ name: String, _ value: String, id: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            heading(name)
-            Text(value).font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(Theme.text)
-                .lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(RaceLook.tile))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(id)
-    }
-
-    private func block(_ name: String, _ text: String, id: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            heading(name)
-            Text(text).font(.body).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(id)
-    }
-
-    private func note(_ text: String, id: String) -> some View {
-        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(RaceLook.tile))
-            .accessibilityIdentifier(id)
     }
 }
 
@@ -447,7 +364,7 @@ struct RaceResultEdit253: View {
     }
 
     private func heading(_ text: String) -> some View {
-        Text(text.uppercased()).font(.caption.weight(.bold)).tracking(0.6).foregroundStyle(RaceLook.ink)
+        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
             .accessibilityAddTraits(.isHeader)
     }
 

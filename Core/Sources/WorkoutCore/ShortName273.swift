@@ -22,7 +22,11 @@ public enum ShortName273 {
     }
 
     /* A card or a page names its sport already, so both drop it before the length is measured. */
-    public static func short(_ full: String, sport: String) -> String { short(CardWords256.title(full, sport: sport)) }
+    public static func short(_ full: String, sport: String) -> String {
+        // 2.81: a race is called by its name.
+        if sport.lowercased() == "race", full.count > RaceWords281.longest { return RaceWords281(full).name }
+        return short(CardWords256.title(full, sport: sport))
+    }
 
     /* The LAST part goes first, whatever mark stands before it, so the main work at the front is what stays. */
     private static func cut(_ t: inout String, at marks: [String]) {

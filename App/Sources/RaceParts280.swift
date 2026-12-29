@@ -17,16 +17,18 @@ private struct RaceListLook: ViewModifier {
                 .contentMargins(.top, 4, for: .scrollContent)
                 .contentMargins(.horizontal, g.size.width > 760 ? (g.size.width - 720) / 2 : nil, for: .scrollContent)
                 .environment(\.defaultMinListRowHeight, 34)
+                .scrollContentBackground(.hidden)
                 .tint(Theme.plan)
         }
-        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+        // The app's own ground: Apple's grey stood as a band down the middle of a wide window (2.81).
+        .background(RaceLook.ground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 extension View {
     func raceList() -> some View { modifier(RaceListLook()) }
-    func raceRow(_ v: CGFloat = 5) -> some View { listRowInsets(EdgeInsets(top: v, leading: 16, bottom: v, trailing: 16)) }
+    func raceRow(_ v: CGFloat = 5) -> some View { listRowInsets(EdgeInsets(top: v, leading: 16, bottom: v, trailing: 16)).listRowBackground(RaceLook.box) }
 }
 
 /* The small coloured square of Apple's own Settings. Only tells the rows apart. */
@@ -46,6 +48,44 @@ struct RaceTile: View {
             .frame(width: side, height: side)
             .overlay { Image(systemName: icon).font(.system(size: side * 0.55, weight: .medium)).foregroundStyle(.white) }
             .accessibilityHidden(true)
+    }
+}
+
+/*
+ * The top of every race page: a short heading, one line under it, then small grey words over the whole width.
+ * `name` is always a short name (RaceWords281), never what the plan wrote; two lines at most, whatever comes.
+ */
+struct RaceHead: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let icon: String, colour: Color
+    let name: String, line: String
+    var detail: [String] = []
+    var figure: String?
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let mark = figure.map { Text($0).font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(Color.primary) }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                RaceTile(icon: icon, colour: colour, side: 40)
+                // The name has the whole width to itself; the figure stands beside the line under it.
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(name).font(.headline).foregroundStyle(Color.primary).lineLimit(big ? nil : 2)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(line).font(.subheadline).foregroundStyle(Color.primary)
+                        Spacer(minLength: 0)
+                        if !big { mark.fixedSize() }
+                    }
+                    if big { mark }
+                }
+            }
+            if !detail.isEmpty {
+                VStack(alignment: .leading, spacing: 1) {
+                    ForEach(Array(detail.enumerated()), id: \.offset) { Text($1).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
+        }
+        .raceRow(8)
+        .accessibilityElement(children: .combine)
     }
 }
 

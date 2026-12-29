@@ -50,17 +50,10 @@ struct SeasonData {
         return t.isEmpty ? phase : t
     }
 
-    /* The race's own short name from its session title, when it has one of a few words; else nil and the flag says "Race". */
+    /* The race's short name when it has room beside a flag; else nil and the flag says "Race". One rule for the whole app (2.81). */
     static func raceName(_ title: String) -> String? {
-        var t = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if t.lowercased().hasPrefix("race") {
-            t = String(t.dropFirst(4)).trimmingCharacters(in: CharacterSet(charactersIn: " :\u{2014}\u{2013}-\u{00B7}"))
-        }
-        for cut in [",", ":", " \u{2014} ", " \u{2013} ", " - ", " (", " / "] {
-            if let r = t.range(of: cut) { t = String(t[..<r.lowerBound]) }
-        }
-        t = t.trimmingCharacters(in: .whitespaces)
-        return t.count >= 2 && t.count <= 24 ? t : nil
+        let name = RaceWords281(title).name
+        return name.count >= 2 && name.count <= 24 && name != "Race day" ? name : nil
     }
 
     @MainActor static func make(_ store: Store) -> SeasonData? {
