@@ -5699,6 +5699,15 @@ Replaces everything said earlier about what the week card sends, shows and check
 - The words come from the shared weeks, so every device with this version, where Claude is switched on (a switch per device), shows them. A device may stay on an older one: 2.75 reads a shared week and never writes over it. A week asked for on the older device itself is written in the old way, as lines, on all devices.
 - Tests: `WeekStudy276Tests.testTheAdviceStandsOnItsOwnSessionOnly`, `ClaudeReviewUITests.testTheAdviceIsOnTheSessionsPage`. Picture switch: AMSWS_CLAUDE_ADVICE=1 with AMSWS_FAKE_CLAUDE and AMSWS_SESSION.
 
+## New in 2.79 (170) — smoother scrolling (29 December 2026)
+- His finding: "Scrolling is lagging almost through the entire app." Measured with an invented year (636 sessions) on the simulator at full optimisation; `DebugLagProbe` (DEBUG, AMSWS_LAGPROBE=<seconds>, AMSWS_LAGFILE=<path>) scrolls the page on screen and writes how long each frame took, what one redraw costs, and the number of layers.
+- **Sessions, List:** headings and cards are rows of the `LazyVStack` itself, so only what is on screen is made. One redraw 190 → 47 ms, layers 1163 → 115.
+- **Progress:** the part on screen and the row of names live in `ProgressSpot`, which only `ProgressChipsRow` observes; the page itself no longer redraws while scrolling. Facts and tiles are worked out once per redraw. Slowest frames while scrolling (99 of 100 are faster) 43 → 11 ms.
+- **iCloud news** (`Store.newsSoon`): all changes of `PlanCloud` and `syncStatus` that come together make one redraw, in the run loop's default mode: never while a finger scrolls or the page still rolls.
+- **Keys** (`KeySeen`): the yes or no of `GarminKey.isSaved` and `ClaudeKey.isSaved` is remembered (yes 30 s, no 1 s; forgotten at save and remove). The key itself is never kept.
+- Tests: `LongList279UITests` (an invented year, `Fixtures/plan-year.xlsx`): far down All, then Missed: rows on screen at once.
+- `CoachBlocks.weeks`: one walk through the plan instead of one for every week.
+
 ## New in 2.78 (169) — the dress rehearsal (29 December 2026)
 - His pick, number 2 of six ideas. One day already in his plan is done like race day. Nothing here changes the plan, asks Claude or reads Garmin.
 - **Where.** Race page, between the race's cards and Tune-up races (`RehearsalSection`), while the race is ahead or something was said. Nothing chosen: one line and **Choose the day** (`rehearsal-choose`), or "Your plan has no long day left at least two weeks before your race."

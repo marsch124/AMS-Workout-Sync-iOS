@@ -281,7 +281,7 @@ final class ClaudeClient: ObservableObject {
     var monthPartsLine: String { spend.partsLine(own: meter, device: Device.id, kind: Device.word) }
 
     /* 2.64: a key typed on another device arrives while the app is open. Only an arrival counts: a key that cannot be read for a moment is not a removed one. */
-    func lookForKey() { if !keySaved, ClaudeKey.isSaved { keyChanged() } }
+    func lookForKey() { ClaudeKey.lookAgain(); if !keySaved, ClaudeKey.isSaved { keyChanged() } }
 
     func keyChanged() {
         keySaved = ClaudeKey.isSaved

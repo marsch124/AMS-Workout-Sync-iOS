@@ -87,6 +87,12 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.79 (170)", date: "29 December 2026", headline: "Smoother scrolling", items: [
+            "Sessions: Fixed. Only the workouts on the screen are drawn. Before: the whole list, hundreds of cards, was drawn again with every small piece of news.",
+            "Progress: Fixed. Scrolling no longer works out the page\u{2019}s sums again each time another part comes on the screen.",
+            "Every page: Fixed. Small news from iCloud waits until you stop scrolling, and several pieces of news make one redraw instead of several.",
+            "Every page: Fixed. Whether there is a Garmin or Claude key is remembered for half a minute. Before: it was looked up for many cards each time they were drawn.",
+        ]),
         Release(version: "2.78 (169)", date: "29 December 2026", headline: "A dress rehearsal for your race", items: [
             "Race page: New (your pick). Dress rehearsal: choose one day of your plan and do it like race day, with the same start, breakfast, kit, food and pace. Your plan is not changed.",
             "Choose the day: the app offers the race simulations in your plan that are at least two weeks before the race, and marks the one that suits best. Without a simulation it offers your long days of the last twelve weeks. The start time is the one of your race, or your own.",

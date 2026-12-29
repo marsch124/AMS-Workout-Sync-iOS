@@ -118,6 +118,27 @@ struct ProgressTiles: View {
     }
 }
 
+/* 2.79: which part is on screen, and whether the tiles have scrolled away. Only the row of names listens to it. */
+@MainActor
+final class ProgressSpot: ObservableObject {
+    @Published var active: ProgressNav.Part?
+    @Published var chipsShown = false
+}
+
+struct ProgressChipsRow: View {
+    @ObservedObject var spot: ProgressSpot
+    let parts: [ProgressNav.Part]
+    let width: CGFloat
+    let jump: (ProgressNav.Part) -> Void
+
+    var body: some View {
+        if spot.chipsShown {
+            ProgressChips(parts: parts, active: spot.active, width: width, jump: jump)
+                .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+}
+
 struct ProgressChips: View {
     let parts: [ProgressNav.Part]
     let active: ProgressNav.Part?

@@ -67,3 +67,28 @@ struct SyncedKey {
         return text
     }
 }
+
+/*
+ * 2.79: "is there a key?" is asked by many cards each time they are drawn, and every look into the Keychain takes time.
+ * A yes is remembered for half a minute, a no for a second (a key may just be arriving from another device).
+ * Only the yes or no is kept, never the key.
+ */
+final class KeySeen: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last: (there: Bool, at: Date)?
+    /* Goes up with every save and remove: a look that began before one of them is not remembered. */
+    private var round = 0
+
+    func there(_ look: () -> Bool) -> Bool {
+        lock.lock(); let known = last, began = round; lock.unlock()
+        if let known {
+            let age = Date().timeIntervalSince(known.at)
+            if age >= 0, age < (known.there ? 30 : 1) { return known.there }
+        }
+        let now = look()
+        lock.lock(); if round == began { last = (now, Date()) }; lock.unlock()
+        return now
+    }
+
+    func forget() { lock.lock(); last = nil; round += 1; lock.unlock() }
+}

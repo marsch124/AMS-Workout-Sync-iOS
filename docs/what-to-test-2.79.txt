@@ -1,0 +1,5 @@
+2.79: smoother scrolling.
+
+1. Sessions: scroll fast through Upcoming, Done and All.
+2. Progress: scroll from top to bottom. The row of names at the top still follows.
+3. Today and Settings: is scrolling smooth now? If a page still lags, tell me which one.

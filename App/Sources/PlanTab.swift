@@ -233,72 +233,73 @@ struct PlanTab: View {
         } else {
             Section {
                 let days = grouped(shown(view), newestFirst: newestFirst)
-                VStack(alignment: .leading, spacing: 12) {
-                    if days.isEmpty {
-                        Text(emptyText).font(.callout).foregroundStyle(Theme.secondary).padding(.top, 24)
-                    }
-                    ForEach(days, id: \.0) { day, list in
-                        SectionHeading(text: Dates.long(day))
-                        ForEach(list) { row in
-                            switch row {
-                            case .session(let w):
-                                // A session already done carries its pen here, so a
-                                // typo is mended from the list itself (his ask,
-                                // 2026-09-30). The pen is drawn over the card rather
-                                // than inside it: a button inside a link never gets
-                                // its own taps. 2.53: a session of today or later
-                                // carries "Change" in the same corner.
-                                let done = w.state == .done && store.canLog
-                                let changes = store.offersChange(w)
-                                // Its pictures, pen-sized, beside the pen.
-                                let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
-                                ZStack(alignment: .bottomTrailing) {
-                                    NavigationLink(value: w.key) {
-                                        SessionCard(workout: w, mapping: view.mapping,
-                                                    cornerRoom: corner(pen: done, shots: shots.count, change: changes),
-                                                    cornerHeight: shots.isEmpty ? 0 : MicroThumb.side)
-                                    }
-                                    .accessibilityIdentifier("sessions-session-\(w.dayKey)-\(w.discipline.id)")
-                                    .buttonStyle(.plain)
-                                    HStack(spacing: 6) {
-                                        ForEach(shots) { MicroThumb(id: $0.id) }
-                                        if done {
-                                            RoundPen(action: { adjusting = SessionKey(key: w.key) },
-                                                     name: "sessions-adjust-\(w.dayKey)-\(w.discipline.id)")
-                                        }
-                                        ChangeButton253(workout: w, style: .pill)
-                                    }
-                                    .padding(14)
-                                    .allowsHitTesting(done || changes)
+                // 2.79: every heading and card is a row of the lazy list itself, so only what is on screen is made.
+                // (All of them stood in one block: hundreds of cards were drawn again with every small piece of news.)
+                if days.isEmpty {
+                    Text(emptyText).font(.callout).foregroundStyle(Theme.secondary).padding(.top, 24).padding(.horizontal, 16)
+                }
+                ForEach(days, id: \.0) { day, list in
+                    SectionHeading(text: Dates.long(day)).padding(.horizontal, 16)
+                    ForEach(list) { row in
+                        switch row {
+                        case .session(let w):
+                            // A session already done carries its pen here, so a
+                            // typo is mended from the list itself (his ask,
+                            // 2026-09-30). The pen is drawn over the card rather
+                            // than inside it: a button inside a link never gets
+                            // its own taps. 2.53: a session of today or later
+                            // carries "Change" in the same corner.
+                            let done = w.state == .done && store.canLog
+                            let changes = store.offersChange(w)
+                            // Its pictures, pen-sized, beside the pen.
+                            let shots = Array(PhotoStore.shared.photos(for: PhotoOwner(w)).prefix(3))
+                            ZStack(alignment: .bottomTrailing) {
+                                NavigationLink(value: w.key) {
+                                    SessionCard(workout: w, mapping: view.mapping,
+                                                cornerRoom: corner(pen: done, shots: shots.count, change: changes),
+                                                cornerHeight: shots.isEmpty ? 0 : MicroThumb.side)
                                 }
-                                .takesPhotos(for: w)   // 2.58
-                            case .extra(let x):
-                                // The same pen as the sessions beside it.
-                                let xShots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
-                                ZStack(alignment: .bottomTrailing) {
-                                    Button { openExtra = x } label: {
-                                        ExtraCard(extra: x, cornerRoom: corner(pen: store.canLog, shots: xShots.count),
-                                                  cornerHeight: xShots.isEmpty ? 0 : MicroThumb.side)
+                                .accessibilityIdentifier("sessions-session-\(w.dayKey)-\(w.discipline.id)")
+                                .buttonStyle(.plain)
+                                HStack(spacing: 6) {
+                                    ForEach(shots) { MicroThumb(id: $0.id) }
+                                    if done {
+                                        RoundPen(action: { adjusting = SessionKey(key: w.key) },
+                                                 name: "sessions-adjust-\(w.dayKey)-\(w.discipline.id)")
                                     }
-                                    .accessibilityIdentifier("sessions-extra-\(x.dayKey)-\(x.activity)")
-                                    .buttonStyle(.plain)
-                                    HStack(spacing: 6) {
-                                        ForEach(xShots) { MicroThumb(id: $0.id) }
-                                        if store.canLog {
-                                            RoundPen(action: { adjustingExtra = x },
-                                                     name: "sessions-extra-adjust-\(x.dayKey)-\(x.activity)")
-                                        }
-                                    }
-                                    .padding(14)
-                                    .allowsHitTesting(store.canLog)
+                                    ChangeButton253(workout: w, style: .pill)
                                 }
-                                .takesPhotos(for: x)   // 2.58
+                                .padding(14)
+                                .allowsHitTesting(done || changes)
                             }
+                            .takesPhotos(for: w)   // 2.58
+                            .padding(.horizontal, 16)
+                        case .extra(let x):
+                            // The same pen as the sessions beside it.
+                            let xShots = Array(PhotoStore.shared.photos(for: PhotoOwner(extra: x)).prefix(3))
+                            ZStack(alignment: .bottomTrailing) {
+                                Button { openExtra = x } label: {
+                                    ExtraCard(extra: x, cornerRoom: corner(pen: store.canLog, shots: xShots.count),
+                                              cornerHeight: xShots.isEmpty ? 0 : MicroThumb.side)
+                                }
+                                .accessibilityIdentifier("sessions-extra-\(x.dayKey)-\(x.activity)")
+                                .buttonStyle(.plain)
+                                HStack(spacing: 6) {
+                                    ForEach(xShots) { MicroThumb(id: $0.id) }
+                                    if store.canLog {
+                                        RoundPen(action: { adjustingExtra = x },
+                                                 name: "sessions-extra-adjust-\(x.dayKey)-\(x.activity)")
+                                    }
+                                }
+                                .padding(14)
+                                .allowsHitTesting(store.canLog)
+                            }
+                            .takesPhotos(for: x)   // 2.58
+                            .padding(.horizontal, 16)
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 32)
+                Color.clear.frame(height: 20).accessibilityHidden(true)
             } header: {
                 filters(view)
             }

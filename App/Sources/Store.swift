@@ -251,9 +251,26 @@ final class Store: ObservableObject {
     private var cloudWatch: AnyCancellable?
     private(set) lazy var cloud: PlanCloud = {
         let made = PlanCloud(store: self)
-        cloudWatch = made.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        cloudWatch = made.objectWillChange.sink { [weak self] _ in self?.newsSoon() }
         return made
     }()
+
+    /*
+     * 2.79: iCloud's small news (sending, up to date, a file seen) redrew every page at once, several times in a row,
+     * also in the middle of a scroll. Now one redraw for all that came together, and never while a finger scrolls:
+     * the run loop is not in its default mode then, so it waits until the page stands still.
+     */
+    private var newsWaiting = false
+    private func newsSoon() {
+        guard !newsWaiting else { return }
+        newsWaiting = true
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.newsWaiting = false
+                self?.objectWillChange.send()
+            }
+        }
+    }
 
     init() {
         open()
@@ -801,7 +818,7 @@ final class Store: ObservableObject {
     var planLivesHere: Bool { home == .app }
 
     /* How the plan in iCloud stands on this device; the side list and Settings show it as a dot with its words. */
-    @Published var syncStatus: SyncStatus = .off
+    var syncStatus: SyncStatus = .off { didSet { if syncStatus != oldValue { newsSoon() } } }
     /* For three weeks after the switch Excel can become the home again. */
     var canGoBackUntil: Date? { switchedAt.map { $0.addingTimeInterval(21 * 86400) } }
     private var goBackWindowOpen: Bool { home == .app && Device.isPhone && (canGoBackUntil.map { $0 > Date() } ?? false) }

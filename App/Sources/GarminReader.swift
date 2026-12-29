@@ -88,7 +88,7 @@ final class GarminReader: ObservableObject {
     var shown: MorningNumbers? { keySaved ? numbers.flatMap { $0.isEmpty ? nil : $0 } : nil }
 
     /* 2.64: see ClaudeClient.lookForKey. */
-    func lookForKey() { if !keySaved, GarminKey.isSaved { keyChanged() } }
+    func lookForKey() { GarminKey.lookAgain(); if !keySaved, GarminKey.isSaved { keyChanged() } }
 
     func keyChanged() {
         keySaved = GarminKey.isSaved

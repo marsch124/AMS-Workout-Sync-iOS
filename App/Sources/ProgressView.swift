@@ -54,23 +54,29 @@ struct ProgressView: View {
     }
 
     /* 2.20: the navigation at the top — which part is on screen, and whether the tiles have scrolled away. */
-    @State private var active: ProgressNav.Part?
-    @State private var chipsShown = false
+    // 2.79: kept outside the page's own state. The page redrew itself, with all its sums, each time another part came on
+    // screen; now only the row of names does.
+    @State private var spot = ProgressSpot()
+    // 2.79: what the tiles and the breaks read; scrolling used to redraw them by accident.
+    @ObservedObject private var breakKeeper = SuggestionKeeper.shared
+    @State private var routesSeen: Int?
     var body: some View {
         NavigationStack {
             ScrollViewReader { reader in
             GeometryReader { geo in
             // A wide window (iPad on its side, the Mac) lays the cards in two columns.
             let two = geo.size.width >= 860 || Self.forceTwo
+            // 2.79: worked out once for the whole page (the row of names at the top did it all a second time).
+            let breaks = BreakInfo.now(store)
+            let progress = store.progress
+            let facts = progress == nil ? nil : store.mapping.map { ProgressFacts.make(store, mapping: $0, breaks: breaks) }
+            let nav: [(part: ProgressNav.Part, figure: String)] = tiles(progress, facts)
             ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Progress").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.text).padding(.top, 12)
                         .accessibilityIdentifier("progress-title")
                         .modifier(KeyAtTrailing253(page: .progress, tint: Theme.progress))   // 2.53 lane find: the "Key" button (KeySheet253.swift)
-                    let breaks = BreakInfo.now(store)
-                    let progress = store.progress
-                    let facts = progress == nil ? nil : store.mapping.map { ProgressFacts.make(store, mapping: $0, breaks: breaks) }
                     // 2.53: What you built is the first card: sessions, hours and kilometres since the plan began.
                     if let facts { BuiltCard(built: facts.built) }
                     // 2.53 review (8, 12): the breaks he entered, to see and change, on a page that stays; and one
@@ -83,8 +89,7 @@ struct ProgressView: View {
                     // 2.50 (T3): then the season's hours, week by week (it was the At a glance page's chart).
                     let season = progress == nil ? nil : GlanceData.make(store, breaks: breaks)
                     if let season { GlanceChart(data: season, compact: !two) }
-                    if let p = progress, let mapping = store.mapping, let facts {
-                        let nav = navItems(p, mapping, facts)
+                    if let p = progress, store.mapping != nil, let facts {
                         if !nav.isEmpty {
                             ProgressTiles(items: nav, columns: two ? 4 : 2) { jump($0, reader) }
                                 .background {
@@ -144,21 +149,23 @@ struct ProgressView: View {
             .onPreferenceChange(ProgressPartTops.self) { tops in
                 // The reading line: a third of the way down the page (never above where a jump lands a card, 64).
                 let now = ProgressNav.active(tops: tops.mapValues { Double($0) }, line: max(72, Double(geo.size.height) / 3))
-                if now != active { active = now }
+                if now != spot.active { spot.active = now }
             }
             .onPreferenceChange(ProgressTilesBottom.self) { bottom in
                 let show = bottom < 4
-                if show != chipsShown { withAnimation(.easeOut(duration: 0.18)) { chipsShown = show } }
+                if show != spot.chipsShown { withAnimation(.easeOut(duration: 0.18)) { spot.chipsShown = show } }
             }
-            if chipsShown, let p = store.progress, let mapping = store.mapping {
-                let facts = ProgressFacts.make(store, mapping: mapping, breaks: BreakInfo.now(store))
-                ProgressChips(parts: navItems(p, mapping, facts).map(\.part), active: active, width: two ? 1280 : 820) { jump($0, reader) }
-                    .transition(.move(edge: .top).combined(with: .opacity))
+            if progress != nil {
+                ProgressChipsRow(spot: spot, parts: nav.map(\.part), width: two ? 1280 : 820) { jump($0, reader) }
             }
             }
             }
             .background(Theme.bg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .onReceive(RoutesReader.shared.$byMonth) { all in
+                let n = all[Routes31.monthKey(ofDay: store.today)]?.count
+                if n != routesSeen { routesSeen = n }
+            }
             .task { await diary.readHealth(today: store.today) }
             // 2.20: the zones are asked for by the page, not by their card (which only asked once it was showing).
             .task { await GarminActivityReader.shared.loadZones(today: store.today) }
@@ -181,6 +188,11 @@ struct ProgressView: View {
     }
 
     /* The tiles, in order, with their live figures: only the parts whose card is on the page. */
+    private func tiles(_ p: Store.Progress?, _ facts: ProgressFacts?) -> [(part: ProgressNav.Part, figure: String)] {
+        guard let p, let facts, let mapping = store.mapping else { return [] }
+        return navItems(p, mapping, facts)
+    }
+
     private func navItems(_ p: Store.Progress, _ mapping: Mapping, _ facts: ProgressFacts) -> [(part: ProgressNav.Part, figure: String)] {
         var out: [(part: ProgressNav.Part, figure: String)] = []
         if let road = p.road { out.append((.race, ProgressNav.raceFigure(daysToGo: road.daysToGo, weeksToGo: road.weeksToGo))) }
@@ -200,7 +212,7 @@ struct ProgressView: View {
             out.append((.zones, z2 ?? "—"))
         }
         let month = Routes31.monthKey(ofDay: store.today)
-        let routes = GarminKey.isSaved ? RoutesReader.shared.byMonth[month]?.count : nil
+        let routes = GarminKey.isSaved ? (routesSeen ?? RoutesReader.shared.byMonth[month]?.count) : nil
         out.append((.routes, routes.map { "\($0) in \(ProgressNav.monthShort(month))" } ?? "Map"))
         // 2.53 (D5): Done is one number here, on the So far card and on the Sessions list (it read "96 of 130").
         out.append((.kept, "\(facts.soFar.doneAll)"))

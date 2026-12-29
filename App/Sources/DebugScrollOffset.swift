@@ -11,6 +11,10 @@ enum DebugScrollOffset {
             if let sv = firstScroll(in: root) { sv.setContentOffset(CGPoint(x: 0, y: y), animated: false) }
         }
     }
+    static func onScreen() -> UIScrollView? {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return windows.first(where: \.isKeyWindow).flatMap(firstScroll(in:))
+    }
     /* The scroll view that is really on screen (a tab that is not showing keeps its own, hidden). */
     private static func firstScroll(in v: UIView) -> UIScrollView? {
         var all: [UIScrollView] = []

@@ -163,9 +163,10 @@ final class WorkoutSyncUITests: XCTestCase {
         XCTAssertTrue(minutes.waitForExistence(timeout: 15))
         // Rowing, so this row cannot be confused with the fixture's walk of the same day.
         app.buttons["extra-activity"].tap()
-        let rowing = app.buttons["extra-activity-rowing"]
+        // Some versions of iOS give the rows of a menu no identifier: then the word itself.
+        let rowing = app.buttons.matching(NSPredicate(format: "identifier == 'extra-activity-rowing' OR label == 'Rowing'")).firstMatch
         XCTAssertTrue(rowing.waitForExistence(timeout: 5), "Rowing is not among the activities")
-        XCTAssertFalse(app.buttons["extra-activity-walk"].exists, "Walk is still offered")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier == 'extra-activity-walk' OR label == 'Walk'")).firstMatch.exists, "Walk is still offered")
         rowing.tap()
         minutes.tap()
         minutes.typeText("40")
