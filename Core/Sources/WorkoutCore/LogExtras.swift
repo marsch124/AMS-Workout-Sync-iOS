@@ -142,8 +142,6 @@ public struct FuelTally: Equatable {
 // MARK: - 30 Niggle note
 
 public struct NiggleNote: Codable, Equatable {
-    /* What the word means, for the pages that ask it (2.82, his question). */
-    public static let meaning = "A small ache or pain"
     public var place: String
     /* "left", "right", "both"; nil where it does not apply or he did not say. */
     public var side: String?
@@ -170,8 +168,8 @@ public struct NiggleNote: Codable, Equatable {
         return p
     }
 
-    /* "Niggle: left calf — tight after the hills" */
-    public var doneLine: String { "Niggle: " + placeWords + (line.isEmpty ? "" : " — " + line) }
+    /* "Ache or pain: left calf — tight after the hills" */
+    public var doneLine: String { "Ache or pain: " + placeWords + (line.isEmpty ? "" : " — " + line) }
 
     public static func make(place: String?, side: String?, line: String) -> NiggleNote? {
         guard let place, places.contains(place) else { return nil }

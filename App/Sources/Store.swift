@@ -612,6 +612,13 @@ final class Store: ObservableObject {
         log(workout, entry)
     }
 
+    /* 2.83: the free note alone, into the plan's own Notes column. False when the plan cannot take it just now. */
+    func setNote(_ key: String, _ text: String, opened: String) -> Bool {
+        guard canLog, let now = workout(key), now.logged, !now.missed else { return false }
+        if let entry = SessionNote.entry(now, text, opened: opened) { log(now, entry) }
+        return true
+    }
+
     /* The same answer for an extra workout: only its Effort box is written. */
     func setEffort(extra: ExtraSummary, _ score: Int) {
         guard canLog, (1...10).contains(score) else { return }

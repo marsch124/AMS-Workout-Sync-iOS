@@ -207,7 +207,11 @@ struct SessionView: View {
                      * pictures are kept, which put three unrelated things between
                      * the session's numbers and his own words about them.
                      */
-                    if let notes = w.results["notes"]?.text, !notes.isEmpty {
+                    // 2.83: on a done session the note stands in the box "Your notes on this session", at this same place.
+                    let notesBox = w.state == .done && w.discipline.id != "rest"
+                    if notesBox {
+                        SessionNotesBlock(workout: w, mapping: mapping).id("notes-block")
+                    } else if let notes = w.results["notes"]?.text, !notes.isEmpty {
                         // Always in full: without fixedSize the last line of a long
                         // note was cut to "It was ver…" (screen walk, 2026-09-22).
                         Text(notes).font(.body).foregroundStyle(Theme.text)
@@ -220,7 +224,6 @@ struct SessionView: View {
                     // 2.57: Add photo and Change order are on the page itself, right under what he did and wrote.
                     PhotoStrip(owner: PhotoOwner(w), canAdd: w.discipline.id != "rest", onCovered: { photosCovered = $0 })
 
-                    if w.state == .done, w.discipline.id != "rest" { SessionNotesBlock(workout: w, mapping: mapping).id("notes-block") }
                     if w.state == .done, w.discipline.id != "rest" { DoneSessionGarmin(workout: w, mapping: mapping) }
                     if done {
                         Button { withAnimation(.easeInOut(duration: 0.15)) { planOpen.toggle() } } label: {

@@ -59,7 +59,7 @@ extension RuleBookWords {
     public static let travelling = "Travelling? Run outside, use a hotel bike or rower for the aerobic minutes, do bodyweight strength. Match the minutes and the zone, not the exact workout."
     public static let droppedLabel = "rest (your choice)"
     public static let changedUndo = "Changed — Undo"
-    public static let niggleLine = "Calf, Achilles or knee niggle? Make this a row or an easy spin instead."
+    public static let niggleLine = "Calf, Achilles or knee sore? Make this a row or an easy spin instead."
 
     // MARK: why-lines (spec section 4)
 

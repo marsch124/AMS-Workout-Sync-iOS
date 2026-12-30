@@ -120,7 +120,7 @@ private struct WatchSection: View {
                     GridRow {
                         cell("\(lap.number)", bold: true)
                         cell(lap.metres.map { Self.distance($0, swim: swim) } ?? "—")
-                        cell(lap.seconds.map { formatDuration($0) } ?? "—")
+                        cell(lap.seconds.map(LapWords.time) ?? "—")
                         if showSpeed { cell(lap.speedMps.map(SpeedWords.kmh) ?? "—") }
                         cell(lap.avgHr.map { "\(Int($0.rounded()))" } ?? "—")
                         if showPower { cell(lap.powerW.map { "\(Int($0.rounded()))" } ?? "—") }
@@ -149,7 +149,7 @@ private struct WatchSection: View {
     }
 
     static func distance(_ metres: Double, swim: Bool) -> String {
-        swim ? "\(SafeNumbers264.whole(metres)) m" : String(format: "%.2f km", metres / 1000)
+        swim ? "\(SafeNumbers264.whole(metres)) m" : LapWords.distance(metres)
     }
 }
 

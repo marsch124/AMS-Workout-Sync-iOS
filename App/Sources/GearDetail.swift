@@ -120,7 +120,7 @@ struct GearDetailPage: View {
                 .accessibilityIdentifier("gear-life")
             }
             ForEach(GearNiggle.links(store.niggleSpots, items: [item]), id: \.place) { l in
-                Text("\(l.place) niggle: first noted " + (l.days == 0 ? "the day it came into use." : l.days == 1 ? "1 day after it came into use." : "\(l.days) days after it came into use."))
+                Text("\(l.place), ache or pain: first noted " + (l.days == 0 ? "the day it came into use." : l.days == 1 ? "1 day after it came into use." : "\(l.days) days after it came into use."))
                     .font(.footnote).foregroundStyle(Theme.secondary)
             }
             dataList(item, s)

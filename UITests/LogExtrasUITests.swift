@@ -43,4 +43,31 @@ final class LogExtrasUITests: XCTestCase {
         let card = launch("AMSWS_NIGGLES_CARD")
         XCTAssertTrue(any(card, "niggles-card").waitForExistence(timeout: 10), "no niggles card")
     }
+
+    /* 2.83: Note on a done session: write, save, and the words stand in the box; Cancel keeps them. */
+    func testANoteIsWrittenOnADoneSession() {
+        let app = XCUIApplication()
+        app.launchEnvironment["AMSWS_FILE"] = Bundle(for: Self.self).url(forResource: "plan-note", withExtension: "xlsx")!.path
+        app.launchEnvironment["AMSWS_TODAY"] = "2026-09-16"
+        app.launchEnvironment["AMSWS_RESET"] = "1"
+        app.launchEnvironment["AMSWS_HURTS"] = "1"
+        app.launchEnvironment["AMSWS_HOME"] = "app"
+        app.launch()
+        let button = any(app, "session-note")
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "no Note button")
+        for _ in 0..<4 where !button.isHittable { app.swipeUp() }
+        button.tap()
+        let box = any(app, "session-note-text")
+        XCTAssertTrue(box.waitForExistence(timeout: 5), "no note page")
+        box.tap()
+        box.typeText("Calm sea\nand good company")
+        any(app, "session-note-save").tap()
+        let words = any(app, "session-note-words")
+        XCTAssertTrue(words.waitForExistence(timeout: 10), "the note is not in the box")
+        XCTAssertTrue(words.label.contains("Calm sea") && words.label.contains("good company"), words.label)
+        button.tap()
+        XCTAssertTrue(box.waitForExistence(timeout: 5))
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(words.waitForExistence(timeout: 5))
+    }
 }

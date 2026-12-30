@@ -37,7 +37,7 @@ final class LogExtrasTests: XCTestCase {
         let spots = NiggleCount.spots(items)
         XCTAssertEqual(spots[0], NiggleSpot(label: "Left calf", count: 3, sinceDay: "2026-11-02"))
         XCTAssertEqual(spots.map(\.label), ["Left calf", "Back", "Right calf"])
-        XCTAssertEqual(calf.doneLine, "Niggle: left calf — tight")
+        XCTAssertEqual(calf.doneLine, "Ache or pain: left calf — tight")
         XCTAssertEqual(NiggleNote.make(place: "Back", side: "left", line: "")!.side, nil)
         XCTAssertNil(NiggleNote.make(place: "Elbow", side: nil, line: ""))
     }

@@ -64,6 +64,7 @@
 		2771984D5BEB875FC6C71C6A /* guide-logform-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C3679CF89F9F4E485B598D34 /* guide-logform-day.jpg */; };
 		27D50980B285BD059333F554 /* Sick256UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410937CC65E1430C16FF8036 /* Sick256UITests.swift */; };
 		283FAF103D9C65516722C3C9 /* guide-geardetail-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BDF6110621A8DDF016ADA1E8 /* guide-geardetail-night.jpg */; };
+		2998EFDDAD14F9DE3A9BA3E2 /* plan-note.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = B2F96E6C4FC88A7217C2E039 /* plan-note.xlsx */; };
 		2A89E41D5CDB880B6E0ECCF7 /* PlanNumbers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 732B30DD98E3680CB2EE7B37 /* PlanNumbers.swift */; };
 		2AFA78DD39285843964B9ABC /* GuideKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2D184AC5B5C261D9D9F2CE1 /* GuideKit.swift */; };
 		2C1EFE45F1CC39A34D76602F /* guide-glance-day.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7FAA623DFBFB51E7E3276AC0 /* guide-glance-day.jpg */; };
@@ -178,6 +179,7 @@
 		79551467FAAC41972035E07E /* guide-year-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1EACB3A2A679B2C639D87E78 /* guide-year-night.jpg */; };
 		79882C8E36D923D61F7E78B4 /* guide-glance-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 974AFC9248394123B6CD462F /* guide-glance-night.jpg */; };
 		7A1B933F0920090EB9B0EBBD /* SuggestionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0760C47168862B5BDA6F9875 /* SuggestionUITests.swift */; };
+		7AAABBBEF08A42132310C468 /* SessionNoteSheet283.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22506818EC757F0B258D42B3 /* SessionNoteSheet283.swift */; };
 		7C158B8819D9E12C08087F50 /* Photo258UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90EB6D8D037CC49C9A7173FE /* Photo258UITests.swift */; };
 		7CBCB311CBA44A94E4435586 /* TodayWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9EECF821F9A0C789D085EC /* TodayWeather.swift */; };
 		7CE79844A22D9933CC901F19 /* SleepNeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D1E3D391049FAECE1C2B053 /* SleepNeedView.swift */; };
@@ -392,6 +394,7 @@
 		201A884ED7294E23A8047706 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		21529039FF675C30724FFEDD /* PlanSafePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanSafePage.swift; sourceTree = "<group>"; };
 		21ED90BBE75FBEA1FD5F8DF7 /* ZonesFromSessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZonesFromSessions.swift; sourceTree = "<group>"; };
+		22506818EC757F0B258D42B3 /* SessionNoteSheet283.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionNoteSheet283.swift; sourceTree = "<group>"; };
 		2410F81534381CE12210EE54 /* RehearsalViews278.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RehearsalViews278.swift; sourceTree = "<group>"; };
 		24D49FECF08A2FA2592F5E66 /* guide-month-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-month-night.jpg"; sourceTree = "<group>"; };
 		25118BABA7A21367B446CBAD /* Glossary259UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glossary259UITests.swift; sourceTree = "<group>"; };
@@ -593,6 +596,7 @@
 		AEF245AE8F57F8F93CC6612C /* Sick256Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sick256Views.swift; sourceTree = "<group>"; };
 		B1F8BE68C407C41357801886 /* guide-ill-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-ill-night.jpg"; sourceTree = "<group>"; };
 		B2745EF299285D71F85819ED /* guide-zones-day.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "guide-zones-day.jpg"; sourceTree = "<group>"; };
+		B2F96E6C4FC88A7217C2E039 /* plan-note.xlsx */ = {isa = PBXFileReference; path = "plan-note.xlsx"; sourceTree = "<group>"; };
 		B33556ADC991C16279B33860 /* TodayActionLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayActionLine.swift; sourceTree = "<group>"; };
 		B34C3E12F5415EEF3C0EB341 /* GarminKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminKey.swift; sourceTree = "<group>"; };
 		B38735605CE926605D3EA6CE /* Session250UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session250UITests.swift; sourceTree = "<group>"; };
@@ -1054,6 +1058,7 @@
 				0875AEB98723630DC2BF41FC /* Score30.swift */,
 				D04CBC958D9BB764875C6207 /* SeasonView.swift */,
 				3E761F4FA612AABC7C820139 /* SessionEditView.swift */,
+				22506818EC757F0B258D42B3 /* SessionNoteSheet283.swift */,
 				ADA8361B6BD7CC8A6D261B96 /* SessionPulseLine.swift */,
 				47216E26B6949D16961FB9A4 /* SessionPurposeLine.swift */,
 				E88E3B5CD5E5F62C5458235B /* SessionSearch.swift */,
@@ -1106,6 +1111,7 @@
 			children = (
 				3DD2BBE3B6BF41FAE08429C0 /* plan-done.xlsx */,
 				5F144C4D9C034D492A50E020 /* plan-long.xlsx */,
+				B2F96E6C4FC88A7217C2E039 /* plan-note.xlsx */,
 				A4BE17ADB7666C121D8471DE /* plan-year.xlsx */,
 				727F13AC6FACE0F75894E10A /* plan.xlsx */,
 			);
@@ -1300,6 +1306,7 @@
 			files = (
 				B42AEFD786FF0E9255581705 /* plan-done.xlsx in Resources */,
 				6E3B0DC0B96B8BF1CC0AF058 /* plan-long.xlsx in Resources */,
+				2998EFDDAD14F9DE3A9BA3E2 /* plan-note.xlsx in Resources */,
 				8E7C59E61E2472AAB9697523 /* plan-year.xlsx in Resources */,
 				6951774C8A2ED04539AE4CAC /* plan.xlsx in Resources */,
 			);
@@ -1440,6 +1447,7 @@
 				4B419EE7551F66E569CDFFF0 /* Score30.swift in Sources */,
 				208A724EC312F4125C46AAA1 /* SeasonView.swift in Sources */,
 				D1E894971B80D8FDD28D6814 /* SessionEditView.swift in Sources */,
+				7AAABBBEF08A42132310C468 /* SessionNoteSheet283.swift in Sources */,
 				013B3B45ED33A47DD76C46F5 /* SessionPulseLine.swift in Sources */,
 				14C90BEE92683DC71A86C7CB /* SessionPurposeLine.swift in Sources */,
 				EF61CB6BA4C490E9364A24AE /* SessionSearch.swift in Sources */,
@@ -1610,7 +1618,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 173;
+				CURRENT_PROJECT_VERSION = 174;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1624,7 +1632,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.82;
+				MARKETING_VERSION = 2.83;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1670,7 +1678,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 173;
+				CURRENT_PROJECT_VERSION = 174;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1690,7 +1698,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.82;
+				MARKETING_VERSION = 2.83;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

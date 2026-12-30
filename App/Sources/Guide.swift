@@ -87,6 +87,12 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.83 (174)", date: "30 December 2026", headline: "Two notes on a done session", items: [
+            "Your notes on this session: New (your idea). A button Note for anything you like: how it felt, the weather, who came along. It is the same note as in the log form, so what you wrote before is there. Before: only the round pen led to it, at the bottom of its page.",
+            "Your notes on this session: Changed. Niggle? is now called Ache or pain, here, on the log form, on Progress and on the pages of your shoes and bikes. What you noted is kept.",
+            "Your notes on this session: Changed. The box stands above the photos, with your note inside. Before: the note stood above the photos and the box below them. The button Change notes (open water, stomach, brick) is now called More notes.",
+            "Laps: Changed (your ask). 1 km and 5:04. Before: 1.00 km and 5m 04s. A part of a kilometre keeps its decimals: 0.13 km.",
+        ]),
         Release(version: "2.82 (173)", date: "30 December 2026", headline: "Numbers beside your pulse", items: [
             "A done session \u{00B7} Pulse: New (your ask). Minutes stand along the bottom of the line and beats at the side, with thin lines across. The line is taller. Before: a line without any numbers.",
             "A done session \u{00B7} Pulse: Changed. The line follows the time your watch was recording; stops of more than half a minute are left out. A session you have opened before is read from Garmin once more, for its minutes.",

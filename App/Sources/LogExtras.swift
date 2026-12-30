@@ -239,7 +239,7 @@ struct LogExtrasSection: View {
 
     private var niggle: some View {
         HStack(spacing: 8) {
-            Text("Niggle?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+            Text("Ache or pain").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
             Text(draft.niggle.map { $0.placeWords + ($0.line.isEmpty ? "" : " — " + $0.line) } ?? "Nothing noted")
                 .font(.footnote).foregroundStyle(Theme.secondary).lineLimit(1)
             Spacer(minLength: 0)
@@ -287,7 +287,7 @@ struct LogExtrasSection: View {
     }
 }
 
-/* "Niggle?" — where, which side, one line of his own words. Cancel and Save; Remove when one exists. */
+/* "Ache or pain" (before 2.83 "Niggle?") — where, which side, one line of his own words. Cancel and Save; Remove when one exists. */
 struct NiggleSheet: View {
     let initial: NiggleNote?
     /* Called with the note, or nil for Remove. */
@@ -309,7 +309,7 @@ struct NiggleSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(NiggleNote.meaning + ", such as a tight calf. A note for yourself.")
+                    Text("What hurt a little, such as a tight calf. A note for yourself.")
                         .font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("niggle-meaning")
                     SectionHeading(text: "Where")
@@ -348,7 +348,7 @@ struct NiggleSheet: View {
                 .padding(16).padding(.bottom, 90)
             }
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("Niggle?").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Ache or pain").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction) } }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
@@ -397,7 +397,12 @@ struct SessionNotesBlock: View {
     @ObservedObject private var shelf = ShelfStore.shared
     @State private var editing = false
     @State private var niggling = false
+    @State private var noting = false
     @State private var draft = LogExtrasDraft()
+    @EnvironmentObject private var store: Store
+
+    /* A workbook without a Notes column has no place for it, and some devices only read the plan. */
+    private var canNote: Bool { mapping.columns["notes"] != nil && store.canLog }
 
     private var invented: Bool {
         #if DEBUG
@@ -438,18 +443,27 @@ struct SessionNotesBlock: View {
                 }
                 .accessibilityElement(children: .contain).accessibilityIdentifier("stomach-row")
             }
+            let note = SessionNote.text(workout)
+            if !note.isEmpty {
+                Text(note).font(.body).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    .onTapGesture { if canNote { noting = true } }
+                    .accessibilityIdentifier("session-note-words")
+            }
             if let n = notes.niggle {
                 Text(n.doneLine).font(.footnote).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
             }
-            if notes.niggle == nil {
-                Text("Niggle: " + NiggleNote.meaning.lowercased() + ".").font(.footnote).foregroundStyle(Theme.secondary)
-            }
             FlowRow(spacing: 6) {
-                Button(notes.niggle == nil ? "Niggle?" : "Change niggle") { niggling = true }
+                if canNote {
+                    Button("Note") { noting = true }
+                        .settingsButton(tint: Theme.plan)
+                        .accessibilityIdentifier("session-note")
+                }
+                Button("Ache or pain") { niggling = true }
                     .settingsButton(tint: Theme.plan)
                     .accessibilityIdentifier("niggle-row")
                 if any && !invented {
-                    Button(a.stomach && !a.brick && !a.water ? "Stomach OK?" : "Change notes") {
+                    Button(a.stomach && !a.brick && !a.water ? "Stomach OK?" : "More notes") {
                         draft = LogExtrasDraft.load(workout.key); editing = true
                     }
                     .settingsButton(tint: Theme.plan)
@@ -465,6 +479,9 @@ struct SessionNotesBlock: View {
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface2))
         .accessibilityElement(children: .contain).accessibilityIdentifier("session-notes-block")
+        .sheet(isPresented: $noting) {
+            SessionNoteSheet(key: workout.key, now: SessionNote.text(workout)) { store.setNote(workout.key, $0, opened: $1) }
+        }
         .sheet(isPresented: $niggling) {
             NiggleSheet(initial: notes.niggle) { n in
                 let k = LogExtrasKeys.key(workout.key, "niggle")

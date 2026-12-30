@@ -48,7 +48,7 @@ struct NigglesCard: View {
             let spots = NiggleCount.spots(list.map { (day: $0.day, note: $0.note) })
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("NIGGLES").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
+                    Text("ACHES AND PAINS").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(.white.opacity(0.85))
                     Text("\(list.count) noted on \(spots.count) place\(spots.count == 1 ? "" : "s")")
                         .font(.title3.weight(.bold)).foregroundStyle(.white)
                 }

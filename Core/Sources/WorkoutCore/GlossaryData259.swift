@@ -442,7 +442,7 @@ extension Glossary {
         GlossaryTerm("VO2max Longevity Link", nil, "The well-established finding that higher VO2max is associated with markedly lower risk of early death.", "Longevity"),
         GlossaryTerm("Exercise Snack", nil, "A very short bout of activity (like a minute of stair-climbing) sprinkled through the day for health.", "Longevity"),
         GlossaryTerm("A / B / C Race", nil, "How you rank races in a season: A = your big goal race (fully tapered for), B = important but not peaked, C = training/practice races.", "Training"),
-        GlossaryTerm("Taper Madness", nil, "The restlessness, phantom niggles and mood swings that hit many athletes during the taper, when training drops but nervous energy rises.", "Training", example: "Used like: \"Ignore me, it's just taper madness.\""),
+        GlossaryTerm("Taper Madness", nil, "The restlessness, phantom aches and mood swings that hit many athletes during the taper, when training drops but nervous energy rises.", "Training", example: "Used like: \"Ignore me, it's just taper madness.\""),
         GlossaryTerm("Kit", nil, "Your clothing and gear for training or racing (trisuit, shoes, helmet, etc.).", "Gear"),
         GlossaryTerm("DFL", "Dead Last", "Finishing last in the field. Often worn as a badge of honour — you still beat everyone who stayed home.", "Racing"),
         GlossaryTerm("Chicked", nil, "Slang for being overtaken by a female athlete — used good-naturedly across the sport.", "Racing"),
