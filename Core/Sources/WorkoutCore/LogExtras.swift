@@ -142,6 +142,8 @@ public struct FuelTally: Equatable {
 // MARK: - 30 Niggle note
 
 public struct NiggleNote: Codable, Equatable {
+    /* What the word means, for the pages that ask it (2.82, his question). */
+    public static let meaning = "A small ache or pain"
     public var place: String
     /* "left", "right", "both"; nil where it does not apply or he did not say. */
     public var side: String?

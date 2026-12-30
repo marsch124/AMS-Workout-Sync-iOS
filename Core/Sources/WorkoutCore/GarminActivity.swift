@@ -78,7 +78,12 @@ public struct GarminRecording: Codable, Equatable {
     /* Beats a minute, one value per slice of the session, oldest first. */
     public var pulse: [Int]
     public var laps: [GarminLap]
-    public init(track: [GarminCoordinate] = [], pulse: [Int] = [], laps: [GarminLap] = []) {
+    /* Only the slices with a beat (2.82: 0 = the watch had none there). */
+    public var beats: [Int] { pulse.filter { $0 > 0 } }
+    /* 2.82: the seconds the pulse line runs over; 0 = the file did not say; nil = read before 2.82. */
+    public var pulseSeconds: Double?
+    public init(track: [GarminCoordinate] = [], pulse: [Int] = [], laps: [GarminLap] = [], pulseSeconds: Double? = nil) {
+        self.pulseSeconds = pulseSeconds
         self.track = track
         self.pulse = pulse
         self.laps = laps
@@ -265,7 +270,8 @@ public enum GarminFit {
         var pos = headerSize
         var defs: [Int: Definition] = [:]
         var coords: [GarminCoordinate] = []
-        var pulse: [Int] = []
+        var pulse: [(record: Int, hr: Int)] = []
+        var stamps: [Int] = []       // one per record; one without a time takes the time before it
         var laps: [GarminLap] = []
 
         func uint(_ at: Int, _ size: Int, big: Bool) -> UInt64? {
@@ -319,7 +325,7 @@ public enum GarminFit {
             } else {
                 guard let def = defs[local], let start = consume(def, &pos) else { break }
                 var at = start
-                var lat: Int64?, lon: Int64?, hr: Int?
+                var lat: Int64?, lon: Int64?, hr: Int?, stamp = 0
                 var lapSeconds: Double?, lapElapsed: Double?, lapMetres: Double?, lapHr: Int?, lapSpeed: Double?, lapPower: Double?
                 for f in def.fields {
                     defer { at += f.size }
@@ -329,6 +335,7 @@ public enum GarminFit {
                         case 0 where f.size == 4 && v != 0x7FFFFFFF: lat = Int64(Int32(bitPattern: UInt32(v)))
                         case 1 where f.size == 4 && v != 0x7FFFFFFF: lon = Int64(Int32(bitPattern: UInt32(v)))
                         case 3 where f.size == 1: hr = Int(v)
+                        case 253 where f.size == 4: stamp = Int(v)
                         default: break
                         }
                     } else if def.global == 19 {
@@ -349,7 +356,8 @@ public enum GarminFit {
                         let k = 180.0 / 2147483648.0
                         coords.append(GarminCoordinate(lat: Double(lat) * k, lon: Double(lon) * k))
                     }
-                    if let hr, hr > 30, hr < 250 { pulse.append(hr) }
+                    stamps.append(stamp > 0 ? stamp : stamps.last ?? 0)
+                    if let hr, hr > 30, hr < 250 { pulse.append((record: stamps.count - 1, hr: hr)) }
                 } else if def.global == 19 {
                     let secs = lapSeconds ?? lapElapsed
                     if secs != nil || lapMetres != nil {
@@ -361,8 +369,15 @@ public enum GarminFit {
             }
         }
 
-        return GarminRecording(track: GarminActivity.thinned(coords, to: GarminActivity.maxTrack),
-                               pulse: GarminActivity.averaged(pulse, to: GarminActivity.maxPulse), laps: laps)
+        let track = GarminActivity.thinned(coords, to: GarminActivity.maxTrack)
+        // 2.82: with a time on every record the line is laid out by time; without, value after value as before.
+        let start = stamps.first { $0 > 0 } ?? 0
+        let clock = start == 0 ? [] : PulseTime.clock(stamps.map { max($0, start) })
+        guard let total = clock.last, total > 0 else {
+            return GarminRecording(track: track, pulse: GarminActivity.averaged(pulse.map(\.hr), to: GarminActivity.maxPulse), laps: laps, pulseSeconds: 0)
+        }
+        return GarminRecording(track: track, pulse: PulseTime.sliced(pulse.map { (at: clock[$0.record], hr: $0.hr) }, total: total, to: GarminActivity.maxPulse),
+                               laps: laps, pulseSeconds: total)
     }
 }
 

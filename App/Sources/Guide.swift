@@ -87,6 +87,13 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.82 (173)", date: "30 December 2026", headline: "Numbers beside your pulse", items: [
+            "A done session \u{00B7} Pulse: New (your ask). Minutes stand along the bottom of the line and beats at the side, with thin lines across. The line is taller. Before: a line without any numbers.",
+            "A done session \u{00B7} Pulse: Changed. The line follows the time your watch was recording; stops of more than half a minute are left out. A session you have opened before is read from Garmin once more, for its minutes.",
+            "A done session \u{00B7} Laps: Changed (your ask). Pulse stands after km/h, just left of Watts. Before: km/h stood between them.",
+            "A done session \u{00B7} Laps: Fixed (your find). km/h always has one decimal: 8.0 and 9.0. Before: 8 and 9. The bike speeds on Progress do the same.",
+            "Niggle?: Changed (your question). The page now says what it is: a small ache or pain, such as a tight calf, as a note for yourself.",
+        ]),
         Release(version: "2.81 (172)", date: "29 December 2026", headline: "A short name for your race", items: [
             "Race: Fixed (your find). The heading is the race\u{2019}s short name, with the date and the days to go under it, then the weeks, the course and the plan for the day in small grey words. Before: everything your plan says about the race stood there as one big heading.",
             "The same short name now stands on the race day\u{2019}s own card and page, Today, Progress, Season, At a glance and in the PDF of the race report.",

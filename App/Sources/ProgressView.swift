@@ -299,7 +299,7 @@ private func hoursShort(_ seconds: Double) -> String {
 
 private func paceText(_ sport: String, _ kmh: Double) -> String {
     guard kmh > 0 else { return "—" }
-    if sport == "bike" { return jsNumberString((kmh * 10).rounded() / 10) + " km/h" }
+    if sport == "bike" { return SpeedWords.kmh(kmh / 3.6) + " km/h" }
     let perKm = 3600 / kmh
     let per = sport == "swim" ? perKm / 10 : perKm
     var minutes = Int(per / 60)

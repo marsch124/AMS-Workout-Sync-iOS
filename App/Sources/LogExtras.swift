@@ -309,6 +309,9 @@ struct NiggleSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    Text(NiggleNote.meaning + ", such as a tight calf. A note for yourself.")
+                        .font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("niggle-meaning")
                     SectionHeading(text: "Where")
                     VStack(spacing: 0) {
                         ForEach(NiggleNote.places, id: \.self) { p in
@@ -437,6 +440,9 @@ struct SessionNotesBlock: View {
             }
             if let n = notes.niggle {
                 Text(n.doneLine).font(.footnote).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+            }
+            if notes.niggle == nil {
+                Text("Niggle: " + NiggleNote.meaning.lowercased() + ".").font(.footnote).foregroundStyle(Theme.secondary)
             }
             FlowRow(spacing: 6) {
                 Button(notes.niggle == nil ? "Niggle?" : "Change niggle") { niggling = true }

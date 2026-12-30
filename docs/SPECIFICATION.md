@@ -5753,3 +5753,11 @@ Replaces everything said earlier about what the week card sends, shows and check
 - **Your result** (typing it) keeps its form; headings are no longer in capitals.
 - The lists stand on the app's own ground (`Theme.bg`): Apple's grey stood as a band down the middle of a wide window.
 - Nothing kept on the shelf changed its form.
+
+## New in 2.82 (173) — numbers beside the pulse line (30 December 2026)
+- His asks from a picture of a done run: "8.0 and 9.0", "Pulse left of Watts", "Lines with x-axis numbers (and y-axis?)", "What is Niggles?".
+- **Laps** (`watch-laps`): the columns are now Lap, Distance, Time, km/h, Pulse, Watts. km/h always has one decimal (`SpeedWords.kmh`), also on Progress (`SamePulse.speedText`, `paceText`).
+- **Pulse line** (`watch-pulse`, `PulseChart`, 104 points high, before 52): round minutes along the bottom, five at most, the last with "min"; when the last is two hours or more, hours ("1 h", "1:30 h"). Round beats at the side, two to five, each with a thin line. The drawing spans at least 20 beats. (`PulseAxis`.)
+- **The time** (`GarminRecording.pulseSeconds`): from the time stamp of each record in Garmin's file (field 253). A gap of more than 30 seconds (or three times the usual step, where the watch writes seldom) is a stop and counts as one second. The line is laid out by time, at most 150 slices, each the average of its beats (`PulseTime`); a slice before the first or after the last beat is kept as 0 and not drawn. 0 = the file has no time: the line shows without minutes. nil = kept before 2.82: read from Garmin once more when the page opens; an answer without a pulse, laps or route never replaces kept ones, and is not asked for again.
+- **Niggle:** the done page (when none is noted) says "Niggle: a small ache or pain."; its own page says "A small ache or pain, such as a tight calf. A note for yourself." (`niggle-meaning`).
+- How this works is not updated until after 31 December (his pause): the part "After a session: from your watch" needs a new picture.

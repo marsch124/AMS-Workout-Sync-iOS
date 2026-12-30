@@ -29,6 +29,7 @@ final class LogExtrasUITests: XCTestCase {
         }
         any(app, "niggle-row").tap()
         XCTAssertTrue(any(app, "niggle-place-calf").waitForExistence(timeout: 5), "no place list")
+        XCTAssertTrue(any(app, "niggle-meaning").exists, "the page does not say what a niggle is")
         any(app, "niggle-place-calf").tap()
         XCTAssertTrue(any(app, "niggle-side-left").waitForExistence(timeout: 5), "no side choice for a calf")
         XCTAssertTrue(any(app, "niggle-save").exists)

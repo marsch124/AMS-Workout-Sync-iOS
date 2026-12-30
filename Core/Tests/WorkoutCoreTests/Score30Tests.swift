@@ -52,7 +52,7 @@ final class Score30Tests: XCTestCase {
         XCTAssertEqual(m[2].speedMps ?? 0, 3.3, accuracy: 0.001)
         XCTAssertEqual(SamePulse.line(sport: "run", months: m), "Run: 5:51 /km in Sep → 5:03 /km in Nov at the same pulse")
         XCTAssertEqual(SamePulse.paceText(3.3), "5:03 /km")
-        XCTAssertEqual(SamePulse.speedText(7.5), "27 km/h")
+        XCTAssertEqual(SamePulse.speedText(7.5), "27.0 km/h")
         XCTAssertEqual(SamePulse.months(today: "2027-02-03").count, 6)
     }
 

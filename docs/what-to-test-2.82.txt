@@ -1,0 +1,5 @@
+2.82: numbers beside your pulse line, and a tidier laps table.
+
+1. Open a run you have done: minutes stand under the pulse line, beats at its side. The first time, the minutes may take a few seconds to come from Garmin.
+2. Laps: km/h with one decimal (8.0, 9.0), then Pulse, then Watts.
+3. Tap Niggle?: the page says what it is.

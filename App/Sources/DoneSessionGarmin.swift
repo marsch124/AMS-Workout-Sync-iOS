@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import Charts
 import WorkoutCore
 
 /*
@@ -75,7 +76,7 @@ private struct WatchSection: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .accessibilityIdentifier("watch-route")
             }
-            if detail.recording.pulse.count >= 2 { pulseCard }
+            if detail.recording.beats.count >= 2 { pulseCard }
             if !detail.recording.laps.isEmpty { lapsCard }
         }
         .accessibilityElement(children: .contain)
@@ -83,12 +84,11 @@ private struct WatchSection: View {
     }
 
     private var pulseCard: some View {
-        let samples = detail.recording.pulse
+        let samples = detail.recording.beats
         let average = detail.avgHr ?? Double(samples.reduce(0, +)) / Double(samples.count)
         let highest = detail.maxHr ?? Double(samples.max() ?? 0)
         return VStack(alignment: .leading, spacing: 6) {
-            PulseLine(values: samples.map(Double.init)).stroke(colour, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                .frame(height: 52)
+            PulseChart(values: detail.recording.pulse, seconds: detail.recording.pulseSeconds, colour: colour)
             (Text("Average ").foregroundStyle(Theme.secondary) + Text("\(Int(average.rounded()))").bold().foregroundStyle(Theme.text)
              + Text(" · Highest ").foregroundStyle(Theme.secondary) + Text("\(Int(highest.rounded()))").bold().foregroundStyle(Theme.text)
              + Text(" beats").foregroundStyle(Theme.secondary))
@@ -111,8 +111,9 @@ private struct WatchSection: View {
             Text("Laps").font(.headline).foregroundStyle(Theme.text)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                 GridRow {
-                    head("Lap"); head("Distance"); head("Time"); head("Pulse")
+                    head("Lap"); head("Distance"); head("Time")
                     if showSpeed { head("km/h") }
+                    head("Pulse")
                     if showPower { head("Watts") }
                 }
                 ForEach(shown, id: \.number) { lap in
@@ -120,8 +121,8 @@ private struct WatchSection: View {
                         cell("\(lap.number)", bold: true)
                         cell(lap.metres.map { Self.distance($0, swim: swim) } ?? "—")
                         cell(lap.seconds.map { formatDuration($0) } ?? "—")
+                        if showSpeed { cell(lap.speedMps.map(SpeedWords.kmh) ?? "—") }
                         cell(lap.avgHr.map { "\(Int($0.rounded()))" } ?? "—")
-                        if showSpeed { cell(lap.speedMps.map { jsNumberString(($0 * 36).rounded() / 10) } ?? "—") }
                         if showPower { cell(lap.powerW.map { "\(Int($0.rounded()))" } ?? "—") }
                     }
                 }
@@ -144,7 +145,7 @@ private struct WatchSection: View {
     }
 
     private func cell(_ text: String, bold: Bool = false) -> some View {
-        Text(text).font(.footnote.monospacedDigit().weight(bold ? .bold : .regular)).foregroundStyle(Theme.text).lineLimit(1)
+        Text(text).font(.footnote.monospacedDigit().weight(bold ? .bold : .regular)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     static func distance(_ metres: Double, swim: Bool) -> String {
@@ -177,19 +178,46 @@ private struct RouteMap: View {
     }
 }
 
-/* A slim line through the values, from the lowest to the highest the curve reaches. */
-private struct PulseLine: Shape {
-    let values: [Double]
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        guard values.count >= 2, let lo = values.min(), let hi = values.max() else { return p }
-        let span = max(hi - lo, 1)
-        for (i, v) in values.enumerated() {
-            let pt = CGPoint(x: rect.minX + rect.width * CGFloat(i) / CGFloat(values.count - 1),
-                             y: rect.maxY - rect.height * CGFloat((v - lo) / span))
-            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+/* The pulse through the session: minutes along the bottom, beats at the side (2.82). */
+private struct PulseChart: View {
+    let values: [Int]
+    let seconds: Double?
+    let colour: Color
+
+    var body: some View {
+        let minutes = (seconds ?? 0) / 60
+        let timed = minutes >= 1
+        let end = timed ? minutes : 1
+        let range = PulseAxis.range(values.filter { $0 > 0 })
+        let under = timed ? PulseAxis.minutes(minutes) : []
+        Chart(Array(values.enumerated()).filter { $0.element > 0 }, id: \.offset) { i, v in
+            LineMark(x: .value("Minute", end * Double(i) / Double(max(values.count - 1, 1))), y: .value("Beats", v))
+                .foregroundStyle(colour)
+                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
-        return p
+        .chartXScale(domain: 0...end)
+        .chartYScale(domain: range)
+        .chartXAxis {
+            AxisMarks(values: under) { v in
+                // The first and a last one near the edge stay inside the card.
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Theme.secondary.opacity(0.25))
+                AxisTick(length: 4, stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Theme.secondary.opacity(0.25))
+                AxisValueLabel(anchor: v.index == 0 ? .topLeading : Double(under[min(v.index, under.count - 1)]) / end >= 0.9 ? .topTrailing : .top, horizontalSpacing: 0) {
+                    if let m = v.as(Int.self) { Text(PulseAxis.word(m, in: under)).font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary).fixedSize() }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: PulseAxis.beats(range)) { v in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Theme.secondary.opacity(0.25))
+                AxisValueLabel {
+                    if let b = v.as(Int.self) { Text("\(b)").font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary) }
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)      // the numbers never run into each other
+        .frame(height: 104)
+        .accessibilityHidden(true)      // the line of words under it says the figures
     }
 }
 

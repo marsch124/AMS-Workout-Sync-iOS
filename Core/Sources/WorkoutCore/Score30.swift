@@ -187,7 +187,7 @@ public enum SamePulse {
         return "\(m):" + String(format: "%02d", s) + " /km"
     }
 
-    public static func speedText(_ mps: Double) -> String { jsNumberString((mps * 36).rounded() / 10) + " km/h" }
+    public static func speedText(_ mps: Double) -> String { SpeedWords.kmh(mps) + " km/h" }
 
     /* The calm line: first and last month that have a figure. Slower is said just as plainly. */
     public static func line(sport: String, months: [SamePulseMonth]) -> String? {

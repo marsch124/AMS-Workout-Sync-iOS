@@ -76,12 +76,19 @@ final class GarminActivityReader: ObservableObject {
             let file = Self.folder.appendingPathComponent("\(found.id).json")
             if let data = try? Data(contentsOf: file), let cached = try? JSONDecoder().decode(GarminActivityDetail.self, from: data) {
                 details[key] = cached
-                guard Self.mayLackItsMap(cached, file) else { return }
+                // 2.82: a pulse line kept without its time is read once more, for the minutes under it.
+                guard Self.mayLackItsMap(cached, file) || (cached.recording.pulse.count >= 2 && cached.recording.pulseSeconds == nil) else { return }
             }
-            let (recording, whole) = try await GarminClient.shared.wholeRecording(activityId: found.id)
+            var (recording, whole) = try await GarminClient.shared.wholeRecording(activityId: found.id)
+            if whole, details[key]?.activityId == found.id, let held = details[key]?.recording {
+                // A thinner answer never takes away what is already here, and is not asked for again at every opening.
+                if recording.beats.count < 2, held.pulse.count >= 2 { recording.pulse = held.pulse; recording.pulseSeconds = 0 }
+                if recording.laps.isEmpty { recording.laps = held.laps }
+                if recording.track.isEmpty { recording.track = held.track }
+            }
             let made = GarminActivityDetail(activityId: found.id, typeKey: found.typeKey, avgHr: found.avgHr, maxHr: found.maxHr, recording: recording)
             // Nothing found in it is not worth keeping: ask again next time.
-            guard !recording.isEmpty || made.avgHr != nil, whole || details[key] == nil else { return }
+            guard !recording.isEmpty || made.avgHr != nil, whole || details[key]?.activityId != found.id else { return }
             details[key] = made
             if whole, let data = try? JSONEncoder().encode(made) { try? data.write(to: file, options: .atomic) }
         } catch {
@@ -163,7 +170,7 @@ final class GarminActivityReader: ObservableObject {
                       speedMps: swim ? nil : 3.3 - Double(n % 8) * 0.01, powerW: sport == "bike" ? Double(180 + (n % 8) * 3) : nil)
         }
         return GarminActivityDetail(activityId: 0, typeKey: sport == "swim" ? "lap_swimming" : "running", avgHr: 138, maxHr: 156,
-                                    recording: GarminRecording(track: sport == "swim" ? [] : track, pulse: pulse, laps: laps))
+                                    recording: GarminRecording(track: sport == "swim" ? [] : track, pulse: pulse, laps: laps, pulseSeconds: laps.reduce(0) { $0 + ($1.seconds ?? 0) }))
     }
     #endif
 }
