@@ -30,9 +30,17 @@ final class Record253UITests: XCTestCase {
         wait(for: [marked], timeout: 25)
         XCTAssertFalse(app.staticTexts["garmin-marked-0"].exists || app.staticTexts["garmin-marked-all"].exists, "the line is back on Today")
         card.tap()
-        let undo = app.buttons["session-garmin-undo"]
-        for _ in 0..<4 where !(undo.exists && undo.isHittable) { app.swipeUp() }
-        XCTAssertTrue(undo.waitForExistence(timeout: 5), "no Undo on the workout's page")
+        // 2.84: in the More button, in place of Not done after all.
+        let more = app.descendants(matching: .any)["session-more"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "no More button")
+        for _ in 0..<4 where !more.isHittable { app.swipeUp() }
+        XCTAssertFalse(app.descendants(matching: .any)["session-garmin-undo"].exists, "the panel is back on the page")
+        more.tap()
+        let undo = app.buttons["Undo"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "no Undo in More")
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "more"; shot.lifetime = .keepAlways; add(shot)
+        XCTAssertTrue(app.staticTexts["Marked from Garmin"].exists, "More does not say what Undo takes back")
+        XCTAssertFalse(app.buttons["Not done after all"].exists, "two entries for one thing")
         undo.tap()
         XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Undo did nothing")
         XCTAssertTrue(app.buttons["session-log-details"].waitForExistence(timeout: 5), "the session is not open again")

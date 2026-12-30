@@ -189,16 +189,6 @@ public enum HurtFollowUp {
         placeWord(place).map { "Is your \($0) still sore?" } ?? "Is it still sore?"
     }
 
-    /* Said on the spot, where "Something hurts?" was: what the app noted and what it will do. */
-    public static func tapReply(place: String?) -> [String] {
-        guard let place else { return ["Good. Nothing is noted."] }
-        guard SuggestionKeep.markingPlaces.contains(place), let word = placeWord(place) else {
-            return ["Noted. Your plan stays as it is."]
-        }
-        return ["Noted: your \(word).",
-                "If an easy run is coming up, the app may offer rowing instead of that run. It asks about your \(word) again tomorrow morning."]
-    }
-
     public static func whyStillSore(place: String?) -> String {
         let what = placeWord(place).map { "your \($0)" } ?? "it"
         return "Why: \(what) was still sore two mornings running. " + physioLine

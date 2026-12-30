@@ -241,7 +241,8 @@ struct LogExtrasSection: View {
         HStack(spacing: 8) {
             Text("Ache or pain").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
             Text(draft.niggle.map { $0.placeWords + ($0.line.isEmpty ? "" : " — " + $0.line) } ?? "Nothing noted")
-                .font(.footnote).foregroundStyle(Theme.secondary).lineLimit(1)
+                .font(.footnote.weight(draft.niggle == nil ? .regular : .semibold))
+                .foregroundStyle(draft.niggle == nil ? Theme.secondary : Theme.ache).lineLimit(1)
             Spacer(minLength: 0)
             Button(draft.niggle == nil ? "Add" : "Change") { niggling = true }
                 .settingsButton(tint: Theme.plan)
@@ -309,7 +310,7 @@ struct NiggleSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("What hurt a little, such as a tight calf. A note for yourself.")
+                    Text("What hurt a little. After a calf, Achilles or knee the app may suggest an easier run.")
                         .font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("niggle-meaning")
                     SectionHeading(text: "Where")
@@ -451,7 +452,9 @@ struct SessionNotesBlock: View {
                     .accessibilityIdentifier("session-note-words")
             }
             if let n = notes.niggle {
-                Text(n.doneLine).font(.footnote).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                // 2.84 (his ask): coral, so an ache is seen at a glance.
+                Text(n.doneLine).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ache).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("session-ache-words")
             }
             FlowRow(spacing: 6) {
                 if canNote {
@@ -485,7 +488,8 @@ struct SessionNotesBlock: View {
         .sheet(isPresented: $niggling) {
             NiggleSheet(initial: notes.niggle) { n in
                 let k = LogExtrasKeys.key(workout.key, "niggle")
-                if let n { shelf.set(n, for: k) } else { shelf.remove(for: k) }
+                if let n { guard shelf.set(n, for: k) else { return } } else { shelf.remove(for: k) }
+                SuggestionKeeper.shared.ache(n, on: workout)   // 2.84
             }
         }
         .sheet(isPresented: $editing) {

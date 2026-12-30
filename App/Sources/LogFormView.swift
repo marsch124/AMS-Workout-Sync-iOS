@@ -477,6 +477,7 @@ struct LogFormView: View {
             dismiss()
         case .notesOnly:
             guard extras.apply(to: workout.key, extrasApply) else { problem = notKept; return }
+            SuggestionKeeper.shared.ache(extras.niggle, on: workout)   // 2.84
             saved = true
             dismiss()
         case .logAndNotes:
@@ -512,6 +513,7 @@ struct LogFormView: View {
             }
             store.log(workout, entry)
             if let own { store.log(workout, own) }
+            SuggestionKeeper.shared.ache(extras.niggle, on: workout)   // 2.84: after the log, so a card never targets the session just done
             saved = true
             dismiss()
         }

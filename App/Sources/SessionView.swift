@@ -85,7 +85,8 @@ struct SessionView: View {
                     // 2.50 (T14): the watch's line in minutes and zones ("Pulse: 32 of 45 min in zone 2"), never "hard".
                     if w.state == .done { SessionPulseLine(workout: w, mapping: mapping) }
                     // Strength done in Workouts: one line, and one button that logs it.
-                    if !GarminMarkLine262.shows(w, store: store), let s = neighbours.strength(for: w, among: store.view?.forDay(w.dayKey) ?? []) {
+                    // 2.84: a session marked from Garmin has no such line; its watch section says where it came from.
+                    if GarminMark.ids(inSource: NeighbourRules.tickedFrom(w)).isEmpty, let s = neighbours.strength(for: w, among: store.view?.forDay(w.dayKey) ?? []) {
                         NeighbourDoneLine(workout: w, state: s)
                     }
                     if w.discipline.id == "strength" {
@@ -177,7 +178,6 @@ struct SessionView: View {
 
                     // 2.49: what he did to this session today, and its Undo (the same line as on Today).
                     SessionActionLine(key: key).id("session-action")
-                    GarminMarkLine262(workout: w)   // 2.62: was on Today
 
                     // "How hard was it?" — where the Done button was, until it
                     // is answered. One tap writes the plan's own Effort column;
@@ -186,7 +186,6 @@ struct SessionView: View {
                        mapping.columns["rpe"] != nil, Stats.actualsOf(w, mapping).rpe == 0 {
                         HowHardCard { store.setEffort(w, $0) }
                     }
-                    HurtsAsk(workout: w)
 
                     // 2.53: grey, never red. A day that passed without a mark is missed too, and says so.
                     // 2.61: right after the tap the line with Undo says it already.
@@ -592,9 +591,18 @@ struct SessionView: View {
             }
         }
         if store.canLog, sport != "rest", w.state == .done {
-            Section {
-                Button("Not done after all", role: .destructive) { askingNotDone = true }
-                    .accessibilityIdentifier("session-not-done")
+            // 2.84 (his ask): "Marked from Garmin · Undo" was a panel on the page. On the day of the mark it stands here
+            // in place of Not done after all: both take the session back, so only one of them shows.
+            if GarminMarkToday.shows(w, store: store) {
+                Section(GarminMark.line) {
+                    Button("Undo") { if let now = store.workout(key) { store.notDone(now) } }
+                        .accessibilityIdentifier("session-garmin-undo")
+                }
+            } else {
+                Section {
+                    Button("Not done after all", role: .destructive) { askingNotDone = true }
+                        .accessibilityIdentifier("session-not-done")
+                }
             }
         }
     }

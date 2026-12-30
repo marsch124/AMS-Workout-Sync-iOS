@@ -5,7 +5,7 @@ import WorkoutCore
  * 2.53, on Today: "How hard was it?" — asked once for a session done today or yesterday that has no
  * effort yet, five steps from Easy to All out, or Skip. One tap; kept as the plan's own effort figure.
  *
- * 2.62: "Marked from Garmin · Undo" left Today for the workout's own page (GarminMarkLine262, below).
+ * 2.62: "Marked from Garmin · Undo" left Today for the workout's own page (2.84: in its More button; GarminMarkToday, below).
  *
  * One hook in TodayView. Nothing to show: no view at all.
  */
@@ -61,38 +61,15 @@ struct Record253TodayArea: View {
 }
 
 /*
- * 2.62 (his ask, 26 Dec 2026): "Marked from Garmin · Undo" on the workout's own page, for the day the mark was made
- * (by this device's clock); later More › Not done after all does the same. It was a line on Today, which only
- * repeated the card. Undo is Store.notDone: the session is open again and Garmin never marks it a second time.
+ * "Marked from Garmin" with its Undo, for the day the mark was made (by this device's clock); later More › Not done
+ * after all does the same. 2.62: moved from Today to the workout's page; 2.84 (his ask): into the page's More button.
+ * Undo is Store.notDone: the session is open again and Garmin never marks it a second time.
  */
-struct GarminMarkLine262: View {
-    @EnvironmentObject var store: Store
-    let workout: Workout
-
-    static func shows(_ w: Workout, store: Store) -> Bool {
+enum GarminMarkToday {
+    @MainActor static func shows(_ w: Workout, store: Store) -> Bool {
         guard w.logged, !w.missed, !GarminMark.ids(inSource: NeighbourRules.tickedFrom(w)).isEmpty,
               let at = store.book?.tickedAt(w.key) else { return false }
         return GarminMorning.dayKey(at) == GarminMorning.dayKey(Date())
-    }
-
-    var body: some View {
-        if Self.shows(workout, store: store) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(GarminMark.line)
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("session-garmin-marked")
-                if store.canLog {
-                    Button("Undo") { if let w = store.workout(workout.key) { store.notDone(w) } }
-                        .settingsButton(tint: Theme.plan)
-                        .accessibilityIdentifier("session-garmin-undo")
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
-        }
     }
 }
 

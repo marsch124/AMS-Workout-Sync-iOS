@@ -101,9 +101,9 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     public var entries: [SuggestionEntry] = []
     /* Stop sign and illness taps. */
     public var health = RBHealthTaps()
-    /* Days he tapped a place under "Something hurts?". */
+    /* Days he noted an ache in the calf, Achilles or knee (before 2.84: tapped under "Something hurts?"). */
     public var hurtDays: [String] = []
-    /* Sessions already asked "Something hurts?", with what he answered ("none" for nothing). */
+    /* The place noted for each session ("none" for nothing). */
     public var hurtAsked: [String: String] = [:]
     /* The plan these notes belong to (its taken-in moment): a new plan starts a fresh log. */
     public var plan: Double?
@@ -114,8 +114,11 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
     public var pastIllness: [RBHealthTaps] = []
     /* 2.48: the day an "I'm ill" tap replaced an earlier illness, so "by mistake" on that day brings it back. */
     public var illReplacedOn: String?
-    /* 2.49: the place he tapped under "Something hurts?", by the day of the tap (calf, Achilles or knee only). */
+    /* 2.49: the place he noted, by the day of the note (calf, Achilles or knee only). */
     public var hurtPlaces: [String: String] = [:]
+    /* 2.84: which session's ache or pain marked which day, so that taking the note back takes its mark back. */
+    public struct AcheMark: Codable, Equatable, Sendable { public var place: String; public var day: String }
+    public var aches: [String: AcheMark] = [:]
     /* 2.49: his answer to "Is your … still sore?", by the morning it was asked. */
     public var hurtStill: [String: Bool] = [:]
     /* 2.53: the breaks he entered and the illnesses that are over, and his answers every device must agree on (PauseShare). */
@@ -139,7 +142,7 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         return true
     }
 
-    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn, newer, hurtPlaces, hurtStill, breaks, said }
+    enum CodingKeys: String, CodingKey { case format, on, settings, entries, health, hurtDays, hurtAsked, plan, stopStamp, illStamp, later, pastIllness, illReplacedOn, newer, hurtPlaces, hurtStill, breaks, said, aches }
 
     /*
      * Cards of a trigger that builds before round 28 do not know (the away card, "AW").
@@ -194,6 +197,7 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         if !pastIllness.isEmpty { try c.encode(pastIllness, forKey: .pastIllness) }
         try c.encodeIfPresent(illReplacedOn, forKey: .illReplacedOn)
         if !hurtPlaces.isEmpty { try c.encode(hurtPlaces, forKey: .hurtPlaces) }
+        if !aches.isEmpty { try c.encode(aches, forKey: .aches) }
         if !hurtStill.isEmpty { try c.encode(hurtStill, forKey: .hurtStill) }
         if !breaks.isEmpty { try c.encode(breaks, forKey: .breaks) }
         if !said.isEmpty { try c.encode(said, forKey: .said) }
@@ -246,6 +250,7 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         illReplacedOn = try c.decodeIfPresent(String.self, forKey: .illReplacedOn)
         // 2.49: small notes, never worth losing the file over: one that cannot be read starts empty.
         hurtPlaces = (try? c.decodeIfPresent([String: String].self, forKey: .hurtPlaces)) ?? [:]
+        aches = (try? c.decodeIfPresent([String: AcheMark].self, forKey: .aches)) ?? [:]
         hurtStill = (try? c.decodeIfPresent([String: Bool].self, forKey: .hurtStill)) ?? [:]
         breaks = (try? c.decodeIfPresent([TrainingBreak].self, forKey: .breaks)) ?? []
         said = (try? c.decodeIfPresent([String: Date].self, forKey: .said)) ?? [:]
@@ -379,20 +384,44 @@ public struct SuggestionKeep: Codable, Equatable, Sendable {
         }
     }
 
-    // MARK: "Something hurts?"
+    // MARK: Ache or pain (before 2.84 the panel "Something hurts?")
 
-    public func wasAskedHurts(_ session: String) -> Bool { hurtAsked[session] != nil }
-
-    /* The places that mark the day; "other" and "Nothing hurts" are only remembered. */
+    /* The places that mark the day; every other place is only his note. */
     public static let markingPlaces: Set<String> = ["calf", "achilles", "knee"]
 
-    /* A place, or nil for "Nothing hurts". Only calf, Achilles or knee marks the day. */
+    /* A place, or nil for nothing. Only calf, Achilles or knee marks the day. */
     public mutating func hurts(_ place: String?, session: String, on day: String) {
         hurtAsked[session] = place ?? "none"
         if let place, SuggestionKeep.markingPlaces.contains(place) {
             if !hurtDays.contains(day) { hurtDays.append(day) }
             hurtPlaces[day] = place
         }
+    }
+
+    /*
+     * 2.84: the ache or pain of a session was saved, changed or removed (nil). Each session keeps its own mark (`aches`),
+     * so taking one back never clears the day while another session still says the same day hurts. The place already
+     * marked, saved again, changes nothing. `marks` false (an older session, or the switch is off): a mark is only taken
+     * back, never made. False: nothing to keep.
+     */
+    public mutating func ache(_ place: String?, session: String, on day: String, marks: Bool = true) -> Bool {
+        let new = place?.lowercased(), old = aches[session]
+        guard new != old?.place else { return false }
+        if let old {
+            aches[session] = nil
+            if let left = aches.filter({ $0.value.day == old.day }).min(by: { $0.key < $1.key }) {
+                hurtPlaces[old.day] = left.value.place
+            } else {
+                hurtDays.removeAll { $0 == old.day }
+                hurtPlaces[old.day] = nil
+            }
+        }
+        guard marks, let new, SuggestionKeep.markingPlaces.contains(new) else { return old != nil }
+        hurts(new, session: session, on: day)
+        aches[session] = AcheMark(place: new, day: day)
+        let oldest = PlanView.addDays(day, -30)
+        aches = aches.filter { $0.value.day >= oldest }
+        return true
     }
 }
 

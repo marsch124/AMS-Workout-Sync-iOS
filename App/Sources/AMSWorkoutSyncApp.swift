@@ -243,7 +243,7 @@ struct RootView: View {
             if ProcessInfo.processInfo.environment["AMSWS_CHANGES"] != nil {
                 NavigationStack { PlanChangesView() }
             }
-            // Suggestions: the Settings page with three sample rows, "Something hurts?".
+            // Suggestions: the Settings page with three sample rows. AMSWS_HURTS: a done session's page.
             if ProcessInfo.processInfo.environment["AMSWS_SUGGEST_LOG"] != nil {
                 let _ = SuggestionKeeper.shared.debugSeedLog()
                 NavigationStack { SuggestionsSettingsView() }

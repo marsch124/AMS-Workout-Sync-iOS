@@ -69,5 +69,15 @@ final class LogExtrasUITests: XCTestCase {
         XCTAssertTrue(box.waitForExistence(timeout: 5))
         app.buttons["Cancel"].firstMatch.tap()
         XCTAssertTrue(words.waitForExistence(timeout: 5))
+        // 2.84: one place for what hurts, the box itself.
+        XCTAssertFalse(app.staticTexts["Something hurts?"].exists, "the old panel is back")
+        any(app, "niggle-row").tap()
+        any(app, "niggle-place-foot").tap()
+        any(app, "niggle-side-left").tap()
+        any(app, "niggle-save").tap()
+        let ache = any(app, "session-ache-words")
+        XCTAssertTrue(ache.waitForExistence(timeout: 5), "the ache is not in the box")
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "ache"; shot.lifetime = .keepAlways; add(shot)
+        XCTAssertEqual(ache.label, "Ache or pain: left foot")
     }
 }

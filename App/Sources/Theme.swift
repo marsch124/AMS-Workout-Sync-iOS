@@ -58,6 +58,8 @@ enum Theme {
     static let coachWarning = Color.dynamic(light: 0xC2570A, dark: 0xFF9A3D)
     /* Coral: sick, training paused (one meaning). Ink for words on the pale card. */
     static let ill = Color.dynamic(light: 0xC4502A, dark: 0xD85A30)
+    /* 2.84 (his ask): the words of a noted ache or pain. Coral, readable on a card by day and by night. */
+    static let ache = Color.dynamic(light: 0xB8401C, dark: 0xFF8A65)
     static let illInk = Color.dynamic(light: 0x993C1D, dark: 0xF5C4B3)
     static let illSurface = Color.dynamic(light: 0xFAECE7, dark: 0x4A2A24)
     /* The head card's fill (white words stand on it by day and by night). */

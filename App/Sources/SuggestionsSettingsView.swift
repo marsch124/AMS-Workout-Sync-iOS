@@ -50,7 +50,7 @@ struct SuggestionsSettingsView: View {
                           settings.keepBackToBackQuality ? "As your plan has them."
                               : "The app may suggest the hard run on Thursday instead.",
                           $settings.keepBackToBackQuality, id: "suggest-q1")
-                switchRow("Ask \u{201C}Something hurts?\u{201D} after a session",
+                switchRow("Use the ache or pain you note",
                           "Calf, Achilles or knee: the app may suggest a row or an easy spin instead of the Thursday run.",
                           $settings.somethingHurtsTap, id: "suggest-q2")
                 switchRow("An easy week brought forward leaves the later one easy too",

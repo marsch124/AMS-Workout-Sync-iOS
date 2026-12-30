@@ -87,6 +87,14 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.84 (175)", date: "30 December 2026", headline: "A calmer page for a done session", items: [
+            "A done session \u{00B7} Something hurts?: Removed (your ask). What hurts has one place now: the button Ache or pain in Your notes on this session. Its page says what the app may do with it.",
+            "A done session \u{00B7} Ache or pain: Changed. For a session of today or yesterday, a calf, Achilles or knee noted there does what the old panel did: the app may suggest something easier than your next easy run, and asks the next morning whether it is still sore. Remove the note, or pick another place, and the app stops asking. The log form does the same.",
+            "A done session \u{00B7} Ache or pain: Changed (your ask). What you noted stands in coral, also on the log form, and a little bigger in the box. Before: small and white, like any other note.",
+            "A done session \u{00B7} Marked from Garmin: Moved (your ask). It is in the More button with its Undo, on the day of the mark. Before: a panel of its own on the page. From the next day More has Not done after all, as before.",
+            "A done strength session \u{00B7} The small grey line Marked from Garmin on later days is gone too.",
+            "Settings \u{00B7} Suggestions: Changed. The switch Ask Something hurts? after a session is now called Use the ache or pain you note. Your choice is kept.",
+        ]),
         Release(version: "2.83 (174)", date: "30 December 2026", headline: "Two notes on a done session", items: [
             "Your notes on this session: New (your idea). A button Note for anything you like: how it felt, the weather, who came along. It is the same note as in the log form, so what you wrote before is there. Before: only the round pen led to it, at the bottom of its page.",
             "Your notes on this session: Changed. Niggle? is now called Ache or pain, here, on the log form, on Progress and on the pages of your shoes and bikes. What you noted is kept.",

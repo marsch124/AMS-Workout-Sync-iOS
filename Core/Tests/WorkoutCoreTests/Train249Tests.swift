@@ -137,9 +137,36 @@ final class Train249Tests: XCTestCase {
         // "Other" and "Nothing hurts" start no questions.
         var other = SuggestionKeep(); other.hurts("other", session: "s1", on: mon); other.hurts(nil, session: "s2", on: mon)
         XCTAssertNil(other.hurtFollowUp(on: tue))
-        XCTAssertEqual(HurtFollowUp.tapReply(place: "calf").first, "Noted: your calf.")
-        XCTAssertEqual(HurtFollowUp.tapReply(place: "other"), ["Noted. Your plan stays as it is."])
-        XCTAssertEqual(HurtFollowUp.tapReply(place: nil), ["Good. Nothing is noted."])
+    }
+
+    /* 2.84: the ache or pain he notes does what the panel "Something hurts?" did. */
+    func testAnAcheNotedMarksTheDayAndTakenBackUnmarksIt() throws {
+        let mon = d(6, 0), tue = d(6, 1)
+        var keep = SuggestionKeep()
+        XCTAssertTrue(keep.ache("Knee", session: "a", on: mon))
+        XCTAssertEqual(keep.hurtFollowUp(on: tue), .ask(place: "knee"))
+        XCTAssertFalse(keep.ache("Knee", session: "a", on: tue), "only his words changed: no new mark")
+        XCTAssertEqual(keep.hurtDays, [mon])
+        // The marks survive the file, and a new plan.
+        keep = try JSONDecoder().decode(SuggestionKeep.self, from: JSONEncoder().encode(keep))
+        keep.belong(to: 1); keep.belong(to: 2)
+        // Another place, or removed (also when it may mark nothing any more): no question.
+        var foot = keep
+        XCTAssertTrue(foot.ache("Foot", session: "a", on: tue))
+        XCTAssertNil(foot.hurtFollowUp(on: tue)); XCTAssertEqual(foot.hurtDays, [])
+        var gone = keep
+        XCTAssertTrue(gone.ache(nil, session: "a", on: tue, marks: false))
+        XCTAssertNil(gone.hurtFollowUp(on: tue))
+        // Two sessions on one day: taking one back leaves the other's.
+        XCTAssertTrue(keep.ache("Calf", session: "b", on: mon))
+        XCTAssertEqual(keep.hurtFollowUp(on: tue), .ask(place: "calf"))
+        XCTAssertTrue(keep.ache(nil, session: "b", on: mon))
+        XCTAssertEqual(keep.hurtFollowUp(on: tue), .ask(place: "knee"))
+        // Nothing marked: nothing made, nothing taken back. Later, when it may count, the same place does.
+        var off = SuggestionKeep()
+        XCTAssertFalse(off.ache("Knee", session: "a", on: mon, marks: false))
+        XCTAssertFalse(off.ache(nil, session: "old", on: mon))
+        XCTAssertTrue(off.ache("Knee", session: "a", on: mon))
     }
 
     func testStillSoreSwapsTheNextRunOfAnyKind() {

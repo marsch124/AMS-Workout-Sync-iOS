@@ -1,0 +1,5 @@
+2.84: a calmer page for a done session.
+
+1. Open a session you have done: the panel Something hurts? is gone. What hurts goes into Ache or pain, in the box Your notes on this session.
+2. Note an ache: it stands in coral.
+3. A session marked from Garmin today: tap More, there is Marked from Garmin with Undo.

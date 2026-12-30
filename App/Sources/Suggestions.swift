@@ -905,23 +905,19 @@ final class SuggestionKeeper: ObservableObject {
         return kept
     }
 
-    // MARK: "Something hurts?"
+    // MARK: Ache or pain (2.84: the note does what the "Something hurts?" panel did)
 
-    /* Offered once, under "How hard was it?", for a session logged today or yesterday. */
-    func asksHurts(_ w: Workout) -> Bool {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["AMSWS_HURTS"] != nil { return !keep.wasAskedHurts(w.key) }
-        #endif
-        guard planReady, keep.settings.somethingHurtsTap, w.logged, w.discipline.id != "rest",
-              w.dayKey <= today, w.dayKey >= PlanView.addDays(today, -1) else { return false }
-        return !keep.wasAskedHurts(w.key)
-    }
-
-    func hurts(_ place: String?, session: String) {
-        guard readable else { return }
-        keep.hurts(place, session: session, on: today)
+    /*
+     * He saved, changed or removed the ache or pain of a session. It marks only for a session of today or yesterday, and
+     * only while the switch in Suggestions is on; calf, Achilles and knee may bring a card and the question next morning.
+     * A mark is taken back at any time.
+     */
+    func ache(_ now: NiggleNote?, on w: Workout) {
+        let marks = planReady && keep.settings.somethingHurtsTap && w.discipline.id != "rest"
+            && w.dayKey <= today && w.dayKey >= PlanView.addDays(today, -1)
+        guard readable, keep.ache(now?.place, session: w.key, on: today, marks: marks) else { return }
         save()
-        if let place, SuggestionKeep.markingPlaces.contains(place) { check(.afterSession) }
+        if marks, let now, SuggestionKeep.markingPlaces.contains(now.place.lowercased()) { check(.afterSession) }
     }
 
     // MARK: 2.49 "Is your … still sore?" — the two mornings after a "Something hurts" tap
