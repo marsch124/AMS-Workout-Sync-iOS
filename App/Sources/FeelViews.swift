@@ -257,7 +257,7 @@ struct FeelCard: View {
                     .onChange(of: text) { _, new in if new.count > 200 { text = String(new.prefix(200)) } }
                     .padding(.horizontal, 10).padding(.vertical, 8)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.fieldEdge, lineWidth: 1))
                     .accessibilityIdentifier("feel-note-field")
                 HStack(spacing: 10) {
                     Button { saveNote(text.trimmingCharacters(in: .whitespacesAndNewlines)) } label: {

@@ -1,0 +1,5 @@
+2.85: boxes you can see.
+
+1. Settings, Garmin: the box for the key has a clear edge, also at night.
+2. Log a session: every box you type in has the same edge.
+3. Everything else is as in 2.84.

@@ -421,7 +421,7 @@ struct ExtraFormView: View {
     private func box(changed: Bool) -> some View {
         RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(changed ? Theme.today : Theme.border, lineWidth: changed ? 2 : 1))
+                .strokeBorder(changed ? Theme.today : Theme.fieldEdge, lineWidth: changed ? 2 : 1))
     }
 }
 

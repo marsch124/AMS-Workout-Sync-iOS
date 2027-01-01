@@ -289,7 +289,7 @@ struct GearEditView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     labelled("Name") {
                         TextField("e.g. Blue runners", text: $name).textFieldStyle(.plain).padding(10)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
                             .accessibilityIdentifier("gear-name")
                     }
                     labelled("Photo") { GearPhotoField(photo: $photo) }
@@ -312,12 +312,12 @@ struct GearEditView: View {
                     }
                     labelled("Kilometres it already had") {
                         TextField("0", text: $startKm).keyboardType(.decimalPad).textFieldStyle(.plain).padding(10)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
                             .accessibilityIdentifier("gear-start-km")
                     }
                     labelled("Look at it again at … km (optional)") {
                         TextField("e.g. 700", text: $limit).keyboardType(.decimalPad).textFieldStyle(.plain).padding(10)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
                             .accessibilityIdentifier("gear-limit")
                     }
                     if kind == .shoes {
@@ -402,7 +402,7 @@ struct GearEditView: View {
 
     private func field(_ hint: String, _ text: Binding<String>, _ id: String) -> some View {
         TextField(hint, text: text).textFieldStyle(.plain).padding(10)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
             .accessibilityIdentifier(id)
     }
 

@@ -141,7 +141,7 @@ private func field(_ label: String, text: Binding<String>, prompt: String, id: S
             .keyboardType(keyboard)
             .textFieldStyle(.plain)
             .padding(10)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box)).overlay(FieldEdge(radius: 10))
             .accessibilityIdentifier(id)
     }
 }
@@ -180,7 +180,7 @@ struct RacePacingEdit: View {
                         TextField("How you will hold it, e.g. pulse Z2, power 150–160 W, by feel", text: bind($notes, leg))
                             .textFieldStyle(.plain).font(.subheadline)
                             .padding(8)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box)).overlay(FieldEdge(radius: 10))
                             .accessibilityIdentifier("race-pacing-note-" + leg.rawValue)
                     }
                     if unreadable.contains(leg) {
@@ -344,7 +344,7 @@ struct RaceChecklistEdit: View {
                     ReorderColumn(items: group(g), firstNumber: firstNumber(g), tint: Theme.plan) { $item, n in
                         HStack(spacing: 8) {
                             TextField("Item", text: $item.name)
-                                .textFieldStyle(.plain).padding(.vertical, 6)
+                                .textFieldStyle(.plain).padding(.vertical, 6).padding(.horizontal, 8).overlay(FieldEdge(radius: 8))
                                 .accessibilityIdentifier("race-check-name-\(n)")
                             Button("Remove") { list.items.removeAll { $0.id == item.id } }
                                 .font(.caption.weight(.semibold)).buttonStyle(.plain).foregroundStyle(Theme.danger)

@@ -652,7 +652,7 @@ struct FieldBox: View {
         RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(Theme.surface)
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(problem != nil ? Theme.danger : (changed ? Theme.today : Theme.border), lineWidth: changed || problem != nil ? 2 : 1))
+                .strokeBorder(problem != nil ? Theme.danger : (changed ? Theme.today : Theme.fieldEdge), lineWidth: changed || problem != nil ? 2 : 1))
     }
 }
 

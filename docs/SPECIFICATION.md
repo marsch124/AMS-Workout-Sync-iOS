@@ -5778,3 +5778,9 @@ Replaces everything said earlier about what the week card sends, shows and check
 - **Coral:** the noted ache or pain (`session-ache-words`, and the row on the log form) in `Theme.ache`, day #B8401C, night #FF8A65, semibold. Coral in this app says that something is wrong with him: sick, or an ache. The button Ache or pain stays blue; nothing noted stays grey.
 - **Marked from Garmin:** no panel on the page. On the day of the mark (`GarminMarkToday`) More ends with the heading "Marked from Garmin" and **Undo** (`session-garmin-undo`), which acts at once, as before; it stands in place of Not done after all, which does the same after asking. From the next day: Not done after all. A strength session marked from Garmin has no grey source line on later days either.
 - Tests: `Train249Tests.testAnAcheNotedMarksTheDayAndTakenBackUnmarksIt`, `Record253UITests.testARealMarkIsUndoneOnTheWorkoutsPage`, `LogExtrasUITests.testANoteIsWrittenOnADoneSession`. How this works follows after 31 December.
+
+## New in 2.85 (176) — boxes you can see (1 January 2027)
+- His words about an empty box in another app: "The user must be able to understand how to enter simple data. FIX THIS IN ALL APPS."
+- **Every typed field in a form has an edge** in `Theme.fieldEdge` (day #A9B3BE, night #718296), 1 point, drawn by `FieldEdge(radius:)` over the box's own fill, or by the box helpers of the log form, extras, tests and the session editor. A changed box keeps its 2 point edge in its own colour; a wrong one stays red.
+- The race name in the plan maker and the lines of the race kit list, which had Apple's border or none, have the same box.
+- Search capsules and Apple's own alerts are unchanged.

@@ -399,7 +399,7 @@ struct ClaudeReviewCard: View {
                         .textFieldStyle(.plain).focused($inField)
                         .font(.subheadline)
                         .padding(.horizontal, 10).frame(minHeight: 34)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
                         .onSubmit { sendTyped(week) }
                         .accessibilityIdentifier("claude-review-field")
                     Button("Send") { sendTyped(week) }

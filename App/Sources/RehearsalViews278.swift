@@ -364,7 +364,7 @@ private struct RehearsalNote: View {
         TextField("What will you change?", text: $text, axis: .vertical)
             .textFieldStyle(.plain).lineLimit(1...6).focused($typing)
             .padding(8)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(uiColor: .tertiarySystemFill))).overlay(FieldEdge(radius: 8))
             .accessibilityIdentifier(id)
             .task(id: text) {
                 try? await Task.sleep(nanoseconds: 800_000_000)

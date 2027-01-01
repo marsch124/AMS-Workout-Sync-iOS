@@ -156,7 +156,7 @@ struct TestEntryView: View {
 
     private var box: some View {
         RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.fieldEdge, lineWidth: 1))
     }
 }
 

@@ -35,7 +35,7 @@ struct SessionNoteSheet: View {
                 TextEditor(text: $text)
                     .focused($writing).font(.body).foregroundStyle(Theme.text)
                     .scrollContentBackground(.hidden).padding(8).frame(minHeight: 72)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 12))
                     .accessibilityLabel("Note").accessibilityIdentifier("session-note-text")
                 if ProcessInfo.processInfo.isiOSAppOnMac {
                     Text("Enter: new line \u{00B7} \u{2318} Enter: Save \u{00B7} Esc: Cancel").font(.footnote).foregroundStyle(Theme.secondary)

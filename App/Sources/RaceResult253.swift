@@ -455,7 +455,7 @@ struct RaceResultEdit253: View {
             .font(.body.monospacedDigit())
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 10).frame(minHeight: 40)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2)).overlay(FieldEdge(radius: 10))
             .accessibilityIdentifier(id)
     }
 
@@ -480,7 +480,7 @@ struct RaceResultEdit253: View {
                 TextField("M55\u{2013}59", text: $draft.ageGroup)
                     .textFieldStyle(.plain).autocorrectionDisabled().textInputAutocapitalization(.characters)
                     .padding(.horizontal, 10).frame(minHeight: 40)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2))
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2)).overlay(FieldEdge(radius: 10))
                     .accessibilityIdentifier("race-result-age-group-box")
             }
         }
@@ -543,7 +543,7 @@ struct RaceResultEdit253: View {
                 .frame(minHeight: 120)
                 .scrollContentBackground(.hidden)
                 .padding(6)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2)).overlay(FieldEdge(radius: 10))
                 .accessibilityIdentifier("race-result-comments-box")
         }
     }

@@ -116,7 +116,7 @@ struct ChoiceWord: View {
 }
 
 private func extrasBox() -> some View {
-    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface2)
+    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface2).overlay(FieldEdge(radius: 12))
 }
 
 /* The rows on the log form (and, without the niggle, on the done page's "Change notes" sheet). */
@@ -338,7 +338,7 @@ struct NiggleSheet: View {
                     SectionHeading(text: "In your words")
                     TextField("e.g. tight after the hills", text: $line, axis: .vertical)
                         .lineLimit(1...3).padding(10)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 12))
                         .accessibilityIdentifier("niggle-line")
                     if initial != nil {
                         Button("Remove") { done(nil); dismiss() }

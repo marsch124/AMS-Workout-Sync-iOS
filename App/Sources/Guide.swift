@@ -87,6 +87,9 @@ struct WhatsNewView: View {
     }
 
     static let releases: [Release] = [
+        Release(version: "2.85 (176)", date: "1 January 2027", headline: "Boxes you can see", items: [
+            "Everywhere you type \u{00B7} Changed (your ask). Every box has a clear edge, by day and at night, also when it is empty: the Garmin key and the Anthropic key, the log form, extras, tests, gear, race week, race result, race kit, the race name in the plan maker, notes, and the questions to your coach. Before: a soft patch of colour with a faint edge or none.",
+        ]),
         Release(version: "2.84 (175)", date: "30 December 2026", headline: "A calmer page for a done session", items: [
             "A done session \u{00B7} Something hurts?: Removed (your ask). What hurts has one place now: the button Ache or pain in Your notes on this session. Its page says what the app may do with it.",
             "A done session \u{00B7} Ache or pain: Changed. For a session of today or yesterday, a calf, Achilles or knee noted there does what the old panel did: the app may suggest something easier than your next easy run, and asks the next morning whether it is still sore. Remove the note, or pick another place, and the app stops asking. The log form does the same.",

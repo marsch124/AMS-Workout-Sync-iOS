@@ -33,6 +33,8 @@ enum Theme {
     static let text = Color.dynamic(light: 0x17212e, dark: 0xffffff)
     static let secondary = Color.dynamic(light: 0x5c6b7a, dark: 0xa3b1c2)
     static let border = Color.dynamic(light: 0xdce3ea, dark: 0x34455a)
+    /* 2.85: the edge of every box you type in, strong enough to see an empty box by day and by night. */
+    static let fieldEdge = Color.dynamic(light: 0xa9b3be, dark: 0x718296)
     static let danger = Color.dynamic(light: 0xc81e1e, dark: 0xff6b6b)
     /* 2.53: Missed — a calm grey, never red (red is for alarm only). Hatching, a grey frame and the word. */
     static let missed = Color.dynamic(light: 0x5c6b7a, dark: 0xa3b1c2)
@@ -328,4 +330,12 @@ extension Theme {
     static let dayColumn = Color.dynamic(light: 0xEBEFF4, dark: 0x161E27)
     /* The side list's panel; the chosen row's plate is Theme.surface. */
     static let sidePanel = Color.dynamic(light: 0xE9EDF2, dark: 0x131A22)
+}
+
+/* 2.85: the edge round a box you type in; it lies over the box's own fill and never takes a touch. */
+struct FieldEdge: View {
+    var radius: CGFloat = 10
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.fieldEdge, lineWidth: 1).allowsHitTesting(false)
+    }
 }

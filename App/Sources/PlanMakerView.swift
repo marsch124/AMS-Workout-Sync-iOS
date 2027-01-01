@@ -339,7 +339,8 @@ struct PlanMakerForm: View {
     private var raceCard: some View {
         card("THE RACE", .indigo) {
             TextField("Race name", text: $s.raceName)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain).padding(10)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface2)).overlay(FieldEdge())
                 .accessibilityIdentifier("pm-race-name")
             DatePicker("Race date", selection: Binding(get: { PlanMakerWords.date(s.raceDay) },
                                                        set: { s.raceDay = PlanMakerWords.key($0) }),

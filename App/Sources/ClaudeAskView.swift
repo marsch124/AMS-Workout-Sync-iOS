@@ -204,7 +204,7 @@ struct ClaudeAskView: View {
         TextField("Why is Thursday\u{2019}s bike only 45 minutes?", text: $model.text, axis: .vertical)
             .lineLimit(2...4)
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
             .accessibilityIdentifier("claude-ask-field")
         VStack(alignment: .leading, spacing: 6) {
             ForEach(Array(ClaudeAsk.examples.enumerated()), id: \.offset) { i, example in

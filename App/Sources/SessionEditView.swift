@@ -222,12 +222,12 @@ struct SessionEditView: View {
     private func box(_ changed: Bool) -> some View {
         RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(changed && !adding ? Theme.today : Theme.border, lineWidth: changed && !adding ? 2 : 1))
+                .strokeBorder(changed && !adding ? Theme.today : Theme.fieldEdge, lineWidth: changed && !adding ? 2 : 1))
     }
 
     private var box: some View {
         RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.fieldEdge, lineWidth: 1))
     }
 
     private func labelled<C: View>(_ label: String, @ViewBuilder _ content: () -> C) -> some View {

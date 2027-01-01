@@ -92,7 +92,7 @@ struct ClaudeSettingsView: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.surface)).overlay(FieldEdge(radius: 10))
             .accessibilityIdentifier("claude-key")
         if let problem {
             Text(problem).font(.footnote).foregroundStyle(Theme.danger)

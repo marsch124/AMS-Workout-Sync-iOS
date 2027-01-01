@@ -119,7 +119,7 @@ func textBox(_ prompt: String, _ text: Binding<String>, id: String, keyboard: UI
         .keyboardType(keyboard)
         .textFieldStyle(.plain)
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(RaceLook.box)).overlay(FieldEdge(radius: 10))
         .accessibilityIdentifier(id)
 }
 

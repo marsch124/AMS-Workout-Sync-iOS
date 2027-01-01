@@ -590,7 +590,7 @@ struct CoachView: View {
                     .lineLimit(1...5)
                     .focused($typing)
                     .padding(.horizontal, 12).padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.coachSurface))
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.coachSurface)).overlay(FieldEdge(radius: 18))
                     .accessibilityIdentifier("coach-field")
                 Button {
                     Task { await model.send(store: store) }
